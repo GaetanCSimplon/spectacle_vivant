@@ -26,8 +26,8 @@ def _detail(gig):
     return reverse("gigs:detail", args=[gig.pk])
 
 
-def _cachet_url(gig, member):
-    return reverse("gigs:member-cachet", args=[gig.pk, member.pk])
+def _cachet_url(gig):
+    return reverse("gigs:cachets", args=[gig.pk])
 
 
 def _fields(member, count="", amount=""):
@@ -45,28 +45,28 @@ def _member_on(gig, **kwargs):
 def test_the_owner_sees_the_cachet_fields_of_each_person(client):
     tenant = _login(client)
     gig = GigFactory(tenant=tenant)
-    member = _member_on(gig)
+    _member_on(gig)
 
     page = client.get(_detail(gig)).content.decode()
 
     assert "Équipe de la date" in page
     assert "Léa Chanteuse" in page
-    assert f'action="{_cachet_url(gig, member)}"' in page
-    assert "Montant brut" in page
+    assert f'action="{_cachet_url(gig)}#equipe"' in page
+    assert "Enregistrer les cachets" in page
 
 
 def test_a_plain_member_sees_the_team_but_no_cachet(client):
     tenant = _login(client, role="member")
     gig = GigFactory(tenant=tenant)
-    member = _member_on(gig, cachet_count=2, cachet_amount=Decimal("123.45"))
+    _member_on(gig, cachet_count=2, cachet_amount=Decimal("123.45"))
 
     page = client.get(_detail(gig)).content.decode()
 
     assert "Léa Chanteuse" in page
-    assert "Montant brut" not in page
+    assert "Enregistrer les cachets" not in page
     # The whole amount, not "123": the factories number the structures ("Structure 123").
     assert "123,45" not in page and "123.45" not in page
-    assert _cachet_url(gig, member) not in page
+    assert _cachet_url(gig) not in page
 
 
 def test_someone_added_by_hand_has_no_cachet_form_and_a_clear_note(client):
@@ -78,7 +78,7 @@ def test_someone_added_by_hand_has_no_cachet_form_and_a_clear_note(client):
 
     assert "Invité Sans Fiche" in page
     assert "sans fiche d'équipe" in page
-    assert "Montant brut" not in page
+    assert "Enregistrer les cachets" not in page
 
 
 # --- saving a cachet ----------------------------------------------------------------------------
@@ -89,13 +89,13 @@ def test_the_owner_saves_a_cachet_to_the_cent(client):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig)
 
-    response = client.post(_cachet_url(gig, member), _fields(member, "2", "150.50"))
+    response = client.post(_cachet_url(gig), _fields(member, "2", "150.50"))
 
     assert response.status_code == 302
     member.refresh_from_db()
     assert member.cachet_count == 2
     assert member.cachet_amount == Decimal("150.50")
-    assert "Le cachet de Léa Chanteuse est enregistré." in client.get(response.url).content.decode()
+    assert "Les cachets sont enregistrés." in client.get(response.url).content.decode()
 
 
 def test_a_cachet_can_be_cleared(client):
@@ -103,7 +103,7 @@ def test_a_cachet_can_be_cleared(client):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig, cachet_count=1, cachet_amount=Decimal("100"))
 
-    client.post(_cachet_url(gig, member), _fields(member))
+    client.post(_cachet_url(gig), _fields(member))
 
     member.refresh_from_db()
     assert member.cachet_count is None
@@ -118,12 +118,12 @@ def test_wrong_values_are_refused_and_nothing_changes(client, count, amount):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig, cachet_count=3, cachet_amount=Decimal("90"))
 
-    response = client.post(_cachet_url(gig, member), _fields(member, count, amount))
+    response = client.post(_cachet_url(gig), _fields(member, count, amount))
 
-    assert response.status_code == 302
+    assert response.status_code == 200
     member.refresh_from_db()
     assert (member.cachet_count, member.cachet_amount) == (3, Decimal("90.00"))
-    assert "n'a pas pu être enregistré" in html.unescape(client.get(response.url).content.decode())
+    assert "Aucun cachet n'a été enregistré" in html.unescape(response.content.decode())
 
 
 def test_a_plain_member_cannot_save_a_cachet(client):
@@ -131,7 +131,7 @@ def test_a_plain_member_cannot_save_a_cachet(client):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig)
 
-    response = client.post(_cachet_url(gig, member), _fields(member, "1", "100"))
+    response = client.post(_cachet_url(gig), _fields(member, "1", "100"))
 
     assert response.status_code == 403
     member.refresh_from_db()
@@ -141,9 +141,9 @@ def test_a_plain_member_cannot_save_a_cachet(client):
 def test_the_cachet_view_only_accepts_post(client):
     tenant = _login(client)
     gig = GigFactory(tenant=tenant)
-    member = _member_on(gig)
+    _member_on(gig)
 
-    assert client.get(_cachet_url(gig, member)).status_code == 405
+    assert client.get(_cachet_url(gig)).status_code == 405
 
 
 def test_another_structure_gets_a_404_on_my_cachets(client):
@@ -151,22 +151,69 @@ def test_another_structure_gets_a_404_on_my_cachets(client):
     foreign_gig = GigFactory()
     foreign_member = _member_on(foreign_gig)
 
-    response = client.post(
-        _cachet_url(foreign_gig, foreign_member), _fields(foreign_member, "1", "9")
-    )
+    response = client.post(_cachet_url(foreign_gig), _fields(foreign_member, "1", "9"))
 
     assert response.status_code == 404
     foreign_member.refresh_from_db()
     assert foreign_member.cachet_amount is None
 
 
-def test_a_member_of_another_date_is_not_reachable_through_this_date(client):
+def test_a_member_of_another_date_is_ignored(client):
     tenant = _login(client)
     gig = GigFactory(tenant=tenant)
-    other_gig = GigFactory(tenant=tenant)
-    member = _member_on(other_gig)
+    member = _member_on(GigFactory(tenant=tenant))
 
-    assert client.post(_cachet_url(gig, member), _fields(member, "1", "9")).status_code == 404
+    client.post(_cachet_url(gig), _fields(member, "1", "9"))
+
+    member.refresh_from_db()
+    assert member.cachet_amount is None
+
+
+def test_the_whole_team_is_saved_at_once_and_an_absent_row_is_kept(client):
+    tenant = _login(client)
+    gig = GigFactory(tenant=tenant)
+    first, second = _member_on(gig), GigMemberFactory(gig=gig, person=PersonFactory(tenant=tenant))
+    late = GigMemberFactory(gig=gig, person=PersonFactory(tenant=tenant), cachet_amount=50)
+
+    client.post(
+        _cachet_url(gig), {**_fields(first, "1", "200.01"), **_fields(second, "2", "180.99")}
+    )
+
+    amounts = [GigMember.objects.get(pk=m.pk).cachet_amount for m in (first, second, late)]
+    assert amounts == [Decimal("200.01"), Decimal("180.99"), Decimal("50.00")]
+
+
+def test_one_wrong_row_saves_nothing_and_keeps_what_was_typed(client):
+    tenant = _login(client)
+    gig = GigFactory(tenant=tenant)
+    first, second = _member_on(gig), GigMemberFactory(gig=gig, person=PersonFactory(tenant=tenant))
+
+    response = client.post(
+        _cachet_url(gig), {**_fields(first, "1", "777.77"), **_fields(second, "1", "-5")}
+    )
+
+    first.refresh_from_db()
+    assert first.cachet_amount is None
+    page = response.content.decode()
+    assert 'value="777.77"' in page and 'value="-5"' in page
+    assert f"id_m{second.pk}-cachet_amount_error" in page
+
+
+def test_the_sheet_column_counts_what_is_missing(client):
+    tenant = _login(client)
+    gig = GigFactory(tenant=tenant, show=ShowFactory(tenant=tenant, sacem_object_number="1"))
+    person = PersonFactory(
+        tenant=tenant,
+        is_artist=True,
+        birth_date="1990-01-01",
+        social_security_number="190017500000000",
+        address="1 rue des Arts",
+    )
+    GigMemberFactory(gig=gig, person=person, cachet_count=1)
+
+    assert "1 info manque" in client.get(_detail(gig)).content.decode()
+    GigMember.objects.update(cachet_amount=100)
+    assert "Complète" in client.get(_detail(gig)).content.decode()
 
 
 # --- putting people on the date -----------------------------------------------------------------
@@ -270,7 +317,7 @@ def test_the_owner_saves_the_hours_of_a_technician(client):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig)
 
-    client.post(_cachet_url(gig, member), {**_fields(member), f"m{member.pk}-hours": "7.5"})
+    client.post(_cachet_url(gig), {**_fields(member), f"m{member.pk}-hours": "7.5"})
 
     member.refresh_from_db()
     assert member.hours == Decimal("7.50")
@@ -281,7 +328,7 @@ def test_negative_hours_are_refused(client):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig)
 
-    client.post(_cachet_url(gig, member), {**_fields(member), f"m{member.pk}-hours": "-1"})
+    client.post(_cachet_url(gig), {**_fields(member), f"m{member.pk}-hours": "-1"})
 
     member.refresh_from_db()
     assert member.hours is None
@@ -292,6 +339,6 @@ def test_a_plain_member_cannot_save_hours(client):
     gig = GigFactory(tenant=tenant)
     member = _member_on(gig)
 
-    response = client.post(_cachet_url(gig, member), {f"m{member.pk}-hours": "7"})
+    response = client.post(_cachet_url(gig), {f"m{member.pk}-hours": "7"})
 
     assert response.status_code == 403

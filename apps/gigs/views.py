@@ -2,6 +2,7 @@ import datetime
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Value
 from django.db.models.functions import Coalesce
 from django.http import HttpResponseBadRequest
@@ -41,7 +42,7 @@ from .forms import (
     TermsForm,
     VenueQuickCreateForm,
 )
-from .models import Gig, GigMember
+from .models import Gig
 
 WIZARD_SESSION_KEY = "gig_wizard"
 OFFER_FORM_SESSION_KEY = "offer_promoter_form"
@@ -446,6 +447,10 @@ class GigIcalView(TenantScopedMixin, View):
         return ical.response(content, f"date-{gig.date:%Y-%m-%d}.ics")
 
 
+def cachet_form(member, data=None):
+    return MemberCachetForm(data, instance=member, prefix=f"m{member.pk}")
+
+
 class GigDetailView(TenantScopedMixin, DetailView):
     model = Gig
     template_name = "gigs/gig_detail.html"
@@ -501,11 +506,14 @@ class GigDetailView(TenantScopedMixin, DetailView):
         # "Équipe de la date" (F-88): the cachets are private (owner only).
         context["is_owner"] = is_tenant_owner(self.request.user, self.request.tenant)
         if context["is_owner"]:
-            context["payroll_incomplete"] = {
-                m.pk for m in context["crew"] if m.person and missing_items(m, m.person)
-            }
+            # Bound forms are passed back by GigCachetsView when a value is refused.
+            bound = kwargs.get("cachet_forms", {})
             context["crew_rows"] = [
-                (member, MemberCachetForm(instance=member, prefix=f"m{member.pk}"))
+                (
+                    member,
+                    bound.get(member.pk) or cachet_form(member),
+                    missing_items(member, member.person) if member.person else [],
+                )
                 for member in context["crew"]
             ]
         context["cast_missing"] = roadmap_services.cast_not_on_gig(self.object)
@@ -768,25 +776,32 @@ class GigTeamAddView(TenantScopedMixin, View):
         return redirect(f"{reverse('gigs:detail', args=[gig.pk])}#equipe")
 
 
-class GigMemberCachetView(TenantScopedMixin, View):
-    """POST only, owner only: the cachet (count and gross amount) of one person for this date."""
+class GigCachetsView(TenantScopedMixin, View):
+    """POST only, owner only: the cachets of the whole team of a date, saved all or nothing."""
 
     http_method_names = ["post"]
 
-    def post(self, request, pk, member_pk):
+    def post(self, request, pk):
         if not is_tenant_owner(request.user, request.tenant):
             raise PermissionDenied
-        member = get_object_or_404(
-            GigMember, pk=member_pk, gig_id=pk, gig__tenant=request.tenant, tenant=request.tenant
-        )
-        form = MemberCachetForm(request.POST, instance=member, prefix=f"m{member.pk}")
-        if form.is_valid():
-            form.save()
-            messages.success(
-                request, _("Le cachet de %(name)s est enregistré.") % {"name": member.name}
-            )
-        else:
+        gig = get_object_or_404(Gig, pk=pk, tenant=request.tenant)
+        members = gig.members.filter(tenant=request.tenant, person__isnull=False)
+        # A person added since the page was shown is not in the POST: their cachet is kept.
+        forms = {
+            member.pk: cachet_form(member, request.POST)
+            for member in members.select_related("person")
+            if any(f"m{member.pk}-{name}" in request.POST for name in MemberCachetForm.base_fields)
+        }
+        # A list, not a generator: every row must show its own errors.
+        if not all([form.is_valid() for form in forms.values()]):
             messages.error(
-                request, _("Le cachet n'a pas pu être enregistré : vérifiez les valeurs.")
+                request, _("Aucun cachet n'a été enregistré : corrigez les valeurs signalées.")
             )
-        return redirect(f"{reverse('gigs:detail', args=[pk])}#equipe")
+            page = GigDetailView(object=gig)
+            page.setup(request, pk=pk)
+            return page.render_to_response(page.get_context_data(cachet_forms=forms))
+        with transaction.atomic():
+            for form in forms.values():
+                form.save()
+        messages.success(request, _("Les cachets sont enregistrés."))
+        return redirect(f"{reverse('gigs:detail', args=[gig.pk])}#equipe")

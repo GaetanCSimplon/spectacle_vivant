@@ -222,6 +222,12 @@ class TermsForm(PaymentTermsMixin, forms.ModelForm):
 class MemberCachetForm(forms.ModelForm):
     """The cachet of one person for this date (owner only): how many, and the gross amount."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # In the team table the column header is visual only: each box names its person.
+        for field in self.fields.values():
+            field.widget.attrs["aria-label"] = f"{field.label} : {self.instance.name}"
+
     class Meta:
         model = GigMember
         fields = ["cachet_count", "cachet_amount", "hours"]
