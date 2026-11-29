@@ -73,6 +73,8 @@ TEXT_PAIRS = [
     ("control-border", "field-bg", 3.0),
     ("text", "light-bg", 4.5),
     ("text", "light-bg-hover", 4.5),
+    ("text", "now-bg", 4.5),
+    ("text-muted", "now-bg", 4.5),
 ]
 
 
@@ -88,6 +90,10 @@ def test_the_token_pair_is_readable(foreground, background, minimum):
     ratio = contrast(_color(foreground), _color(background))
 
     assert ratio >= minimum, f"{foreground} on {background}: {ratio:.2f}:1 (needs {minimum}:1)"
+
+
+def test_the_pale_blue_labels_of_a_navy_header_are_readable():
+    assert contrast(SCALES["blue-200"], _color("brand-navy")) >= 4.5
 
 
 def test_all_the_charter_tokens_are_present():

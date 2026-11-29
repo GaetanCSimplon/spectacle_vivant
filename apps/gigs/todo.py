@@ -38,6 +38,10 @@ class Task:
     severity: str = ""  # a Radar severity, empty for a plain step
     post: bool = False  # the url takes a POST (a button), not a link
 
+    @property
+    def severity_label(self):
+        return rules.SEVERITIES.get(self.severity, "")
+
 
 def gig_todo(gig, progress=None, today=None):
     """What is left to do on `gig`, in the order to do it.

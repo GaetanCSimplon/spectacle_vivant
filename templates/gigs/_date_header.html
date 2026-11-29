@@ -1,0 +1,59 @@
+{% load i18n %}{% comment %}Navy box at the top of a date: day tile, status, title, the facts and their edit buttons,
+and the progress of the four volets. Needs: gig, price_changes, progress, overall_percent.{% endcomment %}
+<section class="card card-navy overflow-hidden !p-0 lg:flex" aria-labelledby="gig-summary">
+  <div class="flex min-w-0 flex-1 flex-col gap-5 p-5 sm:flex-row sm:items-start">
+    <div class="date-block" aria-hidden="true">
+      <span class="data text-4xl font-medium">{{ gig.date|date:"d" }}</span>
+      <span class="text-sm font-bold uppercase tracking-wider">{{ gig.date|date:"M Y" }}</span>
+      <span class="text-xs">{{ gig.date|date:"l" }}</span>
+    </div>
+    <div class="min-w-0 flex-1 space-y-3 text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        {% include "gigs/_status_badge.html" %}
+        {# The show's colour dot sits on a light pill: a dark dot would vanish on navy. #}
+        {% if gig.show.color_hex %}<span class="pill pill-neutral">{% include "components/_show_dot.html" with show=gig.show %}{{ gig.show.title }}</span>{% endif %}
+      </div>
+      <div id="gig-summary"><h1>{{ gig.display_title }}</h1></div>
+      <p class="sr-only">{{ gig.date|date:"l j F Y" }}</p>
+      <p>
+        <span class="text-blue-200">{% translate "Lieu" %}</span>
+        <a href="{% url 'addressbook:venue-detail' gig.venue.pk %}">{{ gig.venue.name }}</a>
+        {% if gig.venue.one_line_address %}<span>· {{ gig.venue.one_line_address }}</span>{% endif %}
+      </p>
+      <p>
+        <span class="text-blue-200">{% translate "Organisateur" %}</span>
+        <a href="{% url 'addressbook:promoter-detail' gig.promoter.pk %}">{{ gig.promoter.name }}</a>
+      </p>
+      {% if gig.status == 'cancelled' %}
+        <p><s>{% translate "Prix de cession" %} : <span class="data">{{ gig.price|floatformat:"2g" }} €</span> HT</s> · {% translate "date annulée" %}</p>
+      {% else %}
+        <p class="flex flex-wrap gap-x-5 gap-y-1">
+          <span><span class="text-blue-200">{% translate "Prix de cession" %}</span> <span class="data">{{ gig.price|floatformat:"2g" }} €</span> HT</span>
+          <span><span class="text-blue-200">{% translate "Acompte" %}</span> {{ gig.deposit_due_display|default:"—" }}</span>
+          <span><span class="text-blue-200">{% translate "Solde" %}</span> {{ gig.balance_due_display|default:"—" }}</span>
+          {% if gig.payment_method %}<span>{{ gig.get_payment_method_display }}</span>{% endif %}
+        </p>
+        <p class="flex flex-wrap gap-2">
+          <a href="{% url 'gigs:price' gig.pk %}" class="btn btn-sm btn-light">{% translate "Modifier le prix" %}</a>
+          <a href="{% url 'gigs:terms' gig.pk %}" class="btn btn-sm btn-light">{% translate "Modifier les échéances" %}</a>
+        </p>
+      {% endif %}
+      {% if gig.status == 'option' and gig.option_expires_on %}
+        <div class="rounded-lg bg-white px-3 py-2 text-stone-900">
+          {% translate "Option valable jusqu'au" %} {{ gig.option_expires_on|date:"d/m/Y" }}
+          {% include "gigs/_option_expiry.html" %}
+        </div>
+      {% endif %}
+      {% if gig.conditions %}<p>{{ gig.conditions|linebreaksbr }}</p>{% endif %}
+      {% if price_changes|length > 1 %}
+        <details>
+          <summary class="min-h-11 cursor-pointer py-2.5">{% translate "Historique du prix" %}</summary>
+          <div class="rounded-lg bg-white p-3 text-stone-900">{% include "gigs/_price_history.html" %}</div>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+  {% if gig.status != 'cancelled' %}
+    <div class="shrink-0 border-t border-white/20 bg-white/5 p-5 lg:w-80 lg:border-t-0 lg:border-l">{% include "gigs/_date_gauge.html" %}</div>
+  {% endif %}
+</section>

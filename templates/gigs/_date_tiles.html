@@ -1,0 +1,22 @@
+{% load i18n static %}{% comment %}Four tiles leading to the volet sections below. Needs: progress, balance, crew, program.{% endcomment %}
+<nav class="grid grid-cols-2 gap-3" aria-label="{% translate 'Volets de la date' %}">
+  {% for volet in progress %}
+    <a href="#volet-{{ volet.key }}" class="flex min-h-32 min-w-0 flex-col justify-between gap-2 rounded-xl p-4 text-sm wrap-anywhere volet-{{ volet.key }}">
+      <span class="flex items-center gap-2 font-heading font-extrabold">
+        <img src="{% static 'brand/volet-'|add:volet.key|add:'.svg' %}" alt="" width="28" height="28" class="size-7 shrink-0 rounded-md bg-white p-0.5">{{ volet.label }}
+      </span>
+      <span>
+        {% if volet.key == 'contrats' %}
+          {% if volet.steps.2.done %}{% translate "Contrat signé" %}{% elif volet.steps.1.done %}{% translate "Contrat envoyé" %}{% elif volet.steps.0.done %}{% translate "Contrat généré" %}{% else %}{% translate "Contrat non généré" %}{% endif %}
+        {% elif volet.key == 'budget' %}
+          {% translate "Reste prévu" %} <span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span> HT
+        {% elif volet.key == 'social' %}
+          {% if crew %}{% blocktranslate count n=crew|length %}{{ n }} personne{% plural %}{{ n }} personnes{% endblocktranslate %}{% else %}{% translate "Personne pour l'instant" %}{% endif %}
+        {% else %}
+          {% with slot=program.0 %}{% if slot %}<span class="data">{{ slot.time|time:"H:i" }}</span> {{ slot.label|default:slot.get_kind_display }}{% else %}{% translate "Aucun horaire" %}{% endif %}{% endwith %}
+        {% endif %}
+      </span>
+      <span class="data text-xs">{{ volet.done_count }}/{{ volet.total }} · {% translate "voir" %} ↓</span>
+    </a>
+  {% endfor %}
+</nav>

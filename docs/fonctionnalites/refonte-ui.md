@@ -39,7 +39,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : ordre des tâches, date vide, date terminée, chaque volet, rôle `member`, isolation des tenants.
   - Documents à relire : docs/marque/sources-associe/RADAR-PARATGE/ (02 et 03) ; CLAUDE.md §6.2 (Radar ne modifie rien, aucune alerte ne bloque).
   - Risques : cohérence avec la page « Ce qui coince » et le bouton Radar ; une seule source de vérité pour les règles.
-- [ ] PR 5 — Fiche date
+- [x] PR 5 — Fiche date
   - Objectif : encadré d'en-tête nuit (pavé de date, titre, lieu, organisateur, prix, échéances, statut) avec la colonne d'avancement ; liste « À faire pour cette date » (remplace le bloc Radar de la page, le bandeau « À faire maintenant » et la frise) ; quatre tuiles de volet qui mènent aux sections (#contrats, #budget, #social, #regie) ; contacts ; volets refaits ; suivi réduit à « dernière étape / prochaine » ; « Clôturer la date » en bas.
   - Fichiers : templates/gigs/gig_detail.html, _date_gauge.html, _date_timeline.html, _volet_card_head.html, _volet_progress.html, _date_contacts.html, _date_documents.html.
   - Tests : rendu des blocs, ancres du menu de la date, 404 pour le tenant B, accès `member`.
@@ -139,11 +139,15 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 4 : liste « À faire » = confirmation d'une option, puis les tâches « Important », puis par volet C, B, S, R ; une seule étape par volet ; RAD-10 devient le détail de l'étape du contrat.
 - 2026-11-29 — PR 4 : date annulée = liste vide ; option = confirmation et alertes seules ; date passée = ni Régie ni alertes Radar ; date gratuite = pas d'étapes Budget (les alertes restent).
 - 2026-11-29 — PR 4 : titres simples (pas de montant, d'échéance ni de noms dans le détail) ; alertes de la structure et cases cochées à la main exclues de la liste.
+- 2026-11-29 — PR 5 : ancres `#volet-contrats`, `#volet-budget`, `#volet-social`, `#volet-regie` conservées (celles du menu de la date), pas `#contrats`.
+- 2026-11-29 — PR 5 : bloc « Documents » gardé en bas de page, absent de la maquette, pour garder l'accès direct aux devis et factures.
+- 2026-11-29 — PR 5 : boutons de la liste « Confirmer » (option), « Corriger » (alerte), « Ouvrir » (étape) ; seule la première ligne est corail ; une date annulée n'a aucun bouton corail.
+- 2026-11-29 — PR 5 : non repris de la maquette (nouvelles fonctions) : tableau des factures dans Budget, « Déposer le PDF signé », « Copier le lien », « Envoyer le formulaire ».
+- 2026-11-29 — PR 5 : `_page_header.html` encore reporté, au premier écran qui en a besoin.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
 - Radar : la marge réservée retire 64 px au contenu, même sur un très grand écran.
-- PR 5 : sur la fiche date, le spectacle apparaît deux fois en haut (titre et ligne dessous) et le titre prend trois lignes à 375 px.
 - `ICON_RADAR.svg` ne contient qu'un rond crème : redemander l'export à l'associé.
 - À montrer à l'associé : symbole nuit (et non plus corail) sur la barre latérale ; icône Social à « b » nuit sur océan, que la charte v1.3 interdisait en petit.
 - Tableau Mes dates à faire valider aussi par l'associé (changement d'usage).
@@ -154,10 +158,15 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - PR 16 : feuille de route publique et formulaires envoyés à l'organisateur héritent du nouveau style sans avoir été contrôlés à l'écran.
 - Onglets de « Bòrd » sur deux lignes à 375 px.
 - Non contrôlés : lecteur d'écran, zoom 200 %, contraste élevé de Windows.
-- PR 5 : date gratuite, l'alerte « SIRET de l'organisateur manquant (exigé sur la facture) » peut s'afficher sans facture à émettre (règle Radar existante).
-- PR 5 : brancher `gig_todo` et retirer `services.next_step`.
-- Après la PR 5 : détails plus riches de la maquette (acompte ou solde, montant, échéance dépassée, noms des fiches incomplètes).
-- PR 5 : les messages Radar commencent par « Organisateur, date : », redondant sur la fiche.
+- Date gratuite : l'alerte « SIRET de l'organisateur manquant (exigé sur la facture) » peut s'afficher sans facture à émettre (règle Radar existante).
+- Liste « À faire », à reprendre : détails plus riches de la maquette (acompte ou solde, montant, échéance dépassée, noms des fiches incomplètes).
+- Fiche date : les messages Radar commencent par « Organisateur, date : », redondant dans la liste « À faire ».
+- Fiche date : « Marquer le contrat comme envoyé » peut avoir pour détail « 31 éléments à compléter », ce qui se contredit (service de la PR 4).
+- Fiche date : le nom du spectacle apparaît deux fois (titre et pastille de couleur).
+- Fiche date : « Retour », fil d'Ariane et « Autres actions » prennent trois lignes (une seule sur la maquette).
+- Fiche date : la colonne d'avancement se détache peu du fond nuit (comme la maquette) ; à renforcer si la recette le demande.
+- Fiche date : date annulée et vue d'un `member` non contrôlées à l'écran.
+- Après une mise à jour du CSS, le navigateur peut garder l'ancienne feuille de style : rechargement forcé (Ctrl+Maj+R) avant de juger un écran.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -166,3 +175,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 2 (composants communs) terminée : 2 990 tests réussis, 11 écrans comparés dans Chromium à 1440 et 375 px.
 - 2026-11-29 — PR 3 (corrections simples) terminée : 2 995 tests réussis ; fiche date, Mes dates, Social et Paiements contrôlés dans Chromium à 1440 et 375 px.
 - 2026-11-29 — PR 4 (service « À faire pour cette date ») terminée : 3 008 tests réussis ; aucun écran modifié.
+- 2026-11-29 — PR 5 (fiche date) terminée : 3 012 tests réussis ; page contrôlée dans Chromium à 1440 et 375 px (date confirmée et option), puis validée dans le navigateur par le développeur.

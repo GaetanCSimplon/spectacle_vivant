@@ -58,9 +58,8 @@ def test_the_date_page_shows_what_sticks_on_that_date_only(client):
     content = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
     clean = client.get(reverse("gigs:detail", args=[ok.pk])).content.decode()
 
-    assert "Radar : ce qui coince sur cette date" in content
     assert "le prix de cession n&#x27;est pas renseigné" in content
-    assert "Radar : ce qui coince" not in clean
+    assert "le prix de cession n&#x27;est pas renseigné" not in clean
 
 
 def test_a_past_or_cancelled_date_shows_no_radar_block(client):
@@ -75,7 +74,7 @@ def test_a_past_or_cancelled_date_shows_no_radar_block(client):
 
     for gig in (past, cancelled):
         content = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
-        assert "Radar : ce qui coince" not in content
+        assert "le prix de cession n&#x27;est pas renseigné" not in content
 
 
 def test_the_list_marks_a_date_with_points_to_look_at(client):

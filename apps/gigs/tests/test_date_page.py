@@ -1,4 +1,4 @@
-"""The date page: summary with its progress rule, latest actions, then the four volet cards."""
+"""The date page: navy header, to-do list, volet tiles, the four volet sections, then the rest."""
 
 import datetime
 
@@ -43,19 +43,36 @@ def _login(client):
     return membership.tenant
 
 
-def test_the_page_is_ordered_summary_then_timeline_then_the_four_volets(client):
+def test_the_page_is_ordered_header_todo_tiles_volets_then_the_bottom_blocks(client):
     gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
 
     content = _page(client, gig)
 
-    positions = [
-        content.index("gig-summary"),
-        content.index('id="volet-contrats"'),
-        content.index('id="volet-budget"'),
-        content.index('id="volet-social"'),
-        content.index('id="volet-regie"'),
-    ]
+    ids = ["gig-summary", "gig-todo", "gig-contacts"]
+    ids += [f"volet-{key}" for key in ("contrats", "budget", "social", "regie")]
+    ids += ["gig-documents", "gig-timeline", "gig-closing"]
+    positions = [content.index(f'id="{name}"') for name in ids]
     assert positions == sorted(positions)
+
+
+def test_the_tiles_lead_to_the_volet_sections(client):
+    gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
+
+    content = _page(client, gig)
+
+    tiles = content.split('aria-label="Volets de la date"')[1].split("</nav>")[0]
+    for key in ("contrats", "budget", "social", "regie"):
+        assert f'href="#volet-{key}"' in tiles and f'id="volet-{key}"' in content
+
+
+def test_the_follow_up_shows_the_last_step_reached_and_the_next_one(client):
+    gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
+    generate_contract_pdf(gig)
+
+    response = client.get(reverse("gigs:detail", args=[gig.pk]))
+
+    assert response.context["last_step"]["label"] == "Contrat généré"
+    assert response.context["coming_step"]["label"] == "Contrat envoyé"
 
 
 def test_a_new_confirmed_date_starts_at_zero_and_the_contract_is_the_next_step(client):
@@ -64,7 +81,7 @@ def test_a_new_confirmed_date_starts_at_zero_and_the_contract_is_the_next_step(c
     response = client.get(reverse("gigs:detail", args=[gig.pk]))
 
     assert response.context["overall_percent"] == 0
-    assert response.context["next_step"]["todo"] == "Générer le contrat"
+    assert response.context["tasks"][0].title == "Générer le contrat"
     assert "Avancement de la date : 0 %" in response.content.decode()
 
 
@@ -99,12 +116,6 @@ def test_the_overall_progress_weighs_each_volet_a_quarter():
     progress = services.date_progress(gig)
 
     assert services.overall_progress(progress) == 25
-
-
-def test_no_next_step_for_an_option_or_a_cancelled_date():
-    for status in (Gig.Status.OPTION, Gig.Status.CANCELLED):
-        gig = GigFactory(status=status)
-        assert services.next_step(gig, services.date_progress(gig)) is None
 
 
 def test_the_timeline_gives_each_milestone_its_stored_date_and_leaves_the_rest_to_come():
@@ -318,22 +329,17 @@ def test_the_title_is_the_name_of_the_date_everywhere(client):
     assert heading == gig.display_title
 
 
-def test_the_next_action_comes_first_and_the_side_column_after_the_volets(client):
-    gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
-
-    content = _page(client, gig)
-
-    ids = ("gig-next", "gig-summary", "volet-regie", "gig-contacts", "gig-documents")
-    order = [content.index(f'id="{name}"') for name in (*ids, "gig-timeline")]
-    assert order == sorted(order)
-    assert "Ensuite : marquer le contrat comme envoyé" in content
-
-
 @pytest.mark.parametrize("status", [Gig.Status.OPTION, Gig.Status.CONFIRMED])
 def test_there_is_only_one_coral_button(client, status):
     gig = GigFactory(tenant=_login(client), status=status)
 
     assert _page(client, gig).count("btn-primary") == 1
+
+
+def test_a_cancelled_date_has_no_coral_button(client):
+    gig = GigFactory(tenant=_login(client), status=Gig.Status.CANCELLED)
+
+    assert "btn-primary" not in _page(client, gig)
 
 
 def test_the_volets_hold_their_boxes_once(client):

@@ -1,20 +1,19 @@
-{% load i18n %}{% comment %}Progress rule of a date (charter v1.3): one segment per volet, filled in the volet colour
-by the share of its steps done. Name, letter and "2/3" are written, so colour is never alone.
-Needs: progress, overall_percent.{% endcomment %}
-<div>
-  <p class="stat-label !text-xs !font-semibold">{% blocktranslate with n=overall_percent %}Avancement de la date : {{ n }} %{% endblocktranslate %}</p>
-  <ul class="mt-2 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-4" aria-label="{% translate 'Avancement par volet' %}">
-    {% for volet in progress %}
-      <li>
-        <a href="#volet-{{ volet.key }}" class="flex items-center justify-between text-xs font-semibold">
-          <span>{{ volet.letter }} · {{ volet.label }}</span>
-          <span class="data">{{ volet.done_count }}/{{ volet.total }}</span>
-        </a>
-        <div class="mt-1 h-3 overflow-hidden rounded-full border border-page-line bg-stone-100" aria-hidden="true">
-          <div class="h-full volet-{{ volet.key }} {% if volet.percent == 0 %}hidden{% endif %}" style="width: {{ volet.percent }}%"></div>
-        </div>
+{% load i18n static %}{% comment %}Progress of a date in its header: one row per volet, filled in the volet colour by the share
+of its steps done (the Contrats bar is white: navy would vanish on navy). Name and "2/3" are
+written, so colour is never alone. Needs: progress, overall_percent.{% endcomment %}
+<p class="text-sm font-bold">{% blocktranslate with n=overall_percent %}Avancement de la date : {{ n }} %{% endblocktranslate %}</p>
+<ul class="mt-2" aria-label="{% translate 'Avancement par volet' %}">
+  {% for volet in progress %}
+    <li>
+      <a href="#volet-{{ volet.key }}" class="flex min-h-11 items-center gap-2.5 !no-underline text-xs font-semibold">
+        <img src="{% static 'brand/volet-'|add:volet.key|add:'.svg' %}" alt="" width="24" height="24" class="size-6 shrink-0 rounded-md ring-1 ring-white/40">
+        <span class="w-16 shrink-0" aria-hidden="true">{{ volet.label }}</span>
+        <span class="h-2 flex-1 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+          <span class="block h-full {% if volet.key == 'contrats' %}bg-white{% else %}volet-{{ volet.key }}{% endif %} {% if volet.percent == 0 %}hidden{% endif %}" style="width: {{ volet.percent }}%"></span>
+        </span>
+        <span class="data" aria-hidden="true">{{ volet.done_count }}/{{ volet.total }}</span>
         <span class="sr-only">{{ volet.label }} : {{ volet.done_count }} {% translate "étape(s) sur" %} {{ volet.total }}</span>
-      </li>
-    {% endfor %}
-  </ul>
-</div>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
