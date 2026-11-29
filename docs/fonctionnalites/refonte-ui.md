@@ -33,7 +33,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : titre et onglet actif de Social, montants au centime, titre de date identique (fil d'Ariane, h1, onglet du navigateur).
   - Documents à relire : audit-ui-2026-11-29.md §4 ; CLAUDE.md §6.2.
   - Risques : faibles.
-- [ ] PR 4 — Service « À faire pour cette date »
+- [x] PR 4 — Service « À faire pour cette date »
   - Objectif : une liste ordonnée de tâches tous volets confondus (le contrat bloquant d'abord), qui rassemble les règles Radar de la date et l'avancement des volets ; calculée à l'affichage, sans migration. Plan à présenter avant de coder.
   - Fichiers : apps/gigs/services.py (ou apps/gigs/todo.py), réutilisation de apps/radar/rules.py et gigs.services.date_progress.
   - Tests : ordre des tâches, date vide, date terminée, chaque volet, rôle `member`, isolation des tenants.
@@ -136,6 +136,9 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 3 : montants au centime sur la fiche date et sur « Paiements et dépenses » (le bilan d'une date n'est plus traité comme une synthèse arrondie) ; « Mes dates », l'Accueil et Bòrd ne changent pas.
 - 2026-11-29 — PR 3 : « Social du mois » n'affiche plus les onglets de Bòrd ; l'onglet actif est l'entrée du menu.
 - 2026-11-29 — PR 3 : place du bouton Radar réservée dans `base.html` (marge à droite dès 1024 px, fin de page en dessous) ; le bouton ne bouge pas.
+- 2026-11-29 — PR 4 : liste « À faire » = confirmation d'une option, puis les tâches « Important », puis par volet C, B, S, R ; une seule étape par volet ; RAD-10 devient le détail de l'étape du contrat.
+- 2026-11-29 — PR 4 : date annulée = liste vide ; option = confirmation et alertes seules ; date passée = ni Régie ni alertes Radar ; date gratuite = pas d'étapes Budget (les alertes restent).
+- 2026-11-29 — PR 4 : titres simples (pas de montant, d'échéance ni de noms dans le détail) ; alertes de la structure et cases cochées à la main exclues de la liste.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -151,6 +154,10 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - PR 16 : feuille de route publique et formulaires envoyés à l'organisateur héritent du nouveau style sans avoir été contrôlés à l'écran.
 - Onglets de « Bòrd » sur deux lignes à 375 px.
 - Non contrôlés : lecteur d'écran, zoom 200 %, contraste élevé de Windows.
+- PR 5 : date gratuite, l'alerte « SIRET de l'organisateur manquant (exigé sur la facture) » peut s'afficher sans facture à émettre (règle Radar existante).
+- PR 5 : brancher `gig_todo` et retirer `services.next_step`.
+- Après la PR 5 : détails plus riches de la maquette (acompte ou solde, montant, échéance dépassée, noms des fiches incomplètes).
+- PR 5 : les messages Radar commencent par « Organisateur, date : », redondant sur la fiche.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -158,3 +165,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 1 (nouveaux logos) terminée : 2 976 tests réussis ; test de fin de mois corrigé à part (#430).
 - 2026-11-29 — PR 2 (composants communs) terminée : 2 990 tests réussis, 11 écrans comparés dans Chromium à 1440 et 375 px.
 - 2026-11-29 — PR 3 (corrections simples) terminée : 2 995 tests réussis ; fiche date, Mes dates, Social et Paiements contrôlés dans Chromium à 1440 et 375 px.
+- 2026-11-29 — PR 4 (service « À faire pour cette date ») terminée : 3 008 tests réussis ; aucun écran modifié.
