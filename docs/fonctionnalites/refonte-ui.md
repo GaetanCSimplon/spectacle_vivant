@@ -69,7 +69,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : chiffres issus de la fonction unique (apps/finance/services.py) ; actions du menu toujours fonctionnelles ; isolation des tenants.
   - Documents à relire : maquette bord.html ; docs/produit/indicateurs-bord.md.
   - Risques : chiffres déjà vérifiés en recette ; ne pas fusionner prévu, facturé et encaissé (F-57).
-- [ ] PR 10 — Maquettes des autres écrans
+- [x] PR 10 — Maquettes des autres écrans
   - Objectif : maquettes (sans code) de tous les écrans restants, à valider avant les PR 11 à 16 : Accueil, calendrier, annuaire (organisateurs, lieux, contacts), spectacles, Ma structure et Équipe, documents (contrat, devis, factures, avoirs), paiements et dépenses, éditeur de feuille de route, formulaires et assistants, pages publiques à 375 px.
   - Fichiers : .impeccable/mocks/ ; décisions consignées dans ce fichier.
   - Tests : aucun (pas de code).
@@ -162,6 +162,19 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 9 : les tuiles gardent « C · Contrats » (lettre et nom) à la place de l'icône ; la tuile Régie ne change pas de texte.
 - 2026-11-29 — PR 9 : le détail des montants passe de la tuile Budget à une grille avec le graphique, qui n'est plus repliable ; « Si les options se confirment » s'affiche même à 0 €.
 - 2026-11-29 — PR 9 : annuler ou rétablir une date passe par un menu « ⋯ » (`_bord_menu.html`), propriétaire seul, même confirmation.
+- 2026-11-29 — PR 10 : maquettes en six lots (A à F), validés un par un ; écrans oubliés rattachés : « Ce qui coince » → PR 11 ; import de l'annuaire → PR 12 ; premier démarrage, modèles de messages, compte, historique social, Paratge → PR 13 ; dépenses, dépenses de l'équipe, export comptable → PR 14 ; confirmations → PR 15 ; pages légales → PR 16.
+- 2026-11-29 — Lot A validé (accueil.html, calendrier.html, radar.html). Accueil : bloc de chiffres nuit (sans carte corail), « Reste à encaisser » visible, prochaines dates en tableau sans prix, échéances ni partage de la feuille de route, détail et factures repliés.
+- 2026-11-29 — Lot A : calendrier avec statut en toutes lettres et ville dans la case ; les cartes gardent prix, échéances et feuille de route. « Ce qui coince » : groupes « Important » et « À corriger » avec leurs totaux, seul le premier « Corriger » en corail.
+- 2026-11-29 — Lot B validé (organisateurs.html, fiche-organisateur.html), valable aussi pour les lieux, les personnes et les spectacles. Liste : import et export à côté du titre, recherche et filtres dans un encadré, ville sous le nom, téléphone sous l'e-mail, statut de suivi avec icône. Fiche : deux colonnes (dates et contacts ; coordonnées, lieux, formulaire), aucun corail tant qu'il n'y a pas d'action principale.
+- 2026-11-29 — Lot B : sur la fiche d'un spectacle, « Prix accordés » est fusionné dans l'historique (colonne « Prix ») ; la fiche technique passe dans la colonne de droite.
+- 2026-11-29 — Lot C validé (ma-structure.html, fiche-personne.html). Ma structure : onglets horizontaux, champs sur trois colonnes, « ? » à côté du libellé, barre « Enregistrer » toujours visible. Équipe : même tableau que les organisateurs.
+- 2026-11-29 — Lot C : fiche d'une personne, « Gestion sociale » et dates fusionnées (colonnes « Cachets » et « Brut » absentes pour un `member`), cinq dates puis un bouton pour voir les autres, informations sociales dans un encadré « Visibles du seul propriétaire ».
+- 2026-11-29 — Lot D validé (contrat.html, facturation.html, facture.html, paiements.html, editeur-route.html) ; bibliothèque de documents et avoirs reprennent le tableau et la page de facture. Contrat : liste des éléments manquants dans une colonne de droite qui reste visible, blocs à la couleur du volet.
+- 2026-11-29 — Lot D : éditeur de feuille de route, formulaires d'ajout repliés derrière « + Ajouter » ; ordre Programme, Hébergement, Repas, Équipe, Notes, Documents, Régie de tournée, Contrat signé ; partage à côté du titre.
+- 2026-11-29 — Lot E validé (formulaire.html, assistant.html, assistant-recap.html). Formulaires : trois colonnes, « ? » à côté du libellé, barre « Enregistrer » toujours visible, champ en erreur encadré, et (nouveau) résumé des erreurs en haut avec un bouton pour y aller. Assistant : barre de progression, onglets groupés, « Précédent » et « Continuer » sur la même ligne.
+- 2026-11-29 — Lot F validé (public-feuille.html, public-formulaire.html, public-connexion.html, public-espace.html). Feuille de route partagée : programme avant le lieu, concert mis en évidence, contacts du lieu et de l'organisateur réunis avec leur origine, tous les membres de l'équipe affichés.
+- 2026-11-29 — Lot F : formulaire organisateur en blocs, un seul contact au départ puis « + Ajouter un autre contact » ; espace de l'équipe, la ligne entière d'une date est cliquable.
+- 2026-11-29 — PR 10 : les écrans et états sans maquette (listes vides, brouillons, devis, formulaires envoyés, vue d'un `member`, pages d'erreur et légales, inscription) reprennent les mêmes composants sans retirer d'action ni d'information.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -202,6 +215,10 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Bòrd : « Dépenses à valider », « À rembourser aux membres », vue d'un `member`, clic sur « Annuler la date », clavier et lecteur d'écran non contrôlés à l'écran.
 - Bòrd : le menu « ⋯ » ne se referme pas au clic à côté ni avec Échap.
 - Bòrd : à 375 px les opérations restent très longues (écran conçu pour l'ordinateur).
+- Radar : « les balances est prévue après le concert » (apps/radar/rules.py), accord à corriger dans une PR à part.
+- `.impeccable/mocks/` est ignoré par Git : ajouter les maquettes de la PR 10 avec `git add -f`.
+- PR 11 à 16 : les maquettes sont dessinées à la main (icônes du menu en carrés, données fictives) ; le code existant fait foi pour les champs, les actions et les droits.
+- Mots abrégés dans les maquettes (libellés de champs, textes d'aide, messages) : garder les libellés du code.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -215,3 +232,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 7 (Mes dates) terminée : 3 019 tests réussis ; liste contrôlée dans Chromium à 1440, 1100, 1024 et 375 px, calendrier à 1440 et 1280 px après correction d'une colonne écrasée. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 8 (Social du mois) terminée : 3 021 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 9 (Bòrd) terminée : 3 023 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-29 — PR 10 (maquettes) terminée : 19 maquettes validées en six lots, contrôlées dans Chromium à 1440 px (375 px pour les pages publiques) ; aucun code d'application modifié.
