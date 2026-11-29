@@ -64,6 +64,15 @@ TEXT_PAIRS = [
     ("chart-revenue", "surface", 3.0),
     ("chart-expense", "surface", 3.0),
     ("chart-revenue", "chart-expense", 1.2),
+    ("success-text", "bg", 4.5),
+    ("warning-text", "bg", 4.5),
+    ("danger-text", "bg", 4.5),
+    ("brand-ocean", "bg", 4.5),
+    ("text-muted", "table-head", 4.5),
+    ("text", "field-bg", 4.5),
+    ("control-border", "field-bg", 3.0),
+    ("text", "light-bg", 4.5),
+    ("text", "light-bg-hover", 4.5),
 ]
 
 
@@ -124,8 +133,9 @@ def test_the_dark_tones_of_the_state_scales_are_readable_as_text(scale):
 
 
 def test_the_charter_v1_values_are_adopted():
-    """Charter of 2026-10-26: white page, coral #FF695B, ocean #007299, secondary text #465A6C."""
-    assert _color("bg").lower() == "#ffffff"
+    """Charter of 2026-10-26 (coral, ocean, secondary text); tinted page since 2026-11-29."""
+    assert _color("bg").lower() == "#eef1f5"
+    assert _color("surface").lower() == "#ffffff"
     assert _color("brand-coral").lower() == "#ff695b"
     assert _color("brand-ocean").lower() == "#007299"
     assert _color("context-bg").lower() == "#e2f1f6"

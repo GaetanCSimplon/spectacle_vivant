@@ -7,7 +7,7 @@
 <p class="mb-2">
   <a href="{% url 'gigs:list' %}" data-back-button x-data
      @click="if (document.referrer.startsWith(location.origin) && history.length > 1) { $event.preventDefault(); history.back() }"
-     class="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-blue-700 hover:bg-gray-100">
+     class="inline-flex min-h-11 items-center gap-1 rounded-full border border-page-line bg-white pl-3 pr-4 text-sm font-semibold text-blue-700 hover:bg-gray-50">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     {% translate "Retour" %}
   </a>
