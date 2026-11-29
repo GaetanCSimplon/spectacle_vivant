@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{{ gig.promoter.name }}{% if gig.venue.city %} — {{ gig.venue.city }}{% endif %} — {{ gig.date|date:"d/m/Y" }} — Bòrd Pro{% endblock %}
+{% block title %}{{ gig.display_title }} — {{ gig.date|date:"d/m/Y" }} — Bòrd Pro{% endblock %}
 
 {% block breadcrumb %}{% url 'gigs:list' as dates %}{% include "components/_crumbs.html" with l1=_("Mes dates") u1=dates current=gig.display_title %}{% endblock %}
 
 {% block page_content %}
   <div class="mb-4 flex items-start justify-between gap-3">
     <div class="min-w-0">
-      <h1>{{ gig.promoter.name }} · {{ gig.venue.name }}{% if gig.venue.city %}, {{ gig.venue.city }}{% endif %}</h1>
-      <p class="text-sm text-gray-600">{{ gig.date|date:"l j F Y" }} · {% include "components/_show_dot.html" with show=gig.show %}{{ gig.show.title }}</p>
+      <h1>{{ gig.display_title }}</h1>
+      <p class="text-sm text-gray-600">{{ gig.date|date:"l j F Y" }} · {{ gig.promoter.name }} · {% include "components/_show_dot.html" with show=gig.show %}{{ gig.show.title }}</p>
     </div>
     {% include "gigs/_status_badge.html" %}
   </div>
@@ -93,10 +93,10 @@
         {% if gig.venue.one_line_address %}<span class="text-gray-600">· {{ gig.venue.one_line_address }}</span>{% endif %}
       </p>
       {% if gig.status == 'cancelled' %}
-        <p class="text-gray-500"><s>{% translate "Prix de cession" %} : {{ gig.price }} € HT</s> · {% translate "date annulée" %}</p>
+        <p class="text-gray-500"><s>{% translate "Prix de cession" %} : <span class="data">{{ gig.price|floatformat:"2g" }} €</span> HT</s> · {% translate "date annulée" %}</p>
       {% else %}
         <p>
-          {% translate "Prix de cession" %} : {{ gig.price|floatformat:"-2g" }} € HT
+          {% translate "Prix de cession" %} : <span class="data">{{ gig.price|floatformat:"2g" }} €</span> HT
           · <a href="{% url 'gigs:price' gig.pk %}" class="text-blue-700 underline">{% translate "Modifier le prix" %}</a>
         </p>
         <p>
@@ -127,8 +127,8 @@
       {% for item in closing_boxes %}{% include "gigs/_checklist_item.html" %}{% endfor %}
     </ul>
 
-    <details class="text-gray-600">
-      <summary class="flex min-h-11 cursor-pointer items-center">{% translate "Autres actions" %}</summary>
+    <details class="fold text-gray-600">
+      <summary>{% translate "Autres actions" %}</summary>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         {% if gig.status != 'cancelled' %}
           <a href="{% url 'gigs:ical' gig.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Ajouter à mon agenda" %}</a>
@@ -158,14 +158,14 @@
             {% endif %}
           {% elif volet.key == 'budget' %}
             <div class="space-y-1">
-              <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span class="data">{{ balance.received|floatformat:"0g" }} €</span></p>
-              <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span class="data">{{ balance.spent|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.received|floatformat:"2g" }} €</span></p>
+              <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span class="data whitespace-nowrap">{{ balance.spent|floatformat:"2g" }} €</span></p>
 {% if is_owner %}
-    <p class="flex justify-between pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span>{{ balance.entered|floatformat:"0g" }} €</span></p>
+    <p class="flex justify-between pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span class="data whitespace-nowrap">{{ balance.entered|floatformat:"2g" }} €</span></p>
     {% include "finance/_fees_lines.html" %}
     {% endif %}
-              <p class="flex justify-between font-semibold" title="{% translate 'Prix de cession moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data">{{ balance.remaining_planned|floatformat:"0g" }} €</span></p>
-              <p class="flex justify-between font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data">{{ balance.result|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between font-semibold" title="{% translate 'Prix de cession moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>
+              <p class="flex justify-between font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data whitespace-nowrap">{{ balance.result|floatformat:"2g" }} €</span></p>
             </div>
             <a href="{% url 'documents:billing' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Devis et factures" %}</a>
             <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Paiements et dépenses" %}</a>

@@ -532,7 +532,7 @@ def test_the_screen_shows_the_summary_one_block_per_show_and_the_state_in_words(
 
     page = _page(client).content.decode()
 
-    assert "Vérifier mon social du mois" in page
+    assert "Social du mois</h1>" in page
     assert "Mon Spectacle" in page and "Autre" in page
     assert "Coût employeur (estimation)" in page
     assert "Complet" not in page.split("Autre")[1].split("</section>")[0]

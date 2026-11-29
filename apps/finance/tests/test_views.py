@@ -98,13 +98,13 @@ def test_a_settled_invoice_has_no_payment_form(client, gig, invoice):
     assert "Enregistrer un paiement" not in text
 
 
-def test_the_balance_is_shown_in_whole_euros(client, gig, invoice):
+def test_the_balance_is_shown_to_the_cent(client, gig, invoice):
     services.record_payment(invoice, "100.60", TODAY, Payment.Method.CASH)
 
     text = client.get(_url("page", gig)).content.decode()
 
-    assert "101 €" in text  # the summary is rounded...
-    assert "100,60" in text  # ...the payment line is exact
+    assert "100,60 €" in text
+    assert "101 €" not in text
 
 
 def test_the_gig_detail_shows_the_finance_block(client, gig, invoice):
@@ -114,8 +114,8 @@ def test_the_gig_detail_shows_the_finance_block(client, gig, invoice):
     text = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
 
     assert _url("page", gig) in text
-    assert "300 €" in text
-    assert "250 €" in text  # result
+    assert "300,00 €" in text
+    assert "250,00 €" in text  # result
 
 
 # --- payments ------------------------------------------------------------------

@@ -309,16 +309,13 @@ def test_the_summary_shows_the_venue_alone_when_it_has_no_address(client):
     assert "·</span>" not in summary.split("Lieu", 1)[1].split("</p>", 1)[0]
 
 
-def test_the_title_names_the_organiser_the_venue_and_the_city(client):
+def test_the_title_is_the_name_of_the_date_everywhere(client):
     gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
 
     content = _page(client, gig)
 
-    heading = content.split("<h1")[1].split("</h1>")[0]
-    assert gig.promoter.name in heading and gig.venue.name in heading
-    if gig.venue.city:
-        assert gig.venue.city in heading
-    assert gig.show.title not in heading  # the show is only a line under the title
+    heading = content.split("<h1>")[1].split("</h1>")[0]
+    assert heading == gig.display_title
 
 
 def test_the_next_action_comes_first_and_the_side_column_after_the_volets(client):

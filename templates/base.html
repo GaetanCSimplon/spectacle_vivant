@@ -31,7 +31,7 @@
         </div>
       {% endif %}
 
-      <main id="contenu" class="mx-auto {% block main_width %}max-w-[80rem]{% endblock %} px-4 py-6">
+      <main id="contenu" class="mx-auto {% block main_width %}max-w-[80rem]{% endblock %} px-4 py-6{% if user.is_authenticated and request.tenant %} pb-24 lg:pr-20{% endif %}">
         {% block back_button %}{% if user.is_authenticated %}{% include "components/_back_button.html" %}{% endif %}{% endblock %}
         {% block breadcrumb %}{% endblock %}
         {% include "components/_messages.html" %}
