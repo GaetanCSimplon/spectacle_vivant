@@ -54,9 +54,6 @@ def test_the_icon_sizes_follow_the_charter():
     ):
         assert Image.open(ROOT / "static/brand" / name).size == (size, size), name
 
-    # The horizontal logo is delivered as an SVG (viewBox 2000 x 700) and is never edited.
-    assert 'viewBox="0 0 2000 700"' in (ROOT / "static/brand/logo.svg").read_text()
-
 
 def test_the_pages_declare_the_favicons_and_the_logo_has_a_text_alternative(client):
     _login(client)
@@ -153,14 +150,35 @@ def test_the_default_icon_addresses_lead_to_the_brand_icon_without_a_login(clien
 
 
 def test_the_icon_is_the_monogram_without_the_name():
-    """The favicon is the square symbol: its ratio is 1, the horizontal logo's is 2.5."""
+    """The favicon is the square symbol: its ratio is 1, the horizontal logo's is 3.9."""
     from PIL import Image
 
     favicon = Image.open(ROOT / "static/brand/favicon-48.png")
 
     assert favicon.width == favicon.height
-    assert 'viewBox="0 0 2000 700"' in (ROOT / "static/brand/logo.svg").read_text()
-    assert 'viewBox="0 0 1024 1024"' in (ROOT / "static/brand/icon.svg").read_text()
+    assert 'viewBox="0 0 1769 454"' in (ROOT / "static/brand/logo.svg").read_text()
+    assert 'viewBox="0 0 1759 462"' in (ROOT / "static/brand/logo-white.svg").read_text()
+    assert 'viewBox="0 0 800 843"' in (ROOT / "static/brand/icon.svg").read_text()
+
+
+@pytest.mark.parametrize(
+    ("source", "name"),
+    [
+        ("LOGO_BP1", "logo"),
+        ("LOGO_BP_BLANC", "logo-white"),
+        ("ICON_CORAIL", "icon"),
+        ("ICON_CORAIL", "volet-budget"),
+        ("ICON_PALE", "volet-contrats"),  # the designer's "PALE" is the navy tile
+        ("ICON_OCEAN", "volet-social"),
+        ("ICON_BLEU", "volet-regie"),  # and "BLEU" the light blue one
+        ("GIMIC_CORAIL", "gimic-accent"),
+        ("GIMIC_NUIT", "gimic-nuit"),
+    ],
+)
+def test_the_designer_files_are_copied_without_any_change(source, name):
+    original = ROOT / "docs/produit/sources-associees/logos-11-29-2026" / f"{source}.svg"
+
+    assert (ROOT / "static/brand" / f"{name}.svg").read_bytes() == original.read_bytes()
 
 
 def test_the_server_error_page_declares_the_icon_too():
