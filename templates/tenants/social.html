@@ -1,13 +1,11 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}Social — Bòrd Pro{% endblock %}
+{% block title %}Social du mois — Bòrd Pro{% endblock %}
 
 {% block page_content %}
-  <h1 class="mb-2">{% translate "Bòrd" %}</h1>
-  {% include "tenants/_tabs.html" with active="social" %}
+  <h1 class="mb-2">{% translate "Social du mois" %}</h1>
   <p class="mb-3">{% include "components/_volet_chip.html" with volet="social" %}</p>
-  <h2 class="mb-2 text-lg">{% translate "Vérifier mon social du mois" %}</h2>
 
   <p class="mb-4 text-sm text-gray-600">{% translate "Vérifiez le social de vos dates du mois, puis transmettez-le à la personne qui fait la paie. Bòrd Pro prépare ces informations : il ne calcule ni les bulletins ni les déclarations sociales." %}</p>
 

@@ -2,7 +2,7 @@
 {% comment %}
   Balance, payments and expenses of a gig: the block HTMX swaps after each change (#finance-body).
   Needs: gig, balance, rows, expenses, expense_form, editing, edit_form.
-  The balance is a summary: whole euros (F-58). Every amount below it is exact to the cent.
+  A detail screen of the date: every amount is exact to the cent (F-58).
 {% endcomment %}
 <div id="finance-body">
   {% include "components/_messages.html" %}
@@ -11,17 +11,17 @@
     <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 mb-4">{% translate "Cette date est annulée : le « Prévu » ci-dessous n'est plus attendu." %}</p>
   {% endif %}
   <div class="card mb-6 space-y-1 text-sm">
-    <p class="flex justify-between"><span>{% translate "Prévu" %} (HT)</span><span>{{ balance.planned_excl_tax|floatformat:"0g" }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Facturé" %} (TTC)</span><span>{{ balance.invoiced|floatformat:"0g" }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span>{{ balance.received|floatformat:"0g" }} €</span></p>
-    <p class="flex justify-between text-gray-600"><span>{% translate "Reste à encaisser" %}</span><span>{{ balance.outstanding|floatformat:"0g" }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span>{{ balance.spent|floatformat:"0g" }} €</span></p>
+    <p class="flex justify-between"><span>{% translate "Prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.planned_excl_tax|floatformat:"2g" }} €</span></p>
+    <p class="flex justify-between"><span>{% translate "Facturé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.invoiced|floatformat:"2g" }} €</span></p>
+    <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.received|floatformat:"2g" }} €</span></p>
+    <p class="flex justify-between text-gray-600"><span>{% translate "Reste à encaisser" %}</span><span class="data whitespace-nowrap">{{ balance.outstanding|floatformat:"2g" }} €</span></p>
+    <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span class="data whitespace-nowrap">{{ balance.spent|floatformat:"2g" }} €</span></p>
 {% if is_owner %}
-    <p class="flex justify-between pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span>{{ balance.entered|floatformat:"0g" }} €</span></p>
+    <p class="flex justify-between pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span class="data whitespace-nowrap">{{ balance.entered|floatformat:"2g" }} €</span></p>
     {% include "finance/_fees_lines.html" %}
     {% endif %}
-    <p class="flex justify-between border-t border-gray-200 pt-1 font-semibold" title="{% translate 'Prévu moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span>{{ balance.remaining_planned|floatformat:"0g" }} €</span></p>
-    <p class="flex justify-between font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span>{{ balance.result|floatformat:"0g" }} €</span></p>
+    <p class="flex justify-between border-t border-gray-200 pt-1 font-semibold" title="{% translate 'Prévu moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>
+    <p class="flex justify-between font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data whitespace-nowrap">{{ balance.result|floatformat:"2g" }} €</span></p>
   </div>
 
   <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Paiements reçus" %}</h2>

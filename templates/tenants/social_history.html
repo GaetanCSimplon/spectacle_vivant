@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}Historique du social — Bòrd Pro{% endblock %}
+{% block title %}Historique du social du mois — Bòrd Pro{% endblock %}
 
-{% block breadcrumb %}{% url 'tenants:social' as social %}{% include "components/_crumbs.html" with l1=_("Social") u1=social current=_("Historique") %}{% endblock %}
+{% block breadcrumb %}{% url 'tenants:social' as social %}{% include "components/_crumbs.html" with l1=_("Social du mois") u1=social current=_("Historique") %}{% endblock %}
 
 {% block page_content %}
-  <h1 class="mb-2">{% translate "Bòrd" %}</h1>
-  {% include "tenants/_tabs.html" with active="social" %}
+  <h1 class="mb-2">{% translate "Social du mois" %}</h1>
   <h2 class="mb-2 text-lg">{% translate "Historique des mois" %}</h2>
   <p class="mb-4 text-sm"><a href="{% url 'tenants:social' %}" class="text-blue-700 underline">{% translate "Retour au mois en cours" %}</a></p>
 

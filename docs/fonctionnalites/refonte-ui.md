@@ -27,7 +27,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : test_brand_contrast.py (nouveaux couples), rendu des composants, absence d'ombre floue (test existant).
   - Documents à relire : audit-ui-2026-11-29.md §3-4 ; maquettes ; verification-visuelle.md.
   - Risques : touche toutes les pages ; captures avant/après d'une dizaine d'écrans ; accessibilité (focus, cibles de 44 px et plus).
-- [ ] PR 3 — Corrections simples
+- [x] PR 3 — Corrections simples
   - Objectif : le bouton Radar ne recouvre plus de contenu ; titre et menu « Social du mois » avec onglet actif ; « Autres actions » repérable (style `.fold`) ; montants en mono et au centime sur les écrans de détail (F-58) ; un seul titre pour une même date ; en-tête du volet Régie aligné sur les autres.
   - Fichiers : templates/radar/_widget.html, templates/tenants/social.html, templates/tenants/_tabs.html, templates/components/_sidebar.html, templates/gigs/gig_detail.html.
   - Tests : titre et onglet actif de Social, montants au centime, titre de date identique (fil d'Ariane, h1, onglet du navigateur).
@@ -132,8 +132,15 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 2 : nouvelles teintes neutres issues des maquettes (fond `#EEF1F5`, en-tête de tableau, fond de champ, bouton léger) ; couleurs de marque inchangées. Bordure des encadrés adoucie (`#DCE3EA`).
 - 2026-11-29 — `.btn-block` ne prend toute la largeur que sous 1024 px, sauf le bouton principal de la connexion et de l'inscription (colonne étroite).
 - 2026-11-29 — Reports de la PR 2 : `_page_header.html` en PR 5, pastilles de filtre en PR 7, pastilles courtes en PR 8 ; les liens soulignés deviennent `.btn-light` écran par écran (PR 3 à 16).
+- 2026-11-29 — PR 3 : une date porte le titre « Lieu, Ville, Spectacle » partout (titre de page, fil d'Ariane, onglet) ; l'organisateur passe dans la ligne sous le titre (remplace le titre « organisateur · lieu » du 2026-11-09).
+- 2026-11-29 — PR 3 : montants au centime sur la fiche date et sur « Paiements et dépenses » (le bilan d'une date n'est plus traité comme une synthèse arrondie) ; « Mes dates », l'Accueil et Bòrd ne changent pas.
+- 2026-11-29 — PR 3 : « Social du mois » n'affiche plus les onglets de Bòrd ; l'onglet actif est l'entrée du menu.
+- 2026-11-29 — PR 3 : place du bouton Radar réservée dans `base.html` (marge à droite dès 1024 px, fin de page en dessous) ; le bouton ne bouge pas.
 
 ## Points en suspens
+- Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
+- Radar : la marge réservée retire 64 px au contenu, même sur un très grand écran.
+- PR 5 : sur la fiche date, le spectacle apparaît deux fois en haut (titre et ligne dessous) et le titre prend trois lignes à 375 px.
 - `ICON_RADAR.svg` ne contient qu'un rond crème : redemander l'export à l'associé.
 - À montrer à l'associé : symbole nuit (et non plus corail) sur la barre latérale ; icône Social à « b » nuit sur océan, que la charte v1.3 interdisait en petit.
 - Tableau Mes dates à faire valider aussi par l'associé (changement d'usage).
@@ -150,3 +157,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — Plan validé.
 - 2026-11-29 — PR 1 (nouveaux logos) terminée : 2 976 tests réussis ; test de fin de mois corrigé à part (#430).
 - 2026-11-29 — PR 2 (composants communs) terminée : 2 990 tests réussis, 11 écrans comparés dans Chromium à 1440 et 375 px.
+- 2026-11-29 — PR 3 (corrections simples) terminée : 2 995 tests réussis ; fiche date, Mes dates, Social et Paiements contrôlés dans Chromium à 1440 et 375 px.

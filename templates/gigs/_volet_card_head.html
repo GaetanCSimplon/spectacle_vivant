@@ -1,5 +1,5 @@
 {% load static i18n %}{% comment %}Header of a volet card: its colour, icon, name, steps done, and the steps not already shown as boxes. Param: volet (one of `progress`).{% endcomment %}
-<div class="flex items-center gap-3 px-4 py-3 volet-{{ volet.key }}">
+<div class="flex items-center gap-3 border-0 px-4 py-3 volet-{{ volet.key }}">
   <img src="{% static 'brand/volet-'|add:volet.key|add:'.svg' %}" alt="" width="32" height="32" class="size-8 rounded-md bg-white p-0.5">
   <h2 id="volet-title-{{ volet.key }}" class="flex-1 !text-base font-bold !text-inherit">{{ volet.letter }} · {{ volet.label }}</h2>
   <span class="data text-sm">{{ volet.done_count }}/{{ volet.total }}</span>

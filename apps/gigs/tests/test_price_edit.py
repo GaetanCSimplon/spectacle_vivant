@@ -185,8 +185,8 @@ def test_the_history_shows_on_the_price_page_and_on_the_gig(client, tenant):
     detail = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
 
     for content in (page, detail):
-        assert "500 € → <strong>600 € HT" in content
-        assert "600 € → <strong>700 € HT" in content
+        assert "500,00 € → <strong>600,00 € HT" in content
+        assert "600,00 € → <strong>700,00 € HT" in content
     assert "première offre" in page
 
 

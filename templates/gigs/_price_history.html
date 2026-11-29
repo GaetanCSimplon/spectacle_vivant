@@ -6,9 +6,9 @@
       <span>
         {{ change.changed_at|date:"d/m/Y" }} —
         {% if change.old_price is None %}
-          {% blocktranslate with price=change.new_price|floatformat:"-2g" %}prix initial : {{ price }} € HT{% endblocktranslate %}
+          {% blocktranslate with price=change.new_price|floatformat:"2g" %}prix initial : {{ price }} € HT{% endblocktranslate %}
         {% else %}
-          {{ change.old_price|floatformat:"-2g" }} € → <strong>{{ change.new_price|floatformat:"-2g" }} € HT</strong>
+          {{ change.old_price|floatformat:"2g" }} € → <strong>{{ change.new_price|floatformat:"2g" }} € HT</strong>
         {% endif %}
       </span>
       {% if change.note %}<span class="text-gray-600">{{ change.note }}</span>{% endif %}
