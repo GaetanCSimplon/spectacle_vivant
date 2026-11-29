@@ -42,7 +42,7 @@
   {% for volet in progress %}
     <section id="volet-{{ volet.key }}" class="scroll-mt-4 overflow-hidden rounded-xl border border-page-line bg-white" aria-labelledby="volet-title-{{ volet.key }}">
       {% include "gigs/_volet_card_head.html" %}
-      <div class="grid grid-cols-1 gap-5 p-5 text-sm lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div class="grid grid-cols-1 gap-5 p-5 text-sm{% if volet.key != 'social' %} lg:grid-cols-[minmax(0,1fr)_20rem]{% endif %} lg:items-start">
         {% if volet.key == 'contrats' %}
           <div class="min-w-0 space-y-3">
             <ul>{% include "gigs/_volet_steps.html" with step=volet.steps.0 %}</ul>

@@ -1,38 +1,62 @@
 {% load i18n %}
 {% comment %}
   "Équipe de la date" (F-88) on the date page. Needs: gig, crew, cast_missing, team_choices, is_owner,
-  and for the owner crew_rows ((member, cachet form) pairs). The cachets (social management, F-93)
-  are private: they are shown and edited by the owner only, and never reach a roadmap.
+  and for the owner crew_rows:
+  (member, cachet form, missing payroll items). The cachets (social management, F-93) are private: they are shown and edited by the owner only, and never reach a roadmap.
 {% endcomment %}
 <h3 id="equipe" class="stat-label !text-xs !font-semibold">{% translate "Équipe de la date" %}</h3>
 <div class="space-y-3 text-sm">
-  {% if crew %}
+  {% if crew and is_owner %}
+    <form method="post" action="{% url 'gigs:cachets' gig.pk %}#equipe" class="space-y-3">
+      {% csrf_token %}
+      <div class="overflow-x-auto">
+        <table class="data-table [&_input]:min-w-20 [&_input[name$=cachet_amount]]:min-w-28">
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Personne" %}</th>
+              <th scope="col">{% translate "Cachets" %}</th>
+              <th scope="col">{% translate "Heures (technicien)" %}</th>
+              <th scope="col">{% translate "Brut (€)" %}</th>
+              <th scope="col">{% translate "Fiche" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for member, form, missing in crew_rows %}
+              <tr>
+                <th scope="row" class="!bg-transparent !text-sm !normal-case !tracking-normal border-b border-page-line align-top [tr:last-child>&]:border-b-0">
+                  <span class="block font-medium text-blue-700">{{ member.name }}</span>
+                  {% if member.role %}<span class="block font-normal text-gray-600">{{ member.role }}</span>{% endif %}
+                </th>
+                {% if member.person_id %}
+                  <td>{{ form.cachet_count }}{{ form.cachet_count.errors }}</td>
+                  <td>{{ form.hours }}{{ form.hours.errors }}</td>
+                  <td>{{ form.cachet_amount }}{{ form.cachet_amount.errors }}</td>
+                  <td>
+                    {% if missing %}
+                      <details>
+                        <summary class="pill pill-warn cursor-pointer">{% blocktranslate count n=missing|length %}{{ n }} info manque{% plural %}{{ n }} infos manquent{% endblocktranslate %}</summary>
+                        <ul class="mt-2 list-disc pl-4">{% for item in missing %}<li>{{ item }}</li>{% endfor %}</ul>
+                        <a href="{% url 'tenants:person-update' member.person_id %}" class="btn btn-light btn-sm">{% translate "Compléter la fiche" %}</a>
+                      </details>
+                    {% else %}
+                      <span class="pill pill-good">{% translate "Complète" %}</span>
+                    {% endif %}
+                  </td>
+                {% else %}
+                  <td colspan="4">{% translate "Ajoutée à la main : sans fiche d'équipe, elle n'apparaît pas dans la gestion sociale." %}</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if team_on_gig %}<button type="submit" class="btn btn-secondary">{% translate "Enregistrer les cachets" %}</button>{% endif %}
+    </form>
+  {% elif crew %}
     <ul class="space-y-3">
-      {% if is_owner %}
-        {% for member, form in crew_rows %}
-          <li class="space-y-2 border-b border-page-line pb-3 last:border-0 last:pb-0">
-            <p class="font-medium">{{ member.name }}{% if member.role %} <span class="font-normal text-gray-600">· {{ member.role }}</span>{% endif %}{% if member.pk in payroll_incomplete %} <a href="{% url 'tenants:person-update' member.person_id %}" class="pill pill-warn">{% translate "Fiche à compléter" %}</a>{% endif %}</p>
-            {% if member.person_id %}
-              <form method="post" action="{% url 'gigs:member-cachet' gig.pk member.pk %}" class="flex flex-wrap items-end gap-3">
-                {% csrf_token %}
-                <p><label for="{{ form.cachet_count.id_for_label }}">{% translate "Cachets" %} :</label>
-                  {{ form.cachet_count }}</p>
-                <p><label for="{{ form.hours.id_for_label }}">{% translate "Heures (technicien)" %} :</label>
-                  {{ form.hours }}</p>
-                <p><label for="{{ form.cachet_amount.id_for_label }}">{% translate "Montant brut (€)" %} :</label>
-                  {{ form.cachet_amount }}</p>
-                <button type="submit" class="btn btn-secondary">{% translate "Enregistrer" %}</button>
-              </form>
-            {% else %}
-              <p class="text-gray-600">{% translate "Ajoutée à la main : sans fiche d'équipe, elle n'apparaît pas dans la gestion sociale." %}</p>
-            {% endif %}
-          </li>
-        {% endfor %}
-      {% else %}
-        {% for member in crew %}
-          <li><span class="font-medium">{{ member.name }}</span>{% if member.role %} <span class="text-gray-600">· {{ member.role }}</span>{% endif %}</li>
-        {% endfor %}
-      {% endif %}
+      {% for member in crew %}
+        <li><span class="font-medium">{{ member.name }}</span>{% if member.role %} <span class="text-gray-600">· {{ member.role }}</span>{% endif %}</li>
+      {% endfor %}
     </ul>
   {% else %}
     <p class="text-gray-600">{% translate "Personne pour l'instant." %}</p>

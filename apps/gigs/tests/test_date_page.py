@@ -387,14 +387,14 @@ def test_payroll_information_is_incomplete_without_address_or_birth_date(client,
 
     assert [step["done"] for step in _social(gig)["steps"]] == [True, False]
     social = _page(client, gig).split('id="volet-social"')[1].split("</section>")[0]
-    assert "Fiche à compléter" in social and "1/2" in social
+    assert "1 info manque" in social and "1/2" in social
 
     for field, value in COMPLETE.items():
         setattr(person, field, value)
     person.save()
 
     assert _social(gig)["done"]
-    assert "Fiche à compléter" not in _page(client, gig)
+    assert "info manque" not in _page(client, gig)
 
 
 def test_a_member_sees_the_step_but_not_who_is_incomplete(client):
@@ -407,7 +407,7 @@ def test_a_member_sees_the_step_but_not_who_is_incomplete(client):
     content = _page(client, gig)
 
     assert "Infos de paie complètes" in content
-    assert "Fiche à compléter" not in content and "12 rue Secrète" not in content
+    assert "info manque" not in content and "12 rue Secrète" not in content
 
 
 def test_a_date_without_team_has_no_complete_payroll_information():

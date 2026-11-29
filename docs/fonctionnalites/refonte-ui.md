@@ -45,7 +45,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : rendu des blocs, ancres du menu de la date, 404 pour le tenant B, accès `member`.
   - Documents à relire : maquette fiche-date.html ; surface brief ; refonte-ux-audit.md (PR 5 et 6).
   - Risques : liens profonds existants (Radar, menu de la date, anciennes URL de la checklist).
-- [ ] PR 6 — Cachets de l'équipe en un seul enregistrement
+- [x] PR 6 — Cachets de l'équipe en un seul enregistrement
   - Objectif : tableau de l'équipe de la date (personne, cachets, heures, brut, état de la fiche) avec un seul bouton « Enregistrer les cachets ». Plan à présenter avant de coder.
   - Fichiers : vue et formulaire du volet Social de la date (apps/gigs), templates/gigs/_team.html.
   - Tests : validation ligne par ligne ; une erreur n'enregistre rien ; montants au centime ; un `member` ne voit pas les cachets ; isolation des tenants.
@@ -144,6 +144,9 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 5 : boutons de la liste « Confirmer » (option), « Corriger » (alerte), « Ouvrir » (étape) ; seule la première ligne est corail ; une date annulée n'a aucun bouton corail.
 - 2026-11-29 — PR 5 : non repris de la maquette (nouvelles fonctions) : tableau des factures dans Budget, « Déposer le PDF signé », « Copier le lien », « Envoyer le formulaire ».
 - 2026-11-29 — PR 5 : `_page_header.html` encore reporté, au premier écran qui en a besoin.
+- 2026-11-29 — PR 6 : une seule adresse `equipe/cachets/` ; une valeur refusée n'enregistre rien ; seules les personnes présentes dans l'envoi sont traitées (un ajout fait dans un autre onglet n'est pas effacé).
+- 2026-11-29 — PR 6 : « Déclarations » sous le tableau (maquette : à côté), pour garder les noms visibles à 1100 px.
+- 2026-11-29 — PR 6 : le détail des infos manquantes s'ouvre au clic ou au clavier (`<details>`), pas au survol, qu'une zone défilante couperait.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -167,6 +170,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Fiche date : la colonne d'avancement se détache peu du fond nuit (comme la maquette) ; à renforcer si la recette le demande.
 - Fiche date : date annulée et vue d'un `member` non contrôlées à l'écran.
 - Après une mise à jour du CSS, le navigateur peut garder l'ancienne feuille de style : rechargement forcé (Ctrl+Maj+R) avant de juger un écran.
+- Équipe d'une date : à 375 px le tableau défile (noms hors écran, montant tronqué) ; écran conçu pour l'ordinateur.
+- Équipe d'une date : montants affichés avec un point (« 200.00 »), comme avant.
+- Équipe d'une date : « n° d'objet du spectacle » compte dans les infos manquantes mais ne se corrige pas depuis « Compléter la fiche ».
+- Équipe d'une date : lecteur d'écran et vue d'un `member` non contrôlés à l'écran.
+- PR 8 : reprendre le même libellé « n infos manquent » pour la colonne « Fiche » de « Social du mois ».
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -176,3 +184,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 3 (corrections simples) terminée : 2 995 tests réussis ; fiche date, Mes dates, Social et Paiements contrôlés dans Chromium à 1440 et 375 px.
 - 2026-11-29 — PR 4 (service « À faire pour cette date ») terminée : 3 008 tests réussis ; aucun écran modifié.
 - 2026-11-29 — PR 5 (fiche date) terminée : 3 012 tests réussis ; page contrôlée dans Chromium à 1440 et 375 px (date confirmée et option), puis validée dans le navigateur par le développeur.
+- 2026-11-29 — PR 6 (cachets de l'équipe en un seul enregistrement) terminée : 3 015 tests réussis ; volet Social contrôlé dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).

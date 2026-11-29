@@ -23,9 +23,9 @@ urlpatterns = [
     path("<int:pk>/checklist/case/", views.GigChecklistItemView.as_view(), name="checklist-item"),
     path("<int:pk>/equipe/ajouter/", views.GigTeamAddView.as_view(), name="team-add"),
     path(
-        "<int:pk>/equipe/<int:member_pk>/cachet/",
-        views.GigMemberCachetView.as_view(),
-        name="member-cachet",
+        "<int:pk>/equipe/cachets/",
+        views.GigCachetsView.as_view(),
+        name="cachets",
     ),
     path("<int:pk>/prix/", views.GigPriceView.as_view(), name="price"),
     path("<int:pk>/echeances/", views.GigTermsView.as_view(), name="terms"),
