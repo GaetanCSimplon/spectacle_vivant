@@ -461,7 +461,7 @@ def test_the_alerts_count_the_urgent_ones(tenant):
 
 
 def test_the_coming_dates_show_the_four_volets_and_their_rule(client, tenant):
-    _gig(tenant, 5, status=Gig.Status.CONFIRMED)
+    _gig(tenant, 0, status=Gig.Status.CONFIRMED)
 
     content = client.get(reverse("home")).content.decode()
     upcoming = content.split('id="upcoming-card"')[1].split("</section>")[0]
