@@ -57,15 +57,17 @@ Les cartes de synthèse sont des **aplats** (nuit, corail, océan, crème) ; une
 - Les PDF de contrat, de devis et de facture sont les documents de l'utilisateur : ils **ne reprennent pas** l'habillage de la marque.
 
 ## 5. Logos et icônes (`static/brand/`)
+**Jeu du 2026-11-29** (originaux dans `docs/produit/sources-associees/logos-11-29-2026/`, copiés à l'identique) : il remplace les fichiers de la v1.3 ci-dessous. `logo.svg` (1769 × 454), `logo-white.svg` (1759 × 462, symbole nuit à contour blanc) et `icon.svg` (800 × 843) n'ont plus de marge intégrée : l'espace autour se règle dans la page. Volets : Contrats = `ICON_PALE` (tuile nuit), Budget = `ICON_CORAIL`, Social = `ICON_OCEAN`, Régie = `ICON_BLEU` (tuile bleu clair). `radar.svg` et `gimic-creme.svg` sont inchangés (`ICON_RADAR.svg` reçu sans sa cible : à redemander). Les icônes d'app sont centrées dans un carré.
+
 Fournis par le graphiste, **jamais modifiés** (ni recolorés, déformés, filtrés ou recadrés ; pas de version monochrome).
 
 | Fichier | Rôle | Où |
 |---|---|---|
-| `logo.svg` | logo horizontal (v1.3, viewBox 2000 × 700) | fond **blanc**, crème ou bleu clair : en-tête, pages publiques |
-| `logo-white.svg` | logo blanc (v1.3) | fond **nuit**, océan ou corail : barre latérale, bandeau du site. Remplace la plaque crème |
-| `icon.svg` | symbole : tuile corail à « b » nuit (v1.3) | source des favicons et icônes d'app, tout fond |
+| `logo.svg` | logo horizontal (2026-11-29) | fond **blanc**, crème ou bleu clair : en-tête, pages publiques |
+| `logo-white.svg` | logo blanc (2026-11-29) | fond **nuit**, océan ou corail : barre latérale, bandeau du site. Remplace la plaque crème |
+| `icon.svg` | symbole : tuile corail à « b » nuit (2026-11-29) | source des favicons et icônes d'app, tout fond |
 | `volet-contrats/budget/social/regie.svg` | icônes de volet (tuiles nuit, corail, océan, bleu clair), Social et Régie proposées, à valider | avancement d'une date (32 px minimum) ; pas sur un bloc de leur propre couleur |
-| `radar.svg` | icône RADAR | rangée, **non utilisée** (RADAR pas développé) |
+| `radar.svg` | icône RADAR | bouton Radar |
 
 Les PNG (`favicon-16/32/48.png`, `favicon.ico`, `icon-192/512.png`, `apple-touch-icon.png`) sont générés depuis `icon.svg` (marge transparente retirée ; l'`apple-touch-icon` est posé sur fond blanc). Zone de protection : environ 50 % de la largeur du symbole ; symbole 32 px minimum ; pas de seuil défini pour le logo horizontal. Le logo horizontal sur un fond foncé fait disparaître le nom : toujours le logo blanc.
 

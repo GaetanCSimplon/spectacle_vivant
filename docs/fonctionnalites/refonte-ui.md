@@ -15,8 +15,8 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - docs/technique/verification-visuelle.md
 
 ## Découpage en PR
-- [ ] PR 1 — Nouveaux logos
-  - Objectif : remplacer les fichiers de `static/brand/` par le jeu du 29/11 (LOGO_BP1 → logo.svg, LOGO_BP_BLANC → logo-white.svg, ICON_CORAIL → icon.svg, ICON_BLEU → volet-contrats.svg, ICON_CORAIL → volet-budget.svg, ICON_OCEAN → volet-social.svg, ICON_PALE → volet-regie.svg, ICON_RADAR → radar.svg, GIMIC_* → gimic-*.svg) et régénérer les favicons et icônes d'app depuis icon.svg.
+- [x] PR 1 — Nouveaux logos
+  - Objectif : remplacer les fichiers de `static/brand/` par le jeu du 29/11 (LOGO_BP1 → logo.svg, LOGO_BP_BLANC → logo-white.svg, ICON_CORAIL → icon.svg et volet-budget.svg, ICON_PALE → volet-contrats.svg, ICON_OCEAN → volet-social.svg, ICON_BLEU → volet-regie.svg, GIMIC_CORAIL → gimic-accent.svg, GIMIC_NUIT → gimic-nuit.svg ; radar.svg et gimic-creme.svg inchangés) et régénérer les favicons et icônes d'app depuis icon.svg.
   - Fichiers : static/brand/*, templates/components/_sidebar.html, templates/components/_header.html, pages publiques qui affichent le logo.
   - Tests : apps/core/tests/test_brand_identity.py, test_brand_volets.py, test_brand_gimics.py ; vérification dans Chromium (fond blanc et fond nuit).
   - Documents à relire : charte-graphique.md §5 et §9.
@@ -119,7 +119,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Risques : aucun.
 
 ## Décisions prises
-- 2026-11-29 — Couleurs et polices inchangées ; seuls les logos changent (jeu du 29/11, SVG fournis). ICON_BLEU = icône nuit.
+- 2026-11-29 — Couleurs et polices inchangées ; seuls les logos changent (jeu du 29/11, SVG fournis). ICON_PALE = tuile nuit, ICON_BLEU = tuile bleu clair (les noms des SVG ne suivent pas ceux des PNG).
 - 2026-11-29 — Fiche date : organisation « en-tête + liste À faire + tuiles de volet », ton affirmé, en-tête en encadré normal (pas de forme de billet).
 - 2026-11-29 — Largeur maximale du contenu : 1280 px, centrée.
 - 2026-11-29 — Trois niveaux de boutons ; les liens soulignés deviennent des boutons légers, sauf à l'intérieur d'une phrase.
@@ -128,8 +128,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — Mes dates : tableau à partir de 1024 px, cartes en dessous.
 - 2026-11-29 — Cachets de l'équipe : un seul bouton « Enregistrer les cachets » pour toute l'équipe de la date.
 - 2026-11-29 — Le menu « Social » devient « Social du mois ».
+- 2026-11-29 — Logos : icône Radar et gimic crème conservés (pas d'équivalent utilisable dans le nouveau jeu) ; gimics océan et bleu clair non ajoutés tant qu'aucun écran ne s'en sert ; icônes d'app centrées dans un carré, `apple-touch-icon` sur fond blanc avec marge.
 
 ## Points en suspens
+- `ICON_RADAR.svg` ne contient qu'un rond crème : redemander l'export à l'associé.
+- À montrer à l'associé : symbole nuit (et non plus corail) sur la barre latérale ; icône Social à « b » nuit sur océan, que la charte v1.3 interdisait en petit.
 - Tableau Mes dates à faire valider aussi par l'associé (changement d'usage).
 - Icônes Social et Régie du jeu du 29/11 : confirmer qu'elles sont validées par l'associé (elles étaient « à valider » en v1.3).
 - Dossier `.impeccable/live/` créé par le plugin pendant l'audit : à supprimer.
@@ -138,3 +141,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
 - 2026-11-29 — Plan validé.
+- 2026-11-29 — PR 1 (nouveaux logos) terminée : 2 976 tests réussis ; test de fin de mois corrigé à part (#430).

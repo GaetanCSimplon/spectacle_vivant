@@ -45,7 +45,7 @@
 
 /* Header */
 .v-header { background: var(--v-night); color: var(--v-white); position: sticky; top: 0; z-index: 20; }
-.v-header .v-wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--v-s4); min-height: 72px; flex-wrap: wrap; }
+.v-header .v-wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--v-s4); min-height: 72px; flex-wrap: wrap; padding-block: var(--v-s2); }
 .v-brand img { display: block; height: auto; width: 150px; }
 .v-nav { display: flex; gap: var(--v-s1); align-items: center; flex-wrap: wrap; }
 .v-nav a:not(.v-btn) { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--v-s4);
