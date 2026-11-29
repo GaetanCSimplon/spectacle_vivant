@@ -633,3 +633,4 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 
 ## Refonte de l'interface (suivi : `docs/fonctionnalites/refonte-ui.md`)
 - [x] **PR 1 — Nouveaux logos** (2026-11-29, sans migration, branche `feature/refonte-ui-logos`) : logos, icônes de volet et gimics du 29/11, favicons et icônes d'app régénérés. Icône Radar inchangée (fichier reçu incomplet).
+- [x] **PR 2 — Composants communs** (2026-11-29, sans migration, branche `feature/refonte-ui-composants`) : fond de page teinté, largeur de 1280 px, bouton léger, pleine largeur réservée au téléphone et à la tablette, en-tête de tableau grisé, champs et cases à cocher, onglets groupés, bouton retour. Reportés : en-tête de page (PR 5), pastilles de filtre (PR 7), pastilles courtes (PR 8), liens soulignés (écran par écran).

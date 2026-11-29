@@ -57,8 +57,14 @@
   --bord-brand-green: #1f6b4a;
   --bord-brand-amber: #e3a21a;
   --bord-brand-plum: #8e1f3f;
-  --bord-bg: #ffffff;
+  /* Redesign of 2026-11-29: tinted page, white cards; neutrals taken from the validated mockups. */
+  --bord-bg: #eef1f5;
   --bord-surface: #ffffff;
+  --bord-card-line: #dce3ea;
+  --bord-table-head: #f4f6f9;
+  --bord-field-bg: #fafbfc;
+  --bord-light-bg: #e9eef3;
+  --bord-light-bg-hover: #dce4ec;
   --bord-info-bg: var(--bord-brand-cream); /* charter v1.3: ocean is the Social volet only */
   --bord-context-bg: #e2f1f6;
   /* The three kinds of entity of the address book, told apart by colour AND icon AND a word. */
@@ -193,13 +199,13 @@
   --color-coral-800: #b5382c;
   --color-coral-900: #8e2d23;
 
-  /* Page background (white, charter v1.0) and the lines between blocks. */
+  /* Page background (tinted, redesign of 2026-11-29) and the lines between blocks. */
   /* Brand blocks of the public site (charter v1.0): ocean, cream and light blue. */
   --color-ocean: #007299;
   --color-cream: #f5f2ea;
   --color-sky: #e2f1f6;
 
-  --color-page: #ffffff;
+  --color-page: #eef1f5;
   --color-page-line: #c4cfda;
 
   --color-chart-revenue: #007299;
@@ -280,12 +286,15 @@
   input[type="month"],
   input[type="tel"],
   input[type="url"],
+  input[type="search"],
+  input[type="time"],
   select,
   textarea {
     /* 16px text: phones do not zoom in on focus; 48px tall: easy to touch. */
-    @apply block min-h-12 w-full rounded-lg border bg-white px-3 py-2.5 text-base text-blue-700
+    @apply block min-h-12 w-full rounded-lg border px-3 py-2.5 text-base text-blue-700
       focus:border-blue-700;
     border-color: var(--bord-control-border);
+    background-color: var(--bord-field-bg);
   }
 
   textarea {
@@ -295,6 +304,27 @@
   input[type="checkbox"],
   input[type="radio"] {
     @apply size-5 align-middle accent-blue-700;
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    flex-shrink: 0;
+    border: 2px solid var(--bord-control-border);
+    border-radius: 4px;
+    background: var(--bord-surface) center / 80% no-repeat;
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: var(--bord-brand-navy);
+    background-color: var(--bord-brand-navy);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  /* Windows high contrast removes background images: give the native box back. */
+  @media (forced-colors: active) {
+    input[type="checkbox"] {
+      appearance: auto;
+    }
   }
 
   input[type="file"] {
@@ -314,6 +344,10 @@
   select:disabled,
   textarea:disabled {
     @apply cursor-not-allowed bg-stone-100 text-stone-500;
+  }
+
+  input[type="checkbox"]:disabled {
+    opacity: 0.5;
   }
 }
 
@@ -422,6 +456,25 @@
     @apply border-2 border-blue-700 bg-white text-blue-700 hover:bg-blue-50;
   }
 
+  /* Third level, after primary (coral) and secondary (navy outline): replaces underlined links
+     outside a sentence. class="btn btn-sm btn-light". */
+  .btn-light {
+    background: var(--bord-light-bg);
+    color: var(--bord-text);
+  }
+  .btn-light:hover {
+    background: var(--bord-light-bg-hover);
+  }
+  .btn-light::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    flex-shrink: 0;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
   /* A foldable section (native <details>): the title row opens and closes it, a chevron says which. */
   .fold > summary {
     display: flex;
@@ -458,8 +511,9 @@
     display: none;
   }
 
+  /* Full width on a phone or tablet only: on a computer a button keeps its natural width. */
   .btn-block {
-    @apply w-full;
+    @apply w-full lg:w-auto;
   }
 
   /* The help line under a field (allauth's "Mot de passe oublié ?"): a target of at least 24 px. */
@@ -491,7 +545,8 @@
 
   /* min-w-0: in a grid or flex row a card never grows past its column because of a long word. */
   .card {
-    @apply wrap-anywhere min-w-0 rounded-xl border border-page-line bg-white p-4;
+    @apply wrap-anywhere min-w-0 rounded-xl border bg-white p-4;
+    border-color: var(--bord-card-line);
   }
 
   /* Combine with `.card`: class="card card-link". */
@@ -661,8 +716,27 @@
     @apply w-full text-left text-sm;
   }
 
+  /* Header: a light grey band. For fixed columns add Tailwind's `table-fixed`. */
   .data-table th {
-    @apply border-b border-page-line px-3 py-2 text-xs font-semibold uppercase tracking-wider text-stone-500;
+    @apply px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500;
+    background: var(--bord-table-head);
+  }
+
+  .data-table th:first-child {
+    @apply rounded-l-lg;
+  }
+
+  .data-table th:last-child {
+    @apply rounded-r-lg;
+  }
+
+  /* Amounts: header and cells aligned on the right, cells in mono. */
+  .data-table .num {
+    @apply whitespace-nowrap text-right;
+  }
+
+  .data-table td.num {
+    @apply font-mono tabular-nums;
   }
 
   .data-table td {
@@ -838,13 +912,14 @@
     @apply bg-gray-100 text-gray-600;
   }
 
-  /* Week / Month / Year switch (links, so it works without JavaScript). */
+  /* Grouped tabs and switches (links, so they work without JavaScript). */
   .segmented {
-    @apply inline-flex rounded-lg border border-page-line bg-white p-0.5 text-sm;
+    @apply inline-flex max-w-full flex-wrap rounded-lg border bg-white p-0.5 text-sm;
+    border-color: var(--bord-card-line);
   }
 
   .segmented a {
-    @apply min-h-9 rounded-md px-3.5 py-1.5 font-medium text-gray-600 hover:text-blue-700;
+    @apply inline-flex min-h-11 items-center rounded-md px-3.5 py-1.5 font-medium text-gray-600 hover:text-blue-700;
   }
 
   .segmented a[aria-current="true"] {

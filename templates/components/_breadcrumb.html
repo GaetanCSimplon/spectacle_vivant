@@ -4,9 +4,9 @@
 {% endcomment %}
 <nav aria-label="{% translate "Fil d'Ariane" %}" class="mb-3 text-sm text-gray-600">
   <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-    <li><a href="{% url 'gigs:list' %}" class="underline hover:text-gray-900">{% translate "Mes dates" %}</a></li>
+    <li><a href="{% url 'gigs:list' %}" class="hover:text-gray-900 hover:underline">{% translate "Mes dates" %}</a></li>
     <li aria-hidden="true">›</li>
-    <li class="min-w-0"><a href="{% url 'gigs:detail' gig.pk %}" class="underline hover:text-gray-900">{{ gig.display_title }} · {{ gig.date|date:"d/m/Y" }}</a></li>
+    <li class="min-w-0"><a href="{% url 'gigs:detail' gig.pk %}" class="hover:text-gray-900 hover:underline">{{ gig.display_title }} · {{ gig.date|date:"d/m/Y" }}</a></li>
     <li aria-hidden="true">›</li>
     <li aria-current="page" class="font-semibold text-gray-900">{{ current }}</li>
   </ol>

@@ -21,7 +21,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : apps/core/tests/test_brand_identity.py, test_brand_volets.py, test_brand_gimics.py ; vérification dans Chromium (fond blanc et fond nuit).
   - Documents à relire : charte-graphique.md §5 et §9.
   - Risques : viewBox et marges du logo blanc différentes (1759 × 462) ; ne jamais modifier les fichiers du graphiste.
-- [ ] PR 2 — Composants communs
+- [x] PR 2 — Composants communs
   - Objectif : fond de page teinté ; encadrés blancs ; trois niveaux de boutons (corail principal, contour nuit secondaire, bouton léger qui remplace les liens soulignés hors des phrases) ; plus de `btn-block` sur ordinateur ; tableau unique à colonnes fixes (en-tête gris clair, montants en mono alignés à droite) ; champs et cases à cocher stylés ; pastilles courtes ; onglets groupés et pastilles de filtre ; en-tête de page `components/_page_header.html` (fil d'Ariane, titre, actions) ; bouton retour stylé.
   - Fichiers : css/source.css, templates/components/, templates/base.html.
   - Tests : test_brand_contrast.py (nouveaux couples), rendu des composants, absence d'ombre floue (test existant).
@@ -129,6 +129,9 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — Cachets de l'équipe : un seul bouton « Enregistrer les cachets » pour toute l'équipe de la date.
 - 2026-11-29 — Le menu « Social » devient « Social du mois ».
 - 2026-11-29 — Logos : icône Radar et gimic crème conservés (pas d'équivalent utilisable dans le nouveau jeu) ; gimics océan et bleu clair non ajoutés tant qu'aucun écran ne s'en sert ; icônes d'app centrées dans un carré, `apple-touch-icon` sur fond blanc avec marge.
+- 2026-11-29 — PR 2 : nouvelles teintes neutres issues des maquettes (fond `#EEF1F5`, en-tête de tableau, fond de champ, bouton léger) ; couleurs de marque inchangées. Bordure des encadrés adoucie (`#DCE3EA`).
+- 2026-11-29 — `.btn-block` ne prend toute la largeur que sous 1024 px, sauf le bouton principal de la connexion et de l'inscription (colonne étroite).
+- 2026-11-29 — Reports de la PR 2 : `_page_header.html` en PR 5, pastilles de filtre en PR 7, pastilles courtes en PR 8 ; les liens soulignés deviennent `.btn-light` écran par écran (PR 3 à 16).
 
 ## Points en suspens
 - `ICON_RADAR.svg` ne contient qu'un rond crème : redemander l'export à l'associé.
@@ -137,8 +140,13 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Icônes Social et Régie du jeu du 29/11 : confirmer qu'elles sont validées par l'associé (elles étaient « à valider » en v1.3).
 - Dossier `.impeccable/live/` créé par le plugin pendant l'audit : à supprimer.
 - `.impeccable/` : décider quels fichiers commiter (PRODUCT.md, surfaces/, design.json) et lesquels ignorer (mocks/, critique/).
+- PR 15 : « Continuer » et « Annuler » de l'assistant « Nouvelle date » sont empilés à gauche ; onglets de l'assistant encore soulignés.
+- PR 16 : feuille de route publique et formulaires envoyés à l'organisateur héritent du nouveau style sans avoir été contrôlés à l'écran.
+- Onglets de « Bòrd » sur deux lignes à 375 px.
+- Non contrôlés : lecteur d'écran, zoom 200 %, contraste élevé de Windows.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
 - 2026-11-29 — Plan validé.
 - 2026-11-29 — PR 1 (nouveaux logos) terminée : 2 976 tests réussis ; test de fin de mois corrigé à part (#430).
+- 2026-11-29 — PR 2 (composants communs) terminée : 2 990 tests réussis, 11 écrans comparés dans Chromium à 1440 et 375 px.
