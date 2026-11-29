@@ -17,7 +17,7 @@
   {% include "gigs/_view_tabs.html" with active="calendar" %}
 
   {# From xl: the month on the left, the dates of the month on the right. #}
-  <div class="xl:grid xl:grid-cols-[minmax(0,48rem)_minmax(0,1fr)] xl:items-start xl:gap-8">
+  <div class="xl:grid xl:grid-cols-2 xl:items-start xl:gap-8">
   <div>
   <div class="mb-3 flex items-center justify-between">
     {% if previous_month %}
@@ -75,7 +75,7 @@
   {% if gigs %}
     {% include "gigs/_gig_figures.html" %}
     <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Dates du mois" %}</h2>
-    <ul class="grid grid-cols-1 items-start gap-2 2xl:grid-cols-2">
+    <ul class="grid grid-cols-1 items-start gap-2">
       {% for gig in gigs %}{% include "gigs/_gig_row.html" %}{% endfor %}
     </ul>
   {% else %}

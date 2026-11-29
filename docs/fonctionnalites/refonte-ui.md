@@ -51,7 +51,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : validation ligne par ligne ; une erreur n'enregistre rien ; montants au centime ; un `member` ne voit pas les cachets ; isolation des tenants.
   - Documents à relire : navette-sociale.md ; CLAUDE.md §6.1, §6.2.
   - Risques : fuite des cachets vers un `member` ; perte de saisie en cas d'erreur.
-- [ ] PR 7 — Mes dates
+- [x] PR 7 — Mes dates
   - Objectif : tableau à partir de 1024 px (date, spectacle et lieu, organisateur, statut, avancement C·B·S·R, alerte courte, cession, Ouvrir), cartes simplifiées en dessous ; pastilles de filtre visibles avec leur nombre ; bloc des montants nuit ; groupes « À venir », « Passées », « Annulées » titrés avec leur nombre.
   - Fichiers : templates/gigs/gig_list.html, _gig_row.html, _gig_results.html, _gig_figures.html, vue de la liste (apps/gigs/views.py).
   - Tests : nombres des pastilles justes avec les filtres ; compteur = lignes affichées ; isolation des tenants.
@@ -147,6 +147,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 6 : une seule adresse `equipe/cachets/` ; une valeur refusée n'enregistre rien ; seules les personnes présentes dans l'envoi sont traitées (un ajout fait dans un autre onglet n'est pas effacé).
 - 2026-11-29 — PR 6 : « Déclarations » sous le tableau (maquette : à côté), pour garder les noms visibles à 1100 px.
 - 2026-11-29 — PR 6 : le détail des infos manquantes s'ouvre au clic ou au clavier (`<details>`), pas au survol, qu'une zone défilante couperait.
+- 2026-11-29 — PR 7 : la liste « Mes dates » perd les crayons prix et échéances, le raccourci feuille de route et les icônes de volet (remplacées par les lettres C·B·S·R) ; la fiche date et le calendrier les gardent.
+- 2026-11-29 — PR 7 : les nombres des pastilles suivent les filtres Spectacle et Mois, pas la pastille choisie ; « À regarder » = dates à venir avec au moins une alerte Radar ; pastille « Annulées » seulement s'il y en a.
+- 2026-11-29 — PR 7 : les filtres sont rechargés avec la liste (HTMX) ; ce sont des boutons radio, utilisables sans JavaScript.
+- 2026-11-29 — PR 7 : un seul HTML pour le tableau et les cartes (CSS) ; entre 1024 et 1280 px, l'organisateur passe sous le lieu et le montant sous le statut.
+- 2026-11-29 — PR 7 : calendrier en deux colonnes égales dès 1280 px, une carte par ligne ; le bloc de montants se met en page selon sa propre largeur.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -175,6 +180,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Équipe d'une date : « n° d'objet du spectacle » compte dans les infos manquantes mais ne se corrige pas depuis « Compléter la fiche ».
 - Équipe d'une date : lecteur d'écran et vue d'un `member` non contrôlés à l'écran.
 - PR 8 : reprendre le même libellé « n infos manquent » pour la colonne « Fiche » de « Social du mois ».
+- Mes dates : la lettre hachurée (volet commencé) est très pâle ; à renforcer si la recette le demande.
+- Mes dates : alertes Radar coupées après deux lignes (texte complet au survol et sur la fiche date).
+- Mes dates : sous 1024 px, certains lecteurs d'écran ne voient plus les lignes comme un tableau ; lecteur d'écran et vue d'un `member` non contrôlés.
+- Mes dates : pas de ligne « Saison » dans le bloc de montants (non calculée) ; libellé « Prévisionnel » gardé (maquette : « Prévu »).
+- PR 11 : commentaires de `_gig_row.html`, `_price.html` et `GigPriceView` qui parlent encore des cartes de « Mes dates » (elles ne servent plus que sur l'accueil, le calendrier et les fiches).
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -185,3 +195,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 4 (service « À faire pour cette date ») terminée : 3 008 tests réussis ; aucun écran modifié.
 - 2026-11-29 — PR 5 (fiche date) terminée : 3 012 tests réussis ; page contrôlée dans Chromium à 1440 et 375 px (date confirmée et option), puis validée dans le navigateur par le développeur.
 - 2026-11-29 — PR 6 (cachets de l'équipe en un seul enregistrement) terminée : 3 015 tests réussis ; volet Social contrôlé dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-29 — PR 7 (Mes dates) terminée : 3 019 tests réussis ; liste contrôlée dans Chromium à 1440, 1100, 1024 et 375 px, calendrier à 1440 et 1280 px après correction d'une colonne écrasée. Audit `tenant-guard` non fait (agent absent).

@@ -3,7 +3,7 @@ import datetime
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Value
+from django.db.models import Count, Value
 from django.db.models.functions import Coalesce
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -329,43 +329,66 @@ class GigListView(TenantScopedMixin, ListView):
         return self._filter_form
 
     def get_queryset(self):
-        queryset = super().get_queryset().select_related("show", "venue", "promoter")
-        queryset = self.get_filter_form().apply(queryset)
-        return services.with_roadmap_sharing(services.with_locks(queryset))
+        """The dates shown. Also keeps what the filter chips count: the same dates before the
+        status chip is applied."""
+        form = self.get_filter_form()
+        self.base = form.apply(super().get_queryset(), with_status=False)
+        self.upcoming = radar_rules.attach_findings(
+            self.base.exclude(status=Gig.Status.CANCELLED)
+            .filter(date__gte=timezone.localdate())
+            .select_related("show", "promoter", "venue", "tenant", "contract")
+            .prefetch_related("confirmations")
+            .order_by("date")
+        )
+        self.attention_ids = {gig.pk for gig in self.upcoming if gig.radar}
+        self.status = form.cleaned_data.get("status", "")
+        if self.status == form.ATTENTION:
+            queryset = self.base.filter(pk__in=self.attention_ids)
+        else:
+            queryset = form.apply(self.base)
+        return queryset.select_related("show", "venue", "promoter")
 
     def get_template_names(self):
         if wants_fragment(self.request):
             return [self.results_template_name]
         return super().get_template_names()
 
+    def _status_chips(self):
+        totals = dict(self.base.values_list("status").annotate(total=Count("pk")).order_by())
+        chips = [
+            ("", _("Toutes"), sum(totals.values())),
+            (GigFilterForm.ATTENTION, _("À regarder"), len(self.attention_ids)),
+            (Gig.Status.OPTION, _("Options"), totals.get(Gig.Status.OPTION, 0)),
+            (Gig.Status.CONFIRMED, _("Confirmées"), totals.get(Gig.Status.CONFIRMED, 0)),
+            (Gig.Status.SIGNED, _("Signées"), totals.get(Gig.Status.SIGNED, 0)),
+        ]
+        cancelled = totals.get(Gig.Status.CANCELLED, 0)
+        if cancelled or self.status == Gig.Status.CANCELLED:
+            chips.append((Gig.Status.CANCELLED, _("Annulées"), cancelled))
+        return [
+            {"value": value, "label": label, "count": count, "active": value == self.status}
+            for value, label, count in chips
+        ]
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         today = timezone.localdate()
         gigs = context["object_list"]
-        live, cancelled = (
-            gigs.exclude(status=Gig.Status.CANCELLED),
-            gigs.filter(status=Gig.Status.CANCELLED),
-        )
-        context["upcoming_gigs"] = radar_rules.attach_findings(
-            services.attach_progress(
-                live.filter(date__gte=today)
-                .select_related("promoter", "venue", "tenant", "contract")
-                .prefetch_related("confirmations")
-                .order_by("date")
-            )
+        shown = {gig.pk for gig in gigs}
+        context["upcoming_gigs"] = services.attach_progress(
+            [gig for gig in self.upcoming if gig.pk in shown]
         )
         context["past_gigs"] = services.attach_progress(
-            live.filter(date__lt=today).order_by("-date")
+            gigs.exclude(status=Gig.Status.CANCELLED).filter(date__lt=today).order_by("-date")
         )
-        context["cancelled_gigs"] = cancelled.order_by("-date")
+        context["cancelled_gigs"] = gigs.filter(status=Gig.Status.CANCELLED).order_by("-date")
         context["filter_form"] = self.get_filter_form()
+        context["status_chips"] = self._status_chips()
         context["figures"] = bord.figures_for_gigs(
             self.request.tenant,
             gigs,
             with_fees=is_tenant_owner(self.request.user, self.request.tenant),
         )
-        context["editable_price"] = True
-        context["roadmap_shortcut"] = True
         context["has_any_gig"] = Gig.objects.filter(tenant=self.request.tenant).exists()
         context["gig_count"] = (
             len(context["upcoming_gigs"])

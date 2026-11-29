@@ -81,10 +81,13 @@ class VenueQuickCreateForm(AddressModelForm):
 class GigFilterForm(forms.Form):
     """Filters of "Mes dates". Every field is optional; an invalid value is simply ignored."""
 
+    # Not a status: the upcoming dates Radar has something to say about. Applied by the view.
+    ATTENTION = "attention"
+
     status = forms.ChoiceField(
         label=_("Statut"),
         required=False,
-        choices=[("", _("Tous les statuts")), *Gig.Status.choices],
+        choices=[("", _("Tous les statuts")), (ATTENTION, _("À regarder")), *Gig.Status.choices],
     )
     month = forms.DateField(
         label=_("Mois"),
@@ -104,10 +107,10 @@ class GigFilterForm(forms.Form):
         # Only this tenant's shows can be chosen: another tenant's id is an invalid value.
         self.fields["show"].queryset = Show.objects.filter(tenant=tenant).order_by("title")
 
-    def apply(self, queryset):
+    def apply(self, queryset, with_status=True):
         self.is_valid()  # fills cleaned_data with the valid fields, drops the invalid ones
         data = self.cleaned_data
-        if data.get("status"):
+        if with_status and data.get("status") in Gig.Status.values:
             queryset = queryset.filter(status=data["status"])
         if data.get("month"):
             queryset = queryset.filter(

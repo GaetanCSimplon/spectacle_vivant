@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import pytest
 from django.urls import reverse
@@ -274,7 +275,7 @@ def test_htmx_request_gets_only_the_results_fragment(client):
 
     assert "<html" not in fragment
     assert gig.show.title in fragment
-    assert 'name="status"' not in fragment  # the form itself is not swapped
+    assert 'name="status"' in fragment  # the chips come back with their counts
 
 
 def test_normal_request_gets_the_full_page(client):
@@ -311,7 +312,7 @@ def test_filter_values_are_kept_in_the_form_after_a_full_page_load(client):
     content = _list(client, status="option", month="2031-10").content.decode()
 
     assert 'value="2031-10"' in content
-    assert '<option value="option" selected>' in content
+    assert re.search(r'value="option"[^>]*checked', content)
 
 
 def test_filters_require_login(client):
