@@ -4,22 +4,25 @@
 {% block title %}Bòrd — Bòrd Pro{% endblock %}
 
 {% block page_content %}
-  <h1 class="mb-2">{% translate "Bòrd" %}</h1>
+  <div class="mb-2 flex flex-wrap items-end justify-between gap-3">
+    <h1 class="!m-0">{% translate "Bòrd" %}</h1>
+    <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download">{% translate "Exporter mes chiffres (CSV)" %}</a>
+  </div>
   {% include "tenants/_tabs.html" with active="bord" %}
 
   {# Two readings of the same data: by date of show, or by date of money (BRD-04). #}
-  <nav class="mb-4 flex flex-wrap gap-2" aria-label="{% translate 'Lecture du Bord' %}">
+  <div class="mb-4 flex flex-wrap items-start gap-3">
+  <nav class="segmented" aria-label="{% translate 'Lecture du Bord' %}">
     {% for key, label in views.items %}
       <a href="?{% for name, value in query_pairs %}{% if name != 'view' and name != 'figure' %}{{ name }}={{ value|urlencode }}&amp;{% endif %}{% endfor %}view={{ key }}"
-         class="btn btn-secondary {% if filters.view == key %}font-extrabold underline{% endif %}"
-         aria-pressed="{% if filters.view == key %}true{% else %}false{% endif %}">{{ label }}</a>
+         {% if filters.view == key %}aria-current="true"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
 
   <form
     method="get"
     action="{% url 'tenants:profile' %}"
-    class="mb-6"
+    class="has-[details[open]]:w-full"
     x-data="{ period: '{{ form.period.value|default:'annee' }}' }"
     hx-get="{% url 'tenants:profile' %}"
     hx-trigger="change"
@@ -47,6 +50,7 @@
     </details>
     <noscript><button type="submit" class="btn btn-secondary mt-3">{% translate "Filtrer" %}</button></noscript>
   </form>
+  </div>
 
   <div id="bord-results">
     {% include "tenants/_bord_results.html" %}
@@ -54,6 +58,5 @@
 
   <div class="mt-8 flex flex-wrap gap-2">
     <a href="{% url 'tenants:person-list' %}" class="btn btn-secondary btn-sm">{% translate "Équipe" %}</a>
-    <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download">{% translate "Exporter mes chiffres (CSV)" %}</a>
   </div>
 {% endblock %}

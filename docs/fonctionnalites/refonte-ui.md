@@ -63,7 +63,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : libellé court et détail des champs manquants accessibles ; page réservée au propriétaire ; exports inchangés.
   - Documents à relire : maquette social-du-mois.html ; navette-sociale.md ; CLAUDE.md §6.3 (données personnelles).
   - Risques : n° de sécurité sociale jamais affiché hors de l'export choisi.
-- [ ] PR 9 — Bòrd
+- [x] PR 9 — Bòrd
   - Objectif : quatre tuiles de volet de même hauteur ; « Ce que rapportent mes dates » en grille avec le graphique ; colonne « À traiter maintenant », « Dépenses à valider », « À rembourser aux membres » ; sections repliables regroupées ; « Opérations récentes » sur toute la largeur avec étiquettes de pièces et menu « ⋯ » (annuler, rétablir la date).
   - Fichiers : templates/tenants/bord.html, _bord_results.html, _bord_status.html, _bord_total_balance.html, _bord_documents.html.
   - Tests : chiffres issus de la fonction unique (apps/finance/services.py) ; actions du menu toujours fonctionnelles ; isolation des tenants.
@@ -157,6 +157,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 8 : bandeau = le même total que Radar (lignes incomplètes + dates sans équipe) ; les n° d'objet manquants ne sont pas comptés à part.
 - 2026-11-29 — PR 8 : montants au centime, y compris le coût estimé (la maquette l'arrondit) ; exports dans la barre du mois, pas à côté du titre ; pastille « Social » retirée sous le titre ; `_page_header.html` encore reporté.
 - 2026-11-29 — PR 8 : « n infos manquent » est un composant (`components/_missing_info.html`) partagé avec l'équipe de la date.
+- 2026-11-29 — PR 9 : le choix entre les deux lectures et tous les filtres sont gardés, bien qu'absents de la maquette.
+- 2026-11-29 — PR 9 : non repris de la maquette (nouvelles fonctions) : « paies à vérifier » sur la tuile Social, lien « Tout voir » des opérations.
+- 2026-11-29 — PR 9 : les tuiles gardent « C · Contrats » (lettre et nom) à la place de l'icône ; la tuile Régie ne change pas de texte.
+- 2026-11-29 — PR 9 : le détail des montants passe de la tuile Budget à une grille avec le graphique, qui n'est plus repliable ; « Si les options se confirment » s'affiche même à 0 €.
+- 2026-11-29 — PR 9 : annuler ou rétablir une date passe par un menu « ⋯ » (`_bord_menu.html`), propriétaire seul, même confirmation.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -194,6 +199,9 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Social du mois : lecteur d'écran, vue d'un `member` et cases « État du mois » après enregistrement non contrôlés à l'écran.
 - Social : l'entrée du menu (« Social ») et le titre de la page (« Social du mois ») diffèrent ; à confirmer.
 - Test `test_a_plain_member_never_sees_the_fees` instable (cherche « 145 » dans toute la page) : à corriger à part.
+- Bòrd : « Dépenses à valider », « À rembourser aux membres », vue d'un `member`, clic sur « Annuler la date », clavier et lecteur d'écran non contrôlés à l'écran.
+- Bòrd : le menu « ⋯ » ne se referme pas au clic à côté ni avec Échap.
+- Bòrd : à 375 px les opérations restent très longues (écran conçu pour l'ordinateur).
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -206,3 +214,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 6 (cachets de l'équipe en un seul enregistrement) terminée : 3 015 tests réussis ; volet Social contrôlé dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 7 (Mes dates) terminée : 3 019 tests réussis ; liste contrôlée dans Chromium à 1440, 1100, 1024 et 375 px, calendrier à 1440 et 1280 px après correction d'une colonne écrasée. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 8 (Social du mois) terminée : 3 021 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-29 — PR 9 (Bòrd) terminée : 3 023 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
