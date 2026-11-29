@@ -9,7 +9,7 @@
           <li class="py-1.5">
             <p><span class="font-medium">{{ contact.name }}</span>{% if contact.role %} <span class="text-stone-600">· {{ contact.role }}</span>{% endif %}
               · <a href="{% url 'addressbook:contact-update' contact.pk %}" class="text-blue-700 underline">{% translate "Modifier" %}</a></p>
-            <p class="data">
+            <p>
               {% if contact.phone %}<a href="tel:{{ contact.phone }}" class="text-blue-700 underline">{{ contact.phone }}</a>{% endif %}
               {% if contact.phone and contact.email %} · {% endif %}
               {% if contact.email %}<a href="mailto:{{ contact.email }}" class="text-blue-700 underline">{{ contact.email }}</a>{% endif %}

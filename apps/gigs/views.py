@@ -27,7 +27,7 @@ from apps.roadmaps.models import RoadmapSlot
 from apps.tenants.models import Person
 from apps.tenants.social import missing_items
 
-from . import checklist, ical, mail, services
+from . import checklist, ical, mail, services, todo
 from .forms import (
     GigDetailsStepForm,
     GigFilterForm,
@@ -458,11 +458,9 @@ class GigDetailView(TenantScopedMixin, DetailView):
         context["balance"] = finance_services.gig_balance(
             self.object, with_fees=is_tenant_owner(self.request.user, self.request.tenant)
         )
-        if self.object.status != Gig.Status.CANCELLED and self.object.date >= timezone.localdate():
-            context["radar"] = radar_rules.for_gig(self.object)
         context["progress"] = services.date_progress(self.object)
         context["overall_percent"] = services.overall_progress(context["progress"])
-        context["next_step"] = services.next_step(self.object, context["progress"])
+        context["tasks"] = todo.gig_todo(self.object, context["progress"])
         boxes = {
             item["key"]: item
             for section in checklist.checklist_sections(self.object)
@@ -474,7 +472,12 @@ class GigDetailView(TenantScopedMixin, DetailView):
         context["program"] = RoadmapSlot.objects.filter(
             tenant=self.request.tenant, roadmap__gig=self.object
         ).order_by(Coalesce("day", Value(self.object.date)), "time", "id")
-        context["timeline"] = services.gig_timeline(self.object)
+        timeline = services.gig_timeline(self.object)
+        context["timeline"] = timeline
+        # "Suivi" shows the furthest milestone reached and the first one after it.
+        reached = max((i for i, step in enumerate(timeline) if step["day"]), default=-1)
+        context["last_step"] = timeline[reached] if reached >= 0 else None
+        context["coming_step"] = next((s for s in timeline[reached + 1 :] if not s["day"]), None)
         context["contacts"] = services.gig_contacts(self.object)
         context["documents"] = services.gig_documents(self.object)
         invitation = addressbook_services.latest_invitation(self.object.promoter)

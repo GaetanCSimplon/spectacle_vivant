@@ -6,184 +6,100 @@
 {% block breadcrumb %}{% url 'gigs:list' as dates %}{% include "components/_crumbs.html" with l1=_("Mes dates") u1=dates current=gig.display_title %}{% endblock %}
 
 {% block page_content %}
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <div class="min-w-0">
-      <h1>{{ gig.display_title }}</h1>
-      <p class="text-sm text-gray-600">{{ gig.date|date:"l j F Y" }} · {{ gig.promoter.name }} · {% include "components/_show_dot.html" with show=gig.show %}{{ gig.show.title }}</p>
-    </div>
-    {% include "gigs/_status_badge.html" %}
+  <div class="mb-3 flex justify-end">
+    <details class="fold relative text-sm font-semibold">
+      <summary>{% translate "Autres actions" %}</summary>
+      <div class="absolute right-0 z-20 flex w-60 flex-col items-start gap-2 rounded-xl border border-page-line bg-white p-3">
+        {% if gig.status != 'cancelled' %}
+          <a href="{% url 'gigs:ical' gig.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Ajouter à mon agenda" %}</a>
+          <a href="{% url 'gigs:cancel' gig.pk %}" class="inline-flex min-h-11 items-center text-red-700 underline">{% translate "Annuler cette date" %}</a>
+        {% endif %}
+        <a href="{% url 'gigs:delete' gig.pk %}" class="inline-flex min-h-11 items-center underline">{% translate "Supprimer cette date" %}</a>
+      </div>
+    </details>
   </div>
 
-  {% if radar %}
-    {# Radar: what does not fit on this date. Never by colour alone: the severity is written. #}
-    <section class="mb-4 rounded-xl border border-page-line bg-white" aria-labelledby="gig-radar">
-      <h2 id="gig-radar" class="stat-label !text-xs !font-semibold px-4 pt-3">{% translate "Radar : ce qui coince sur cette date" %}</h2>
-      <ul class="divide-y divide-page-line">
-        {% for finding in radar %}
-          <li class="flex flex-wrap items-center gap-3 px-4 py-2 text-sm">
-            <span class="pill shrink-0 {% if finding.severity == 'important' %}pill-bad{% elif finding.severity == 'fix' %}pill-warn{% else %}pill-neutral{% endif %}">{{ finding.severity_label }}</span>
-            <span class="order-2 w-full text-stone-800 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">{{ finding.message }}</span>
-            <a href="{{ finding.fix_url }}" class="btn btn-secondary btn-sm order-1 ml-auto shrink-0 sm:order-none sm:ml-0">{% translate "Corriger" %}</a>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-
-  {# a. What to do now: the only main-action button of the page #}
-  <section class="card card-cream mb-4 flex flex-wrap items-center justify-between gap-4" aria-labelledby="gig-next">
-    <div class="min-w-0 space-y-1 text-sm">
-      <p class="stat-label !text-xs !font-semibold">
-        {% translate "À faire maintenant" %}{% if gig.status != 'cancelled' %} · {% blocktranslate with n=overall_percent %}{{ n }} % de la date est prête{% endblocktranslate %}{% endif %}
-      </p>
-      <h2 id="gig-next" class="!text-xl font-bold">
-        {% if gig.status == 'option' %}{% translate "Confirmer la date" %}
-        {% elif gig.status == 'cancelled' %}{% translate "Cette date est annulée" %}
-        {% elif next_step %}{{ next_step.todo }}
-        {% else %}{% translate "Aucune action en attente pour cette date." %}{% endif %}
-      </h2>
-      {% if gig.status == 'option' %}
-        {% if gig.option_expiry.state == 'expired' %}
-          <p>{% translate "L'option a expiré : confirmez la date si l'organisateur est toujours d'accord, sinon annulez-la." %}</p>
-        {% else %}
-          <p>{% translate "Dès que l'organisateur a confirmé, confirmez la date." %}</p>
-        {% endif %}
-      {% elif gig.status == 'cancelled' %}
-        <p>{% translate "Elle reste dans votre historique." %}</p>
-      {% elif next_step.then %}
-        <p>{% translate "Ensuite :" %} {% for todo in next_step.then %}{{ todo|lower }}{% if not forloop.last %}, puis {% endif %}{% endfor %}.</p>
-      {% endif %}
-    </div>
-    {% if gig.status == 'option' %}
-      <form method="post" action="{% url 'gigs:confirm' gig.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-primary">{% translate "Confirmer la date" %}</button>
-      </form>
-    {% elif gig.status == 'cancelled' %}
-      <form method="post" action="{% url 'gigs:reactivate' gig.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-secondary">{% translate "Réactiver la date" %}</button>
-      </form>
-    {% elif next_step %}
-      <a href="{{ next_step.url }}" class="btn btn-primary">{{ next_step.todo }}</a>
-    {% endif %}
-  </section>
-
-  {# b. The date and its volets on the left, contacts, documents and follow-up on the right. #}
   {# The Alpine state only handles a box that failed to save. #}
   <div
-    class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
+    class="space-y-4"
     x-data="{ failed: false }"
     @htmx:response-error="const box = $event.target.querySelector('input[name=value]'); if (box) { failed = true; box.checked = !box.checked }"
     @htmx:send-error="const box = $event.target.querySelector('input[name=value]'); if (box) { failed = true; box.checked = !box.checked }"
     @htmx:after-swap="failed = false"
   >
-  <div class="min-w-0 space-y-4">
   <p x-show="failed" x-cloak role="alert" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{% translate "Modification non enregistrée. Réessayez." %}</p>
-  <section class="card space-y-4 text-sm" aria-labelledby="gig-summary">
-    <h2 id="gig-summary" class="stat-label !text-xs !font-semibold">{% translate "La date" %}</h2>
-    <div class="space-y-1">
-      <p>
-        {% translate "Organisateur" %} :
-        <a href="{% url 'addressbook:promoter-detail' gig.promoter.pk %}" class="text-blue-700 underline">{{ gig.promoter.name }}</a>
-      </p>
-      <p>
-        {% translate "Lieu" %} :
-        <a href="{% url 'addressbook:venue-detail' gig.venue.pk %}" class="text-blue-700 underline">{{ gig.venue.name }}</a>
-        {% if gig.venue.one_line_address %}<span class="text-gray-600">· {{ gig.venue.one_line_address }}</span>{% endif %}
-      </p>
-      {% if gig.status == 'cancelled' %}
-        <p class="text-gray-500"><s>{% translate "Prix de cession" %} : <span class="data">{{ gig.price|floatformat:"2g" }} €</span> HT</s> · {% translate "date annulée" %}</p>
-      {% else %}
-        <p>
-          {% translate "Prix de cession" %} : <span class="data">{{ gig.price|floatformat:"2g" }} €</span> HT
-          · <a href="{% url 'gigs:price' gig.pk %}" class="text-blue-700 underline">{% translate "Modifier le prix" %}</a>
-        </p>
-        <p>
-          {% translate "Acompte" %} : {{ gig.deposit_due_display|default:"—" }}
-          · {% translate "Solde" %} : {{ gig.balance_due_display|default:"—" }}
-          · {{ gig.get_payment_method_display|default:"—" }}
-          · <a href="{% url 'gigs:terms' gig.pk %}" class="text-blue-700 underline">{% translate "Modifier les échéances" %}</a>
-        </p>
-      {% endif %}
-      {% if price_changes|length > 1 %}
-        <details class="text-gray-600">
-          <summary class="cursor-pointer">{% translate "Historique du prix" %}</summary>
-          <div class="mt-1">{% include "gigs/_price_history.html" %}</div>
-        </details>
-      {% endif %}
-      {% if gig.status == 'option' and gig.option_expires_on %}
-        <p>
-          {% translate "Option valable jusqu'au" %} {{ gig.option_expires_on|date:"d/m/Y" }}
-          {% include "gigs/_option_expiry.html" %}
-        </p>
-      {% endif %}
-      {% if gig.conditions %}<p class="text-gray-600">{{ gig.conditions|linebreaksbr }}</p>{% endif %}
+
+  {% include "gigs/_date_header.html" %}
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
+    <div class="min-w-0">{% include "gigs/_date_todo.html" %}</div>
+    <div class="min-w-0 space-y-3 wrap-anywhere">
+      {% include "gigs/_date_tiles.html" %}
+      {% include "gigs/_date_contacts.html" %}
     </div>
+  </div>
 
-    {% if gig.status != 'cancelled' %}{% include "gigs/_date_gauge.html" %}{% endif %}
-
-    <ul class="divide-y divide-page-line border-t border-page-line">
-      {% for item in closing_boxes %}{% include "gigs/_checklist_item.html" %}{% endfor %}
-    </ul>
-
-    <details class="fold text-gray-600">
-      <summary>{% translate "Autres actions" %}</summary>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {% if gig.status != 'cancelled' %}
-          <a href="{% url 'gigs:ical' gig.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Ajouter à mon agenda" %}</a>
-          <a href="{% url 'gigs:cancel' gig.pk %}" class="text-red-700 underline">{% translate "Annuler cette date" %}</a>
-        {% endif %}
-        <a href="{% url 'gigs:delete' gig.pk %}" class="underline">{% translate "Supprimer cette date" %}</a>
-      </div>
-    </details>
-  </section>
-
-    {% for volet in progress %}
-      <section id="volet-{{ volet.key }}" class="overflow-hidden rounded-xl border border-page-line bg-white" aria-labelledby="volet-title-{{ volet.key }}">
-        {% include "gigs/_volet_card_head.html" %}
-        <div class="space-y-3 p-4 text-sm">
-          {% if volet.boxes %}
+  {% for volet in progress %}
+    <section id="volet-{{ volet.key }}" class="scroll-mt-4 overflow-hidden rounded-xl border border-page-line bg-white" aria-labelledby="volet-title-{{ volet.key }}">
+      {% include "gigs/_volet_card_head.html" %}
+      <div class="grid grid-cols-1 gap-5 p-5 text-sm lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        {% if volet.key == 'contrats' %}
+          <div class="min-w-0 space-y-3">
+            <ul>{% include "gigs/_volet_steps.html" with step=volet.steps.0 %}</ul>
+            <ul class="divide-y divide-page-line">
+              {% for item in volet.boxes %}{% if item.key != 'quote_sent' and item.key != 'quote_accepted' %}{% include "gigs/_checklist_item.html" %}{% endif %}{% endfor %}
+            </ul>
+            <div class="flex flex-wrap gap-2">
+              {% if gig.status != 'cancelled' %}
+                <a href="{% url 'documents:contract-complete' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Compléter le contrat" %}</a>
+              {% endif %}
+              {% if gig.status != 'cancelled' or gig.contract.latest_version %}
+                <a href="{% url 'documents:contract-preview' gig.pk %}" target="_blank" class="btn btn-secondary btn-block">{% translate "Aperçu du contrat" %}</a>
+                <a href="{% url 'documents:contract-history' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Contrat et versions" %}</a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="volet-panel">
+            <h3>{% translate "Devis" %}</h3>
+            <ul class="divide-y divide-page-line">
+              {% for item in volet.boxes %}{% if item.key == 'quote_sent' or item.key == 'quote_accepted' %}{% include "gigs/_checklist_item.html" %}{% endif %}{% endfor %}
+            </ul>
+          </div>
+        {% elif volet.key == 'budget' %}
+          <div class="min-w-0 space-y-3">
             <ul class="divide-y divide-page-line">
               {% for item in volet.boxes %}{% include "gigs/_checklist_item.html" %}{% endfor %}
             </ul>
-          {% endif %}
-          {% if volet.key == 'contrats' %}
-            {% if gig.status != 'cancelled' %}
-              <a href="{% url 'documents:contract-complete' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Compléter le contrat" %}</a>
-            {% endif %}
-            {% if gig.status != 'cancelled' or gig.contract.latest_version %}
-              <a href="{% url 'documents:contract-preview' gig.pk %}" target="_blank" class="btn btn-secondary btn-block">{% translate "Aperçu du contrat" %}</a>
-              <a href="{% url 'documents:contract-history' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Contrat et versions" %}</a>
-            {% endif %}
-          {% elif volet.key == 'budget' %}
-            <div class="space-y-1">
-              <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.received|floatformat:"2g" }} €</span></p>
-              <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span class="data whitespace-nowrap">{{ balance.spent|floatformat:"2g" }} €</span></p>
-{% if is_owner %}
-    <p class="flex justify-between pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span class="data whitespace-nowrap">{{ balance.entered|floatformat:"2g" }} €</span></p>
-    {% include "finance/_fees_lines.html" %}
-    {% endif %}
-              <p class="flex justify-between font-semibold" title="{% translate 'Prix de cession moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>
-              <p class="flex justify-between font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data whitespace-nowrap">{{ balance.result|floatformat:"2g" }} €</span></p>
+            <div class="flex flex-wrap gap-2">
+              <a href="{% url 'documents:billing' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Devis et factures" %}</a>
+              <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Paiements et dépenses" %}</a>
             </div>
-            <a href="{% url 'documents:billing' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Devis et factures" %}</a>
-            <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Paiements et dépenses" %}</a>
-          {% elif volet.key == 'social' %}
-            {% include "gigs/_team.html" %}
-          {% else %}
-            <p>
-              {% if gig.roadmap.is_published %}{% translate "Partage activé : le lien est actif." %}
-              {% else %}{% translate "Horaires, hébergement, repas et équipe, à partager avec les musiciens." %}{% endif %}
-            </p>
-            {% if crew %}
-              <p>
-                <span class="font-medium">{% translate "Équipe" %} :</span>
-                {% for member in crew %}{{ member.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-                {% if team_total %}<span class="text-gray-500">({% blocktranslate with on=team_on_gig total=team_total %}{{ on }} sur {{ total }} de votre équipe{% endblocktranslate %})</span>{% endif %}
-              </p>
+          </div>
+          <div class="volet-panel space-y-1">
+            <h3>{% translate "Ce que rapporte la date" %}</h3>
+            <p class="flex justify-between gap-3"><span>{% translate "Encaissé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.received|floatformat:"2g" }} €</span></p>
+            <p class="flex justify-between gap-3"><span>{% translate "Dépensé" %}</span><span class="data whitespace-nowrap">{{ balance.spent|floatformat:"2g" }} €</span></p>
+            {% if is_owner %}
+              <p class="flex justify-between gap-3 pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span class="data whitespace-nowrap">{{ balance.entered|floatformat:"2g" }} €</span></p>
+              {% include "finance/_fees_lines.html" %}
             {% endif %}
-            <h3 class="stat-label !text-xs !font-semibold">{% blocktranslate with day=gig.date|date:"l j F" %}Programme du {{ day }}{% endblocktranslate %}</h3>
+            <p class="flex justify-between gap-3 font-semibold" title="{% translate 'Prix de cession moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>
+            <p class="flex justify-between gap-3 font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data whitespace-nowrap">{{ balance.result|floatformat:"2g" }} €</span></p>
+          </div>
+        {% elif volet.key == 'social' %}
+          <div class="min-w-0 space-y-3">
+            <ul>{% for step in volet.steps %}{% include "gigs/_volet_steps.html" %}{% endfor %}</ul>
+            {% include "gigs/_team.html" %}
+          </div>
+          <div class="volet-panel">
+            <h3>{% translate "Déclarations" %}</h3>
+            <ul class="divide-y divide-page-line">
+              {% for item in volet.boxes %}{% include "gigs/_checklist_item.html" %}{% endfor %}
+            </ul>
+          </div>
+        {% else %}
+          <div class="min-w-0 space-y-3">
+            <h3>{% blocktranslate with day=gig.date|date:"l j F" %}Programme du {{ day }}{% endblocktranslate %}</h3>
             {% if program %}
               <ul class="space-y-1">
                 {% for slot in program %}
@@ -194,17 +110,37 @@
               <p class="text-gray-600">{% translate "Aucun horaire pour l'instant." %}</p>
             {% endif %}
             <a href="{% url 'roadmaps:editor' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Feuille de route" %}</a>
-          {% endif %}
-        </div>
-      </section>
-    {% endfor %}
-  </div>
+          </div>
+          <div class="volet-panel space-y-2">
+            <h3>{% translate "Feuille de route" %}</h3>
+            <ul>{% for step in volet.steps %}{% include "gigs/_volet_steps.html" %}{% endfor %}</ul>
+            <p>
+              {% if gig.roadmap.is_published %}{% translate "Partage activé : le lien est actif." %}
+              {% else %}{% translate "Horaires, hébergement, repas et équipe, à partager avec les musiciens." %}{% endif %}
+            </p>
+            {% if crew %}
+              <p>
+                <span class="font-medium">{% translate "Équipe" %} :</span>
+                {% for member in crew %}{{ member.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% if team_total %}<span class="text-gray-600">({% blocktranslate with on=team_on_gig total=team_total %}{{ on }} sur {{ total }} de votre équipe{% endblocktranslate %})</span>{% endif %}
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endfor %}
 
-  <aside class="min-w-0 space-y-4 break-words">
-    {% include "gigs/_date_contacts.html" %}
+  <div class="grid grid-cols-1 gap-4 wrap-anywhere lg:grid-cols-3 lg:items-start">
     {% include "gigs/_date_documents.html" %}
-    <div class="card">{% include "gigs/_date_timeline.html" %}</div>
-  </aside>
+    {% include "gigs/_date_timeline.html" %}
+    <section class="card text-sm" aria-labelledby="gig-closing">
+      <h2 id="gig-closing" class="stat-label !text-xs !font-semibold">{% translate "Clôturer la date" %}</h2>
+      <ul class="mt-2 divide-y divide-page-line">
+        {% for item in closing_boxes %}{% include "gigs/_checklist_item.html" %}{% endfor %}
+      </ul>
+    </section>
+  </div>
   </div>
   {% if offer_form %}{% include "gigs/_offer_form_dialog.html" %}{% endif %}
 {% endblock %}

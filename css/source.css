@@ -65,6 +65,7 @@
   --bord-field-bg: #fafbfc;
   --bord-light-bg: #e9eef3;
   --bord-light-bg-hover: #dce4ec;
+  --bord-now-bg: #fff4f2;
   --bord-info-bg: var(--bord-brand-cream); /* charter v1.3: ocean is the Social volet only */
   --bord-context-bg: #e2f1f6;
   /* The three kinds of entity of the address book, told apart by colour AND icon AND a word. */
@@ -600,6 +601,23 @@
     background: var(--bord-brand-cream);
     border-color: var(--bord-brand-cream);
     color: var(--bord-text);
+  }
+
+  /* Date page: the cream day tile of the navy header, the first task of the to-do list and the
+     side panel of a volet section. */
+  .date-block {
+    @apply flex h-28 w-24 shrink-0 flex-col items-center justify-center rounded-xl leading-tight;
+    background: var(--bord-brand-cream);
+    color: var(--bord-text);
+  }
+
+  .task-now {
+    background: var(--bord-now-bg);
+  }
+
+  .volet-panel {
+    @apply min-w-0 rounded-xl p-4;
+    background: var(--bord-table-head);
   }
 
   /* Dates, times and amounts: monospaced, aligned digits. */
