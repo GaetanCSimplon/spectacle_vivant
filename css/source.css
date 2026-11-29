@@ -620,6 +620,49 @@
     background: var(--bord-table-head);
   }
 
+  /* Bòrd: the amounts of a reading, side by side, separated by 1 px lines. */
+  .money-grid {
+    @apply my-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4;
+    background: var(--bord-card-line);
+    border-color: var(--bord-card-line);
+  }
+  .money-grid > div {
+    @apply min-w-0 bg-white px-3 py-2.5;
+  }
+  .money-grid dt {
+    @apply text-xs;
+    color: var(--bord-text-muted);
+  }
+  .money-grid dd {
+    @apply font-mono text-lg tabular-nums;
+  }
+
+  /* A document of a date (contract, quote, invoice) as a small tag that opens it. */
+  .doc-tag {
+    @apply inline-flex min-h-7 items-center rounded-lg border px-2.5 text-xs font-semibold;
+    background: var(--bord-table-head);
+    border-color: var(--bord-card-line);
+    margin: 0.125rem 0.25rem 0.125rem 0;
+  }
+  .doc-tag:hover {
+    background: var(--bord-light-bg-hover);
+  }
+
+  /* The "⋯" menu of a table row (native <details>). */
+  .row-menu {
+    @apply relative inline-block;
+  }
+  .row-menu > summary {
+    @apply flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border bg-white font-bold;
+    border-color: var(--bord-border);
+  }
+  .row-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .row-menu-panel {
+    @apply absolute top-0 right-full z-20 mr-2 rounded-lg bg-white;
+  }
+
   /* Dates, times and amounts: monospaced, aligned digits. */
   .data {
     @apply font-mono tabular-nums;

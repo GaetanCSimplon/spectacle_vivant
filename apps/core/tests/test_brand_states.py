@@ -91,7 +91,7 @@ def test_the_bord_table_pills_follow_the_charter(client):
     assert pending.pk != cancelled.pk
 
     content = client.get(reverse("tenants:profile")).content.decode()
-    table = content.split('id="operations"')[1].split('id="depenses"')[0]
+    table = content.split('id="operations"')[1]
 
     assert "pill pill-warn" in table and "En attente" in table
     assert "pill pill-neutral" in table and "Annulé" in table

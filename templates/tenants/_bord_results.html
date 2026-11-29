@@ -13,69 +13,45 @@
   </div>
 {% endif %}
 
-{# The four volets (charter v1.3): Contrats navy, Budget accent, Social ocean, Régie light blue. 8 px at least between neighbours. #}
-<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-  <section class="card card-navy" aria-labelledby="bord-contrats">
+{# The four volets (charter v1.3): Contrats navy, Budget accent, Social ocean, Régie light blue. 8 px at least between neighbours. Same height, the action at the bottom. #}
+<div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <section class="card card-navy flex flex-col" aria-labelledby="bord-contrats">
     <h2 id="bord-contrats" class="stat-label !text-xs !font-semibold">C · {% translate "Contrats" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ volets.contracts_signed }}/{{ volets.contracts_total }}</p>
     <p class="mt-1 text-sm">{% translate "dates signées sur les dates confirmées" %}</p>
-    <ul class="mt-2 space-y-0.5 text-sm">
-      <li>{% blocktranslate count n=dates.options %}{{ n }} option, comptée à part{% plural %}{{ n }} options, comptées à part{% endblocktranslate %}</li>
-      <li>{% blocktranslate count n=dates.cancelled %}{{ n }} annulée{% plural %}{{ n }} annulées{% endblocktranslate %}</li>
-    </ul>
+    <p class="mt-1 text-sm">{% blocktranslate count n=dates.options %}{{ n }} option, comptée à part{% plural %}{{ n }} options, comptées à part{% endblocktranslate %} · {% blocktranslate count n=dates.cancelled %}{{ n }} annulée{% plural %}{{ n }} annulées{% endblocktranslate %}</p>
     {% if incomplete_dates %}
       <p class="mt-2"><span class="pill pill-warn">{% blocktranslate count n=incomplete_dates %}{{ n }} date confirmée à compléter{% plural %}{{ n }} dates confirmées à compléter{% endblocktranslate %}</span></p>
     {% endif %}
-    <a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm mt-3">{% translate "Voir mes dates" %} →</a>
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm">{% translate "Voir mes dates" %} →</a></div>
   </section>
 
-  <section class="card card-accent" aria-labelledby="bord-budget">
+  <section class="card card-accent flex flex-col" aria-labelledby="bord-budget">
     <h2 id="bord-budget" class="stat-label !text-xs !font-semibold">B · {% translate "Budget" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ headline|floatformat:"0g" }} €</p>
-    {% if filters.view == 'cash' %}
-      <p class="mt-1 text-sm">{% translate "Argent reçu et à recevoir" %} · {{ figure_label }}</p>
-      <ul class="mt-2 space-y-0.5 text-sm">
-        <li>{% translate "Encaissé" %} (TTC) : {{ revenue.received|floatformat:"0g" }} €</li>
-        <li>{% translate "À encaisser sur la période" %} (TTC) : {{ revenue.expected|floatformat:"0g" }} €</li>
-      </ul>
-      <p class="mt-2 text-sm text-stone-600">{% translate "Les paiements comptent à la date où l'argent est reçu, les montants attendus à leur échéance." %}</p>
-    {% else %}
-      <p class="mt-1 text-sm">{% translate "Ce que rapportent mes dates" %} · {{ figure_label }}</p>
-      <ul class="mt-2 space-y-0.5 text-sm">
-        <li>{% translate "Prévisionnel" %} (HT) : {{ revenue.planned|floatformat:"0g" }} €</li>
-        <li>{% translate "Signé" %} (HT) : {{ revenue.signed|floatformat:"0g" }} €</li>
-        <li>{% translate "Facturé" %} (HT) : {{ revenue.invoiced|floatformat:"0g" }} €</li>
-        {% if revenue.options_planned %}<li>{% blocktranslate with amount=revenue.options_planned|floatformat:"0g" %}+ {{ amount }} € HT si les options sont confirmées{% endblocktranslate %}</li>{% endif %}
-      </ul>
-      <p class="mt-2 text-sm text-stone-600">{% translate "Chaque date compte à sa date de concert, même si elle a été facturée ou payée une autre année." %}</p>
-    {% endif %}
-    <ul class="mt-2 space-y-0.5 border-t border-current pt-2 text-sm">
-      <li class="flex justify-between gap-2"><span>{% if filters.view == 'cash' %}{% translate "Les frais payés sur la période" %}{% else %}{% translate "Les frais de ces dates" %}{% endif %}</span><strong class="data whitespace-nowrap">{{ expenses.total|floatformat:"0g" }} €</strong></li>
-      {% if remaining_planned is not None %}<li class="flex justify-between gap-2" title="{% translate 'Prévisionnel moins les frais' %}"><span>{% translate "Reste prévu" %} (HT)</span><strong class="data whitespace-nowrap">{% if remaining_planned > 0 %}+ {% endif %}{{ remaining_planned|floatformat:"0g" }} €</strong></li>{% endif %}
-      <li class="flex justify-between gap-2" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><strong class="data whitespace-nowrap">{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</strong></li>
-      <li class="flex justify-between gap-2"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></li>
-    </ul>
+    <p class="mt-1 text-sm">{{ figure_label }}</p>
+    <p class="mt-1 flex flex-wrap justify-between gap-x-2 text-sm"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></p>
     {% if receivables.late %}<p class="mt-2"><span class="pill pill-bad">{% blocktranslate with amount=receivables.late|floatformat:"0g" %}dont {{ amount }} € en retard{% endblocktranslate %}</span></p>{% endif %}
-    <a href="#operations" class="btn btn-secondary btn-sm mt-3">{% translate "Voir le détail" %} →</a>
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="#operations" class="btn btn-secondary btn-sm">{% translate "Voir le détail" %} →</a></div>
   </section>
 
-  <section class="card card-ocean" aria-labelledby="bord-social">
+  <section class="card card-ocean flex flex-col" aria-labelledby="bord-social">
     <h2 id="bord-social" class="stat-label !text-xs !font-semibold">S · {% translate "Social" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ people }}</p>
     <p class="mt-1 text-sm">{% blocktranslate count n=people %}personne mobilisée sur les dates confirmées{% plural %}personnes mobilisées sur les dates confirmées{% endblocktranslate %}</p>
-    {% if is_owner %}<a href="{% url 'tenants:social' %}" class="btn btn-secondary btn-sm mt-3">{% translate "Voir le suivi social" %} →</a>{% endif %}
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">{% if is_owner %}<a href="{% url 'tenants:social' %}" class="btn btn-secondary btn-sm">{% translate "Voir le suivi social" %} →</a>{% endif %}</div>
   </section>
 
-  <section class="card card-regie" aria-labelledby="bord-regie">
+  <section class="card card-regie flex flex-col" aria-labelledby="bord-regie">
     <h2 id="bord-regie" class="stat-label !text-xs !font-semibold">R · {% translate "Régie" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ volets.roadmaps_shared }}/{{ volets.contracts_total }}</p>
     <p class="mt-1 text-sm">{% translate "feuilles de route partagées sur les dates confirmées" %}</p>
-    <a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm mt-3">{% translate "Voir mes dates" %} →</a>
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm">{% translate "Voir mes dates" %} →</a></div>
   </section>
 </div>
 
-{# From xl (1280 px) the page has two columns: the figures on the left, what needs doing on the right (the right column comes first on a phone). #}
-<div class="grid grid-cols-1 gap-x-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+{# From xl (1280 px): the figures on the left, what needs doing on the right (first on a phone). The operations take the whole width below. #}
+<div class="grid grid-cols-1 items-start gap-x-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
   <aside class="min-w-0 xl:col-start-2 xl:row-start-1" aria-label="{% translate 'À faire' %}">
 {# Same header as « Alertes et rappels » on the home page: red = something late, amber = to do, green = nothing. The title and the count say it too. #}
 <section class="mb-6 overflow-hidden rounded-xl border border-page-line bg-white" aria-labelledby="bord-attention">
@@ -87,16 +63,13 @@
   {% if attention %}
     <ul class="divide-y divide-page-line">
       {% for item in attention %}
-        <li class="flex flex-wrap items-start justify-between gap-3 py-2 text-sm">
-          <span class="min-w-0">
-            <span class="block font-medium">{{ item.text }} · {{ item.subject }}</span>
+        <li class="py-3 text-sm">
+          <span class="block min-w-0">
+            <span class="block font-semibold">{{ item.text }} · {{ item.subject }}</span>
             <span class="block text-stone-600">{{ item.reason }}</span>
-            {% if item.due %}<span class="block text-stone-600">{% translate "Échéance" %} : {{ item.due|date:"d/m/Y" }}</span>{% endif %}
+            {% if item.due %}<span class="block text-stone-600">{% translate "Échéance" %} : {{ item.due|date:"d/m/Y" }}{% if item.amount is not None %} · <strong class="data">{{ item.amount|floatformat:"0g" }} €</strong>{% endif %}</span>{% endif %}
           </span>
-          <span class="flex shrink-0 items-center gap-3">
-            {% if item.amount is not None %}<strong>{{ item.amount|floatformat:"0g" }} €</strong>{% endif %}
-            <a href="{{ item.url }}" class="btn btn-secondary">{{ item.action }}</a>
-          </span>
+          <a href="{{ item.url }}" class="btn btn-sm mt-2 {% if forloop.first %}btn-secondary{% else %}btn-light{% endif %}">{{ item.action }}</a>
         </li>
       {% endfor %}
     </ul>
@@ -110,9 +83,9 @@
 </section>
 
 {% if claims.rows %}
-  <section class="card card-context mb-4" id="a-valider" aria-labelledby="bord-claims">
-    <h2 id="bord-claims" class="stat-label !text-xs !font-semibold">{% translate "Dépenses à valider" %}</h2>
-    <p class="stat-value">{{ claims.total|floatformat:"0g" }} €</p>
+  <section class="card mb-4" id="a-valider" aria-labelledby="bord-claims">
+    <h2 id="bord-claims" class="!m-0 !text-base">{% translate "Dépenses à valider" %}</h2>
+    <p class="data my-1 text-2xl">{{ claims.total|floatformat:"0g" }} €</p>
     <p class="text-sm">{% translate "Dépenses déclarées par les membres de l'équipe, pas encore comptées : ouvrez la date pour les valider ou les refuser." %}</p>
     <ul class="mt-2 divide-y divide-page-line text-sm">
       {% for claim in claims.rows|slice:":10" %}
@@ -127,9 +100,9 @@
 {% endif %}
 
 {% if to_reimburse.people %}
-  <section class="card card-context mb-4" id="a-rembourser" aria-labelledby="bord-reimburse">
-    <h2 id="bord-reimburse" class="stat-label !text-xs !font-semibold">{% translate "À rembourser aux membres" %}</h2>
-    <p class="stat-value">{{ to_reimburse.total|floatformat:"0g" }} €</p>
+  <section class="card mb-4" id="a-rembourser" aria-labelledby="bord-reimburse">
+    <h2 id="bord-reimburse" class="!m-0 !text-base">{% translate "À rembourser aux membres" %}</h2>
+    <p class="data my-1 text-2xl">{{ to_reimburse.total|floatformat:"0g" }} €</p>
     <p class="text-sm">{% translate "Dépenses avancées par des membres de l'équipe, quelle que soit leur date, pas encore remboursées." %}</p>
     <ul class="mt-2 divide-y divide-page-line text-sm">
       {% for row in to_reimburse.people %}
@@ -145,8 +118,27 @@
   </aside>
 
   <div class="min-w-0 xl:col-start-1 xl:row-start-1">
-<details class="card fold mb-6" open>
-  <summary><h2 id="bord-chart" class="stat-label !text-xs !font-semibold">{% translate "Évolution mensuelle" %}</h2></summary>
+<section class="card mb-5 !p-5" aria-labelledby="bord-money">
+  <h2 id="bord-money" class="!m-0 !text-xl">{% if filters.view == 'cash' %}{% translate "Argent reçu et à recevoir" %}{% else %}{% translate "Ce que rapportent mes dates" %}{% endif %}</h2>
+  <p class="mt-1 text-sm text-stone-600">{% if filters.view == 'cash' %}{% translate "Les paiements comptent à la date où l'argent est reçu, les montants attendus à leur échéance." %}{% else %}{% translate "Chaque date compte à sa date de concert, même si elle a été facturée ou payée une autre année." %}{% endif %}</p>
+  <dl class="money-grid">
+    {% if filters.view == 'cash' %}
+      <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd>{{ revenue.received|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "À encaisser sur la période" %} (TTC)</dt><dd>{{ revenue.expected|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Les frais payés sur la période" %}</dt><dd>{{ expenses.total|floatformat:"0g" }} €</dd></div>
+      <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC)</dt><dd>{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</dd></div>
+    {% else %}
+      <div><dt>{% translate "Prévisionnel" %} (HT)</dt><dd>{{ revenue.planned|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Signé" %} (HT)</dt><dd>{{ revenue.signed|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Facturé" %} (HT)</dt><dd>{{ revenue.invoiced|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd>{{ revenue.received|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Les frais de ces dates" %}</dt><dd>{{ expenses.total|floatformat:"0g" }} €</dd></div>
+      <div title="{% translate 'Prévisionnel moins les frais' %}"><dt>{% translate "Reste prévu" %} (HT)</dt><dd>{% if remaining_planned > 0 %}+ {% endif %}{{ remaining_planned|floatformat:"0g" }} €</dd></div>
+      <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC)</dt><dd>{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Si les options se confirment" %} (HT)</dt><dd>+ {{ revenue.options_planned|floatformat:"0g" }} €</dd></div>
+    {% endif %}
+  </dl>
+  <h3 id="bord-chart" class="stat-label !text-xs !font-semibold">{% translate "Évolution mensuelle" %}</h3>
   <p class="mt-1 text-sm text-stone-600">{% blocktranslate with figure=figure_label %}{{ figure }} et dépenses enregistrées, mois par mois.{% endblocktranslate %}</p>
   {% if chart.has_data %}
     <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -170,7 +162,7 @@
     </svg>
     {% endlocalize %}
     <details class="mt-2 text-sm">
-      <summary class="flex min-h-11 cursor-pointer items-center font-bold text-blue-700">{% translate "Voir les chiffres du graphique" %}</summary>
+      <summary class="btn btn-light btn-sm w-fit cursor-pointer list-none">{% translate "Voir les chiffres du graphique" %}</summary>
       <table class="mt-1 w-full text-left">
         <thead><tr class="border-b border-page-line text-stone-600">
           <th scope="col" class="py-1 pr-3 font-semibold">{% translate "Mois" %}</th>
@@ -187,11 +179,11 @@
   {% else %}
     <p class="mt-2 text-sm text-stone-600">{% translate "Pas encore de chiffres sur cette période : le graphique apparaîtra avec les premières dates, factures ou dépenses." %}</p>
   {% endif %}
-</details>
+</section>
 
-<div class="mb-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-  <details class="card fold" id="depenses">
-    <summary><h2 id="bord-expenses-detail" class="stat-label !text-xs !font-semibold">{% translate "Dépenses par catégorie" %}</h2></summary>
+<section class="card mb-5 divide-y divide-page-line !px-5 !py-1">
+  <details class="fold py-2" id="depenses">
+    <summary><span class="flex flex-wrap items-baseline gap-x-3"><h2 id="bord-expenses-detail" class="!m-0 !text-base">{% translate "Dépenses par catégorie" %}</h2><span class="data text-sm text-stone-600">{% blocktranslate count n=expenses.by_category|length %}{{ n }} catégorie{% plural %}{{ n }} catégories{% endblocktranslate %}</span></span></summary>
     {% if expenses.by_category %}
       <ul class="mt-2 space-y-1 text-sm">
         {% for row in expenses.by_category %}
@@ -212,9 +204,8 @@
       <p class="mt-2 text-sm text-stone-600">{% translate "Aucune dépense enregistrée sur cette période." %}</p>
     {% endif %}
   </details>
-
-  <details class="card fold" id="a-encaisser">
-    <summary><h2 id="bord-receivables-detail" class="stat-label !text-xs !font-semibold">{% translate "Factures à encaisser" %}</h2></summary>
+  <details class="fold py-2" id="a-encaisser">
+    <summary><span class="flex flex-wrap items-baseline gap-x-3"><h2 id="bord-receivables-detail" class="!m-0 !text-base">{% translate "Factures à encaisser" %}</h2><span class="data text-sm text-stone-600">{% blocktranslate count n=receivables.rows|length %}{{ n }} facture{% plural %}{{ n }} factures{% endblocktranslate %}</span></span></summary>
     {% if receivables.rows %}
       <ul class="mt-2 divide-y divide-page-line text-sm">
         {% for row in receivables.rows|slice:":10" %}
@@ -231,10 +222,8 @@
       <p class="mt-2 text-sm text-stone-600">{% translate "Aucune facture en attente de paiement." %}</p>
     {% endif %}
   </details>
-</div>
-
-<details class="card fold mb-6">
-  <summary><h2 id="bord-upcoming" class="stat-label !text-xs !font-semibold">{% translate "Prochaines dates" %}</h2></summary>
+  <details class="fold py-2">
+    <summary><span class="flex flex-wrap items-baseline gap-x-3"><h2 id="bord-upcoming" class="!m-0 !text-base">{% translate "Prochaines dates" %}</h2><span class="data text-sm text-stone-600">{% blocktranslate count n=upcoming|length %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}</span></span></summary>
   {% if upcoming %}
     <ul class="mt-2 divide-y divide-page-line text-sm">
       {% for gig in upcoming %}
@@ -248,11 +237,14 @@
   {% else %}
     <p class="mt-2 text-sm text-stone-600">{% translate "Aucune date à venir." %} <a href="{% url 'gigs:wizard-show' %}" class="font-bold text-blue-700 underline">{% translate "Créer une date" %}</a></p>
   {% endif %}
-</details>
+  </details>
+</section>
+  </div>
+</div>
 
 {% if filters.view == 'cash' %}
 <details class="card fold mb-6" id="operations" open>
-  <summary><h2 id="bord-operations" class="stat-label !text-xs !font-semibold">{% translate "Mouvements de la période" %}</h2></summary>
+  <summary><span class="flex flex-wrap items-baseline gap-x-3"><h2 id="bord-operations" class="!m-0 !text-xl">{% translate "Mouvements de la période" %}</h2></span></summary>
   <p class="mt-1 text-sm text-stone-600">{% translate "Les paiements reçus et les montants attendus, par date, tous concerts confondus. Montants TTC." %}</p>
   {% if movements %}
     <ul class="mt-3 divide-y divide-page-line text-sm">
@@ -273,7 +265,7 @@
 </details>
 {% else %}
 <details class="card fold mb-6" id="operations" open>
-  <summary><h2 id="bord-operations" class="stat-label !text-xs !font-semibold">{% translate "Opérations récentes" %}</h2></summary>
+  <summary><span class="flex flex-wrap items-baseline gap-x-3"><h2 id="bord-operations" class="!m-0 !text-xl">{% translate "Opérations récentes" %}</h2><span class="data text-sm text-stone-600">{% blocktranslate count n=operations|length %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}</span></span></summary>
   <p class="mt-1 text-sm text-stone-600">{% blocktranslate with figure=figure_label %}Une ligne par date de la période. Crédit : {{ figure }}, toutes factures et paiements de la date. Débit : toutes les dépenses de la date, cachets de l'équipe compris (visibles du propriétaire).{% endblocktranslate %}</p>
   {% if operations %}
     {# From md up: a table. On a phone the same rows are stacked cards (a 5-column table is unreadable at 375 px). #}
@@ -285,8 +277,9 @@
             <th scope="col" class="py-2 pr-3 font-semibold">{% translate "Libellé" %}</th>
             <th scope="col" class="py-2 pr-3 text-right font-semibold">{% translate "Débit" %}</th>
             <th scope="col" class="py-2 pr-3 text-right font-semibold">{% translate "Crédit" %}</th>
-            <th scope="col" class="py-2 pr-3 font-semibold">{% translate "Statut" %}</th>
+            <th scope="col" class="py-2 pr-3 font-semibold">{% translate "État" %}</th>
             <th scope="col" class="py-2 font-semibold">{% translate "Pièces" %}</th>
+            {% if is_owner %}<th scope="col" class="py-2"><span class="sr-only">{% translate "Actions" %}</span></th>{% endif %}
           </tr>
         </thead>
         <tbody class="divide-y divide-page-line">
@@ -298,6 +291,7 @@
               <td class="data whitespace-nowrap py-2 pr-3 text-right">{% if row.amount %}{{ row.amount|floatformat:"0g" }} €{% else %}<span aria-hidden="true">–</span><span class="sr-only">{% translate "aucun crédit" %}</span>{% endif %}</td>
               <td class="py-2 pr-3">{% include "tenants/_bord_status.html" %}</td>
               <td class="py-2">{% include "tenants/_bord_documents.html" %}</td>
+              {% if is_owner %}<td class="py-2 text-right">{% include "tenants/_bord_menu.html" %}</td>{% endif %}
             </tr>
           {% endfor %}
         </tbody>
@@ -306,7 +300,7 @@
             <th scope="row" colspan="2" class="py-2 pr-3">{% translate "Total" %}{% if operations|length > 20 %} <span class="font-normal text-stone-600">({% translate "toutes les dates de la période" %})</span>{% endif %}</th>
             <td class="data whitespace-nowrap py-2 pr-3 text-right">{{ operations_total.debit|floatformat:"0g" }} €</td>
             <td class="data whitespace-nowrap py-2 pr-3 text-right">{{ operations_total.credit|floatformat:"0g" }} €</td>
-            <td colspan="2" class="py-2">{% include "tenants/_bord_total_balance.html" %}</td>
+            <td colspan="{% if is_owner %}3{% else %}2{% endif %}" class="py-2">{% include "tenants/_bord_total_balance.html" %}</td>
           </tr>
         </tfoot>
       </table>
@@ -321,7 +315,7 @@
           <p class="data flex justify-between"><span class="font-sans text-stone-600">{% translate "Crédit" %}</span><span class="font-semibold">{% if row.amount %}{{ row.amount|floatformat:"0g" }} €{% else %}–{% endif %}</span></p>
           <p class="data text-stone-600">{{ row.date|date:"d/m/Y" }}</p>
           {% include "tenants/_bord_status.html" %}
-          <p class="flex flex-wrap gap-x-3 gap-y-1">{% include "tenants/_bord_documents.html" %}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2"><p class="flex flex-wrap gap-1">{% include "tenants/_bord_documents.html" %}</p>{% if is_owner %}{% include "tenants/_bord_menu.html" %}{% endif %}</div>
         </li>
       {% endfor %}
       <li class="space-y-1.5 border-t-2 border-page-line py-3 text-sm font-semibold">
@@ -339,6 +333,3 @@
   {% endif %}
 </details>
 {% endif %}
-
-  </div>
-</div>

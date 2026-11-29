@@ -1,0 +1,18 @@
+{% load i18n %}
+{% comment %}"⋯" menu of an operation (`row`), owner only: cancel or restore the date. The panel opens to the left, inside the row, so the scrolling table never clips it.{% endcomment %}
+<details class="row-menu">
+  <summary aria-label="{% blocktranslate with date=row.date|date:"d/m/Y" %}Actions pour la date du {{ date }}{% endblocktranslate %}"><span aria-hidden="true">⋯</span></summary>
+  <div class="row-menu-panel">
+    {% if row.status == 'cancelled' %}
+      <form method="post" action="{% url 'tenants:bord-status' row.gig.pk %}">
+        {% csrf_token %}<input type="hidden" name="action" value="reactivate"><input type="hidden" name="qs" value="{{ query_string }}">
+        <button type="submit" class="btn btn-sm btn-secondary whitespace-nowrap">{% translate "Rétablir" %}</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'tenants:bord-status' row.gig.pk %}" x-data @submit="if (!confirm('{% translate "Annuler cette date ?" %}')) $event.preventDefault()">
+        {% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="qs" value="{{ query_string }}">
+        <button type="submit" class="btn btn-sm btn-danger whitespace-nowrap">{% translate "Annuler la date" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</details>

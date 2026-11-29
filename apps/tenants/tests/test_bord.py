@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import pytest
 from django.urls import reverse
@@ -391,7 +392,7 @@ def test_the_operations_come_as_a_table_and_as_phone_cards(client):
     issued_invoice(gig)
 
     content = client.get(URL).content.decode()
-    operations = content.split('id="operations"')[1].split('id="depenses"')[0]
+    operations = content.split('id="operations"')[1]
 
     table, cards = operations.split('<ul class="mt-3 divide-y divide-page-line md:hidden">')
     assert "hidden overflow-x-auto md:block" in table and "<table" in table
@@ -417,8 +418,6 @@ def test_a_member_sees_no_button_in_either_layout(client):
 
 def test_the_chart_svg_numbers_use_a_dot_not_the_french_comma(client):
     """`width="20,5"` is not a valid SVG number: the bars vanished under the French locale."""
-    import re
-
     membership = _membership(client)
     gig = _gig(membership.tenant, price="1234.00")
     ExpenseFactory(gig=gig, amount="321.00", date=TODAY)
@@ -477,3 +476,32 @@ def test_the_volet_figures_never_count_another_tenants_dates(client):
     volets = client.get(URL).context["volets"]
 
     assert volets == {"contracts_total": 0, "contracts_signed": 0, "roadmaps_shared": 0}
+
+
+def test_the_money_grid_keeps_planned_invoiced_and_received_apart(client):
+    membership = _membership(client)
+    gig = _gig(membership.tenant, price="3000.00", date=TODAY)
+    finance_services.record_payment(issued_invoice(gig), "250.00", TODAY, "transfer")
+
+    content = client.get(URL).content.decode()
+    grid = content.split('class="money-grid"')[1].split("</dl>")[0]
+
+    for label, amount in (
+        ("Prévisionnel", "3\xa0000"),
+        ("Facturé", "3\xa0000"),
+        ("Encaissé", "250"),
+    ):
+        assert re.search(rf"<dt>{label} \((HT|TTC)\)</dt><dd>{amount} €</dd>", grid)
+
+
+def test_the_row_menu_holds_cancel_or_restore_for_the_owner_only(client):
+    owner = _membership(client)
+    live = _gig(owner.tenant)
+    cancelled = _gig(owner.tenant, status=Gig.Status.CANCELLED)
+
+    menus = client.get(URL).content.decode().split('class="row-menu"')[1:]
+
+    for gig, word in ((live, "Annuler la date"), (cancelled, "Rétablir")):
+        assert any(_status_url(gig) in menu and word in menu for menu in menus)
+    client.force_login(MembershipFactory(role="member", tenant=owner.tenant).user)
+    assert "row-menu" not in client.get(URL).content.decode()
