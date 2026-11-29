@@ -1,35 +1,57 @@
 {% load i18n %}
 <div id="social-month">
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="mb-4 flex flex-wrap items-center gap-3">
     <div class="flex items-center gap-2">
       <a href="?mois={{ previous_month|date:'Y-m' }}" hx-get="?mois={{ previous_month|date:'Y-m' }}" hx-target="#social-month" hx-swap="outerHTML" hx-push-url="true" class="btn btn-secondary" aria-label="{% translate 'Mois précédent' %}">‹</a>
       <h2 class="!mb-0 min-w-40 text-center text-base capitalize">{{ month|date:"F Y" }}</h2>
       <a href="?mois={{ next_month|date:'Y-m' }}" hx-get="?mois={{ next_month|date:'Y-m' }}" hx-target="#social-month" hx-swap="outerHTML" hx-push-url="true" class="btn btn-secondary" aria-label="{% translate 'Mois suivant' %}">›</a>
     </div>
-    <div class="flex flex-wrap items-center gap-3">
-      <form method="get" action="{% url 'tenants:social-pdf' %}" class="flex items-center gap-2 text-sm">
-        <input type="hidden" name="mois" value="{{ month|date:'Y-m' }}">
-        <label class="flex items-center gap-1"><input type="checkbox" name="secu" value="1"> {% translate "Inclure les n° de sécurité sociale" %}</label>
-        <button type="submit" class="btn btn-secondary btn-download">{% translate "Exporter la Navette (PDF)" %}</button>
-      </form>
+    <form method="get" action="{% url 'tenants:social-pdf' %}" class="flex flex-wrap items-center gap-3 text-sm">
+      <input type="hidden" name="mois" value="{{ month|date:'Y-m' }}">
+      <button type="submit" class="btn btn-secondary btn-download">{% translate "Exporter la Navette (PDF)" %}</button>
       <a href="{% url 'tenants:social-export' %}?mois={{ month|date:'Y-m' }}" class="btn btn-secondary btn-download">{% translate "Exporter pour ma paie (CSV)" %}</a>
-    </div>
+      <label class="flex items-center gap-2"><input type="checkbox" name="secu" value="1"> {% translate "Inclure les n° de sécurité sociale dans le PDF" %}</label>
+    </form>
+    <a href="{% url 'tenants:social-history' %}" class="btn btn-light btn-sm lg:ml-auto">{% translate "Historique des mois" %}</a>
   </div>
 
-  <section class="card mb-4 text-sm" aria-label="{% translate 'Suivi du mois' %}">
-    <form method="post" action="{% url 'tenants:social-follow' %}" class="flex flex-wrap items-center gap-4">
-      {% csrf_token %}
-      <input type="hidden" name="mois" value="{{ month|date:'Y-m' }}">
-      <label class="flex items-center gap-1"><input type="checkbox" name="transmitted" {% if follow.transmitted_at %}checked{% endif %}> {% translate "Transmis à mon prestataire" %}{% if follow.transmitted_at %} ({{ follow.transmitted_at|date:"d/m/Y" }}){% endif %}</label>
-      <label class="flex items-center gap-1"><input type="checkbox" name="paid" {% if follow.paid_at %}checked{% endif %}> {% translate "Paie faite" %}{% if follow.paid_at %} ({{ follow.paid_at|date:"d/m/Y" }}){% endif %}</label>
-      <button type="submit" class="btn btn-secondary">{% translate "Enregistrer" %}</button>
-      <a href="{% url 'tenants:social-history' %}" class="text-blue-700 underline">{% translate "Historique des mois" %}</a>
-    </form>
-    {% if follow.exported_at %}
-      <p class="mt-2 text-gray-600">{% blocktranslate with d=follow.exported_at|date:"d/m/Y à H:i" %}Dernier export le {{ d }}.{% endblocktranslate %}
-        {% if modified_since_export %}<span class="pill pill-warn">{% translate "Modifié depuis le dernier export" %}</span>{% endif %}</p>
-    {% endif %}
+  <section class="card card-ocean @container mb-4" aria-label="{% translate 'Récapitulatif du mois' %}">
+    <div class="flex flex-col gap-4 @3xl:flex-row @3xl:items-center">
+      <dl class="grid flex-1 grid-cols-2 gap-x-6 gap-y-3 text-sm @lg:grid-cols-3">
+        <div><dt>{% translate "Paies" %}</dt><dd class="data text-2xl font-medium">{{ social_month.pay_count }}</dd></div>
+        <div><dt>{% translate "Personnes" %}</dt><dd class="data text-2xl font-medium">{{ social_month.people_count }}</dd></div>
+        <div><dt>{% translate "Heures" %}</dt><dd class="data text-2xl font-medium">{{ social_month.totals.hours|floatformat:"-2" }}</dd></div>
+        <div><dt>{% translate "Brut total" %}</dt><dd class="data text-2xl font-medium">{{ social_month.totals.gross|floatformat:"2g" }} €</dd></div>
+        <div><dt>{% translate "Coût employeur (estimation)" %}</dt><dd class="data text-2xl font-medium">{{ social_month.totals.employer_cost|floatformat:"2g" }} €</dd></div>
+        <div><dt>{% translate "Défraiements (à part)" %}</dt><dd class="data text-2xl font-medium">{{ social_month.totals.expenses|floatformat:"2g" }} €</dd></div>
+      </dl>
+      <form method="post" action="{% url 'tenants:social-follow' %}" aria-labelledby="month-state" class="flex flex-col items-start gap-1 border-white/30 text-sm @3xl:border-l @3xl:pl-6 [&_label]:text-white">
+        {% csrf_token %}
+        <input type="hidden" name="mois" value="{{ month|date:'Y-m' }}">
+        <h2 id="month-state" class="!mb-0 text-base">{% translate "État du mois" %}</h2>
+        <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="transmitted" {% if follow.transmitted_at %}checked{% endif %}> {% translate "Transmis à mon prestataire" %}{% if follow.transmitted_at %} ({{ follow.transmitted_at|date:"d/m/Y" }}){% endif %}</label>
+        <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="paid" {% if follow.paid_at %}checked{% endif %}> {% translate "Paie faite" %}{% if follow.paid_at %} ({{ follow.paid_at|date:"d/m/Y" }}){% endif %}</label>
+        <button type="submit" class="btn btn-secondary">{% translate "Enregistrer" %}</button>
+      </form>
+    </div>
   </section>
+
+  {% if follow.exported_at %}
+    <p class="mb-4 text-sm text-gray-600">{% blocktranslate with d=follow.exported_at|date:"d/m/Y à H:i" %}Dernier export le {{ d }}.{% endblocktranslate %}
+      {% if modified_since_export %}<span class="pill pill-warn">{% translate "Modifié depuis le dernier export" %}</span>{% endif %}</p>
+  {% endif %}
+
+  {% if social_month.to_complete_count %}
+    <div class="pill-warn mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold">
+      <p class="!mb-0 flex-1">
+        {% blocktranslate count n=social_month.to_complete_count %}{{ n }} point à compléter avant de transmettre :{% plural %}{{ n }} points à compléter avant de transmettre :{% endblocktranslate %}
+        {% if incomplete_lines %}{% blocktranslate count n=incomplete_lines %}{{ n }} ligne incomplète{% plural %}{{ n }} lignes incomplètes{% endblocktranslate %}{% if social_month.gigs_without_team %}, {% endif %}{% endif %}{% if social_month.gigs_without_team %}{% blocktranslate count n=social_month.gigs_without_team|length %}{{ n }} date sans équipe{% plural %}{{ n }} dates sans équipe{% endblocktranslate %}{% endif %}.
+      </p>
+      <a href="#a-completer" class="btn btn-secondary btn-sm">{% translate "Voir le premier" %}</a>
+    </div>
+  {% else %}
+    <p class="mb-4"><span class="pill pill-good">{% translate "Tout est complet" %}</span></p>
+  {% endif %}
 
   {% if employer_missing %}
     <p class="card card-context mb-4 text-sm">
@@ -39,63 +61,51 @@
     </p>
   {% endif %}
 
-  <section class="card mb-4" aria-label="{% translate 'Récapitulatif du mois' %}">
-    <dl class="grid grid-cols-2 gap-4 text-sm md:grid-cols-6">
-      <div><dt class="text-gray-500">{% translate "Paies" %}</dt><dd class="data text-lg">{{ social_month.pay_count }}</dd></div>
-      <div><dt class="text-gray-500">{% translate "Personnes" %}</dt><dd class="data text-lg">{{ social_month.people_count }}</dd></div>
-      <div><dt class="text-gray-500">{% translate "Heures" %}</dt><dd class="data text-lg">{{ social_month.totals.hours|floatformat:"-2" }}</dd></div>
-      <div><dt class="text-gray-500">{% translate "Brut total" %}</dt><dd class="data text-lg">{{ social_month.totals.gross|floatformat:2 }} €</dd></div>
-      <div><dt class="text-gray-500">{% translate "Coût employeur (estimation)" %}</dt><dd class="data text-lg">{{ social_month.totals.employer_cost|floatformat:2 }} €</dd></div>
-      <div><dt class="text-gray-500">{% translate "Défraiements (à part)" %}</dt><dd class="data text-lg">{{ social_month.totals.expenses|floatformat:2 }} €</dd></div>
-    </dl>
-    <p class="mt-3 text-sm">
-      {% if social_month.to_complete_count %}
-        <span class="pill pill-warn">{% blocktranslate count n=social_month.to_complete_count %}{{ n }} point à compléter{% plural %}{{ n }} points à compléter{% endblocktranslate %}</span>
-      {% else %}
-        <span class="pill">{% translate "Tout est complet" %}</span>
-      {% endif %}
-    </p>
-  </section>
-
   {% for block in social_month.shows %}
-    <section class="mb-4">
-      <h3 class="mb-2 text-base">
-        {{ block.show.title }}
-        <span class="data text-sm text-gray-500">{% if block.show.sacem_object_number %}{% translate "N° d'objet" %} {{ block.show.sacem_object_number }}{% else %}{% translate "N° d'objet manquant" %} — <a href="{% url 'catalog:show-update' block.show.pk %}" class="text-blue-700 underline">{% translate "Compléter le spectacle" %}</a>{% endif %}</span>
-      </h3>
-      <div class="overflow-x-auto rounded-lg border border-page-line bg-white">
-        <table class="w-full text-left text-sm">
+    <section class="card mb-4">
+      <div class="mb-2 flex flex-wrap items-center gap-3">
+        <h2 class="!mb-0 text-lg">{{ block.show.title }}</h2>
+        {% if block.show.sacem_object_number %}
+          <span class="data text-sm text-gray-600">{% translate "N° d'objet" %} {{ block.show.sacem_object_number }}</span>
+        {% else %}
+          <span class="pill pill-warn">{% translate "N° d'objet manquant" %}</span>
+          <a href="{% url 'catalog:show-update' block.show.pk %}" class="btn btn-light btn-sm">{% translate "Compléter le spectacle" %}</a>
+        {% endif %}
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table min-w-176 table-fixed max-xl:text-xs max-xl:[&_td]:px-1.5 max-xl:[&_th]:px-1.5 max-xl:[&_th]:normal-case max-xl:[&_th]:tracking-normal">
+          <colgroup><col class="w-[16%]"><col class="w-[12%]"><col class="w-[8%]"><col class="w-[7%]"><col class="w-[11%]"><col class="w-[11%]"><col class="w-[12%]"><col></colgroup>
           <thead>
-            <tr class="border-b border-page-line text-xs uppercase text-gray-500">
-              <th scope="col" class="px-3 py-2">{% translate "Personne" %}</th>
-              <th scope="col" class="px-3 py-2">{% translate "Emploi" %}</th>
-              <th scope="col" class="px-3 py-2">{% translate "Date" %}</th>
-              <th scope="col" class="px-3 py-2 text-right">{% translate "Heures" %}</th>
-              <th scope="col" class="px-3 py-2 text-right">{% translate "Brut" %}</th>
-              <th scope="col" class="px-3 py-2 text-right">{% translate "Coût estimé" %}</th>
-              <th scope="col" class="px-3 py-2 text-right">{% translate "Défraiements" %}</th>
-              <th scope="col" class="px-3 py-2">{% translate "État" %}</th>
+            <tr>
+              <th scope="col">{% translate "Personne" %}</th>
+              <th scope="col">{% translate "Date" %}</th>
+              <th scope="col" class="num">{% translate "Cachets" %}</th>
+              <th scope="col" class="num">{% translate "Heures" %}</th>
+              <th scope="col" class="num">{% translate "Brut" %}</th>
+              <th scope="col" class="num">{% translate "Coût estimé" %}</th>
+              <th scope="col" class="num">{% translate "Défraiements" %}</th>
+              <th scope="col">{% translate "Fiche" %}</th>
             </tr>
           </thead>
           <tbody>
             {% for line in block.lines %}
-              <tr class="border-b border-page-line last:border-0">
-                <td class="px-3 py-2"><a href="{% url 'tenants:person-detail' line.row.person.pk %}" class="text-blue-700 underline">{{ line.row.person.full_name }}</a></td>
-                <td class="px-3 py-2">{{ line.row.employment|default:"—" }}</td>
-                <td class="data px-3 py-2"><a href="{% url 'gigs:detail' line.row.gig.pk %}" class="text-blue-700 underline">{{ line.row.gig.date|date:"d/m/Y" }}</a></td>
-                <td class="data px-3 py-2 text-right">{% if line.hours is not None %}{{ line.hours|floatformat:"-2" }}{% else %}—{% endif %}</td>
-                <td class="data px-3 py-2 text-right">{% if line.gross is not None %}{{ line.gross|floatformat:2 }} €{% else %}—{% endif %}</td>
-                <td class="data px-3 py-2 text-right">{% if line.employer_cost is not None %}{{ line.employer_cost|floatformat:2 }} €{% else %}—{% endif %}</td>
-                <td class="data px-3 py-2 text-right">{{ line.expenses|floatformat:2 }} €</td>
-                <td class="px-3 py-2">
+              <tr{% if line.row.member.pk == first_incomplete %} id="a-completer"{% endif %}>
+                <td><a href="{% url 'tenants:person-detail' line.row.person.pk %}" class="cell-main">{{ line.row.person.full_name }}</a>
+                  <span class="block text-xs">{{ line.row.employment }}{% if line.row.employment and line.row.member.role %} · {% endif %}{{ line.row.member.role }}</span></td>
+                <td class="whitespace-nowrap font-mono tabular-nums"><a href="{% url 'gigs:detail' line.row.gig.pk %}" class="text-blue-700 underline">{{ line.row.gig.date|date:"d/m/Y" }}</a></td>
+                <td class="num">{{ line.row.member.cachet_count|default_if_none:"—" }}</td>
+                <td class="num">{% if line.hours is not None %}{{ line.hours|floatformat:"-2" }}{% else %}—{% endif %}</td>
+                <td class="num">{% if line.gross is not None %}{{ line.gross|floatformat:"2g" }} €{% else %}—{% endif %}</td>
+                <td class="num">{% if line.employer_cost is not None %}{{ line.employer_cost|floatformat:"2g" }} €{% else %}—{% endif %}</td>
+                <td class="num">{{ line.expenses|floatformat:"2g" }} €</td>
+                <td>
                   {% if line.complete %}
-                    {% translate "Complet" %}
+                    <span class="pill pill-good">{% translate "Complète" %}</span>
                   {% else %}
-                    <span class="pill pill-warn">{% translate "À compléter" %} : {{ line.row.missing|join:", " }}</span>
-                    <span class="ml-1 text-xs">
-                      <a href="{% url 'tenants:person-detail' line.row.person.pk %}" class="text-blue-700 underline">{% translate "Fiche" %}</a> ·
-                      <a href="{% url 'gigs:detail' line.row.gig.pk %}" class="text-blue-700 underline">{% translate "Date" %}</a>
-                    </span>
+                    <div class="flex flex-wrap items-start gap-2">
+                      {% include "components/_missing_info.html" with missing=line.row.missing gig_pk=line.row.gig.pk %}
+                      <a href="{% url 'tenants:person-update' line.row.person.pk %}" class="btn btn-light btn-sm" aria-label="{% blocktranslate with name=line.row.person.full_name %}Compléter la fiche de {{ name }}{% endblocktranslate %}">{% translate "Compléter" %}</a>
+                    </div>
                   {% endif %}
                 </td>
               </tr>
@@ -105,11 +115,11 @@
       </div>
     </section>
   {% empty %}
-    <p class="card text-sm text-gray-600">{% translate "Aucune personne de l'équipe sur une date de ce mois. Ajoutez-les depuis la fiche d'une date (« Équipe de la date »), avec leur cachet." %}</p>
+    <p class="card mb-4 text-sm text-gray-600">{% translate "Aucune personne de l'équipe sur une date de ce mois. Ajoutez-les depuis la fiche d'une date (« Équipe de la date »), avec leur cachet." %}</p>
   {% endfor %}
 
   {% if social_month.gigs_without_team %}
-    <section class="card mb-4">
+    <section class="card mb-4"{% if not first_incomplete %} id="a-completer"{% endif %}>
       <h3 class="mb-2 text-base">{% translate "Dates sans équipe" %} <span class="pill pill-warn">{% translate "À compléter" %}</span></h3>
       <ul class="text-sm">
         {% for gig in social_month.gigs_without_team %}

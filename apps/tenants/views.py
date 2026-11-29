@@ -418,7 +418,15 @@ class SocialView(OwnerRequiredMixin, TemplateView):
         tenant = self.request.tenant
         month_data = social.build_social_month(tenant, first.year, first.month)
         follow = SocialMonthFollow.objects.filter(tenant=tenant, month=first).first()
+        incomplete = [
+            line.row.member.pk
+            for block in month_data.shows
+            for line in block.lines
+            if not line.complete
+        ]
         context.update(
+            incomplete_lines=len(incomplete),
+            first_incomplete=incomplete[0] if incomplete else None,
             is_owner=True,
             follow=follow,
             modified_since_export=social.modified_since_export(follow, month_data),

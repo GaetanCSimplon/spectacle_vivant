@@ -536,12 +536,35 @@ def test_the_screen_shows_the_summary_one_block_per_show_and_the_state_in_words(
     assert "Mon Spectacle" in page and "Autre" in page
     assert "Coût employeur (estimation)" in page
     assert "Complet" not in page.split("Autre")[1].split("</section>")[0]
-    assert "À compléter" in page and "points à compléter" in page.replace(
-        "point à compléter", "points à compléter"
-    )
+    assert "à compléter avant de transmettre" in page and "infos manquent" in page
     assert reverse("tenants:person-detail", args=[gap.pk]) in page
     assert reverse("gigs:detail", args=[other.pk]) in page
     assert reverse("catalog:show-update", args=[other.show.pk]) in page
+
+
+def test_the_banner_counts_the_gaps_and_each_line_says_how_many_infos_miss(client):
+    tenant = _login(client)
+    show = ShowFactory(tenant=tenant, sacem_object_number="1234")
+    gap = _person(tenant, birth_date=None)
+    _on(_gig(tenant, datetime.date(2026, 11, 14), show=show), gap)
+    _gig(tenant, datetime.date(2026, 11, 20), show=show)
+
+    page = " ".join(_page(client).content.decode().split())
+
+    assert "2 points à compléter avant de transmettre : 1 ligne incomplète, 1 date sans" in page
+    assert "1 info manque</summary>" in page and "<li>date de naissance</li>" in page
+    assert reverse("tenants:person-update", args=[gap.pk]) in page
+    assert page.count('id="a-completer"') == 1 and "Tout est complet" not in page
+
+
+def test_a_complete_month_says_so(client):
+    tenant = _login(client)
+    show = ShowFactory(tenant=tenant, sacem_object_number="1234")
+    _on(_gig(tenant, datetime.date(2026, 11, 14), show=show), _person(tenant))
+
+    page = _page(client).content.decode()
+
+    assert "Tout est complet" in page and "avant de transmettre" not in page
 
 
 def test_a_date_without_team_is_listed_with_its_link(client):

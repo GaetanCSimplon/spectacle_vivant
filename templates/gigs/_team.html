@@ -33,11 +33,7 @@
                   <td>{{ form.cachet_amount }}{{ form.cachet_amount.errors }}</td>
                   <td>
                     {% if missing %}
-                      <details>
-                        <summary class="pill pill-warn cursor-pointer">{% blocktranslate count n=missing|length %}{{ n }} info manque{% plural %}{{ n }} infos manquent{% endblocktranslate %}</summary>
-                        <ul class="mt-2 list-disc pl-4">{% for item in missing %}<li>{{ item }}</li>{% endfor %}</ul>
-                        <a href="{% url 'tenants:person-update' member.person_id %}" class="btn btn-light btn-sm">{% translate "Compléter la fiche" %}</a>
-                      </details>
+                      {% include "components/_missing_info.html" with person_pk=member.person_id %}
                     {% else %}
                       <span class="pill pill-good">{% translate "Complète" %}</span>
                     {% endif %}

@@ -44,7 +44,7 @@ def test_each_old_address_redirects_for_good_to_the_new_one(client, membership, 
         ("/bord/depenses/", "Bòrd"),
         ("/bord/documents/", "Bòrd"),
         ("/dates/", "Dates"),
-        ("/social/", "Social du mois"),
+        ("/social/", "Social"),
         ("/contacts/?type=lieux", "Contacts"),
     ],
 )
