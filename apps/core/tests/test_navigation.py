@@ -37,7 +37,7 @@ def test_navigation_links_are_shown_when_logged_in(client):
         ("gigs:list", "Dates"),
         ("gigs:wizard-show", "Dates"),
         ("addressbook:directory", "Contacts"),
-        ("tenants:social", "Social du mois"),
+        ("tenants:social", "Social"),
         ("tenants:profile", "Bòrd"),
         ("bord-expenses", "Bòrd"),
         ("document-library", "Bòrd"),
@@ -64,7 +64,7 @@ def test_phone_navigation_is_a_burger_menu_without_a_bottom_bar(client):
     assert 'aria-label="Menu"' in content and "<details" in content
     assert "fixed inset-x-0 bottom-0" not in content
     menu = content.split("<details", 1)[1].split("</details>", 1)[0]
-    for label in ("Accueil", "Bòrd", "Dates", "Social du mois", "Contacts"):
+    for label in ("Accueil", "Bòrd", "Dates", "Social", "Contacts"):
         assert label in menu
     assert "Se déconnecter" in menu and reverse("account_logout") in menu
 
@@ -106,7 +106,7 @@ def test_desktop_navigation_is_a_column_on_the_left_and_the_burger_stays_on_a_ph
     assert content.index("<aside") < content.index("<main")
     assert 'class="hidden ' in aside and "lg:flex" in aside and "lg:w-60" in aside
     assert reverse("gigs:list") in aside and reverse("account_logout") in aside
-    for label in ("Accueil", "Bòrd", "Dates", "Social du mois", "Contacts"):
+    for label in ("Accueil", "Bòrd", "Dates", "Social", "Contacts"):
         assert label in aside
     # The top bar is for phones and tablets only, and keeps the burger menu.
     assert "lg:hidden" in content.split("<header")[1].split(">")[0]
@@ -139,9 +139,9 @@ def test_bord_comes_right_after_the_home_page_and_is_in_bold(client):
     sidebar = content.split("<aside")[1].split("</aside>")[0]
     nav = sidebar.split("<nav")[1].split("</nav>")[0]
     nav = re.sub(r"<svg.*?</svg>", "", nav, flags=re.S)  # the icons are not part of the labels
-    labels = re.findall(r">\s*(Accueil|Bòrd|Dates|Social du mois|Contacts)</a>", nav)
+    labels = re.findall(r">\s*(Accueil|Bòrd|Dates|Social|Contacts)</a>", nav)
 
-    assert labels == ["Accueil", "Bòrd", "Dates", "Social du mois", "Contacts"]
+    assert labels == ["Accueil", "Bòrd", "Dates", "Social", "Contacts"]
     bord_link = re.search(r"<a[^>]*>\s*Bòrd</a>", nav.replace("\n", " ")).group(0)
     assert "font-bold" in bord_link
     assert "font-bold" not in re.search(r"<a[^>]*>\s*Dates</a>", nav.replace("\n", " ")).group(0)

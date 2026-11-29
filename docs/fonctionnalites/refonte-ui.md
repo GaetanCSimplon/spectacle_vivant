@@ -57,7 +57,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : nombres des pastilles justes avec les filtres ; compteur = lignes affichées ; isolation des tenants.
   - Documents à relire : maquette mes-dates.html ; refonte-ux-audit.md PR 1.
   - Risques : un volet terminé ne doit pas être identifié par la seule couleur (lettre toujours visible).
-- [ ] PR 8 — Social du mois
+- [x] PR 8 — Social du mois
   - Objectif : bloc de chiffres en océan avec « État du mois » (transmis, paie faite, un enregistrement) ; bandeau récapitulatif des points à compléter ; tableaux communs alignés d'un spectacle à l'autre ; colonne « Fiche » courte (« 3 infos manquent ») avec bouton « Compléter » et détail accessible ; exports regroupés.
   - Fichiers : templates/tenants/social.html, _social_month.html, apps/tenants/views.py (SocialView).
   - Tests : libellé court et détail des champs manquants accessibles ; page réservée au propriétaire ; exports inchangés.
@@ -152,6 +152,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 7 : les filtres sont rechargés avec la liste (HTMX) ; ce sont des boutons radio, utilisables sans JavaScript.
 - 2026-11-29 — PR 7 : un seul HTML pour le tableau et les cartes (CSS) ; entre 1024 et 1280 px, l'organisateur passe sous le lieu et le montant sous le statut.
 - 2026-11-29 — PR 7 : calendrier en deux colonnes égales dès 1280 px, une carte par ligne ; le bloc de montants se met en page selon sa propre largeur.
+- 2026-11-29 — PR 8 : l'entrée du menu redevient « Social » (remplace « Social du mois ») ; le titre de la page ne change pas.
+- 2026-11-29 — PR 8 : la case des n° de sécurité sociale ne vaut que pour le PDF (le CSV les contient toujours, exports inchangés).
+- 2026-11-29 — PR 8 : bandeau = le même total que Radar (lignes incomplètes + dates sans équipe) ; les n° d'objet manquants ne sont pas comptés à part.
+- 2026-11-29 — PR 8 : montants au centime, y compris le coût estimé (la maquette l'arrondit) ; exports dans la barre du mois, pas à côté du titre ; pastille « Social » retirée sous le titre ; `_page_header.html` encore reporté.
+- 2026-11-29 — PR 8 : « n infos manquent » est un composant (`components/_missing_info.html`) partagé avec l'équipe de la date.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -179,12 +184,16 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Équipe d'une date : montants affichés avec un point (« 200.00 »), comme avant.
 - Équipe d'une date : « n° d'objet du spectacle » compte dans les infos manquantes mais ne se corrige pas depuis « Compléter la fiche ».
 - Équipe d'une date : lecteur d'écran et vue d'un `member` non contrôlés à l'écran.
-- PR 8 : reprendre le même libellé « n infos manquent » pour la colonne « Fiche » de « Social du mois ».
 - Mes dates : la lettre hachurée (volet commencé) est très pâle ; à renforcer si la recette le demande.
 - Mes dates : alertes Radar coupées après deux lignes (texte complet au survol et sur la fiche date).
 - Mes dates : sous 1024 px, certains lecteurs d'écran ne voient plus les lignes comme un tableau ; lecteur d'écran et vue d'un `member` non contrôlés.
 - Mes dates : pas de ligne « Saison » dans le bloc de montants (non calculée) ; libellé « Prévisionnel » gardé (maquette : « Prévu »).
 - PR 11 : commentaires de `_gig_row.html`, `_price.html` et `GigPriceView` qui parlent encore des cartes de « Mes dates » (elles ne servent plus que sur l'accueil, le calendrier et les fiches).
+- Social du mois : à 375 px le tableau défile (colonne « Fiche » hors écran) ; écran conçu pour l'ordinateur.
+- Social du mois : la mention de bas de page dit « Page et fichier » alors qu'il y a deux exports.
+- Social du mois : lecteur d'écran, vue d'un `member` et cases « État du mois » après enregistrement non contrôlés à l'écran.
+- Social : l'entrée du menu (« Social ») et le titre de la page (« Social du mois ») diffèrent ; à confirmer.
+- Test `test_a_plain_member_never_sees_the_fees` instable (cherche « 145 » dans toute la page) : à corriger à part.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -196,3 +205,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 5 (fiche date) terminée : 3 012 tests réussis ; page contrôlée dans Chromium à 1440 et 375 px (date confirmée et option), puis validée dans le navigateur par le développeur.
 - 2026-11-29 — PR 6 (cachets de l'équipe en un seul enregistrement) terminée : 3 015 tests réussis ; volet Social contrôlé dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 7 (Mes dates) terminée : 3 019 tests réussis ; liste contrôlée dans Chromium à 1440, 1100, 1024 et 375 px, calendrier à 1440 et 1280 px après correction d'une colonne écrasée. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-29 — PR 8 (Social du mois) terminée : 3 021 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).

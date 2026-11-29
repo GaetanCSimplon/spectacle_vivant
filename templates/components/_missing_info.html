@@ -1,0 +1,9 @@
+{% load i18n %}{% comment %}"n infos manquent" for a pay line, the list behind a click or the keyboard. Needs `missing`
+(the items). Optional: gig_pk (adds the link to the date, where the cachet and hours are typed),
+person_pk (adds "Compléter la fiche" inside the details).{% endcomment %}
+<details>
+  <summary class="pill pill-warn cursor-pointer">{% blocktranslate count n=missing|length %}{{ n }} info manque{% plural %}{{ n }} infos manquent{% endblocktranslate %}</summary>
+  <ul class="mt-2 list-disc pl-4">{% for item in missing %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% if person_pk %}<a href="{% url 'tenants:person-update' person_pk %}" class="btn btn-light btn-sm">{% translate "Compléter la fiche" %}</a>{% endif %}
+  {% if gig_pk %}<a href="{% url 'gigs:detail' gig_pk %}#equipe" class="btn btn-light btn-sm">{% translate "Ouvrir la date" %}</a>{% endif %}
+</details>

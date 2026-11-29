@@ -40,7 +40,7 @@ def test_social_du_mois_has_its_title_its_menu_entry_and_no_bord_tabs(client, na
 
     assert "Social du mois</h1>" in content
     assert "Parties de Bòrd" not in content
-    assert re.search(r'aria-current="page"\s*>(?:(?!</a>).)*Social du mois</a>', content, re.S)
+    assert re.search(r'aria-current="page"\s*>(?:(?!</a>).)*Social</a>', content, re.S)
 
 
 def test_a_date_has_one_title_in_the_tab_the_heading_and_the_breadcrumb(client):
