@@ -1,0 +1,45 @@
+{% load i18n %}
+{% comment %}One date of "Mes dates" (`gig`, with progress and radar when it is live).{% endcomment %}
+<tr id="gig-{{ gig.pk }}">
+  <td class="gig-date">
+    <span class="date-tile" aria-hidden="true">
+      <span class="date-tile-day">{{ gig.date|date:"d" }}</span>
+      <span class="date-tile-month">{{ gig.date|date:"M" }}</span>
+    </span>
+    <span class="sr-only">{{ gig.date|date:"d/m/Y" }}</span>
+  </td>
+  <td class="gig-title">
+    <a href="{% url 'gigs:detail' gig.pk %}" class="font-semibold text-gray-900">{% include "components/_show_dot.html" with show=gig.show %}{{ gig.show.title }}</a>
+    <span class="block text-gray-600">{{ gig.venue.name }}{% if gig.venue.city %}, {{ gig.venue.city }}{% endif %}</span>
+    {% if gig.event_name %}<span class="block text-gray-600"><span class="sr-only">{% translate "Évènement" %} : </span>{{ gig.event_name }}</span>{% endif %}
+    <span class="hidden text-gray-600 lg:block xl:hidden"><span class="sr-only">{% translate "Organisateur" %} : </span>{{ gig.promoter.name }}</span>
+    {% include "gigs/_option_expiry.html" %}
+  </td>
+  <td class="gig-promoter lg:max-xl:hidden"><span class="sr-only">{% translate "Organisateur" %} : </span>{{ gig.promoter.name }}</td>
+  <td class="gig-status">
+    {% include "gigs/_status_badge.html" %}
+    <span class="data mt-1 hidden whitespace-nowrap text-gray-600 lg:block xl:hidden"><span class="sr-only">{% translate "Cession HT" %} : </span>{{ gig.price|floatformat:"2g" }} €</span>
+  </td>
+  <td class="gig-progress">
+    {% if gig.progress and gig.status != 'cancelled' %}
+      <ul class="flex gap-1" aria-label="{% translate 'Avancement de la date' %}">
+        {% for volet in gig.progress %}
+          <li class="volet-step {% if volet.done %}volet-{{ volet.key }}{% elif volet.done_count %}volet-step-started{% endif %}" title="{{ volet.label }} : {{ volet.done_count }}/{{ volet.total }}">
+            <span aria-hidden="true">{{ volet.letter }}</span>
+            <span class="sr-only">{{ volet.label }} : {{ volet.done_count }} {% translate "étape(s) sur" %} {{ volet.total }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if gig.radar %}
+      <p class="mt-1 line-clamp-2 text-xs font-semibold {% if gig.radar.0.severity == 'important' %}text-red-700{% else %}text-amber-700{% endif %}" title="{{ gig.radar.0.short_message }}">
+        <span aria-hidden="true">!</span>
+        {% if gig.radar|length > 1 %}{% blocktranslate with n=gig.radar|length %}{{ n }} points à regarder{% endblocktranslate %} · {% endif %}{{ gig.radar.0.short_message }}
+      </p>
+    {% endif %}
+  </td>
+  <td class="gig-price num lg:max-xl:hidden"><span class="font-sans text-gray-600 lg:hidden">{% translate "Cession HT" %} </span>{{ gig.price|floatformat:"2g" }} €</td>
+  <td class="gig-open">
+    <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> — {{ gig.display_title }}, {{ gig.date|date:"d/m/Y" }}</span></a>
+  </td>
+</tr>

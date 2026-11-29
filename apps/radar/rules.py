@@ -53,6 +53,14 @@ class Finding:
     gig: Gig | None = None
 
     @property
+    def short_message(self):
+        """The message without its leading "Organisateur, date : ", for a line of that date."""
+        text = str(self.message)
+        if self.gig:
+            text = text.removeprefix(f"{_label(self.gig)} : ")
+        return text[:1].upper() + text[1:]
+
+    @property
     def severity_label(self):
         return SEVERITIES[self.severity]
 

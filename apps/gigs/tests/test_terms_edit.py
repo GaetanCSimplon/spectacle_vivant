@@ -44,6 +44,12 @@ def _signed_gig(tenant):
     return gig
 
 
+def _calendar_page(client, gig):
+    """The calendar keeps the full cards (price, terms, roadmap shortcut) for its month."""
+    url = reverse("gigs:calendar")
+    return client.get(url, {"mois": f"{gig.date:%Y-%m}"}).content.decode()
+
+
 def test_terms_page_requires_login(client):
     response = client.get(_url(GigFactory()))
 
@@ -51,14 +57,14 @@ def test_terms_page_requires_login(client):
     assert response.url.startswith(reverse("account_login"))
 
 
-def test_the_list_shows_the_terms_and_a_pencil(client, tenant):
+def test_the_calendar_shows_the_terms_and_a_pencil(client, tenant):
     gig = GigFactory(
         tenant=tenant,
         deposit_due_on=datetime.date(2026, 11, 15),
         payment_method=Gig.PaymentMethod.TRANSFER,
     )
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, gig)
 
     assert f'hx-get="{_url(gig)}"' in content
     assert "15/11/2026" in content and "Virement" in content
@@ -68,15 +74,15 @@ def test_the_list_shows_the_terms_and_a_pencil(client, tenant):
 def test_a_cancelled_gig_has_no_terms_block(client, tenant):
     gig = GigFactory(tenant=tenant, status=Gig.Status.CANCELLED)
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, gig)
 
     assert f'hx-get="{_url(gig)}"' not in content
 
 
-def test_a_signed_contract_locks_the_terms_in_the_list(client, tenant):
+def test_a_signed_contract_locks_the_terms_in_the_calendar(client, tenant):
     gig = _signed_gig(tenant)
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, gig)
 
     assert f'hx-get="{_url(gig)}"' not in content
     assert "Verrouillé" in content
@@ -229,9 +235,9 @@ def test_another_tenants_gig_is_a_404_and_stays_unchanged(client, tenant):
     assert other.payment_method == ""
 
 
-def test_the_list_never_shows_another_tenants_terms_buttons(client, tenant):
+def test_the_calendar_never_shows_another_tenants_terms_buttons(client, tenant):
     other = GigFactory(tenant=TenantFactory())
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, other)
 
     assert f'hx-get="{_url(other)}"' not in content

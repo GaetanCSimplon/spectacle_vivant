@@ -944,6 +944,82 @@
     @apply bg-blue-700 font-bold text-white hover:text-white;
   }
 
+  /* "Mes dates": status filters as chips (radios, so the form works without JavaScript). */
+  .filter-chip {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-white px-3.5 text-sm font-semibold;
+    border-color: var(--bord-card-line);
+  }
+
+  .filter-chip:has(:checked) {
+    @apply bg-blue-700 text-white;
+  }
+
+  .filter-chip:has(:focus-visible) {
+    outline: 3px solid var(--bord-focus);
+    outline-offset: 2px;
+  }
+
+  /* The volets of a line: always the letter; filled = done, hatched = started, plain = to do. */
+  .volet-step {
+    @apply flex h-6 w-7 items-center justify-center rounded-md border border-transparent text-[11px] font-extrabold;
+    box-shadow: inset 0 0 0 1px var(--bord-card-line);
+  }
+
+  .volet-step-started {
+    background: repeating-linear-gradient(135deg, var(--bord-surface) 0 3px, var(--bord-light-bg-hover) 3px 6px);
+  }
+
+  .gig-table {
+    @apply table-fixed;
+  }
+
+  .gig-table :is(th, td) {
+    @apply px-2;
+  }
+
+  .gig-table :is(.pill, .btn) {
+    @apply whitespace-nowrap;
+  }
+
+  /* Below 1024 px each line is a card.
+     shortcut: a block display drops the table semantics for some screen readers; every cell
+     still reads on its own. Split into a list if a screen reader review asks for it. */
+  @media (width < 64rem) {
+    .gig-table,
+    .gig-table tbody {
+      display: block;
+    }
+
+    .gig-table thead,
+    .gig-table colgroup {
+      display: none;
+    }
+
+    .gig-table tr {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "date title status"
+        "promoter promoter promoter"
+        "progress progress progress"
+        "price price open";
+      @apply items-center gap-x-3 gap-y-1 border-t py-3;
+      border-color: var(--bord-card-line);
+    }
+
+    .gig-table td {
+      @apply border-0 p-0 text-left;
+    }
+
+    .gig-date { grid-area: date; }
+    .gig-title { grid-area: title; }
+    .gig-promoter { grid-area: promoter; }
+    .gig-status { grid-area: status; }
+    .gig-progress { grid-area: progress; }
+    .gig-price { grid-area: price; }
+    .gig-open { grid-area: open; }
+  }
+
   .alert-dot {
     @apply mt-1.5 size-2.5 shrink-0 rounded-full;
   }

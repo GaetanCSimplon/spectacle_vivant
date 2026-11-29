@@ -36,6 +36,12 @@ def _url(gig):
     return reverse("gigs:price", args=[gig.pk])
 
 
+def _calendar_page(client, gig):
+    """The calendar keeps the full cards (price, terms, roadmap shortcut) for its month."""
+    url = reverse("gigs:calendar")
+    return client.get(url, {"mois": f"{gig.date:%Y-%m}"}).content.decode()
+
+
 def test_price_page_requires_login(client):
     gig = GigFactory()
 
@@ -45,23 +51,23 @@ def test_price_page_requires_login(client):
     assert response.url.startswith(reverse("account_login"))
 
 
-def test_the_list_offers_a_pencil_next_to_the_price(client, tenant):
+def test_the_calendar_offers_a_pencil_next_to_the_price(client, tenant):
     gig = GigFactory(tenant=tenant, price="1200.50")
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, gig)
 
     assert "1\xa0200,50 € HT" in content
     assert f'hx-get="{_url(gig)}"' in content
     assert "Modifier le prix" in content
 
 
-def test_the_list_says_when_the_price_is_locked(client, tenant):
+def test_the_calendar_says_when_the_price_is_locked(client, tenant):
     open_gig = GigFactory(tenant=tenant)
     cancelled = GigFactory(tenant=tenant, status=Gig.Status.CANCELLED)
     invoiced = make_gig(tenant=tenant)
     issued_invoice(invoiced)
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, open_gig)
 
     assert f'hx-get="{_url(open_gig)}"' in content
     assert f'hx-get="{_url(cancelled)}"' not in content
@@ -213,9 +219,9 @@ def test_another_tenants_gig_is_a_404_and_stays_unchanged(client, tenant):
     assert not PriceChange.objects.exists()
 
 
-def test_the_list_never_shows_another_tenants_price_buttons(client, tenant):
+def test_the_calendar_never_shows_another_tenants_price_buttons(client, tenant):
     other = GigFactory(tenant=TenantFactory())
 
-    content = client.get(reverse("gigs:list")).content.decode()
+    content = _calendar_page(client, other)
 
     assert f'hx-get="{_url(other)}"' not in content

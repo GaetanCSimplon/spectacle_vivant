@@ -1,0 +1,26 @@
+{% load i18n %}
+{% comment %}One group of "Mes dates": a table from 1024 px, cards below (see .gig-table).
+Needs: title, key, gigs.{% endcomment %}
+<section class="card mb-5" aria-labelledby="group-{{ key }}">
+  <div class="mb-2 flex items-baseline gap-3">
+    <h2 id="group-{{ key }}" class="!mb-0 text-xl">{{ title }}</h2>
+    <span class="data text-sm text-gray-600">{% blocktranslate count n=gigs|length %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}</span>
+  </div>
+  <table class="data-table gig-table">
+    {# Widths on the header cells (fixed table). Below 1280 px the organiser and the price move under the venue and the status. #}
+    <thead>
+      <tr>
+        <th scope="col" class="w-[76px]">{% translate "Date" %}</th>
+        <th scope="col">{% translate "Spectacle · lieu" %}</th>
+        <th scope="col" class="w-[18%] max-xl:hidden">{% translate "Organisateur" %}</th>
+        <th scope="col" class="w-[132px]">{% translate "Statut" %}</th>
+        <th scope="col" class="w-[150px] xl:w-[200px]">{% translate "Avancement" %}</th>
+        <th scope="col" class="num w-[128px] max-xl:hidden">{% translate "Cession HT" %}</th>
+        <th scope="col" class="w-[112px]"><span class="sr-only">{% translate "Ouvrir" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for gig in gigs %}{% include "gigs/_gig_line.html" %}{% endfor %}
+    </tbody>
+  </table>
+</section>

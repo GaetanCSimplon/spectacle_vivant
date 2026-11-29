@@ -238,7 +238,7 @@ def test_another_tenants_date_is_a_404(client):
 # --- "Mes dates": the four icons on each card -------------------------------------------------
 
 
-def test_the_cards_of_my_dates_show_the_four_volets_with_their_steps(client):
+def test_the_lines_of_my_dates_show_the_four_volets_with_their_steps(client):
     tenant = _login(client)
     gig = GigFactory(tenant=tenant, status=Gig.Status.CONFIRMED)
     generate_contract_pdf(gig)
@@ -246,10 +246,10 @@ def test_the_cards_of_my_dates_show_the_four_volets_with_their_steps(client):
 
     content = client.get(reverse("gigs:list")).content.decode()
 
-    assert "brand/volet-contrats.svg" in content  # signed: the full icon
+    assert content.count("volet-step volet-contrats") == 1  # signed: the full letter
     assert "Contrats : 3 étape(s) sur 3" in content
     assert "Budget : 0 étape(s) sur 2" in content
-    assert content.count("volet-todo") == 3  # Budget, Social, Régie: dashed letters
+    assert content.count('class="volet-step ') == 4  # the letter of every volet is written
 
 
 def test_a_cancelled_date_has_no_volet_icons_on_its_card(client):
