@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}Payment terms block of a gig card in "Mes dates": instalment dates and payment method,
+{% comment %}Payment terms block of a gig card on the calendar: instalment dates and payment method,
 or the quick-edit form. Swapped alone by HTMX. Context: gig (annotated with terms_locked), form, saved.{% endcomment %}
 <div id="terms-{{ gig.pk }}" class="mt-2 border-t border-stone-200 pt-2 text-sm">
   {% if form %}
@@ -20,7 +20,7 @@ or the quick-edit form. Swapped alone by HTMX. Context: gig (annotated with term
           hx-get="{% url 'gigs:terms' gig.pk %}?vue=affichage"
           hx-target="#terms-{{ gig.pk }}"
           hx-swap="outerHTML"
-          class="text-gray-600 underline"
+          class="btn btn-light btn-sm"
         >{% translate "Annuler" %}</a>
       </div>
     </form>

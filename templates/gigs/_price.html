@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}Price block of a gig card in "Mes dates": the price and a pencil, or the quick-edit form.
+{% comment %}Price block of a gig card on the calendar: the price and a pencil, or the quick-edit form.
 Swapped alone by HTMX. Context: gig (annotated with price_locked), form (None = display), saved.{% endcomment %}
 <div id="price-{{ gig.pk }}" class="mt-2 border-t border-stone-200 pt-2 text-sm">
   {% if form %}
@@ -20,7 +20,7 @@ Swapped alone by HTMX. Context: gig (annotated with price_locked), form (None = 
           hx-get="{% url 'gigs:price' gig.pk %}?vue=affichage"
           hx-target="#price-{{ gig.pk }}"
           hx-swap="outerHTML"
-          class="text-gray-600 underline"
+          class="btn btn-light btn-sm"
         >{% translate "Annuler" %}</a>
       </div>
     </form>

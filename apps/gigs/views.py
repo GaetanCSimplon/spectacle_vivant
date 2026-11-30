@@ -420,7 +420,7 @@ class GigCalendarView(TenantScopedMixin, TemplateView):
             gigs,
             with_fees=is_tenant_owner(self.request.user, self.request.tenant),
         )
-        # The same cards as the list ("Liste"): progress, payments, roadmap shortcut, price.
+        # What the cards need: locks, roadmap sharing, progress.
         gigs = services.attach_progress(services.with_roadmap_sharing(services.with_locks(gigs)))
         previous_month = (month_start - datetime.timedelta(days=1)).replace(day=1)
         next_month = (month_start + datetime.timedelta(days=32)).replace(day=1)
@@ -430,8 +430,6 @@ class GigCalendarView(TenantScopedMixin, TemplateView):
             weeks=services.build_month_grid(month_start, gigs),
             gigs=gigs,
             figures=figures,
-            editable_price=True,
-            roadmap_shortcut=True,
             weekdays=[date_format(monday + datetime.timedelta(days=i), "D") for i in range(7)],
             previous_month=previous_month
             if previous_month.year in services.CALENDAR_YEARS
@@ -630,7 +628,7 @@ class GigCancelView(GigTransitionView):
 
 
 class GigPriceView(TenantScopedMixin, View):
-    """Quick edit of the price of a gig, from its card in "Mes dates".
+    """Quick edit of the price of a gig, from its card on the calendar.
 
     HTMX swaps the price block of the card; without JavaScript the same view serves a page.
     `?vue=affichage` gives back the plain display (the "Annuler" button).
@@ -641,7 +639,7 @@ class GigPriceView(TenantScopedMixin, View):
         return get_object_or_404(queryset, pk=pk)
 
     def _block(self, request, gig, form=None, saved=False):
-        context = {"gig": gig, "form": form, "saved": saved, "editable_price": True}
+        context = {"gig": gig, "form": form, "saved": saved}
         return render(request, "gigs/_price.html", context)
 
     def _page(self, request, gig, form):

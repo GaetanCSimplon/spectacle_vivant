@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}The four volets of a live date as letters C·B·S·R (`gig.progress`).{% endcomment %}
+{% if gig.progress and gig.status != 'cancelled' %}
+  <ul class="flex gap-1" aria-label="{% translate 'Avancement de la date' %}">
+    {% for volet in gig.progress %}
+      <li class="volet-step {% if volet.done %}volet-{{ volet.key }}{% elif volet.done_count %}volet-step-started{% endif %}" title="{{ volet.label }} : {{ volet.done_count }}/{{ volet.total }}">
+        <span aria-hidden="true">{{ volet.letter }}</span>
+        <span class="sr-only">{{ volet.label }} : {{ volet.done_count }} {% translate "étape(s) sur" %} {{ volet.total }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

@@ -1,0 +1,27 @@
+{% load i18n %}
+{% comment %}A compact card of a date under the calendar: status, volets, price, terms and route sheet
+(`gig` from services.with_locks / with_roadmap_sharing / attach_progress).{% endcomment %}
+<li id="gig-{{ gig.pk }}" class="card">
+  <div class="flex items-start gap-3">
+    <span class="date-tile" aria-hidden="true">
+      <span class="date-tile-day">{{ gig.date|date:"d" }}</span>
+      <span class="date-tile-month">{{ gig.date|date:"M" }}</span>
+    </span>
+    <div class="min-w-0 flex-1">
+      <a href="{% url 'gigs:detail' gig.pk %}" class="block font-semibold leading-snug text-gray-900"><span class="sr-only">{{ gig.date|date:"d/m/Y" }} — </span>{% include "components/_show_dot.html" with show=gig.show %}{{ gig.display_title }}</a>
+      <span class="block text-sm text-gray-600"><span class="sr-only">{% translate "Organisateur" %} : </span>{{ gig.promoter.name }}</span>
+      {% if gig.event_name %}<span class="block text-sm text-gray-600"><span class="sr-only">{% translate "Évènement" %} : </span>{{ gig.event_name }}</span>{% endif %}
+      {% include "gigs/_option_expiry.html" %}
+    </div>
+    {% include "gigs/_status_badge.html" %}
+  </div>
+  <div class="mt-3 flex items-center justify-between gap-3">
+    <div>{% include "gigs/_volet_letters.html" %}</div>
+    <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> — {{ gig.display_title }}, {{ gig.date|date:"d/m/Y" }}</span></a>
+  </div>
+  {% include "gigs/_price.html" with form=None saved=False %}
+  {% if gig.status != 'cancelled' %}
+    {% include "gigs/_terms.html" with form=None saved=False %}
+    {% include "gigs/_roadmap_shortcut.html" %}
+  {% endif %}
+</li>
