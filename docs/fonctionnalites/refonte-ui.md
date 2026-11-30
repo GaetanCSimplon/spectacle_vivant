@@ -99,7 +99,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : rendu ; facture émise et contrat signé toujours figés (aucune action de modification) ; isolation.
   - Documents à relire : maquettes PR 10 ; CLAUDE.md §6.2.
   - Risques : ne pas toucher aux PDF ni à la logique d'émission.
-- [ ] PR 15 — Formulaires et assistants
+- [x] PR 15 — Formulaires et assistants
   - Objectif : appliquer les composants et la maquette aux formulaires de création et de modification et à l'assistant de création d'une date.
   - Fichiers : templates/gigs/wizard/, templates/components/_sectioned_form.html, _field_p.html, formulaires des apps.
   - Tests : validation inchangée, messages d'erreur visibles, isolation des choix (FK limitées au tenant).
@@ -196,6 +196,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 14 : ajouts de la feuille de route repliés (`<details>`), ouverts si la saisie est refusée ; il faut rouvrir après chaque ajout réussi.
 - 2026-11-30 — PR 14 : « Compléter le contrat » garde les libellés du code ; le budget a trois groupes (`DEPOSIT_FIELDS`, `HOSPITALITY_FIELDS`) ; « Aperçu (brouillon) » montre ce qui est déjà enregistré.
 - 2026-11-30 — PR 14 : `documents/_history.html` inchangé (partagé avec le PDF de facture) ; la ligne des cachets est sous le bloc nuit, pas dedans.
+- 2026-11-30 — PR 15 : une seule PR en trois commits ; elle inclut les confirmations et les vérifications de réponses reportées par les PR 10, 12 et 14.
+- 2026-11-30 — PR 15 : les libellés gardent « : » (rendu Django) ; les fenêtres modales Radar et la modification rapide du calendrier ne changent pas.
+- 2026-11-30 — PR 15 : résumé des erreurs = un lien par champ refusé, sans compteur ni bouton « Voir » (aucun code Python).
+- 2026-11-30 — PR 15 : trois colonnes aussi pour l'organisateur, le lieu, le contact et le spectacle (la PR 13 les limitait à la structure et à la personne).
+- 2026-11-30 — PR 15 : sur une confirmation, l'action est à droite (en haut sur téléphone) par CSS seul (`.confirm-actions`) ; l'ordre HTML ne change pas, pour qu'Entrée envoie toujours le bouton principal.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -206,7 +211,6 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Icônes Social et Régie du jeu du 29/11 : confirmer qu'elles sont validées par l'associé (elles étaient « à valider » en v1.3).
 - Dossier `.impeccable/live/` créé par le plugin pendant l'audit : à supprimer.
 - `.impeccable/` : décider quels fichiers commiter (PRODUCT.md, surfaces/, design.json) et lesquels ignorer (mocks/, critique/).
-- PR 15 : « Continuer » et « Annuler » de l'assistant « Nouvelle date » sont empilés à gauche ; onglets de l'assistant encore soulignés.
 - PR 16 : feuille de route publique et formulaires envoyés à l'organisateur héritent du nouveau style sans avoir été contrôlés à l'écran.
 - Onglets de « Bòrd » sur deux lignes à 375 px.
 - Non contrôlés : lecteur d'écran, zoom 200 %, contraste élevé de Windows.
@@ -242,17 +246,19 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - `test_tenant_coverage.py` échoue quand on le lance seul (déjà le cas avant la PR 11) et passe dans la suite complète : à corriger à part.
 - Accueil : à 375 px les trois boutons en pleine largeur n'ont pas été revus à l'écran après la dernière retouche.
 - Accueil et calendrier : sections repliées ouvertes, « Relancer par e-mail », crayons des cartes, lecteur d'écran, clavier et vue d'un `member` non contrôlés à l'écran.
-- PR 15 : `addressbook/info_answer.html` et `promoter_answer.html` gardent l'ancien style.
 - Annuaire et spectacles : à 375 px l'année de l'historique s'affiche seule sous la vignette de date, et le bouton Radar recouvre « + Ajouter un contact » pendant le défilement.
 - Annuaire et spectacles : filtres ouverts, menu de statut, listes vides, aperçu d'import, vue d'un `member`, clavier et lecteur d'écran non contrôlés à l'écran.
 - Spectacles : entre 1024 et 1280 px, les colonnes « Artistes » et « Techniciens » sont masquées.
 - Ma structure : premier démarrage, historique social, « Quitter la structure », mes données, vue d'un `member`, listes vides, clavier et lecteur d'écran non contrôlés à l'écran.
-- Formulaires : les libellés affichent « : » (rendu Django), absent des maquettes ; à voir en PR 15.
 - Fiche d'une personne : à 375 px, « Cachets » et le montant brut se lisent mal (pas de libellé « Brut ») ; écran conçu pour l'ordinateur.
 - PR 14 : non contrôlés à l'écran : partage activé, contrat signé ou avec des versions, bibliothèque de documents, devis, avoirs, demande de régie en cours, vue d'un `member`, clavier et lecteur d'écran.
 - Paiements et dépenses : à 375 px le tableau des dépenses défile, « Modifier » et « Supprimer » sont hors écran ; écran conçu pour l'ordinateur.
 - Bòrd, onglet Dépenses : la colonne « Pour la date » affiche « 2026-12-30 » (existait avant).
 - Compléter le contrat : la liste des éléments manquants peut être longue (une trentaine) et défile à part.
+- Le bouton « Annuler » en bouton léger porte un chevron « › », qui se lit mal pour une annulation (depuis la PR 13).
+- Un SIRET de 3 chiffres est accepté sur un organisateur (maquette : erreur « 14 chiffres ») : validation à examiner à part.
+- PR 15 : non contrôlés à l'écran : réponses reçues (dont la régie de tournée), envoi et signature du contrat, émission d'un document, formulaires de lieu et de personne, vue d'un `member`, clavier et lecteur d'écran.
+- PR 16 : le fond bordeaux pâle d'un champ refusé s'applique aussi aux pages publiques (à contrôler).
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -271,3 +277,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 12 (annuaire et spectacles) terminée : 3 022 tests réussis ; huit écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 13 (Ma structure et Équipe) terminée : 3 027 tests réussis ; huit écrans photographiés dans Chromium à 1440, 1100 et 375 px (une partie relue à l'œil), trois défauts corrigés. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 14 (documents, paiements et dépenses, éditeur de feuille de route) terminée : 3 031 tests réussis ; écrans contrôlés dans Chromium à 1440, 1100 et 375 px, dont « Mes dépenses » de l'équipe à 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-30 — PR 15 (formulaires et assistants) terminée : 3 038 tests réussis ; écrans contrôlés en partie dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).

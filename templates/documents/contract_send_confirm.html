@@ -12,9 +12,9 @@
 
   {% if alerts %}{% include "radar/_action_alerts.html" %}{% endif %}
 
-  <form method="post" action="{% url 'documents:contract-sent' gig.pk 'envoye' %}" class="flex flex-col gap-3">
+  <form method="post" action="{% url 'documents:contract-sent' gig.pk 'envoye' %}" class="confirm-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn-primary btn-block">{% if alerts %}{% translate "Continuer quand même : le contrat est envoyé" %}{% else %}{% translate "Confirmer : le contrat est envoyé" %}{% endif %}</button>
-    <a href="{% url 'documents:contract-history' gig.pk %}" class="text-center text-sm text-gray-500 hover:text-gray-700">{% translate "Annuler" %}</a>
+    <a href="{% url 'documents:contract-history' gig.pk %}" class="btn btn-light">{% translate "Annuler" %}</a>
   </form>
 {% endblock %}

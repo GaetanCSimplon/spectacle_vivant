@@ -6,14 +6,16 @@
 {% block breadcrumb %}{% url 'tenants:person-list' as team %}{% include "components/_crumbs.html" with l1=_("Ma structure") u1=structure_url l2=_("Équipe") u2=team current=_("Retirer de l'équipe") %}{% endblock %}
 
 {% block structure_content %}
+  <div class="card max-w-3xl !p-6">
   <h1 class="mb-4">{% translate "Supprimer cette fiche ?" %}</h1>
   <p class="mb-6">
     {% blocktranslate with name=person.full_name %}Voulez-vous vraiment supprimer la fiche de « {{ name }} » ? Cette action est irréversible. Les documents et feuilles de route déjà créés ne changent pas.{% endblocktranslate %}
   </p>
 
-  <form method="post" class="flex flex-col gap-3">
+  <form method="post" class="confirm-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger btn-block">{% translate "Supprimer" %}</button>
-    <a href="{% url 'tenants:person-detail' person.pk %}" class="text-center text-sm text-gray-500 hover:text-gray-700">{% translate "Annuler" %}</a>
+    <a href="{% url 'tenants:person-detail' person.pk %}" class="btn btn-light">{% translate "Annuler" %}</a>
   </form>
+  </div>
 {% endblock %}

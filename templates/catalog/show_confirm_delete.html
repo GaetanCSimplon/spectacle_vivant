@@ -6,6 +6,7 @@
 {% block breadcrumb %}{% url 'catalog:show-list' as shows %}{% url 'catalog:show-detail' object.pk as detail %}{% include "components/_crumbs.html" with l1=_("Ma structure") u1=structure_url l2=_("Spectacles") u2=shows l3=object.title u3=detail current=_("Supprimer") %}{% endblock %}
 
 {% block structure_content %}
+  <div class="card max-w-3xl !p-6">
   <h1 class="mb-4">{% translate "Supprimer ce spectacle ?" %}</h1>
   <p class="mb-6">
     {% blocktranslate with name=show.title %}
@@ -13,12 +14,13 @@
     {% endblocktranslate %}
   </p>
 
-  <form method="post" class="flex flex-col gap-3">
+  <form method="post" class="confirm-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger btn-block">{% translate "Supprimer" %}</button>
     <a
       href="{% url 'catalog:show-detail' show.pk %}"
-      class="text-center text-sm text-gray-500 hover:text-gray-700"
+      class="btn btn-light"
     >{% translate "Annuler" %}</a>
   </form>
+  </div>
 {% endblock %}
