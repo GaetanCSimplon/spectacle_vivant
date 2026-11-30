@@ -2,7 +2,7 @@
 {% comment %}"Rattacher un contact existant": pick someone of the directory who is not here yet.
 Needs: attach_url, attachable_contacts.{% endcomment %}
 {% if attachable_contacts %}
-  <form method="post" action="{{ attach_url }}" class="card card-context mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+  <form method="post" action="{{ attach_url }}" class="flex flex-col gap-3 rounded-b-xl border-t border-[var(--bord-card-line)] bg-[var(--bord-table-head)] px-5 py-3 sm:flex-row sm:items-end">
     {% csrf_token %}
     <div class="min-w-0 flex-1">
       <label for="attach-contact" class="!mb-1.5">{% translate "Rattacher un contact existant" %}</label>

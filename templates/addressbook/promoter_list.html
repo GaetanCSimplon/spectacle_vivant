@@ -5,12 +5,14 @@
 
 {% block page_content %}
   {% include "addressbook/_tabs.html" with active="promoters" %}
-  <div class="mb-6 flex items-center justify-between">
+  <div class="mb-5 flex flex-wrap items-center justify-between">
     <h1 class="!mb-0">{% translate "Organisateurs" %}</h1>
     {% url 'addressbook:promoter-create' as add_url %}
     {% translate "Nouvel organisateur" as add_label %}
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center justify-end gap-2">
       <a href="{% url 'addressbook:import' %}?type=organisateurs" class="btn btn-secondary btn-sm btn-upload hidden sm:inline-flex">{% translate "Importer (CSV)" %}</a>
+      {% url 'addressbook:promoter-export' as export_url %}
+      {% include "addressbook/_export_link.html" with url=export_url %}
     {% include "components/_add_button.html" with url=add_url label=add_label %}
     </div>
   </div>
@@ -20,7 +22,7 @@
   <form
     method="get"
     action="{{ list_url }}"
-    class="mb-4 space-y-3"
+    class="card mb-5 flex flex-wrap items-start gap-3"
     role="search"
     hx-get="{{ list_url }}"
     hx-trigger="input changed delay:300ms from:find input[type=search], change from:find select"
@@ -36,9 +38,9 @@
       placeholder="{{ search_placeholder }}"
       aria-label="{{ search_placeholder }}"
       autocomplete="off"
-      class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      class="min-w-48 flex-1 !w-auto"
     >
-    <details class="filters">
+    <details class="filters open:w-full">
       <summary class="btn btn-secondary btn-sm cursor-pointer">{% translate "Filtres" %}</summary>
       <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
     <div>{{ filter_form.follow_up.label_tag }} {{ filter_form.follow_up }}</div>

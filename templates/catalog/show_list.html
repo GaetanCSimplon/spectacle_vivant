@@ -13,7 +13,9 @@
 
   {% url 'catalog:show-list' as list_url %}
   {% translate "Rechercher un spectacle" as search_placeholder %}
-  {% include "components/_search.html" with url=list_url placeholder=search_placeholder %}
+  <section class="card mb-5 [&_form]:!mb-0">
+    {% include "components/_search.html" with url=list_url placeholder=search_placeholder %}
+  </section>
 
   <div id="results">
     {% include "catalog/_show_results.html" %}

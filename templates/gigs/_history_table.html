@@ -1,0 +1,67 @@
+{% load i18n %}
+{% comment %}"Historique des dates" of a sheet (organiser, venue, show). Needs: gigs; `about` =
+"promoter" | "venue" | "show" (the sheet we are on, not repeated in the lines). The show sheet
+adds the price of each date. Below 1024 px each line is a card (.gig-table).{% endcomment %}
+<section class="card !p-0">
+  <div class="flex items-baseline gap-3 px-5 pt-4 pb-3">
+    <h2 class="!text-xl">{% translate "Historique des dates" %}</h2>
+    <span class="data text-sm text-stone-500">{{ gigs|length }}</span>
+  </div>
+  {% if about == "show" and gigs %}
+    <p class="px-5 pb-3 text-sm text-gray-600">{% blocktranslate with price=show.default_price|floatformat:"-2g" %}Prix indicatif du spectacle : {{ price }} € HT. Chaque date a son prix, négocié avec l'organisateur.{% endblocktranslate %}</p>
+  {% endif %}
+  {% if gigs %}
+    <div class="px-3 pb-2 lg:px-0 lg:pb-0">
+      <table class="data-table gig-table wrap-break-word {% if about == 'show' %}!table-auto{% endif %}">
+        <colgroup>
+          <col class="w-[5.5rem]"><col><col class="w-[4.5rem]"><col class="w-[9.5rem]">{% if about == "show" %}<col class="w-[7.5rem]">{% endif %}<col class="w-[6.5rem]">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Date" %}</th>
+            <th scope="col">{% if about == "show" %}{% translate "Lieu et organisateur" %}{% elif about == "venue" %}{% translate "Spectacle et organisateur" %}{% else %}{% translate "Spectacle et lieu" %}{% endif %}</th>
+            <th scope="col" {% if about == "show" %}class="lg:max-xl:hidden"{% endif %}>{% translate "Année" %}</th>
+            <th scope="col">{% translate "Statut" %}</th>
+            {% if about == "show" %}<th scope="col" class="num">{% translate "Prix" %}</th>{% endif %}
+            <th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gig in gigs %}
+            <tr id="gig-{{ gig.pk }}">
+              <td class="gig-date">
+                <span class="date-tile" aria-hidden="true">
+                  <span class="date-tile-day">{{ gig.date|date:"d" }}</span>
+                  <span class="date-tile-month">{{ gig.date|date:"M" }}</span>
+                </span>
+                <span class="sr-only">{{ gig.date|date:"d/m/Y" }}</span>
+              </td>
+              <td class="gig-title">
+                {% if about == "show" %}
+                  <span class="block font-semibold text-gray-900">{{ gig.venue.name }}{% if gig.venue.city %}, {{ gig.venue.city }}{% endif %}</span>
+                  <span class="block">{{ gig.promoter.name }}</span>
+                {% else %}
+                  <span class="block font-semibold text-gray-900">{% include "components/_show_dot.html" with show=gig.show %}{{ gig.show.title }}</span>
+                  <span class="block">{% if about == "venue" %}{{ gig.promoter.name }}{% else %}{{ gig.venue.name }}{% if gig.venue.city %}, {{ gig.venue.city }}{% endif %}{% endif %}</span>
+                {% endif %}
+                {% if about == "show" %}<span class="data hidden lg:block xl:hidden">{{ gig.date|date:"Y" }}</span>{% endif %}
+                {% if gig.event_name %}<span class="block"><span class="sr-only">{% translate "Évènement" %} : </span>{{ gig.event_name }}</span>{% endif %}
+              </td>
+              <td class="gig-progress data {% if about == 'show' %}lg:max-xl:hidden{% endif %}">{{ gig.date|date:"Y" }}</td>
+              <td class="gig-status">
+                {% include "gigs/_status_badge.html" %}
+                {% include "gigs/_option_expiry.html" %}
+              </td>
+              {% if about == "show" %}
+                <td class="gig-price num {% if gig.status == 'cancelled' %}line-through{% endif %}">{{ gig.price|floatformat:"-2g" }} € HT</td>
+              {% endif %}
+              <td class="gig-open"><a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> — {{ gig.display_title }}, {{ gig.date|date:"d/m/Y" }}</span></a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="px-5 pb-4">{% translate "Aucune date pour l'instant." %}</p>
+  {% endif %}
+</section>

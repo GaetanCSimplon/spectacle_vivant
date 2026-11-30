@@ -6,64 +6,51 @@
 {% block breadcrumb %}{% url 'addressbook:directory' as dir %}{% include "components/_crumbs.html" with l1=_("Contacts") u1=dir|add:"?type=lieux" current=venue.name %}{% endblock %}
 
 {% block page_content %}
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <h1>{{ venue.name }}</h1>
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <h1 class="!mb-0">{{ venue.name }}</h1>
     <a href="{% url 'addressbook:venue-update' venue.pk %}" class="btn btn-secondary">
       {% translate "Modifier" %}
     </a>
   </div>
 
-  <div class="card mb-6 space-y-1 text-sm">
-    {% if venue.full_address %}<p>{{ venue.full_address|linebreaksbr }}</p>{% endif %}
-    {% if venue.department %}<p class="text-gray-600">{{ venue.get_department_display }}</p>{% endif %}
-    {% if venue.phone %}<p><a href="tel:{{ venue.phone }}" class="inline-flex min-h-6 items-center text-blue-700 underline">{{ venue.phone }}</a></p>{% endif %}
-    {% if venue.capacity %}<p>{% translate "Jauge :" %} {{ venue.capacity }} places</p>{% endif %}
-    {% if venue.configuration %}<p>{% translate "Configuration :" %} {{ venue.configuration }}</p>{% endif %}
-    {% if venue.access_info %}<p>{% translate "Accès :" %} {{ venue.access_info|linebreaksbr }}</p>{% endif %}
-    {% if venue.notes %}<p class="text-gray-600">{{ venue.notes|linebreaksbr }}</p>{% endif %}
+  <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div class="min-w-0 space-y-5">
+      {% include "gigs/_history_table.html" with about="venue" %}
+      {% url 'addressbook:venue-contact-create' venue.pk as add_url %}
+      {% url 'addressbook:venue-contact-attach' venue.pk as attach_url %}
+      {% include "addressbook/_contacts_card.html" with contacts=venue.contacts.all detach_name="addressbook:venue-contact-detach" parent_pk=venue.pk %}
+    </div>
+
+    <aside class="min-w-0 space-y-5">
+      <section class="card" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="mb-2 !text-xl">{% translate "Coordonnées" %}</h2>
+        <dl class="facts">
+          {% if venue.full_address %}<div><dt>{% translate "Adresse" %}</dt><dd>{{ venue.full_address|linebreaksbr }}</dd></div>{% endif %}
+          {% if venue.department %}<div><dt>{% translate "Département" %}</dt><dd>{{ venue.get_department_display }}</dd></div>{% endif %}
+          {% if venue.phone %}<div><dt>{% translate "Téléphone" %}</dt><dd><a href="tel:{{ venue.phone }}" class="data inline-flex min-h-6 items-center underline">{{ venue.phone }}</a></dd></div>{% endif %}
+          {% if venue.capacity %}<div><dt>{% translate "Jauge" %}</dt><dd><span class="data">{{ venue.capacity }}</span> {% translate "places" %}</dd></div>{% endif %}
+          {% if venue.configuration %}<div><dt>{% translate "Configuration" %}</dt><dd>{{ venue.configuration }}</dd></div>{% endif %}
+          {% if venue.access_info %}<div><dt>{% translate "Accès" %}</dt><dd>{{ venue.access_info|linebreaksbr }}</dd></div>{% endif %}
+          {% if venue.notes %}<div><dt>{% translate "Notes" %}</dt><dd>{{ venue.notes|linebreaksbr }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="promoters-title">
+        <h2 id="promoters-title" class="mb-3 !text-xl">{% translate "Organisateurs" %}</h2>
+        {% if venue.promoters.all %}
+          <ul class="flex flex-wrap gap-2 text-sm">
+            {% for promoter in venue.promoters.all %}<li>{% include "addressbook/_entity_tag.html" with kind="promoter" entity=promoter uid="page" %}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-sm text-gray-600">{% translate "Aucun organisateur rattaché (facultatif)." %}</p>
+        {% endif %}
+      </section>
+    </aside>
   </div>
 
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Organisateurs" %}</h2>
-  {% if venue.promoters.all %}
-    <ul class="mb-6 flex flex-wrap gap-2 text-sm">
-      {% for promoter in venue.promoters.all %}<li>{% include "addressbook/_entity_tag.html" with kind="promoter" entity=promoter uid="page" %}</li>{% endfor %}
-    </ul>
-  {% else %}
-    <p class="mb-6 text-sm text-gray-600">{% translate "Aucun organisateur rattaché (facultatif)." %}</p>
-  {% endif %}
-
-  <div class="mb-2 flex items-center justify-between">
-    <h2 class="text-sm font-semibold uppercase text-gray-500">{% translate "Contacts" %}</h2>
-    <a href="{% url 'addressbook:venue-contact-create' venue.pk %}" class="text-sm text-blue-700 underline">
-      {% translate "+ Ajouter un contact" %}
+  <p class="mt-5">
+    <a href="{% url 'addressbook:venue-delete' venue.pk %}" class="btn btn-light btn-sm text-red-700">
+      {% translate "Supprimer ce lieu" %}
     </a>
-  </div>
-  {% if venue.contacts.all %}
-    <ul class="mb-6 flex flex-col gap-2">
-      {% for contact in venue.contacts.all %}
-        {% url 'addressbook:venue-contact-detach' venue.pk contact.pk as detach_url %}
-        {% include "addressbook/_contact_row.html" %}
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="mb-4">{% translate "Aucun contact enregistré." %}</p>
-  {% endif %}
-  {% url 'addressbook:venue-contact-attach' venue.pk as attach_url %}
-  {% include "addressbook/_attach_contact.html" %}
-
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Historique des dates" %}</h2>
-  {% if gigs %}
-    <ul class="mb-6 flex flex-col gap-2">
-      {% for gig in gigs %}{% include "gigs/_gig_row.html" %}{% endfor %}
-    </ul>
-  {% else %}
-    <p class="mb-6">{% translate "Aucune date pour l'instant." %}</p>
-  {% endif %}
-
-  <a
-    href="{% url 'addressbook:venue-delete' venue.pk %}"
-    class="text-sm text-red-600 hover:text-red-700"
-  >
-    {% translate "Supprimer ce lieu" %}
-  </a>
+  </p>
 {% endblock %}

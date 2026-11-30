@@ -6,113 +6,95 @@
 {% block breadcrumb %}{% url 'addressbook:directory' as dir %}{% include "components/_crumbs.html" with l1=_("Contacts") u1=dir|add:"?type=organisateurs" current=promoter.name %}{% endblock %}
 
 {% block page_content %}
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <h1>{{ promoter.name }}</h1>
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="!mb-2">{{ promoter.name }}</h1>
+      {% include "addressbook/_follow_up_menu.html" %}
+    </div>
     <a href="{% url 'addressbook:promoter-update' promoter.pk %}" class="btn btn-secondary">
       {% translate "Modifier" %}
     </a>
   </div>
 
-  <div class="card mb-6 space-y-1 text-sm">
-    <p>{% include "addressbook/_follow_up_menu.html" %}</p>
-    {% for title, labels in promoter.qualification_tags %}
-      <p class="text-gray-600">{{ title }} : {{ labels|join:", " }}</p>
-    {% endfor %}
-    {% if promoter.indicative_capacity %}<p class="text-gray-600">{% translate "Jauge indicative" %} : {{ promoter.indicative_capacity }}</p>{% endif %}
-    {% if promoter.qualification_other %}<p class="text-gray-600">{% translate "Autres précisions" %} : {{ promoter.qualification_other }}</p>{% endif %}
-    {% if promoter.email %}<p><a href="mailto:{{ promoter.email }}" class="inline-flex min-h-6 items-center text-blue-700 underline">{{ promoter.email }}</a></p>{% endif %}
-    {% if promoter.phone %}<p><a href="tel:{{ promoter.phone }}" class="inline-flex min-h-6 items-center text-blue-700 underline">{{ promoter.phone }}</a></p>{% endif %}
-    {% if promoter.siret %}<p>SIRET : {{ promoter.siret|siret }}</p>{% endif %}
-    {% if promoter.code_ape %}<p>{% translate "Code APE" %} : {{ promoter.code_ape }}</p>{% endif %}
-    {% if promoter.vat_number %}<p>{% translate "N° de TVA" %} : {{ promoter.vat_number }}</p>{% endif %}
-    {% if promoter.full_address %}<p>{{ promoter.full_address|linebreaksbr }}</p>{% endif %}
-    {% if promoter.department %}<p class="text-gray-600">{{ promoter.get_department_display }}</p>{% endif %}
-    {% if promoter.notes %}<p class="text-gray-600">{{ promoter.notes|linebreaksbr }}</p>{% endif %}
-    {% if promoter.representative_name %}
-      <p>
-        {% translate "Représenté par" %} {{ promoter.representative_name }}{% if promoter.representative_role %}, {{ promoter.representative_role }}{% endif %}
-        {% if promoter.representative_confirmed %}<span class="text-gray-600">({% translate "habilitation confirmée" %})</span>{% endif %}
-      </p>
-    {% endif %}
-    {% if promoter.legal_form %}<p>{{ promoter.legal_form }}</p>{% endif %}
-    {% if promoter.licence_exempt %}<p>{% translate "Dispensé de licence" %}{% if promoter.licence_exemption_reason %} : {{ promoter.licence_exemption_reason }}{% endif %}</p>{% endif %}
-    {% if promoter.admin_contact_name %}<p class="text-gray-600">{% translate "Contact administratif" %} : {{ promoter.admin_contact_name }}{% if promoter.admin_contact_email %}, {{ promoter.admin_contact_email }}{% endif %}{% if promoter.admin_contact_phone %}, {{ promoter.admin_contact_phone }}{% endif %}</p>{% endif %}
+  <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div class="min-w-0 space-y-5">
+      {% include "gigs/_history_table.html" with about="promoter" %}
+      {% url 'addressbook:promoter-contact-create' promoter.pk as add_url %}
+      {% url 'addressbook:promoter-contact-attach' promoter.pk as attach_url %}
+      {% include "addressbook/_contacts_card.html" with contacts=promoter.contacts.all detach_name="addressbook:promoter-contact-detach" parent_pk=promoter.pk %}
+    </div>
+
+    <aside class="min-w-0 space-y-5">
+      <section class="card" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="mb-2 !text-xl">{% translate "Coordonnées" %}</h2>
+        <dl class="facts">
+          {% if promoter.email %}<div><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ promoter.email }}" class="inline-flex min-h-6 items-center underline">{{ promoter.email }}</a></dd></div>{% endif %}
+          {% if promoter.phone %}<div><dt>{% translate "Téléphone" %}</dt><dd><a href="tel:{{ promoter.phone }}" class="data inline-flex min-h-6 items-center underline">{{ promoter.phone }}</a></dd></div>{% endif %}
+          {% if promoter.full_address %}<div><dt>{% translate "Adresse" %}</dt><dd>{{ promoter.full_address|linebreaksbr }}</dd></div>{% endif %}
+          {% if promoter.department %}<div><dt>{% translate "Département" %}</dt><dd>{{ promoter.get_department_display }}</dd></div>{% endif %}
+          {% if promoter.siret %}<div><dt>SIRET</dt><dd class="data">{{ promoter.siret|siret }}</dd></div>{% endif %}
+          {% if promoter.code_ape %}<div><dt>{% translate "Code APE" %}</dt><dd class="data">{{ promoter.code_ape }}</dd></div>{% endif %}
+          {% if promoter.vat_number %}<div><dt>{% translate "N° de TVA" %}</dt><dd class="data">{{ promoter.vat_number }}</dd></div>{% endif %}
+          {% if promoter.legal_form %}<div><dt>{% translate "Forme juridique" %}</dt><dd>{{ promoter.legal_form }}</dd></div>{% endif %}
+          {% if promoter.representative_name %}<div><dt>{% translate "Représenté par" %}</dt><dd>{{ promoter.representative_name }}{% if promoter.representative_role %}, {{ promoter.representative_role }}{% endif %}{% if promoter.representative_confirmed %} <span class="text-gray-600">({% translate "habilitation confirmée" %})</span>{% endif %}</dd></div>{% endif %}
+          {% if promoter.licence_exempt %}<div><dt>{% translate "Licence" %}</dt><dd>{% translate "Dispensé de licence" %}{% if promoter.licence_exemption_reason %} : {{ promoter.licence_exemption_reason }}{% endif %}</dd></div>{% endif %}
+          {% if promoter.admin_contact_name %}<div><dt>{% translate "Contact administratif" %}</dt><dd>{{ promoter.admin_contact_name }}{% if promoter.admin_contact_email %}, {{ promoter.admin_contact_email }}{% endif %}{% if promoter.admin_contact_phone %}, {{ promoter.admin_contact_phone }}{% endif %}</dd></div>{% endif %}
+          {% for title, labels in promoter.qualification_tags %}<div><dt>{{ title }}</dt><dd>{{ labels|join:", " }}</dd></div>{% endfor %}
+          {% if promoter.indicative_capacity %}<div><dt>{% translate "Jauge indicative" %}</dt><dd class="data">{{ promoter.indicative_capacity }}</dd></div>{% endif %}
+          {% if promoter.qualification_other %}<div><dt>{% translate "Autres précisions" %}</dt><dd>{{ promoter.qualification_other }}</dd></div>{% endif %}
+          {% if promoter.notes %}<div><dt>{% translate "Notes" %}</dt><dd>{{ promoter.notes|linebreaksbr }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="venues-title">
+        <h2 id="venues-title" class="mb-3 !text-xl">{% translate "Lieux" %}</h2>
+        {% if promoter.venues.all %}
+          <ul class="flex flex-wrap gap-2 text-sm">
+            {% for venue in promoter.venues.all %}<li>{% include "addressbook/_entity_tag.html" with kind="venue" entity=venue uid="page" %}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-sm text-gray-600">{% translate "Aucun lieu rattaché. Rattachez cet organisateur depuis la fiche d'un lieu." %}</p>
+        {% endif %}
+      </section>
+
+      <section id="formulaire" class="card card-context space-y-3 text-sm" aria-labelledby="invite-title">
+        <h2 id="invite-title" class="!text-xl">{% translate "Informations à faire compléter" %}</h2>
+        {% if invitation and invitation.status == 'answered' %}
+          <p class="font-medium text-blue-900">{% blocktranslate with date=invitation.completed_at|date:"d/m/Y" %}L'organisateur a répondu le {{ date }}.{% endblocktranslate %}</p>
+          <a href="{% url 'addressbook:promoter-answer' promoter.pk %}" class="btn btn-primary btn-block">{% translate "Vérifier les informations reçues" %}</a>
+        {% elif invitation and invitation.status == 'active' %}
+          <p>{% blocktranslate with date=invitation.expires_at|date:"d/m/Y" %}Un lien est actif jusqu'au {{ date }}. Envoyez-le à l'organisateur : il pourra remplir ses informations sans compte, une seule fois.{% endblocktranslate %}</p>
+          <div x-data="{ copied: false }" class="space-y-2">
+            <input type="text" readonly aria-label="{% translate 'Adresse du formulaire' %}" value="{{ invitation_url }}" class="w-full" onfocus="this.select()">
+            <button type="button" class="btn btn-secondary btn-block"
+                    @click="navigator.clipboard.writeText('{{ invitation_url|escapejs }}').then(() => copied = true)">
+              <span x-show="!copied">{% translate "Copier le lien" %}</span>
+              <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
+            </button>
+          </div>
+          <form method="post" action="{% url 'addressbook:promoter-invite-revoke' promoter.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="text-red-700 underline">{% translate "Annuler ce lien" %}</button>
+          </form>
+        {% else %}
+          <p>
+            {% if invitation and invitation.status == 'expired' %}{% translate "Le dernier lien a expiré." %}
+            {% elif invitation and invitation.status == 'revoked' %}{% translate "Le dernier lien a été annulé." %}
+            {% elif invitation and invitation.status == 'reviewed' %}{% translate "La dernière réponse a été traitée." %}{% endif %}
+            {% translate "Plutôt que de tout saisir vous-même, envoyez un lien à l'organisateur : il remplit ses informations (SIRET, adresse, représentant…) et vous vérifiez avant de les enregistrer." %}
+          </p>
+          <form method="post" action="{% url 'addressbook:promoter-invite' promoter.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-block">{% translate "Envoyer un formulaire à l'organisateur" %}</button>
+          </form>
+        {% endif %}
+      </section>
+    </aside>
   </div>
 
-  <section id="formulaire" class="card mb-6 space-y-3 text-sm" aria-labelledby="invite-title">
-    <h2 id="invite-title" class="stat-label !text-xs !font-semibold">{% translate "Informations à faire compléter" %}</h2>
-    {% if invitation and invitation.status == 'answered' %}
-      <p class="font-medium text-blue-900">{% blocktranslate with date=invitation.completed_at|date:"d/m/Y" %}L'organisateur a répondu le {{ date }}.{% endblocktranslate %}</p>
-      <a href="{% url 'addressbook:promoter-answer' promoter.pk %}" class="btn btn-primary btn-block">{% translate "Vérifier les informations reçues" %}</a>
-    {% elif invitation and invitation.status == 'active' %}
-      <p>{% blocktranslate with date=invitation.expires_at|date:"d/m/Y" %}Un lien est actif jusqu'au {{ date }}. Envoyez-le à l'organisateur : il pourra remplir ses informations sans compte, une seule fois.{% endblocktranslate %}</p>
-      <div x-data="{ copied: false }" class="space-y-2">
-        <input type="text" readonly aria-label="{% translate 'Adresse du formulaire' %}" value="{{ invitation_url }}" class="w-full" onfocus="this.select()">
-        <button type="button" class="btn btn-secondary btn-block"
-                @click="navigator.clipboard.writeText('{{ invitation_url|escapejs }}').then(() => copied = true)">
-          <span x-show="!copied">{% translate "Copier le lien" %}</span>
-          <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
-        </button>
-      </div>
-      <form method="post" action="{% url 'addressbook:promoter-invite-revoke' promoter.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="text-red-700 underline">{% translate "Annuler ce lien" %}</button>
-      </form>
-    {% else %}
-      <p>
-        {% if invitation and invitation.status == 'expired' %}{% translate "Le dernier lien a expiré." %}
-        {% elif invitation and invitation.status == 'revoked' %}{% translate "Le dernier lien a été annulé." %}
-        {% elif invitation and invitation.status == 'reviewed' %}{% translate "La dernière réponse a été traitée." %}{% endif %}
-        {% translate "Plutôt que de tout saisir vous-même, envoyez un lien à l'organisateur : il remplit ses informations (SIRET, adresse, représentant…) et vous vérifiez avant de les enregistrer." %}
-      </p>
-      <form method="post" action="{% url 'addressbook:promoter-invite' promoter.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-secondary btn-block">{% translate "Envoyer un formulaire à l'organisateur" %}</button>
-      </form>
-    {% endif %}
-  </section>
-
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Lieux" %}</h2>
-  {% if promoter.venues.all %}
-    <ul class="mb-6 flex flex-wrap gap-2 text-sm">
-      {% for venue in promoter.venues.all %}<li>{% include "addressbook/_entity_tag.html" with kind="venue" entity=venue uid="page" %}</li>{% endfor %}
-    </ul>
-  {% else %}
-    <p class="mb-6 text-sm text-gray-600">{% translate "Aucun lieu rattaché. Rattachez cet organisateur depuis la fiche d'un lieu." %}</p>
-  {% endif %}
-
-  <div class="mb-2 flex items-center justify-between">
-    <h2 class="text-sm font-semibold uppercase text-gray-500">{% translate "Contacts" %}</h2>
-    <a href="{% url 'addressbook:promoter-contact-create' promoter.pk %}" class="text-sm text-blue-700 underline">
-      {% translate "+ Ajouter un contact" %}
+  <p class="mt-5">
+    <a href="{% url 'addressbook:promoter-delete' promoter.pk %}" class="btn btn-light btn-sm text-red-700">
+      {% translate "Supprimer cet organisateur" %}
     </a>
-  </div>
-  {% if promoter.contacts.all %}
-    <ul class="mb-6 flex flex-col gap-2">
-      {% for contact in promoter.contacts.all %}
-        {% url 'addressbook:promoter-contact-detach' promoter.pk contact.pk as detach_url %}
-        {% include "addressbook/_contact_row.html" %}
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="mb-4">{% translate "Aucun contact enregistré." %}</p>
-  {% endif %}
-  {% url 'addressbook:promoter-contact-attach' promoter.pk as attach_url %}
-  {% include "addressbook/_attach_contact.html" %}
-
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Historique des dates" %}</h2>
-  {% if gigs %}
-    <ul class="mb-6 flex flex-col gap-2">
-      {% for gig in gigs %}{% include "gigs/_gig_row.html" %}{% endfor %}
-    </ul>
-  {% else %}
-    <p class="mb-6">{% translate "Aucune date pour l'instant." %}</p>
-  {% endif %}
-
-  <a
-    href="{% url 'addressbook:promoter-delete' promoter.pk %}"
-    class="text-sm text-red-600 hover:text-red-700"
-  >
-    {% translate "Supprimer cet organisateur" %}
-  </a>
+  </p>
 {% endblock %}

@@ -1,24 +1,22 @@
 {% load i18n %}
-{% comment %}One contact card. Set `show_parent` to name the organiser/venue it belongs to.{% endcomment %}
-<li class="card flex items-start justify-between gap-3 text-sm">
-  <div>
-    <span class="block font-medium text-gray-900">
-      {{ contact.name }}{% if contact.role %} — {{ contact.role }}{% endif %}
-    </span>
+{% comment %}One contact: a line of the contacts card of a sheet, or a card of the phone list
+(`row_class="card"`). Set `show_parent` to name the organiser/venue it belongs to.{% endcomment %}
+<li class="{{ row_class|default:'border-t border-[var(--bord-card-line)] px-5 py-3' }} flex flex-wrap items-center gap-3 text-sm">
+  <span class="entity-contact" aria-hidden="true">{{ contact.initials }}</span>
+  <div class="min-w-0 flex-1 basis-48">
+    <span class="block font-semibold text-gray-900">{{ contact.name }}{% if contact.role %} <span class="font-normal text-gray-600">· {{ contact.role }}</span>{% endif %}</span>
     {% if show_parent %}
       <span class="block text-gray-500">{% include "addressbook/_contact_links.html" %}</span>
     {% endif %}
     {% if contact.email %}<a href="mailto:{{ contact.email }}" class="flex min-h-6 items-center text-gray-600">{{ contact.email }}</a>{% endif %}
-    {% if contact.phone %}<a href="tel:{{ contact.phone }}" class="flex min-h-6 items-center text-gray-600">{{ contact.phone }}</a>{% endif %}
+    {% if contact.phone %}<a href="tel:{{ contact.phone }}" class="data flex min-h-6 items-center text-gray-600">{{ contact.phone }}</a>{% endif %}
   </div>
-  <div class="flex shrink-0 flex-col items-end gap-1">
-    <a href="{% url 'addressbook:contact-update' contact.pk %}" class="text-blue-700 underline">
-      {% translate "Modifier" %}
-    </a>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{% url 'addressbook:contact-update' contact.pk %}" class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> — {{ contact.name }}</span></a>
     {% if detach_url %}
       <form method="post" action="{{ detach_url }}">
         {% csrf_token %}
-        <button type="submit" class="min-h-11 text-gray-600 underline" title="{% translate 'Le contact reste dans votre annuaire' %}">{% translate "Retirer d'ici" %}</button>
+        <button type="submit" class="btn btn-light btn-sm" title="{% translate 'Le contact reste dans votre annuaire' %}">{% translate "Retirer d'ici" %}</button>
       </form>
     {% endif %}
   </div>

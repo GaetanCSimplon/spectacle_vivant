@@ -26,13 +26,13 @@
       {{ form.file.errors }}
     </div>
     <div class="flex flex-col-reverse items-center gap-3 md:flex-row md:justify-end md:gap-6">
-      <a href="{% url 'addressbook:directory' %}?type=personnes" class="text-sm text-gray-500 underline hover:text-gray-700">{% translate "Annuler" %}</a>
+      <a href="{% url 'addressbook:directory' %}?type=personnes" class="btn btn-light btn-sm">{% translate "Annuler" %}</a>
       <button type="submit" class="btn btn-primary w-full md:w-auto md:min-w-64">{% translate "Voir ce qui sera importé" %}</button>
     </div>
   </form>
 
-  <section class="mt-6 text-sm text-gray-700">
-    <h2 class="mb-2 text-base">{% translate "Préparer le fichier" %}</h2>
+  <section class="card mt-5 text-sm text-gray-700">
+    <h2 class="mb-2 !text-xl">{% translate "Préparer le fichier" %}</h2>
     <p class="mb-2">{% translate "La première ligne donne les titres des colonnes ; la colonne « Nom » est obligatoire. Le plus simple : exporter votre annuaire, ou télécharger un modèle vide." %}</p>
     <div class="mb-3 flex flex-wrap gap-2">
       <a class="btn btn-secondary btn-sm btn-download" href="{% url 'addressbook:import-template' 'contacts' %}">{% translate "Modèle : contacts" %}</a>
