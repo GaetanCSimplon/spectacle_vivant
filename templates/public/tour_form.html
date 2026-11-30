@@ -13,26 +13,16 @@
     {% blocktranslate with show=gig.show.title date=gig.date|date:"l j F Y" venue=gig.venue.name %}Date concernée : <strong>{{ show }}</strong>, le {{ date }}, {{ venue }}. Remplissez ce que vous savez, tous les champs sont facultatifs. Ce lien ne peut servir qu'une fois.{% endblocktranslate %}
   </p>
 
-  <form method="post" class="card space-y-1">
+  <form method="post" class="space-y-4">
     {% csrf_token %}
+    {% include "components/_error_summary.html" %}
     {{ form.non_field_errors }}
-    {% for field in form %}
-      {% if field.name == "get_in_time" %}<h2 class="!mt-2">{% translate "Horaires" %}</h2>
-      {% elif field.name == "access_notes" %}<h2 class="!mt-6 pt-2">{% translate "Accueil" %}</h2>
-      {% elif field.name == "meal_place" %}<h2 class="!mt-6 pt-2">{% translate "Repas" %}</h2>
-      {% elif field.name == "lodging_name" %}<h2 class="!mt-6 pt-2">{% translate "Hébergement" %}</h2>
-      {% elif field.name == "venue_capacity" %}<h2 class="!mt-6 pt-2">{% translate "La salle" %}</h2>
-      {% elif field.name == "contact_name" %}
-        <h2 class="!mt-6 pt-2">{% translate "Contact sur place" %}</h2>
-        <p class="mb-3 text-sm">{% translate "La personne à joindre le jour J (régisseur, accueil…)." %}</p>
-      {% elif field.name == "remarks" %}<h2 class="!mt-6 pt-2">{% translate "Pour finir" %}</h2>
-      {% endif %}
-      <p>
-        {{ field.label_tag }}
-        {{ field }}
-        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
-        {{ field.errors }}
-      </p>
+    {% for section in form.sections %}
+      <section class="card">
+        {% if section.title %}<h2 class="mb-3 !text-lg">{{ section.title }}</h2>{% endif %}
+        {% if section.fields.0.name == "contact_name" %}<p class="mb-3 text-sm">{% translate "La personne à joindre le jour J (régisseur, accueil…)." %}</p>{% endif %}
+        {% for field in section.fields %}{% include "components/_field_p.html" %}{% endfor %}
+      </section>
     {% endfor %}
     <button type="submit" class="btn btn-primary btn-block">{% translate "Envoyer ces informations" %}</button>
   </form>

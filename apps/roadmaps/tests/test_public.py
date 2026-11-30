@@ -287,9 +287,9 @@ def test_the_timeline_marks_the_concert_with_a_word_and_shows_times_in_mono(clie
     page = client.get(reverse("roadmap-public", args=[roadmap.token])).content.decode()
 
     assert re.search(r'class="data[^"]*">20:30<', page)
-    assert 'class="data text-sm text-gray-600">17:00<' in page
+    assert 'shrink-0 pt-0.5 text-sm">17:00<' in page
     assert "Les Heures Bleues" in page and ">Concert</span>" in page
-    assert page.count("size-4 rounded-full") == 1  # only the concert has the big filled dot
+    assert page.count("bg-blue-700 px-2 text-white") == 1  # only the concert line is navy
 
 
 def test_the_copy_button_label_cannot_break_its_alpine_expression(client, roadmap):
@@ -315,10 +315,10 @@ def _headings(html):
     return re.findall(r"<h2[^>]*>(.*?)</h2>", html, flags=re.DOTALL)
 
 
-def test_the_notes_come_right_after_the_header_and_before_the_venue(client, roadmap):
+def test_the_notes_then_the_program_come_before_the_venue(client, roadmap):
     headings = [_text(h) for h in _headings(client.get(_url(roadmap)).content.decode())]
 
-    assert headings[:2] == ["Notes", "Lieu"]
+    assert headings[:3] == ["Notes", "Programme de la journée", "Lieu"]
 
 
 def test_the_pdf_also_puts_the_notes_first(roadmap):
@@ -344,7 +344,7 @@ def test_the_organiser_contacts_show_with_name_role_and_phone_only(client, roadm
     html = client.get(_url(roadmap)).content.decode()
     text = _text(html)
 
-    assert "Contacts de l'organisateur" in text
+    assert "Organisateur · Programmation" in text
     assert "Programmatrice Paula" in text
     assert "07 55 44 33 22" in text
     for secret in SECRETS:
@@ -354,8 +354,11 @@ def test_the_organiser_contacts_show_with_name_role_and_phone_only(client, roadm
     )
 
 
-def test_no_organiser_block_without_contact(client, roadmap):
-    assert "Contacts de l'organisateur" not in _text(client.get(_url(roadmap)).content.decode())
+def test_no_organiser_line_without_contact(client, roadmap):
+    text = _text(client.get(_url(roadmap)).content.decode())
+
+    assert "Lieu · Technique" in text
+    assert "Organisateur" not in text
 
 
 def test_someone_working_for_both_the_venue_and_the_organiser_is_listed_once(client, roadmap):

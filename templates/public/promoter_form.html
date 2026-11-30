@@ -13,24 +13,32 @@
     {% blocktranslate with promoter=promoter.name %}Fiche concernée : <strong>{{ promoter }}</strong>. Remplissez ce que vous savez, tous les champs sont facultatifs. Ce lien ne peut servir qu'une fois.{% endblocktranslate %}
   </p>
 
-  <form method="post" class="card space-y-1">
+  <form method="post" class="space-y-4">
     {% csrf_token %}
+    {% include "components/_error_summary.html" %}
     {{ form.non_field_errors }}
-    {% for field in form %}
-      {% if field.name == "contact1_role" %}
-        <h2 class="!mt-6 pt-2">{% translate "Vos contacts (facultatif)" %}</h2>
-        <p class="mb-3 text-sm">{% translate "Direction, programmation, administration, comptabilité, régie technique, accueil… Ajoutez les personnes à qui nous pourrons nous adresser, avec leur rôle." %}</p>
+    {% for section in form.sections %}
+      {# The untitled block holds the contacts, laid out below. #}
+      {% if section.title %}
+        <section class="card">
+          <h2 class="mb-3 !text-lg">{{ section.title }}</h2>
+          {% for field in section.fields %}{% include "components/_field_p.html" %}{% endfor %}
+        </section>
       {% endif %}
-      {% if field.name|slice:":7" == "contact" and field.name|slice:"-5:" == "_role" %}
-        <h3 class="!mt-4 text-sm font-semibold">{% blocktranslate with n=field.name|slice:"7:8" %}Contact {{ n }}{% endblocktranslate %}</h3>
-      {% endif %}
-      <p>
-        {{ field.label_tag }}
-        {{ field }}
-        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
-        {{ field.errors }}
-      </p>
     {% endfor %}
+    {# One contact at first; without JavaScript, or after a refused answer, all of them are shown. #}
+    <section class="card" x-data="{ shown: {% if form.is_bound %}{{ form.contacts|length }}{% else %}1{% endif %} }">
+      <h2 class="mb-1 !text-lg">{% translate "Vos contacts (facultatif)" %}</h2>
+      <p class="mb-3 text-sm">{% translate "Direction, programmation, administration, comptabilité, régie technique, accueil… Ajoutez les personnes à qui nous pourrons nous adresser, avec leur rôle." %}</p>
+      {% for contact in form.contacts %}
+        <div x-ref="contact{{ forloop.counter }}" x-show="shown >= {{ forloop.counter }}">
+          <h3 class="mb-2 !text-base">{% blocktranslate with n=forloop.counter %}Contact {{ n }}{% endblocktranslate %}</h3>
+          {% for field in contact %}{% include "components/_field_p.html" %}{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="button" class="btn btn-secondary btn-block" x-cloak x-show="shown < {{ form.contacts|length }}"
+              @click="shown++; $nextTick(() => $refs['contact' + shown].querySelector('input').focus())">{% translate "+ Ajouter un autre contact" %}</button>
+    </section>
     <button type="submit" class="btn btn-primary btn-block">{% translate "Envoyer mes informations" %}</button>
   </form>
   <datalist id="contact-roles">

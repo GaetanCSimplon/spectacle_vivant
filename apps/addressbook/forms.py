@@ -349,13 +349,32 @@ class ContactForm(forms.ModelForm):
         self.fields["venues"].queryset = Venue.objects.filter(tenant=tenant).order_by("name")
 
 
-class PromoterPublicForm(PromoterIdentifiersMixin, AddressModelForm):
+class PromoterPublicForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelForm):
     """What an organiser fills in from the link they received (F-16).
 
     It is built on a blank, unsaved Promoter and never saved: the answer is only stored until
     the user has reviewed it. Nothing of the real card is shown or touched here. Every field
     is optional, but at least one must be filled in.
     """
+
+    layout = [
+        (_("Adresse"), ["billing_address", "postal_code", "city", "department"]),
+        (
+            _("Votre structure"),
+            [
+                "siret",
+                "code_ape",
+                "vat_number",
+                "legal_form",
+                "licence_number",
+                "licence_categories",
+            ],
+        ),
+        (
+            _("Signataire et coordonnées"),
+            ["representative_name", "representative_role", "email", "phone"],
+        ),
+    ]
 
     # Declared here so that "213 400 000 000 19" is accepted and cleaned to 14 digits.
     siret = forms.CharField(label=_("SIRET"), required=False, max_length=20)
@@ -393,6 +412,14 @@ class PromoterPublicForm(PromoterIdentifiersMixin, AddressModelForm):
             self.fields[prefix + "phone"] = forms.CharField(
                 label=_("Téléphone"), required=False, max_length=30
             )
+
+    @property
+    def contacts(self):
+        """The bound fields of each contact slot (laid out apart from the `layout` blocks)."""
+        return [
+            [self[f"contact{slot}_{key}"] for key in ("role", "name", "email", "phone")]
+            for slot in range(1, services.CONTACT_SLOTS + 1)
+        ]
 
     def clean_siret(self):
         siret = "".join(self.cleaned_data["siret"].split())
