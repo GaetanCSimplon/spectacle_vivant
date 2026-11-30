@@ -111,7 +111,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : rendu à 375 px dans Chromium, liens secrets inchangés (expiration, usage unique), aucune donnée financière sur un lien partagé.
   - Documents à relire : maquettes PR 10 ; CLAUDE.md §6.3.
   - Risques : sécurité des liens secrets ; lisibilité sur téléphone.
-- [ ] PR 17 — Système de design et charte
+- [x] PR 17 — Système de design et charte
   - Objectif : rédiger DESIGN.md d'après le code livré (documenteur `impeccable`), réécrire docs/marque/charte-graphique.md, mettre à jour docs/produit/feuille-de-route.md et CLAUDE.md §11 (avec accord).
   - Fichiers : DESIGN.md, .impeccable/design.json, docs/marque/charte-graphique.md, docs/produit/feuille-de-route.md.
   - Tests : test_brand_*.py toujours verts.
@@ -205,6 +205,9 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 16 : formulaire organisateur, un contact au départ ; les 4 sont affichés sans JavaScript ou après une réponse refusée.
 - 2026-11-30 — PR 16 : blocs des formulaires publics déclarés avec `layout` (`SectionedFormMixin`), sur une seule colonne ; un test vérifie qu'aucun champ ne se perd.
 - 2026-11-30 — PR 16 : « Mot de passe oublié ? » reste le lien sous le champ, et « Code postal » et « Ville » l'un sous l'autre (écarts avec la maquette) ; la page 500 reste autonome, sans CSS compilé.
+- 2026-11-30 — PR 17 : `DESIGN.md` rédigé sans sous-agent ; le code fait foi (valeurs et composants), la charte v4 garde le nom, le ton, le sens des couleurs, l'accessibilité et les logos.
+- 2026-11-30 — PR 17 : cibles écrites d'après le code (48 px pour les boutons et champs, 44 px pour les boutons de ligne, onglets et menus).
+- 2026-11-30 — PR 17 : `CLAUDE.md` §7 renvoie à `DESIGN.md`, §11 note la refonte terminée (accord du développeur).
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -213,8 +216,6 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - À montrer à l'associé : symbole nuit (et non plus corail) sur la barre latérale ; icône Social à « b » nuit sur océan, que la charte v1.3 interdisait en petit.
 - Tableau Mes dates à faire valider aussi par l'associé (changement d'usage).
 - Icônes Social et Régie du jeu du 29/11 : confirmer qu'elles sont validées par l'associé (elles étaient « à valider » en v1.3).
-- Dossier `.impeccable/live/` créé par le plugin pendant l'audit : à supprimer.
-- `.impeccable/` : décider quels fichiers commiter (PRODUCT.md, surfaces/, design.json) et lesquels ignorer (mocks/, critique/).
 - Onglets de « Bòrd » sur deux lignes à 375 px.
 - Non contrôlés : lecteur d'écran, zoom 200 %, contraste élevé de Windows.
 - Date gratuite : l'alerte « SIRET de l'organisateur manquant (exigé sur la facture) » peut s'afficher sans facture à émettre (règle Radar existante).
@@ -243,7 +244,6 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Bòrd : le menu « ⋯ » ne se referme pas au clic à côté ni avec Échap.
 - Bòrd : à 375 px les opérations restent très longues (écran conçu pour l'ordinateur).
 - Radar : « les balances est prévue après le concert » (apps/radar/rules.py), accord à corriger dans une PR à part.
-- `.impeccable/mocks/` est ignoré par Git : ajouter les maquettes de la PR 10 avec `git add -f`.
 - PR 11 à 16 : les maquettes sont dessinées à la main (icônes du menu en carrés, données fictives) ; le code existant fait foi pour les champs, les actions et les droits.
 - Mots abrégés dans les maquettes (libellés de champs, textes d'aide, messages) : garder les libellés du code.
 - `test_tenant_coverage.py` échoue quand on le lance seul (déjà le cas avant la PR 11) et passe dans la suite complète : à corriger à part.
@@ -266,6 +266,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Feuille de route : un créneau nommé « Concert » affiche deux fois « Concert » (nom et pastille).
 - PR 16 : non contrôlés à l'écran : pages 500, 403, CSRF, « lien expiré », date sans feuille de route, formulaire d'un contact ou d'un membre d'équipe, pièces jointes et carte de la feuille de route, programme sur plusieurs jours, vrai téléphone.
 - PR 16 : mentions légales, « merci », mot de passe oublié et « Mes dépenses » : débordement mesuré à 375 px, pas relus à l'œil.
+- « Le bureau de tournée », image directrice de `DESIGN.md`, a été choisie sans question au développeur : à confirmer.
+- `PRODUCT.md` annonce des cibles de 48 px partout, le code en a aussi de 44 px.
+- Classes de `css/source.css` apparemment inutilisées (`btn-night`, `card-info`, `form-highlight`, `alert-dot`, `site-highlight`) : à vérifier avant suppression.
+- Livraison de la refonte en production : à vérifier.
+- Affichage de `.impeccable/design.json` dans le plugin `impeccable` non contrôlé.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -286,3 +291,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 14 (documents, paiements et dépenses, éditeur de feuille de route) terminée : 3 031 tests réussis ; écrans contrôlés dans Chromium à 1440, 1100 et 375 px, dont « Mes dépenses » de l'équipe à 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 15 (formulaires et assistants) terminée : 3 038 tests réussis ; écrans contrôlés en partie dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 16 (pages publiques à 375 px) terminée : 3 041 tests réussis ; pages ouvertes dans Chromium à 375 et 1440 px sans débordement, deux défauts corrigés. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-30 — PR 17 (système de design et charte) terminée : 3 041 tests réussis ; documentation et un commentaire CSS seulement. Audit `tenant-guard` non fait (agent absent).
