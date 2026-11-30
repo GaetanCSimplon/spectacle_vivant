@@ -123,6 +123,8 @@ class GigCompletionForm(PaymentTermsMixin, forms.ModelForm):
         "extra_fees_amount",
         "extra_fees_accepted",
         "billing_notes",
+    )
+    DEPOSIT_FIELDS = (
         "deposit_required",
         "deposit_percent",
         "deposit_term",
@@ -130,6 +132,8 @@ class GigCompletionForm(PaymentTermsMixin, forms.ModelForm):
         "deposit_due_on",
         "balance_term",
         "balance_due_on",
+    )
+    HOSPITALITY_FIELDS = (
         "meals_covered_by",
         "meals_people",
         "meals_count",
@@ -163,6 +167,14 @@ class GigCompletionForm(PaymentTermsMixin, forms.ModelForm):
     @property
     def budget_fields(self):
         return self._block(self.BUDGET_FIELDS)
+
+    @property
+    def deposit_fields(self):
+        return self._block(self.DEPOSIT_FIELDS)
+
+    @property
+    def hospitality_fields(self):
+        return self._block(self.HOSPITALITY_FIELDS)
 
     @property
     def roadmap_fields(self):

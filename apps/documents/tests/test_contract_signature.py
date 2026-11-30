@@ -417,3 +417,13 @@ def test_the_guide_is_hidden_when_there_is_nothing_to_sign(client):
     for gig in (unsigned_without_version, option_gig, signed):
         content = client.get(reverse("documents:contract-history", args=[gig.pk])).content.decode()
         assert "Faire signer le contrat" not in content
+
+
+def test_a_signed_contract_page_offers_no_way_to_change_it(client):
+    gig = _confirmed_gig_with_contract(_login(client))
+    mark_contract_signed(gig)
+
+    content = client.get(reverse("documents:contract-history", args=[gig.pk])).content.decode()
+
+    for name in ("contract-generate", "contract-complete", "contract-sign"):
+        assert reverse(f"documents:{name}", args=[gig.pk]) not in content
