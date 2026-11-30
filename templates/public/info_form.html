@@ -13,17 +13,13 @@
     {% if is_person %}{% translate "Votre adresse, votre date de naissance et vos numéros ne sont visibles que du responsable de la structure." %}{% endif %}
   </p>
 
-  <form method="post" class="card space-y-1">
+  <form method="post" class="space-y-4">
     {% csrf_token %}
+    {% include "components/_error_summary.html" %}
     {{ form.non_field_errors }}
-    {% for field in form %}
-      <p>
-        {{ field.label_tag }}
-        {{ field }}
-        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
-        {{ field.errors }}
-      </p>
-    {% endfor %}
+    <div class="card">
+      {% for field in form %}{% include "components/_field_p.html" %}{% endfor %}
+    </div>
     <button type="submit" class="btn btn-primary btn-block">{% translate "Envoyer mes informations" %}</button>
   </form>
 

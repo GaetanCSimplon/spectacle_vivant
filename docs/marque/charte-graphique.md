@@ -88,7 +88,7 @@ La **carte et l'itinéraire** et **RADAR** (voir `docs/produit/specification-rad
 - [x] Aucune ombre floue dans les gabarits (test).
 - [x] Logo adapté au fond : logo horizontal sur blanc, logo blanc sur nuit.
 - [x] Mention juridique dans les CGU et sur les écrans du contrat et de la facturation.
-- [ ] Revue des pages publiques à 375 px (non faite ; les écrans connectés sont conçus pour l'ordinateur).
+- [x] Revue des pages publiques à 375 px (2026-11-30, dans Chromium ; les écrans connectés sont conçus pour l'ordinateur).
 
 Reste hors de ce chantier : fichiers vectoriels officiels du logo si le graphiste en fournit de nouveaux.
 

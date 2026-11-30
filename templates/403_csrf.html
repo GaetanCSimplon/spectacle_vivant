@@ -5,6 +5,7 @@
 {% block main_width %}max-w-3xl{% endblock %}
 
 {% block page_content %}
+  <div class="card">
   <h1>{% translate "Votre action n'a pas pu être enregistrée" %}</h1>
   <p class="mb-3">{% translate "Pour votre sécurité, le site n'a pas pu vérifier que cette action venait bien de vous. Rien n'a été enregistré." %}</p>
   <p class="mb-1">{% translate "Cela arrive quand :" %}</p>
@@ -23,4 +24,5 @@
       <p class="mt-1">{{ reason }}</p>
     </details>
   {% endif %}
+  </div>
 {% endblock %}

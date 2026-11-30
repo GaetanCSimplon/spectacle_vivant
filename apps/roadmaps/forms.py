@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.forms import AddressModelForm
+from apps.core.forms import AddressModelForm, SectionedFormMixin
 from apps.gigs.models import GigMember
 from apps.tenants.models import Person
 
@@ -102,13 +102,26 @@ def _public_time():
     return forms.TimeInput(attrs={"type": "time"}, format=TIME_FORMAT)
 
 
-class TourRequestForm(forms.Form):
+class TourRequestForm(SectionedFormMixin, forms.Form):
     """What an organiser answers from the "Régie de tournée" link (F-90).
 
     Nothing is saved from here: the answer waits until the owner reviews it. Every field is
     optional, but at least one must be filled in. There is no file field, and nothing in it
     chooses a structure or a date: those come from the link.
     """
+
+    layout = [
+        (_("Horaires"), ["get_in_time", "soundcheck_time", "performance_time"]),
+        (_("Accueil"), ["access_notes"]),
+        (_("Repas"), ["meal_place", "meal_time", "meal_notes"]),
+        (
+            _("Hébergement"),
+            ["lodging_name", "lodging_address", "lodging_arrival_time", "lodging_notes"],
+        ),
+        (_("La salle"), ["venue_capacity"]),
+        (_("Contact sur place"), ["contact_name", "contact_role", "contact_phone"]),
+        (_("Pour finir"), ["remarks"]),
+    ]
 
     get_in_time = forms.TimeField(
         label=_("Arrivée de l'équipe (get in)"), required=False, widget=_public_time()

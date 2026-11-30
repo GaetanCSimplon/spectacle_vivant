@@ -7,7 +7,9 @@
 {% block brand_line %}
     <p class="mb-6 font-heading text-lg font-medium text-blue-700">{% translate "Prenez le contrôle de votre tournée." %}</p>
 {% endblock brand_line %}
-{% block content %}
+{% block entrance_card %}
+    {# "Se souvenir de moi": the box on the same line as its label. #}
+    <div class="card [&_p:has(>[type=checkbox])]:flex [&_p:has(>[type=checkbox])]:items-center [&_p:has(>[type=checkbox])]:gap-3 [&_p:has(>[type=checkbox])_label]:mb-0">
     {% element h1 %}
         {% trans "Sign In" %}
     {% endelement %}
@@ -15,7 +17,7 @@
     {% element form form=form method="post" action=login_url tags="entrance,login" %}
         {% slot body %}
             {% csrf_token %}
-            {% element fields form=form unlabeled=True %}
+            {% element fields form=form %}
             {% endelement %}
             {{ redirect_field }}
         {% endslot %}
@@ -25,8 +27,9 @@
             {% endelement %}
         {% endslot %}
     {% endelement %}
+    </div>
     {# Visible signup button: a plain sentence was too easy to miss (test feedback). #}
-    <div class="mt-6 border-t border-stone-200 pt-6 text-center">
+    <div class="card mt-4 text-center">
         {% if signup_requires_invitation %}
             <p class="mb-3 text-sm text-stone-600">Bòrd Pro est ouvert sur invitation pendant la phase de test.</p>
             {% element button href=signup_url tags="prominent,outline" %}
@@ -40,4 +43,4 @@
             {% endelement %}
         {% endif %}
     </div>
-{% endblock content %}
+{% endblock entrance_card %}

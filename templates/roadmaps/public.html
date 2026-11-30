@@ -13,7 +13,7 @@
   <body class="min-h-screen bg-page text-gray-900">
     <main class="mx-auto max-w-xl px-4 py-6">
       {% if preview %}<p class="mb-4 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">{% translate "Aperçu : c'est ce que voit une personne qui ouvre la feuille de route." %}</p>{% endif %}
-      {% if back_url %}<p class="mb-4"><a href="{{ back_url }}" class="text-blue-700 underline">← {% translate "Mes dates" %}</a></p>{% endif %}
+      {% if back_url %}<p class="mb-4"><a href="{{ back_url }}" class="btn btn-secondary btn-sm">← {% translate "Mes dates" %}</a></p>{% endif %}
       <header class="card card-navy mb-6 flex items-center gap-4">
         <span class="date-tile" aria-hidden="true">
           <span class="date-tile-day">{{ date|date:"d" }}</span>
@@ -28,7 +28,7 @@
       </header>
 
       {% if documents %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Mes documents" %}</h2>
+        <h2 class="mb-2 !text-lg">{% translate "Mes documents" %}</h2>
         <ul class="mb-6 space-y-2">
           {% for document in documents %}
             <li><a href="{{ document.url }}" class="card card-link flex items-center justify-between gap-3 text-sm">
@@ -40,12 +40,44 @@
       {% endif %}
 
       {% if notes %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Notes" %}</h2>
-        <div class="card mb-6 text-sm">{{ notes|linebreaksbr }}</div>
+        <section class="card card-cream mb-4 text-sm">
+          <h2 class="mb-2 !text-lg">{% translate "Notes" %}</h2>
+          {{ notes|linebreaksbr }}
+        </section>
       {% endif %}
 
-      <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Lieu" %}</h2>
-      <div class="card mb-6 space-y-3 text-sm">
+      {% if program %}
+        <section class="card mb-4">
+          <h2 class="mb-2 !text-lg">{% if program_days|length > 1 %}{% translate "Programme" %}{% else %}{% translate "Programme de la journée" %}{% endif %}</h2>
+          {% for program_day in program_days %}
+            {% if program_days|length > 1 %}
+              <h3 class="mb-1 mt-3 !text-sm">{{ program_day.day|date:"l j F" }}{% if program_day.is_concert_day %} <span class="pill pill-neutral">{% translate "Jour du concert" %}</span>{% endif %}</h3>
+            {% endif %}
+            {# The time in mono; the concert is a navy line AND carries the word "Concert". #}
+            <ol class="divide-y divide-page-line">
+              {% for slot in program_day.items %}
+                <li class="flex gap-3 py-2.5{% if slot.kind == 'performance' %} on-dark -mx-2 rounded-lg bg-blue-700 px-2 text-white{% endif %}">
+                  <span class="data w-12 shrink-0 pt-0.5 text-sm">{{ slot.time|time:"H:i" }}</span>
+                  <div class="min-w-0 flex-1 break-words">
+                    <p class="{% if slot.kind == 'performance' %}text-lg font-bold text-white{% else %}font-medium{% endif %}">{{ slot.label }}{% if slot.kind == 'performance' %} <span class="pill pill-neutral">{% translate "Concert" %}</span>{% endif %}</p>
+                    {% if slot.note %}<p class="text-sm">{{ slot.note|linebreaksbr }}</p>{% endif %}
+                    {% if slot.files %}
+                      <ul class="mt-1 space-y-1 text-sm">
+                        {% for file in slot.files %}<li><a href="{{ file.url }}" class="underline">{{ file.title }}</a> <span>({{ file.kind }})</span></li>{% endfor %}
+                      </ul>
+                    {% elif slot.has_files %}
+                      <p class="text-sm">{% translate "Pièce jointe dans votre espace personnel." %}</p>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <section class="card mb-4 space-y-3 text-sm">
+        <h2 class="!text-lg">{% translate "Lieu" %}</h2>
         <p class="font-medium">{{ venue.name }}</p>
         {% if venue.address %}<p class="text-gray-600">{{ venue.address|linebreaksbr }}</p>{% endif %}
         {% if venue.access_info %}<p class="text-gray-600">{{ venue.access_info|linebreaksbr }}</p>{% endif %}
@@ -57,59 +89,26 @@
           {% endif %}
         </div>
         {% if venue.address %}{% include "roadmaps/_copy_address.html" with address=venue.address_one_line %}{% endif %}
-      </div>
+      </section>
 
-      {% if venue_contacts %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Contacts du lieu" %}</h2>
-        <ul class="mb-6 space-y-2">
-          {% for person in venue_contacts %}{% include "roadmaps/_public_person.html" %}{% endfor %}
-        </ul>
-      {% endif %}
-
-      {% if promoter_contacts %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Contacts de l'organisateur" %}</h2>
-        <ul class="mb-6 space-y-2">
-          {% for person in promoter_contacts %}{% include "roadmaps/_public_person.html" %}{% endfor %}
-        </ul>
-      {% endif %}
-
-      {% if program %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% if program_days|length > 1 %}{% translate "Programme" %}{% else %}{% translate "Programme de la journée" %}{% endif %}</h2>
-        {% for program_day in program_days %}
-          {% if program_days|length > 1 %}
-            <h3 class="mb-2 mt-4 text-sm font-semibold">{{ program_day.day|date:"l j F" }}{% if program_day.is_concert_day %} <span class="pill pill-neutral">{% translate "Jour du concert" %}</span>{% endif %}</h3>
-          {% endif %}
-          {# Timeline: the time in mono, a dot on the rail; the concert has a bigger filled dot AND the word "Concert". #}
-          <ol class="mb-6 ml-2 border-l-2 border-blue-200">
-            {% for slot in program_day.items %}
-              <li class="relative pb-5 pl-6 last:pb-0">
-                {% if slot.kind == 'performance' %}
-                  <span class="absolute top-0.5 -left-[9px] size-4 rounded-full border-2 border-blue-700 bg-blue-700" aria-hidden="true"></span>
-                {% else %}
-                  <span class="absolute top-1 -left-[7px] size-3 rounded-full border-2 border-blue-700 bg-white" aria-hidden="true"></span>
-                {% endif %}
-                <p class="data text-sm text-gray-600">{{ slot.time|time:"H:i" }}</p>
-                <p class="{% if slot.kind == 'performance' %}text-lg font-bold{% else %}font-medium{% endif %}">{{ slot.label }}{% if slot.kind == 'performance' %} <span class="pill pill-neutral">{% translate "Concert" %}</span>{% endif %}</p>
-                {% if slot.note %}<p class="text-sm text-gray-600">{{ slot.note|linebreaksbr }}</p>{% endif %}
-                {% if slot.files %}
-                  <ul class="mt-1 space-y-1 text-sm">
-                    {% for file in slot.files %}<li><a href="{{ file.url }}" class="text-blue-700 underline">{{ file.title }}</a> <span class="text-gray-600">({{ file.kind }})</span></li>{% endfor %}
-                  </ul>
-                {% elif slot.has_files %}
-                  <p class="text-sm text-gray-600">{% translate "Pièce jointe dans votre espace personnel." %}</p>
-                {% endif %}
-              </li>
-            {% endfor %}
-          </ol>
-        {% endfor %}
+      {% if venue_contacts or promoter_contacts %}
+        <section class="card mb-4 text-sm">
+          <h2 class="mb-2 !text-lg">{% translate "Contacts" %}</h2>
+          <ul class="divide-y divide-page-line">
+            {% translate "Lieu" as venue_origin %}{% translate "Organisateur" as promoter_origin %}
+            {% for person in venue_contacts %}{% include "roadmaps/_public_person.html" with origin=venue_origin %}{% endfor %}
+            {% for person in promoter_contacts %}{% include "roadmaps/_public_person.html" with origin=promoter_origin %}{% endfor %}
+          </ul>
+        </section>
       {% endif %}
 
       {% if lodgings or lodging_cover %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Hébergement" %}</h2>
-        <ul class="mb-6 space-y-2">
-          {% if lodging_cover %}<li class="card text-sm">{{ lodging_cover|capfirst }}</li>{% endif %}
+        <section class="card mb-4">
+        <h2 class="mb-2 !text-lg">{% translate "Hébergement" %}</h2>
+        <ul class="divide-y divide-page-line">
+          {% if lodging_cover %}<li class="py-2.5 text-sm">{{ lodging_cover|capfirst }}</li>{% endif %}
           {% for lodging in lodgings %}
-            <li class="card space-y-2 text-sm">
+            <li class="space-y-2 py-2.5 text-sm">
               <p class="font-medium">{{ lodging.name }}{% if lodging.arrival_time or lodging.day %} · {% translate "arrivée" %}{% if lodging.day and lodging.day != date %} {{ lodging.day|date:"l j F" }}{% endif %}{% if lodging.arrival_time %} <span class="data">{{ lodging.arrival_time|time:"H:i" }}</span>{% endif %}{% endif %}</p>
               {% if lodging.full_address %}
                 <p class="text-gray-600">{{ lodging.full_address|linebreaksbr }}</p>
@@ -122,30 +121,34 @@
             </li>
           {% endfor %}
         </ul>
+        </section>
       {% endif %}
 
       {% if meals or crew_headcount or meals_cover %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Repas" %}</h2>
-        <ul class="mb-6 space-y-2">
-          {% if meals_cover %}<li class="card text-sm">{{ meals_cover|capfirst }}</li>{% endif %}
-          {% if crew_headcount %}<li class="card text-sm">{% blocktranslate count n=crew_headcount %}{{ n }} personne{% plural %}{{ n }} personnes{% endblocktranslate %}</li>{% endif %}
+        <section class="card mb-4">
+        <h2 class="mb-2 !text-lg">{% translate "Repas" %}</h2>
+        <ul class="divide-y divide-page-line">
+          {% if meals_cover %}<li class="py-2.5 text-sm">{{ meals_cover|capfirst }}</li>{% endif %}
+          {% if crew_headcount %}<li class="py-2.5 text-sm">{% blocktranslate count n=crew_headcount %}{{ n }} personne{% plural %}{{ n }} personnes{% endblocktranslate %}</li>{% endif %}
           {% for meal in meals %}
-            <li class="card text-sm">
+            <li class="py-2.5 text-sm">
               <p class="font-medium">{{ meal.place }}{% if meal.day and meal.day != date %} · {{ meal.day|date:"l j F" }}{% endif %}{% if meal.time %} · <span class="data">{{ meal.time|time:"H:i" }}</span>{% endif %}</p>
               {% if meal.notes %}<p class="text-gray-600">{{ meal.notes|linebreaksbr }}</p>{% endif %}
               {% if meal.contacts.all %}{% include "roadmaps/_public_place_contacts.html" with contacts=meal.contacts.all %}{% endif %}
             </li>
           {% endfor %}
         </ul>
+        </section>
       {% endif %}
 
       {% if members %}
-        <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Équipe" %}</h2>
-        <ul class="mb-6 space-y-2">
-          {% for person in members %}{% include "roadmaps/_public_person.html" %}{% endfor %}
-        </ul>
+        <section class="card mb-4 text-sm">
+          <h2 class="mb-2 !text-lg">{% translate "Équipe" %}</h2>
+          <ul class="divide-y divide-page-line">
+            {% for person in members %}{% include "roadmaps/_public_person.html" %}{% endfor %}
+          </ul>
+        </section>
       {% endif %}
-
 
       <a href="{{ pdf_url }}" class="btn btn-secondary btn-block btn-download">{% translate "Télécharger en PDF" %}</a>
     </main>

@@ -105,7 +105,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : validation inchangée, messages d'erreur visibles, isolation des choix (FK limitées au tenant).
   - Documents à relire : maquettes PR 10.
   - Risques : régression de validation ; accessibilité des erreurs.
-- [ ] PR 16 — Pages publiques à 375 px
+- [x] PR 16 — Pages publiques à 375 px
   - Objectif : appliquer les maquettes validées à la feuille de route publique, aux formulaires envoyés à l'organisateur, à l'espace de l'équipe, à la connexion, l'inscription et l'invitation, et aux pages d'erreur ; cocher la revue à 375 px de la charte.
   - Fichiers : templates/public/, templates/roadmaps/ (public), templates/account/, templates/allauth/, templates/403.html, 404.html, 500.html, templates/tenants/team_space*.html.
   - Tests : rendu à 375 px dans Chromium, liens secrets inchangés (expiration, usage unique), aucune donnée financière sur un lien partagé.
@@ -201,6 +201,10 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 15 : résumé des erreurs = un lien par champ refusé, sans compteur ni bouton « Voir » (aucun code Python).
 - 2026-11-30 — PR 15 : trois colonnes aussi pour l'organisateur, le lieu, le contact et le spectacle (la PR 13 les limitait à la structure et à la personne).
 - 2026-11-30 — PR 15 : sur une confirmation, l'action est à droite (en haut sur téléphone) par CSS seul (`.confirm-actions`) ; l'ordre HTML ne change pas, pour qu'Entrée envoie toujours le bouton principal.
+- 2026-11-30 — PR 16 : feuille de route partagée, « Mes documents » gardé en haut (absent de la maquette) ; contacts du lieu et de l'organisateur dans un seul bloc « Contacts » avec leur origine (remplace « Contacts de l'organisateur » à l'écran ; le PDF ne change pas).
+- 2026-11-30 — PR 16 : formulaire organisateur, un contact au départ ; les 4 sont affichés sans JavaScript ou après une réponse refusée.
+- 2026-11-30 — PR 16 : blocs des formulaires publics déclarés avec `layout` (`SectionedFormMixin`), sur une seule colonne ; un test vérifie qu'aucun champ ne se perd.
+- 2026-11-30 — PR 16 : « Mot de passe oublié ? » reste le lien sous le champ, et « Code postal » et « Ville » l'un sous l'autre (écarts avec la maquette) ; la page 500 reste autonome, sans CSS compilé.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -211,7 +215,6 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Icônes Social et Régie du jeu du 29/11 : confirmer qu'elles sont validées par l'associé (elles étaient « à valider » en v1.3).
 - Dossier `.impeccable/live/` créé par le plugin pendant l'audit : à supprimer.
 - `.impeccable/` : décider quels fichiers commiter (PRODUCT.md, surfaces/, design.json) et lesquels ignorer (mocks/, critique/).
-- PR 16 : feuille de route publique et formulaires envoyés à l'organisateur héritent du nouveau style sans avoir été contrôlés à l'écran.
 - Onglets de « Bòrd » sur deux lignes à 375 px.
 - Non contrôlés : lecteur d'écran, zoom 200 %, contraste élevé de Windows.
 - Date gratuite : l'alerte « SIRET de l'organisateur manquant (exigé sur la facture) » peut s'afficher sans facture à émettre (règle Radar existante).
@@ -258,7 +261,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Le bouton « Annuler » en bouton léger porte un chevron « › », qui se lit mal pour une annulation (depuis la PR 13).
 - Un SIRET de 3 chiffres est accepté sur un organisateur (maquette : erreur « 14 chiffres ») : validation à examiner à part.
 - PR 15 : non contrôlés à l'écran : réponses reçues (dont la régie de tournée), envoi et signature du contrat, émission d'un document, formulaires de lieu et de personne, vue d'un `member`, clavier et lecteur d'écran.
-- PR 16 : le fond bordeaux pâle d'un champ refusé s'applique aussi aux pages publiques (à contrôler).
+- Connexion : le champ s'appelle « Courriel » (traduction d'allauth) et non « E-mail ».
+- Inscription : règles du mot de passe en un long bloc peu lisible, et « Vous avez déjà un compte ? » collé au premier champ (existait avant).
+- Feuille de route : un créneau nommé « Concert » affiche deux fois « Concert » (nom et pastille).
+- PR 16 : non contrôlés à l'écran : pages 500, 403, CSRF, « lien expiré », date sans feuille de route, formulaire d'un contact ou d'un membre d'équipe, pièces jointes et carte de la feuille de route, programme sur plusieurs jours, vrai téléphone.
+- PR 16 : mentions légales, « merci », mot de passe oublié et « Mes dépenses » : débordement mesuré à 375 px, pas relus à l'œil.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -278,3 +285,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 13 (Ma structure et Équipe) terminée : 3 027 tests réussis ; huit écrans photographiés dans Chromium à 1440, 1100 et 375 px (une partie relue à l'œil), trois défauts corrigés. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 14 (documents, paiements et dépenses, éditeur de feuille de route) terminée : 3 031 tests réussis ; écrans contrôlés dans Chromium à 1440, 1100 et 375 px, dont « Mes dépenses » de l'équipe à 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 15 (formulaires et assistants) terminée : 3 038 tests réussis ; écrans contrôlés en partie dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-30 — PR 16 (pages publiques à 375 px) terminée : 3 041 tests réussis ; pages ouvertes dans Chromium à 375 et 1440 px sans débordement, deux défauts corrigés. Audit `tenant-guard` non fait (agent absent).

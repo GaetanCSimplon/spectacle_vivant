@@ -556,3 +556,14 @@ def test_sending_the_form_from_a_date_remembers_the_date(client):
     client.post(reverse("addressbook:promoter-invite", args=[gig.promoter.pk]), {"gig": gig.pk})
 
     assert services.latest_invitation(gig.promoter).gig == gig
+
+
+def test_one_contact_at_first_and_all_of_them_after_a_refused_answer(client):
+    invitation = _invitation(PromoterFactory())
+
+    first = client.get(_public(invitation)).content.decode()
+    refused = client.post(_public(invitation), {"siret": "123"}).content.decode()
+
+    assert "shown: 1 " in first
+    assert "shown: 4 " in refused
+    assert 'href="#id_siret"' in refused  # the error summary leads to the field
