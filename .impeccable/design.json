@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "title": "Design System: Bòrd Pro",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "description": "L'action principale, une par écran.",
+      "html": "<button class=\"ds-btn ds-primary\">Nouvelle date</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:0;border-radius:12px;font:600 16px 'Instrument Sans',sans-serif;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #007299;outline-offset:3px}.ds-primary{background:#ff695b;color:#102440}.ds-primary:hover{background:#f55f4e}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "description": "Les autres actions.",
+      "html": "<button class=\"ds-btn ds-secondary\">Exporter (CSV)</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:0;border-radius:12px;font:600 16px 'Instrument Sans',sans-serif;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #007299;outline-offset:3px}.ds-secondary{background:#fff;color:#102440;border:2px solid #102440}.ds-secondary:hover{background:#eaf1fa}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "Bouton léger",
+      "kind": "button",
+      "description": "Remplace un lien hors d'une phrase.",
+      "html": "<button class=\"ds-btn ds-light\">Ouvrir ›</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:0;border-radius:12px;font:600 16px 'Instrument Sans',sans-serif;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #007299;outline-offset:3px}.ds-light{background:#e9eef3;color:#102440}.ds-light:hover{background:#dce4ec}",
+      "refersTo": "button-light"
+    },
+    {
+      "name": "Encadré",
+      "kind": "card",
+      "description": "Le contenu sur le fond teinté.",
+      "html": "<div class=\"ds-card\">Contacts</div>",
+      "css": ".ds-card{background:#fff;border:1px solid #dce3ea;border-radius:16px;padding:16px;color:#102440;font:400 16px 'Instrument Sans',sans-serif}",
+      "refersTo": "card"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "description": "Champ de saisie.",
+      "html": "<input class=\"ds-input\" aria-label=\"Ville\" placeholder=\"Ville\">",
+      "css": ".ds-input{min-height:48px;padding:10px 12px;border:1px solid #6f7a8a;border-radius:12px;background:#fafbfc;color:#102440;font:400 16px 'Instrument Sans',sans-serif}.ds-input:focus-visible{outline:3px solid #007299;outline-offset:3px}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Pastille d'état",
+      "kind": "chip",
+      "description": "Pictogramme et mot.",
+      "html": "<span class=\"ds-pill\">✓ Confirmée</span>",
+      "css": ".ds-pill{display:inline-flex;gap:4px;padding:4px 10px;border-radius:9999px;background:#e4f0e8;color:#1f6b4a;font:600 12px 'Instrument Sans',sans-serif}"
+    },
+    {
+      "name": "Onglets groupés",
+      "kind": "nav",
+      "description": "Onglets et bascules.",
+      "html": "<div class=\"ds-seg\"><a aria-current=\"true\">Mois</a><a>Année</a></div>",
+      "css": ".ds-seg{display:inline-flex;padding:2px;border:1px solid #dce3ea;border-radius:12px;background:#fff;font:500 14px 'Instrument Sans',sans-serif}.ds-seg a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:8px;color:#465a6c}.ds-seg a[aria-current]{background:#102440;color:#fff;font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le bureau de tournée",
+    "overview": "Un outil de travail sur ordinateur : des encadrés blancs posés sur un fond légèrement teinté, un bloc nuit pour les chiffres ou l'identité d'une page, une seule action corail. La couleur sert à se repérer (volets, annuaire, états), jamais à décorer.",
+    "keyCharacteristics": [
+      "Une barre latérale nuit à gauche, le contenu centré sur 1280 px au plus.",
+      "Trois niveaux de boutons, un seul tableau, un seul style de champ.",
+      "Dates, heures et montants en chiffres à chasse fixe.",
+      "Aplats : pas d'ombre floue sur les encadrés, pas de dégradé décoratif."
+    ],
+    "rules": [
+      {
+        "name": "La règle du corail unique",
+        "body": "Une seule action corail par écran. Aucun gabarit ne cite le corail : il passe par les classes.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle jamais la couleur seule",
+        "body": "Un état, un volet ou un type de contact a toujours aussi un mot, une lettre ou un pictogramme.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle du mono",
+        "body": "Réservé aux dates, heures et montants : jamais pour un e-mail ou un téléphone.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do réutiliser une classe ou un composant existant avant d'en créer un.",
+      "Do placer le contenu dans des encadrés blancs sur le fond teinté.",
+      "Do écrire le mot à côté de la couleur et du pictogramme.",
+      "Do vérifier un nouvel écran dans un navigateur à 1440, 1100 et 375 px."
+    ],
+    "donts": [
+      "Don't mettre deux actions corail sur un écran, ni du texte blanc sur corail.",
+      "Don't utiliser le vert, l'ambre ou le bordeaux pour décorer.",
+      "Don't ajouter une ombre ou un dégradé décoratif.",
+      "Don't ajouter une couleur de texte sans test de contraste.",
+      "Don't appliquer l'habillage de la marque aux PDF de contrat, devis et facture."
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Tailwind source for Bòrd Pro (direction V06, voir docs/marque/charte-graphique.md):
+ * Tailwind source for Bòrd Pro (see DESIGN.md and docs/marque/charte-graphique.md):
  * navy blue, one coral action, light blue-grey page, colour blocks, Archivo for titles,
  * Instrument Sans for the text and IBM Plex Mono for dates and amounts.
  * Django form helpers (`{{ form.as_p }}`) render plain HTML with no classes,
