@@ -1,6 +1,5 @@
 {% load i18n %}
-{% comment %}"Exporter (CSV)" for the list on screen: same search and filters (the query string).
-Needs: url (the export route).{% endcomment %}
-<p class="mb-2 flex justify-end">
-  <a href="{{ url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-secondary btn-sm btn-download">{% translate "Exporter (CSV)" %}</a>
-</p>
+{% comment %}"Exporter (CSV)" beside the title: same search and filters as the list (the query
+string). The live search replaces only the results, so it sends this link again out of band.
+Needs: url (the export route); `oob` in a fragment.{% endcomment %}
+<a id="export-link" href="{{ url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-secondary btn-sm btn-download"{% if oob %} hx-swap-oob="true"{% endif %}>{% translate "Exporter (CSV)" %}</a>

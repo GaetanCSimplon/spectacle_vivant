@@ -1,4 +1,5 @@
 {% load i18n %}
+{% if is_fragment %}{% url 'addressbook:contact-export' as export_url %}{% include "addressbook/_export_link.html" with url=export_url oob=True %}{% endif %}
 {% if not object_list %}
   <div class="card">
     {% if filtered %}
@@ -9,33 +10,37 @@
     {% endif %}
   </div>
 {% else %}
-  {% url 'addressbook:contact-export' as export_url %}
-  {% include "addressbook/_export_link.html" with url=export_url %}
   <ul class="flex flex-col gap-2 lg:hidden">
-    {% for contact in object_list %}{% include "addressbook/_contact_row.html" with show_parent=True %}{% endfor %}
+    {% for contact in object_list %}{% include "addressbook/_contact_row.html" with show_parent=True row_class="card" %}{% endfor %}
   </ul>
   {# No overflow clipping: the details of a tag open over the next rows. #}
   <div class="card hidden !p-0 lg:block">
-    <table class="data-table">
+    {% translate "Mes contacts" as heading %}
+    {% include "components/_list_heading.html" with label=heading count=object_list|length %}
+    <table class="data-table wrap-break-word">
       <thead>
         <tr>
           <th scope="col">{% translate "Contact" %}</th>
-          <th scope="col">{% translate "Fonction" %}</th>
           <th scope="col">{% translate "Rattaché à" %}</th>
-          <th scope="col">{% translate "E-mail" %}</th>
-          <th scope="col">{% translate "Téléphone" %}</th>
+          <th scope="col">{% translate "E-mail et téléphone" %}</th>
           <th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
         </tr>
       </thead>
       <tbody>
         {% for contact in object_list %}
           <tr>
-            <td class="font-medium text-gray-900"><span class="flex items-center gap-2"><span class="entity-contact" aria-hidden="true">{{ contact.initials }}</span>{{ contact.name }}</span></td>
-            <td>{{ contact.role }}</td>
+            <td>
+              <span class="flex items-center gap-2">
+                <span class="entity-contact" aria-hidden="true">{{ contact.initials }}</span>
+                <span class="min-w-0"><span class="block font-semibold text-gray-900">{{ contact.name }}</span>{% if contact.role %}<span class="block">{{ contact.role }}</span>{% endif %}</span>
+              </span>
+            </td>
             <td>{% include "addressbook/_contact_links.html" %}</td>
-            <td class="whitespace-nowrap">{% if contact.email %}<a href="mailto:{{ contact.email }}" class="underline">{{ contact.email }}</a>{% endif %}</td>
-            <td class="whitespace-nowrap data">{% if contact.phone %}<a href="tel:{{ contact.phone }}" class="underline">{{ contact.phone }}</a>{% endif %}</td>
-            <td class="whitespace-nowrap text-right"><a href="{% url 'addressbook:contact-update' contact.pk %}" class="text-blue-700 underline">{% translate "Modifier" %}</a></td>
+            <td>
+              {% if contact.email %}<a href="mailto:{{ contact.email }}" class="flex min-h-6 items-center underline wrap-anywhere">{{ contact.email }}</a>{% endif %}
+              {% if contact.phone %}<a href="tel:{{ contact.phone }}" class="data flex min-h-6 items-center whitespace-nowrap underline">{{ contact.phone }}</a>{% endif %}
+            </td>
+            <td class="whitespace-nowrap text-right"><a href="{% url 'addressbook:contact-update' contact.pk %}" class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> — {{ contact.name }}</span></a></td>
           </tr>
         {% endfor %}
       </tbody>

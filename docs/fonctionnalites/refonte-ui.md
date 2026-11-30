@@ -81,7 +81,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : rendu, chiffres de l'accueil inchangés, isolation.
   - Documents à relire : maquettes PR 10.
   - Risques : statut du calendrier jamais indiqué par la seule couleur.
-- [ ] PR 12 — Annuaire et spectacles
+- [x] PR 12 — Annuaire et spectacles
   - Objectif : appliquer les maquettes validées aux organisateurs, lieux, contacts et spectacles (listes et fiches).
   - Fichiers : templates/addressbook/, templates/catalog/.
   - Tests : rendu, filtres, isolation.
@@ -179,6 +179,12 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 11 : le calendrier a sa propre carte compacte (`gigs/_gig_card.html`) ; `_gig_row.html` reste pour les fiches organisateur, lieu, spectacle et personne jusqu'aux PR 12 et 13.
 - 2026-11-30 — PR 11 : les lignes « acompte / solde » de l'accueil et leur calcul (`gig_payment_lines`) sont supprimés, plus aucun écran ne s'en sert.
 - 2026-11-30 — PR 11 : dans les cases du calendrier, le statut est écrit à partir de 640 px ; en dessous, icône seule et mot lu par les lecteurs d'écran.
+- 2026-11-30 — PR 12 : « Exporter (CSV) » à côté du titre ; la recherche en direct le renvoie hors zone (`hx-swap-oob`, `is_fragment` dans `SearchListMixin`) ; il reste affiché même quand la liste est vide.
+- 2026-11-30 — PR 12 : historique des dates dans un tableau commun (`gigs/_history_table.html`) ; la colonne « Prix » remplace « Prix accordés » sur le spectacle, barrée pour une date annulée.
+- 2026-11-30 — PR 12 : fiche spectacle sur une colonne tant que les onglets de « Ma structure » sont verticaux (deux colonnes écrasaient le tableau) ; à revoir en PR 13.
+- 2026-11-30 — PR 12 : liste des personnes, fonction sous le nom, e-mail et téléphone dans une seule colonne (l'e-mail était coupé à 1100 px).
+- 2026-11-30 — PR 12 : dans un tableau placé dans un encadré, ajouter `wrap-break-word` (le `wrap-anywhere` des encadrés écrase les colonnes lettre par lettre).
+- 2026-11-30 — PR 12 : pages de vérification des réponses reçues et confirmations de suppression laissées à la PR 15 ; `_page_header.html` encore reporté.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -226,6 +232,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Accueil : à 375 px les trois boutons en pleine largeur n'ont pas été revus à l'écran après la dernière retouche.
 - Accueil et calendrier : sections repliées ouvertes, « Relancer par e-mail », crayons des cartes, lecteur d'écran, clavier et vue d'un `member` non contrôlés à l'écran.
 - PR 12 et 13 : une fois les fiches passées au tableau, supprimer `_gig_row.html` et `_volet_progress.html` s'ils ne servent plus.
+- PR 13 : remettre la fiche spectacle sur deux colonnes (onglets horizontaux), supprimer `_gig_row.html` et `_volet_progress.html` après la fiche d'une personne.
+- PR 15 : `addressbook/info_answer.html`, `promoter_answer.html` et `_info_form_block.html` gardent l'ancien style.
+- Annuaire et spectacles : à 375 px l'année de l'historique s'affiche seule sous la vignette de date, et le bouton Radar recouvre « + Ajouter un contact » pendant le défilement.
+- Annuaire et spectacles : filtres ouverts, menu de statut, listes vides, aperçu d'import, vue d'un `member`, clavier et lecteur d'écran non contrôlés à l'écran.
+- Spectacles : entre 1024 et 1280 px, les colonnes « Artistes » et « Techniciens » sont masquées.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -241,3 +252,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 9 (Bòrd) terminée : 3 023 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 10 (maquettes) terminée : 19 maquettes validées en six lots, contrôlées dans Chromium à 1440 px (375 px pour les pages publiques) ; aucun code d'application modifié.
 - 2026-11-30 — PR 11 (accueil, calendrier, « Ce qui coince ») terminée : 3 014 tests réussis ; trois écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-30 — PR 12 (annuaire et spectacles) terminée : 3 022 tests réussis ; huit écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).

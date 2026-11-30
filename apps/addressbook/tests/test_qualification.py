@@ -164,10 +164,10 @@ def test_detail_and_list_show_the_qualification(client, three):
 
     assert "En négociation" in detail and "En négociation" in listing
     assert "Collectivité, Festival" in detail and "Collectivité, Festival" in listing
-    assert "Type d&#x27;évènement : Festival, Évènement municipal" in detail
+    assert "<dt>Type d&#x27;évènement</dt><dd>Festival, Évènement municipal</dd>" in detail
     assert "Jazz, Chanson" in listing or "Chanson, Jazz" in listing
-    assert "Rôle dans l&#x27;évènement : Organisateur, Programmateur" in detail
-    assert "Période habituelle : Période de festival" in detail
+    assert "<dt>Rôle dans l&#x27;évènement</dt><dd>Organisateur, Programmateur</dd>" in detail
+    assert "<dt>Période habituelle</dt><dd>Période de festival</dd>" in detail
 
 
 def test_the_detail_shows_the_indicative_capacity_and_the_other_details(client):
@@ -180,8 +180,8 @@ def test_the_detail_shows_the_indicative_capacity_and_the_other_details(client):
         reverse("addressbook:promoter-detail", args=[promoter.pk])
     ).content.decode()
 
-    assert "Jauge indicative : 450" in content
-    assert "Autres précisions : Scène couverte" in content
+    assert '<dt>Jauge indicative</dt><dd class="data">450</dd>' in content
+    assert "<dt>Autres précisions</dt><dd>Scène couverte</dd>" in content
 
 
 # --- filters ----------------------------------------------------------------------------
@@ -263,7 +263,7 @@ def test_the_venue_configuration_is_saved_and_shown(client):
     venue = tenant.venue_set.get()
     assert venue.configuration == "Debout"
     page = client.get(reverse("addressbook:venue-detail", args=[venue.pk])).content.decode()
-    assert "Configuration : Debout" in page
+    assert "<dt>Configuration</dt><dd>Debout</dd>" in page
 
 
 def test_the_completion_form_sets_the_venue_configuration(client):

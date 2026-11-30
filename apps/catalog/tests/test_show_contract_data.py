@@ -114,11 +114,13 @@ def test_the_detail_page_shows_them_including_a_zero(client):
 
     page = client.get(reverse("catalog:show-detail", args=[show.pk])).content.decode()
 
-    assert "Artistes : 0" in page
-    assert "Techniciens : 2" in page
-    assert "Balances (minimum) : 90 min" in page
-    assert "Entre la fin des balances et le set (minimum) : 30 min" in page
-    assert "Code analytique : 2026-TOUR-A" in page
+    assert '<dt>Artistes</dt><dd class="data">0</dd>' in page
+    assert '<dt>Techniciens</dt><dd class="data">2</dd>' in page
+    assert '<dt>Balances (minimum)</dt><dd class="data">90 min</dd>' in page
+    assert (
+        '<dt>Entre la fin des balances et le set (minimum)</dt><dd class="data">30 min</dd>' in page
+    )
+    assert '<dt>Code analytique</dt><dd class="data">2026-TOUR-A</dd>' in page
 
 
 def test_another_structure_cannot_change_the_show(client):

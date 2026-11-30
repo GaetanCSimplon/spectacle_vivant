@@ -1,0 +1,21 @@
+{% load i18n %}
+{% comment %}Contacts of an organiser or a venue. Needs: contacts, add_url, attach_url,
+attachable_contacts, detach_name (the "remove from here" route), parent_pk.{% endcomment %}
+<section class="card !p-0" aria-labelledby="contacts-title">
+  <div class="flex flex-wrap items-center gap-3 px-5 pt-4 pb-3">
+    <h2 id="contacts-title" class="!text-xl">{% translate "Contacts" %}</h2>
+    <span class="data text-sm text-stone-500">{{ contacts|length }}</span>
+    <a href="{{ add_url }}" class="btn btn-secondary btn-sm ml-auto">{% translate "+ Ajouter un contact" %}</a>
+  </div>
+  {% if contacts %}
+    <ul>
+      {% for contact in contacts %}
+        {% url detach_name parent_pk contact.pk as detach_url %}
+        {% include "addressbook/_contact_row.html" %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="px-5 pb-4 text-sm">{% translate "Aucun contact enregistré." %}</p>
+  {% endif %}
+  {% include "addressbook/_attach_contact.html" %}
+</section>

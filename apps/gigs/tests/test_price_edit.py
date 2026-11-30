@@ -202,7 +202,7 @@ def test_the_show_page_lists_the_granted_prices(client, tenant):
 
     content = client.get(reverse("catalog:show-detail", args=[gig.show.pk])).content.decode()
 
-    assert "Prix accordés" in content
+    assert '<th scope="col" class="num">Prix</th>' in content
     assert "1\xa0500 € HT" in content
     assert "Mairie de Sète" in content
 
