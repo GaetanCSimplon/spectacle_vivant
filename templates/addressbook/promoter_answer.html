@@ -3,6 +3,8 @@
 
 {% block title %}Réponse de l'organisateur — Bòrd Pro{% endblock %}
 
+{% block main_width %}max-w-3xl{% endblock %}
+
 {% block page_content %}
   <h1 class="mb-1">{% translate "Réponse de l'organisateur" %}</h1>
   <p class="mb-4 text-sm text-gray-600">{{ promoter.name }} · {% blocktranslate with date=invitation.completed_at|date:"d/m/Y H:i" %}reçue le {{ date }}{% endblocktranslate %}</p>
@@ -52,10 +54,10 @@
       <p class="card text-sm text-stone-600">{% translate "L'organisateur n'a rien rempli." %}</p>
     {% endif %}
 
-    <div class="flex flex-col gap-3">
+    <div class="confirm-actions">
       <button type="submit" class="btn btn-primary btn-block">{% translate "Enregistrer les informations cochées" %}</button>
-      <button type="submit" name="ignore" value="1" class="text-center text-sm text-stone-500 underline">{% translate "Ignorer cette réponse" %}</button>
-      <a href="{% url 'addressbook:promoter-detail' promoter.pk %}" class="text-center text-sm text-stone-500 hover:text-stone-700">{% translate "Revenir à la fiche sans rien faire" %}</a>
+      <button type="submit" name="ignore" value="1" class="btn btn-secondary btn-block">{% translate "Ignorer cette réponse" %}</button>
+      <a href="{% url 'addressbook:promoter-detail' promoter.pk %}" class="btn btn-light">{% translate "Revenir à la fiche sans rien faire" %}</a>
     </div>
   </form>
 {% endblock %}

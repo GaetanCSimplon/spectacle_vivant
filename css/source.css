@@ -343,7 +343,14 @@
   input[aria-invalid="true"],
   select[aria-invalid="true"],
   textarea[aria-invalid="true"] {
-    @apply border-2 border-red-700;
+    @apply border-2 border-red-700 bg-red-50;
+  }
+
+  /* The error summary links to a field: keep it clear of the window edge and of the save bar. */
+  input,
+  select,
+  textarea {
+    scroll-margin-block: 7rem;
   }
 
   input:disabled,
@@ -741,6 +748,30 @@
     border-color: var(--bord-card-line);
   }
 
+  /* The buttons of a confirmation page: the action on the right on a computer, on top on a phone.
+     Reversed by CSS only, so Enter still sends the first (main) button of the HTML. */
+  .confirm-actions {
+    @apply flex flex-col gap-3 sm:flex-row-reverse sm:flex-wrap sm:items-center;
+  }
+
+  /* Steps of the "Nouvelle date" assistant. */
+  .steps {
+    @apply mb-6 flex gap-2 text-xs font-semibold;
+    color: var(--bord-text-muted);
+  }
+  .steps li {
+    @apply min-w-0 flex-1 border-t-4 pt-2;
+    border-color: var(--bord-border);
+  }
+  .steps li[data-done] {
+    border-color: var(--bord-success-text);
+    color: var(--bord-success-text);
+  }
+  .steps li[aria-current="step"] {
+    border-color: var(--bord-text);
+    color: var(--bord-text);
+  }
+
   /* Facts of a sheet: label on the left, value on the right, one line each. */
   .facts > div {
     @apply grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2.5 border-t py-2 text-sm;
@@ -1032,17 +1063,17 @@
     }
   }
 
-  /* Grouped tabs and switches (links, so they work without JavaScript). */
+  /* Grouped tabs and switches: links (they work without JavaScript) or Alpine buttons. */
   .segmented {
     @apply inline-flex max-w-full flex-wrap rounded-lg border bg-white p-0.5 text-sm;
     border-color: var(--bord-card-line);
   }
 
-  .segmented a {
+  .segmented :is(a, button) {
     @apply inline-flex min-h-11 items-center rounded-md px-3.5 py-1.5 font-medium text-gray-600 hover:text-blue-700;
   }
 
-  .segmented a[aria-current="true"] {
+  .segmented :is(a[aria-current="true"], button[aria-pressed="true"]) {
     @apply bg-blue-700 font-bold text-white hover:text-white;
   }
 

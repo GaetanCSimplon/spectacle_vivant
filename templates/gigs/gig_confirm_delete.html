@@ -5,6 +5,7 @@
 {% block main_width %}max-w-3xl{% endblock %}
 
 {% block page_content %}
+  <div class="card !p-6">
   <h1 class="mb-4">{% translate "Supprimer cette date ?" %}</h1>
 
   {% if blockers %}
@@ -13,19 +14,20 @@
       {% for reason in blockers %}<li>{{ reason }}</li>{% endfor %}
     </ul>
     <p class="mb-6 text-sm text-gray-600">{% translate "Ces traces doivent être conservées. Annulez la date plutôt : elle restera dans votre historique." %}</p>
-    <div class="flex flex-col gap-3">
+    <div class="confirm-actions">
       <a href="{% url 'gigs:cancel' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Annuler la date" %}</a>
-      <a href="{% url 'gigs:detail' gig.pk %}" class="text-center text-sm text-gray-500 hover:text-gray-700">{% translate "Retour" %}</a>
+      <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light">{% translate "Retour" %}</a>
     </div>
   {% else %}
     <p class="mb-3">
       {% blocktranslate with show=gig.show.title date=gig.date|date:"d/m/Y" %}« {{ show }} » le {{ date }} sera supprimée définitivement.{% endblocktranslate %}
     </p>
     <p class="mb-6 text-sm text-gray-600">{% translate "Seront aussi effacés : les brouillons de devis et de factures, le contrat non signé et sa feuille de route (le lien partagé cessera de fonctionner). Cette action est irréversible." %}</p>
-    <form method="post" action="{% url 'gigs:delete' gig.pk %}" class="flex flex-col gap-3">
+    <form method="post" action="{% url 'gigs:delete' gig.pk %}" class="confirm-actions">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger btn-block">{% translate "Supprimer définitivement" %}</button>
-      <a href="{% url 'gigs:detail' gig.pk %}" class="text-center text-sm text-gray-500 hover:text-gray-700">{% translate "Retour" %}</a>
+      <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light">{% translate "Retour" %}</a>
     </form>
   {% endif %}
+  </div>
 {% endblock %}

@@ -4,20 +4,15 @@
 
 {% block page_content %}
   <div id="wizard" hx-boost="true" hx-target="this" hx-select="#wizard" hx-swap="outerHTML">
-    <ol class="mb-6 flex justify-between text-xs font-medium text-gray-500">
+    <ol class="steps">
       {% for label in wizard_steps %}
-        <li class="{% if forloop.counter == step %}text-blue-700{% elif forloop.counter < step %}text-gray-600{% endif %}">
-          {{ forloop.counter }}. {{ label }}
+        <li{% if forloop.counter == step %} aria-current="step"{% elif forloop.counter < step %} data-done{% endif %}>
+          <span class="data" aria-hidden="true">{% if forloop.counter < step %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+          <span class="{% if forloop.counter != step %}max-sm:sr-only{% endif %}">{{ label }}</span>
+          {% if forloop.counter < step %}<span class="sr-only">{% translate "(fait)" %}</span>{% endif %}
         </li>
       {% endfor %}
     </ol>
     {% block wizard_content %}{% endblock %}
-    <div class="mt-4">
-      {% if previous_url %}
-        <a href="{{ previous_url }}" class="btn btn-secondary btn-block">← {% translate "Précédent" %}</a>
-      {% else %}
-        <a href="{% url 'gigs:list' %}" hx-boost="false" class="btn btn-secondary btn-block">{% translate "Annuler" %}</a>
-      {% endif %}
-    </div>
   </div>
 {% endblock %}

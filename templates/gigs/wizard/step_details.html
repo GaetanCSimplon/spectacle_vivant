@@ -6,11 +6,9 @@
 {% block wizard_content %}
   <h1 class="mb-4">{% translate "Quand et à quel prix ?" %}</h1>
 
-  <form method="post" class="space-y-4">
+  <form method="post" class="card">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="btn btn-primary btn-block">
-      {% translate "Continuer" %}
-    </button>
+    {% include "gigs/wizard/_foot.html" with label=_("Continuer") %}
   </form>
 {% endblock %}

@@ -52,6 +52,7 @@ def test_full_wizard_creates_a_gig(client):
     response = client.get(reverse("gigs:wizard-recap"))
     assert response.status_code == 200
     assert show.title in response.content.decode()
+    assert "800,00 €" in response.content.decode()
 
     response = client.post(reverse("gigs:wizard-recap"))
     assert response.status_code == 302
@@ -325,3 +326,17 @@ def test_sending_the_form_from_the_date_page_comes_back_to_the_date(client):
     assert sent.url == reverse("gigs:detail", args=[gig.pk])
     page = client.get(sent.url).content.decode()
     assert "Le formulaire de l&#x27;organisateur est actif" in page or "est actif jusqu" in page
+
+
+def test_wizard_promoter_step_refuses_another_tenants_promoter(client):
+    tenant = _login(client)
+    client.post(
+        reverse("gigs:wizard-show"), {"mode": "existing", "show": ShowFactory(tenant=tenant).pk}
+    )
+    foreign = PromoterFactory()
+
+    assert foreign.name not in client.get(reverse("gigs:wizard-promoter")).content.decode()
+    response = client.post(
+        reverse("gigs:wizard-promoter"), {"mode": "existing", "promoter": foreign.pk}
+    )
+    assert response.status_code == 200

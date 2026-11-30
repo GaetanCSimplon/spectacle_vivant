@@ -2,6 +2,7 @@
 {% comment %}The blocks of a form that has `layout` (SectionedFormMixin): one card per block, the
 fields in two columns from md
 (`columns=3`: three from xl). The team card's artist / technician boxes sit on one line.{% endcomment %}
+{% include "components/_error_summary.html" %}
 {{ form.non_field_errors }}
 {% for section in form.sections %}
   <fieldset class="card mb-6">

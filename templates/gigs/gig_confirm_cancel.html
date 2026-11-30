@@ -5,6 +5,7 @@
 {% block main_width %}max-w-3xl{% endblock %}
 
 {% block page_content %}
+  <div class="card !p-6">
   <h1 class="mb-4">{% translate "Annuler cette date ?" %}</h1>
   <p class="mb-6">
     {% blocktranslate with show=gig.show.title date=gig.date|date:"d/m/Y" %}
@@ -22,11 +23,12 @@
     </div>
   {% endif %}
 
-  <form method="post" action="{% url 'gigs:cancel' gig.pk %}" class="flex flex-col gap-3">
+  <form method="post" action="{% url 'gigs:cancel' gig.pk %}" class="confirm-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger btn-block">{% translate "Annuler la date" %}</button>
-    <a href="{% url 'gigs:detail' gig.pk %}" class="text-center text-sm text-gray-500 hover:text-gray-700">
+    <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light">
       {% translate "Retour" %}
     </a>
   </form>
+  </div>
 {% endblock %}

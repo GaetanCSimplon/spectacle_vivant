@@ -7,6 +7,7 @@
 {% block breadcrumb %}{% url 'addressbook:directory' as dir %}{% include "components/_crumbs.html" with l1=_("Contacts") u1=dir|add:"?type=personnes" current=_("Supprimer") %}{% endblock %}
 
 {% block page_content %}
+  <div class="card !p-6">
   <h1 class="mb-4">{% translate "Supprimer ce contact ?" %}</h1>
   <p class="mb-6">
     {% blocktranslate with name=contact.name %}
@@ -14,12 +15,13 @@
     {% endblocktranslate %}
   </p>
 
-  <form method="post" class="flex flex-col gap-3">
+  <form method="post" class="confirm-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger btn-block">{% translate "Supprimer" %}</button>
     <a
       href="{% url 'addressbook:contact-update' contact.pk %}"
-      class="text-center text-sm text-gray-500 hover:text-gray-700"
+      class="btn btn-light"
     >{% translate "Annuler" %}</a>
   </form>
+  </div>
 {% endblock %}
