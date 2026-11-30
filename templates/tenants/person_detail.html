@@ -5,109 +5,107 @@
 
 {% block breadcrumb %}{% url 'tenants:person-list' as team %}{% include "components/_crumbs.html" with l1=_("Ma structure") u1=structure_url l2=_("Équipe") u2=team current=person.full_name %}{% endblock %}
 
-{% block structure_content %}
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <h1>{{ person.full_name }}</h1>
+{% block structure_header %}
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="!mb-1">{{ person.full_name }}</h1>
+      <p class="text-sm text-gray-600">{{ person.role }}{% if person.role and person.is_artist or person.role and person.is_technician %} · {% endif %}{% if person.is_artist %}{% translate "Artiste" %}{% endif %}{% if person.is_artist and person.is_technician %} · {% endif %}{% if person.is_technician %}{% translate "Technicien" %}{% endif %}</p>
+    </div>
     {% if is_owner %}<a href="{% url 'tenants:person-update' person.pk %}" class="btn btn-secondary">{% translate "Modifier" %}</a>{% endif %}
   </div>
+{% endblock %}
 
-  <div class="card mb-6 space-y-1 text-sm">
-    {% if person.role %}<p>{{ person.role }}</p>{% endif %}
-    {% if person.is_artist or person.is_technician %}
-      <p class="text-gray-600">{% if person.is_artist %}{% translate "Artiste" %}{% endif %}{% if person.is_artist and person.is_technician %} · {% endif %}{% if person.is_technician %}{% translate "Technicien" %}{% endif %}</p>
-    {% endif %}
-    {% if person.status %}<p class="text-gray-600">{% translate "Statut" %} : {{ person.status }}</p>{% endif %}
-    {% if person.phone %}<p><a href="tel:{{ person.phone }}" class="inline-flex min-h-6 items-center text-blue-700 underline">{{ person.phone }}</a></p>{% endif %}
-    {% if person.email %}<p><a href="mailto:{{ person.email }}" class="inline-flex min-h-6 items-center text-blue-700 underline">{{ person.email }}</a></p>{% endif %}
-    {% if is_owner %}
-      {% if person.full_address %}<p>{{ person.full_address|linebreaksbr }}</p>{% endif %}
-      {% if person.department %}<p class="text-gray-600">{{ person.get_department_display }}</p>{% endif %}
-      {% if person.birth_date %}<p class="text-gray-600">{% translate "Né(e) le" %} <span class="data">{{ person.birth_date|date:"d/m/Y" }}</span> ({% blocktranslate count n=person.age %}{{ n }} an{% plural %}{{ n }} ans{% endblocktranslate %})</p>{% endif %}
-      {% if person.social_security_number %}<p class="text-gray-600">{% translate "N° de sécurité sociale" %} : <span class="data">{{ person.formatted_social_security_number }}</span></p>{% endif %}
-      {% if person.guso_number %}<p class="text-gray-600">{% translate "N° GUSO" %} : {{ person.guso_number }}</p>{% endif %}
-      {% if person.average_fee is not None %}<p class="text-gray-600">{% translate "Cachet de référence (brut)" %} : <span class="data">{{ person.average_fee }} €</span></p>{% endif %}
-    {% endif %}
-    {% if person.notes %}<p class="text-gray-600">{{ person.notes|linebreaksbr }}</p>{% endif %}
-  </div>
+{% block structure_content %}
+  <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div class="min-w-0 space-y-5">
+      {% include "gigs/_history_table.html" with about="person" %}
 
-  {% if expenses %}
-    <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Dépenses avancées" %}</h2>
-    {% if owed %}<p class="mb-2 text-sm font-semibold">{% translate "Reste à lui rembourser" %} : <span class="data">{{ owed }} €</span></p>{% endif %}
-    <ul class="mb-6 flex flex-col gap-2">
-      {% for expense in expenses %}
-        <li class="card flex items-start justify-between gap-3 text-sm">
-          <div class="min-w-0">
-            <p class="font-medium">{{ expense.label }}</p>
-            <p class="text-gray-600"><a href="{% url 'finance:page' expense.gig.pk %}" class="text-blue-700 underline">{{ expense.date|date:"d/m/Y" }} · {{ expense.gig.show.title }}</a></p>
-            {% if expense.reimbursed_on %}
-              <span class="pill pill-good mt-1">{% blocktranslate with day=expense.reimbursed_on|date:"d/m/Y" %}Remboursée le {{ day }}{% endblocktranslate %}</span>
-            {% else %}
-              <span class="pill pill-warn mt-1">{% translate "À rembourser" %}</span>
-            {% endif %}
+      {% if expenses %}
+        <section class="card !p-0" aria-labelledby="expenses-title">
+          <div class="flex items-baseline gap-3 px-5 pt-4 pb-3">
+            <h2 id="expenses-title" class="!text-xl">{% translate "Dépenses avancées" %}</h2>
+            <span class="data text-sm text-stone-500">{{ expenses|length }}</span>
           </div>
-          <p class="data shrink-0">{{ expense.amount }} €</p>
-        </li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-
-  {% if is_owner %}
-    {% include "addressbook/_info_form_block.html" %}
-    <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Espace personnel" %}</h2>
-    <div class="card mb-6 space-y-3 text-sm">
-      {% if space_url %}
-        <p>{% translate "Cette personne voit ses dates et leurs feuilles de route avec ce lien, sans compte. Envoyez-le-lui directement : toute personne qui l'a voit ses dates." %}</p>
-        <div x-data="{ copied: false }" class="space-y-2">
-          <input type="text" readonly aria-label="{% translate 'Adresse du lien personnel' %}" value="{{ space_url }}" class="w-full" onfocus="this.select()">
-          <button type="button" class="btn btn-secondary btn-block"
-                  @click="navigator.clipboard.writeText('{{ space_url|escapejs }}').then(() => copied = true)">
-            <span x-show="!copied">{% translate "Copier le lien" %}</span>
-            <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
-          </button>
-        </div>
-        <a href="{{ space_url }}" target="_blank" rel="noopener" class="btn btn-secondary btn-block">{% translate "Voir son espace" %}</a>
-        <form method="post" action="{% url 'tenants:person-access-revoke' person.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="text-red-600 underline">{% translate "Révoquer le lien" %}</button>
-          <p class="mt-1 text-gray-500">{% translate "Le lien actuel ne marchera plus. Un nouveau lien pourra être créé ensuite." %}</p>
-        </form>
-      {% else %}
-        <p>{% translate "Aucun lien : cette personne n'a pas d'espace personnel. En créer un lui permet de consulter ses dates et leurs feuilles de route, sans compte." %}</p>
-        <form method="post" action="{% url 'tenants:person-access-enable' person.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-secondary btn-block">{% translate "Créer son lien personnel" %}</button>
-        </form>
+          {% if owed %}<p class="px-5 pb-3 text-sm font-semibold">{% translate "Reste à lui rembourser" %} : <span class="data">{{ owed }} €</span></p>{% endif %}
+          <ul>
+            {% for expense in expenses %}
+              <li class="flex flex-wrap items-center gap-3 border-t border-page-line px-5 py-3 text-sm">
+                <div class="min-w-0 flex-1 basis-48">
+                  <p class="font-semibold">{{ expense.label }}</p>
+                  <p class="text-gray-600">{{ expense.date|date:"d/m/Y" }} · {{ expense.gig.show.title }}</p>
+                </div>
+                {% if expense.reimbursed_on %}
+                  <span class="pill pill-good">{% blocktranslate with day=expense.reimbursed_on|date:"d/m/Y" %}Remboursée le {{ day }}{% endblocktranslate %}</span>
+                {% else %}
+                  <span class="pill pill-warn">{% translate "À rembourser" %}</span>
+                {% endif %}
+                <span class="data">{{ expense.amount }} €</span>
+                <a href="{% url 'finance:page' expense.gig.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> — {{ expense.label }}</span></a>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
       {% endif %}
     </div>
-  {% endif %}
+
+    <aside class="min-w-0 space-y-5">
+      <section class="card" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="mb-2 !text-xl">{% translate "Coordonnées" %}</h2>
+        <dl class="facts">
+          {% if person.email %}<div><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ person.email }}" class="inline-flex min-h-6 items-center underline">{{ person.email }}</a></dd></div>{% endif %}
+          {% if person.phone %}<div><dt>{% translate "Téléphone" %}</dt><dd><a href="tel:{{ person.phone }}" class="data inline-flex min-h-6 items-center underline">{{ person.phone }}</a></dd></div>{% endif %}
+          {% if person.status %}<div><dt>{% translate "Statut" %}</dt><dd>{{ person.status }}</dd></div>{% endif %}
+          {% if person.notes %}<div><dt>{% translate "Notes" %}</dt><dd>{{ person.notes|linebreaksbr }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      {% if is_owner %}
+        <section class="card" aria-labelledby="private-title">
+          <h2 id="private-title" class="!text-xl">{% translate "Informations sociales" %}</h2>
+          <p class="mb-2 text-sm text-gray-600">{% translate "Visibles du seul propriétaire." %}</p>
+          <dl class="facts">
+            {% if person.full_address %}<div><dt>{% translate "Adresse" %}</dt><dd>{{ person.full_address|linebreaksbr }}</dd></div>{% endif %}
+            {% if person.department %}<div><dt>{% translate "Département" %}</dt><dd>{{ person.get_department_display }}</dd></div>{% endif %}
+            {% if person.birth_date %}<div><dt>{% translate "Né(e) le" %}</dt><dd><span class="data">{{ person.birth_date|date:"d/m/Y" }}</span> ({% blocktranslate count n=person.age %}{{ n }} an{% plural %}{{ n }} ans{% endblocktranslate %})</dd></div>{% endif %}
+            {% if person.social_security_number %}<div><dt>{% translate "N° de sécurité sociale" %}</dt><dd class="data">{{ person.formatted_social_security_number }}</dd></div>{% endif %}
+            {% if person.guso_number %}<div><dt>{% translate "N° GUSO" %}</dt><dd class="data">{{ person.guso_number }}</dd></div>{% endif %}
+            {% if person.average_fee is not None %}<div><dt>{% translate "Cachet de référence (brut)" %}</dt><dd class="data">{{ person.average_fee }} €</dd></div>{% endif %}
+          </dl>
+        </section>
+
+        <section class="card space-y-3 text-sm" aria-labelledby="space-title">
+          <h2 id="space-title" class="!text-xl">{% translate "Espace personnel" %}</h2>
+          {% if space_url %}
+            <p>{% translate "Cette personne voit ses dates et leurs feuilles de route avec ce lien, sans compte. Envoyez-le-lui directement : toute personne qui l'a voit ses dates." %}</p>
+            <div x-data="{ copied: false }" class="space-y-2">
+              <input type="text" readonly aria-label="{% translate 'Adresse du lien personnel' %}" value="{{ space_url }}" class="w-full" onfocus="this.select()">
+              <button type="button" class="btn btn-secondary btn-block"
+                      @click="navigator.clipboard.writeText('{{ space_url|escapejs }}').then(() => copied = true)">
+                <span x-show="!copied">{% translate "Copier le lien" %}</span>
+                <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
+              </button>
+            </div>
+            <a href="{{ space_url }}" target="_blank" rel="noopener" class="btn btn-light btn-sm">{% translate "Voir son espace" %}</a>
+            <form method="post" action="{% url 'tenants:person-access-revoke' person.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Révoquer le lien" %}</button>
+              <p class="mt-1 text-gray-600">{% translate "Le lien actuel ne marchera plus. Un nouveau lien pourra être créé ensuite." %}</p>
+            </form>
+          {% else %}
+            <p>{% translate "Aucun lien : cette personne n'a pas d'espace personnel. En créer un lui permet de consulter ses dates et leurs feuilles de route, sans compte." %}</p>
+            <form method="post" action="{% url 'tenants:person-access-enable' person.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-secondary btn-block">{% translate "Créer son lien personnel" %}</button>
+            </form>
+          {% endif %}
+        </section>
+
+        {% include "addressbook/_info_form_block.html" %}
+      {% endif %}
+    </aside>
+  </div>
 
   {% if is_owner %}
-    <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Gestion sociale" %}</h2>
-    {% if social_rows %}
-      <ul class="card mb-6 divide-y divide-page-line text-sm">
-        {% for row in social_rows %}
-          <li class="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-            <p><span class="data">{{ row.gig.date|date:"d/m/Y" }}</span> · <a href="{% url 'gigs:detail' row.gig.pk %}" class="text-blue-700 underline">{{ row.gig.show.title }}</a></p>
-            <p class="data">{% if row.member.cachet_count is not None %}{{ row.member.cachet_count }} {% translate "cachet(s)" %}{% else %}—{% endif %}{% if row.member.cachet_amount is not None %} · {{ row.member.cachet_amount }} €{% endif %}</p>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="card mb-6 text-sm text-gray-600">{% translate "Aucun cachet pour l'instant : ils se saisissent sur la fiche de chaque date, dans « Équipe de la date »." %}</p>
-    {% endif %}
+    <p class="mt-5"><a href="{% url 'tenants:person-delete' person.pk %}" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer cette personne" %}</a></p>
   {% endif %}
-
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% blocktranslate count n=gigs|length %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}</h2>
-  {% if gigs %}
-    <ul class="mb-6 flex flex-col gap-2">
-      {% for gig in gigs %}{% include "gigs/_gig_row.html" %}{% endfor %}
-    </ul>
-  {% else %}
-    <p class="card mb-6 text-sm text-gray-600">{% translate "Cette personne n'est encore sur aucune date. Ajoutez-la depuis la feuille de route d'une date." %}</p>
-  {% endif %}
-
-  <div class="flex items-center justify-between text-sm">
-    <a href="{% url 'tenants:person-list' %}" class="text-gray-500 hover:text-gray-700">{% translate "Retour à l'équipe" %}</a>
-    {% if is_owner %}<a href="{% url 'tenants:person-delete' person.pk %}" class="text-red-700 underline">{% translate "Supprimer" %}</a>{% endif %}
-  </div>
 {% endblock %}

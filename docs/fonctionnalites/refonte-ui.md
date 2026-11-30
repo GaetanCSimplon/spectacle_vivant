@@ -87,7 +87,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : rendu, filtres, isolation.
   - Documents à relire : maquettes PR 10 ; charte (code couleur de l'annuaire).
   - Risques : faibles.
-- [ ] PR 13 — Ma structure et Équipe
+- [x] PR 13 — Ma structure et Équipe
   - Objectif : appliquer les maquettes validées aux paramètres de la structure, à l'équipe et à la fiche d'une personne.
   - Fichiers : templates/tenants/ (settings, structure_base, person_list, person_detail, person_form, account).
   - Tests : rendu, données personnelles visibles du seul propriétaire, isolation.
@@ -185,6 +185,12 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 12 : liste des personnes, fonction sous le nom, e-mail et téléphone dans une seule colonne (l'e-mail était coupé à 1100 px).
 - 2026-11-30 — PR 12 : dans un tableau placé dans un encadré, ajouter `wrap-break-word` (le `wrap-anywhere` des encadrés écrase les colonnes lettre par lettre).
 - 2026-11-30 — PR 12 : pages de vérification des réponses reçues et confirmations de suppression laissées à la PR 15 ; `_page_header.html` encore reporté.
+- 2026-11-30 — PR 13 : tous les écrans rattachés par la PR 10 sont inclus (premier démarrage, modèles de messages, compte, Paratge, historique social, départ d'une structure, mes données) ; les confirmations de suppression restent en PR 15.
+- 2026-11-30 — PR 13 : onglets de « Ma structure » horizontaux, avec le composant `.segmented` ; trois colonnes à partir de 1280 px (`_sectioned_form.html`, `columns=3`), pour la fiche de la structure et celle d'une personne seulement.
+- 2026-11-30 — PR 13 : la barre « Enregistrer » (`.save-bar`) n'est fixe qu'à partir de 1024 px ; en dessous, le bouton Radar la recouvrait.
+- 2026-11-30 — PR 13 : « ? » à côté du libellé dans tous les formulaires (règle CSS commune).
+- 2026-11-30 — PR 13 : fiche d'une personne, historique commun (`about="person"`) sans colonne « Année » (année sous le lieu) ; « Gestion sociale » devient « Ses dates et ses cachets » (« Ses dates » pour un `member`).
+- 2026-11-30 — PR 13 : non repris de la maquette (nouvelle fonction) : bouton « Compléter » de l'alerte des informations manquantes.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -231,12 +237,13 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - `test_tenant_coverage.py` échoue quand on le lance seul (déjà le cas avant la PR 11) et passe dans la suite complète : à corriger à part.
 - Accueil : à 375 px les trois boutons en pleine largeur n'ont pas été revus à l'écran après la dernière retouche.
 - Accueil et calendrier : sections repliées ouvertes, « Relancer par e-mail », crayons des cartes, lecteur d'écran, clavier et vue d'un `member` non contrôlés à l'écran.
-- PR 12 et 13 : une fois les fiches passées au tableau, supprimer `_gig_row.html` et `_volet_progress.html` s'ils ne servent plus.
-- PR 13 : remettre la fiche spectacle sur deux colonnes (onglets horizontaux), supprimer `_gig_row.html` et `_volet_progress.html` après la fiche d'une personne.
-- PR 15 : `addressbook/info_answer.html`, `promoter_answer.html` et `_info_form_block.html` gardent l'ancien style.
+- PR 15 : `addressbook/info_answer.html` et `promoter_answer.html` gardent l'ancien style.
 - Annuaire et spectacles : à 375 px l'année de l'historique s'affiche seule sous la vignette de date, et le bouton Radar recouvre « + Ajouter un contact » pendant le défilement.
 - Annuaire et spectacles : filtres ouverts, menu de statut, listes vides, aperçu d'import, vue d'un `member`, clavier et lecteur d'écran non contrôlés à l'écran.
 - Spectacles : entre 1024 et 1280 px, les colonnes « Artistes » et « Techniciens » sont masquées.
+- Ma structure : premier démarrage, historique social, « Quitter la structure », mes données, vue d'un `member`, listes vides, clavier et lecteur d'écran non contrôlés à l'écran.
+- Formulaires : les libellés affichent « : » (rendu Django), absent des maquettes ; à voir en PR 15.
+- Fiche d'une personne : à 375 px, « Cachets » et le montant brut se lisent mal (pas de libellé « Brut ») ; écran conçu pour l'ordinateur.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -253,3 +260,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 10 (maquettes) terminée : 19 maquettes validées en six lots, contrôlées dans Chromium à 1440 px (375 px pour les pages publiques) ; aucun code d'application modifié.
 - 2026-11-30 — PR 11 (accueil, calendrier, « Ce qui coince ») terminée : 3 014 tests réussis ; trois écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 12 (annuaire et spectacles) terminée : 3 022 tests réussis ; huit écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-30 — PR 13 (Ma structure et Équipe) terminée : 3 027 tests réussis ; huit écrans photographiés dans Chromium à 1440, 1100 et 375 px (une partie relue à l'œil), trois défauts corrigés. Audit `tenant-guard` non fait (agent absent).

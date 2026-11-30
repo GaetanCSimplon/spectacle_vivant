@@ -1,11 +1,13 @@
 {% load i18n %}
-{% comment %}"Historique des dates" of a sheet (organiser, venue, show). Needs: gigs; `about` =
-"promoter" | "venue" | "show" (the sheet we are on, not repeated in the lines). The show sheet
-adds the price of each date. Below 1024 px each line is a card (.gig-table).{% endcomment %}
-<section class="card !p-0">
+{% comment %}"Historique des dates" of a sheet (organiser, venue, show, team member). Needs: gigs; `about` =
+"promoter" | "venue" | "show" | "person" (the sheet we are on, not repeated in the lines). The
+show sheet adds the price of each date. The sheet of a person shows the first five dates and a
+button for the others, and (owner only, `is_owner`) the `gig.member` cachets. Below 1024 px each
+line is a card (.gig-table).{% endcomment %}
+<section class="card !p-0" x-data="{ all: false }">
   <div class="flex items-baseline gap-3 px-5 pt-4 pb-3">
-    <h2 class="!text-xl">{% translate "Historique des dates" %}</h2>
-    <span class="data text-sm text-stone-500">{{ gigs|length }}</span>
+    <h2 class="!text-xl">{% if about != "person" %}{% translate "Historique des dates" %}{% elif is_owner %}{% translate "Ses dates et ses cachets" %}{% else %}{% translate "Ses dates" %}{% endif %}</h2>
+    <span class="data text-sm text-stone-500">{% if about == "person" %}{% blocktranslate count n=gigs|length %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}{% else %}{{ gigs|length }}{% endif %}</span>
   </div>
   {% if about == "show" and gigs %}
     <p class="px-5 pb-3 text-sm text-gray-600">{% blocktranslate with price=show.default_price|floatformat:"-2g" %}Prix indicatif du spectacle : {{ price }} € HT. Chaque date a son prix, négocié avec l'organisateur.{% endblocktranslate %}</p>
@@ -14,21 +16,22 @@ adds the price of each date. Below 1024 px each line is a card (.gig-table).{% e
     <div class="px-3 pb-2 lg:px-0 lg:pb-0">
       <table class="data-table gig-table wrap-break-word {% if about == 'show' %}!table-auto{% endif %}">
         <colgroup>
-          <col class="w-[5.5rem]"><col><col class="w-[4.5rem]"><col class="w-[9.5rem]">{% if about == "show" %}<col class="w-[7.5rem]">{% endif %}<col class="w-[6.5rem]">
+          <col class="w-[5.5rem]"><col>{% if about != "person" %}<col class="w-[4.5rem]">{% endif %}<col class="w-[9.5rem]">{% if about == "show" %}<col class="w-[7.5rem]">{% endif %}{% if about == "person" and is_owner %}<col class="w-[5.5rem]"><col class="w-[7rem]">{% endif %}<col class="w-[6.5rem]">
         </colgroup>
         <thead>
           <tr>
             <th scope="col">{% translate "Date" %}</th>
             <th scope="col">{% if about == "show" %}{% translate "Lieu et organisateur" %}{% elif about == "venue" %}{% translate "Spectacle et organisateur" %}{% else %}{% translate "Spectacle et lieu" %}{% endif %}</th>
-            <th scope="col" {% if about == "show" %}class="lg:max-xl:hidden"{% endif %}>{% translate "Année" %}</th>
+            {% if about != "person" %}<th scope="col" {% if about == "show" %}class="lg:max-xl:hidden"{% endif %}>{% translate "Année" %}</th>{% endif %}
             <th scope="col">{% translate "Statut" %}</th>
             {% if about == "show" %}<th scope="col" class="num">{% translate "Prix" %}</th>{% endif %}
+            {% if about == "person" and is_owner %}<th scope="col" class="num">{% translate "Cachets" %}</th><th scope="col" class="num">{% translate "Brut" %}</th>{% endif %}
             <th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
           </tr>
         </thead>
         <tbody>
           {% for gig in gigs %}
-            <tr id="gig-{{ gig.pk }}">
+            <tr id="gig-{{ gig.pk }}"{% if about == "person" and forloop.counter > 5 %} x-show="all" x-cloak{% endif %}>
               <td class="gig-date">
                 <span class="date-tile" aria-hidden="true">
                   <span class="date-tile-day">{{ gig.date|date:"d" }}</span>
@@ -45,9 +48,10 @@ adds the price of each date. Below 1024 px each line is a card (.gig-table).{% e
                   <span class="block">{% if about == "venue" %}{{ gig.promoter.name }}{% else %}{{ gig.venue.name }}{% if gig.venue.city %}, {{ gig.venue.city }}{% endif %}{% endif %}</span>
                 {% endif %}
                 {% if about == "show" %}<span class="data hidden lg:block xl:hidden">{{ gig.date|date:"Y" }}</span>{% endif %}
+                {% if about == "person" %}<span class="data block">{{ gig.date|date:"Y" }}</span>{% endif %}
                 {% if gig.event_name %}<span class="block"><span class="sr-only">{% translate "Évènement" %} : </span>{{ gig.event_name }}</span>{% endif %}
               </td>
-              <td class="gig-progress data {% if about == 'show' %}lg:max-xl:hidden{% endif %}">{{ gig.date|date:"Y" }}</td>
+              {% if about != "person" %}<td class="gig-progress data {% if about == 'show' %}lg:max-xl:hidden{% endif %}">{{ gig.date|date:"Y" }}</td>{% endif %}
               <td class="gig-status">
                 {% include "gigs/_status_badge.html" %}
                 {% include "gigs/_option_expiry.html" %}
@@ -55,13 +59,22 @@ adds the price of each date. Below 1024 px each line is a card (.gig-table).{% e
               {% if about == "show" %}
                 <td class="gig-price num {% if gig.status == 'cancelled' %}line-through{% endif %}">{{ gig.price|floatformat:"-2g" }} € HT</td>
               {% endif %}
+              {% if about == "person" and is_owner %}
+                <td class="gig-progress num data"><span class="lg:hidden">{% translate "Cachets" %} : </span>{{ gig.member.cachet_count|default_if_none:"—" }}</td>
+                <td class="gig-price num data">{% if gig.member.cachet_amount is not None %}{{ gig.member.cachet_amount }} €{% else %}—{% endif %}</td>
+              {% endif %}
               <td class="gig-open"><a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> — {{ gig.display_title }}, {{ gig.date|date:"d/m/Y" }}</span></a></td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+    {% if about == "person" and gigs|length > 5 %}
+      <p class="px-5 py-3">
+        <button type="button" class="btn btn-light btn-sm" x-show="!all" @click="all = true">{% blocktranslate count n=gigs|length|add:"-5" %}Voir l'autre date{% plural %}Voir les {{ n }} autres dates{% endblocktranslate %}</button>
+      </p>
+    {% endif %}
   {% else %}
-    <p class="px-5 pb-4">{% translate "Aucune date pour l'instant." %}</p>
+    <p class="px-5 pb-4">{% if about == "person" %}{% translate "Cette personne n'est encore sur aucune date. Ajoutez-la depuis la feuille de route d'une date." %}{% else %}{% translate "Aucune date pour l'instant." %}{% endif %}</p>
   {% endif %}
 </section>

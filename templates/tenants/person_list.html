@@ -1,14 +1,14 @@
 {% extends "tenants/structure_base.html" %}
 {% load i18n %}
 
-{% block title %}Équipe — Bòrd Pro  {% if not is_owner %}
-    <p class="mt-8 text-sm"><a href="{% url 'tenants:leave' %}" class="text-red-700 underline">{% translate "Quitter cette structure" %}</a></p>
-  {% endif %}
-{% endblock %}
+{% block title %}Équipe — Bòrd Pro{% endblock %}
 
 {% block structure_content %}
-  <div class="mb-4 flex items-center justify-between gap-3">
-    <p class="text-sm text-gray-600">{% translate "Les artistes et les personnes qui travaillent avec vous." %}</p>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="!mb-1">{% translate "Équipe" %}</h1>
+      <p class="text-sm text-gray-600">{% translate "Les artistes et les personnes qui travaillent avec vous." %}</p>
+    </div>
     {% if is_owner %}
       {% url 'tenants:person-create' as add_url %}
       {% translate "Ajouter" as add_label %}
@@ -18,12 +18,14 @@
 
   {% url 'tenants:person-list' as list_url %}
   {% translate "Rechercher une personne" as search_placeholder %}
-  {% include "components/_search.html" with url=list_url placeholder=search_placeholder %}
+  <section class="card mb-5 [&_form]:!mb-0">
+    {% include "components/_search.html" with url=list_url placeholder=search_placeholder %}
+  </section>
 
   <div id="results">
     {% include "tenants/_person_results.html" %}
   </div>
   {% if not is_owner %}
-    <p class="mt-8 text-sm"><a href="{% url 'tenants:leave' %}" class="text-red-700 underline">{% translate "Quitter cette structure" %}</a></p>
+    <p class="mt-5"><a href="{% url 'tenants:leave' %}" class="btn btn-light btn-sm text-red-700">{% translate "Quitter cette structure" %}</a></p>
   {% endif %}
 {% endblock %}

@@ -3,28 +3,28 @@
 
 {% block title %}Informations de la structure — Bòrd Pro{% endblock %}
 
-{% block structure_content %}
-  {% if gaps %}
-    <p class="mb-4 rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-900" role="status">
-      {% translate "Pour émettre un devis ou une facture, il manque :" %} {{ gaps|join:", " }}.
-    </p>
-  {% endif %}
+{% block structure_header %}
+  <h1 class="!mb-1">{% translate "Ma structure" %}</h1>
   <p class="mb-4 text-sm text-gray-600">
     {% translate "Ces informations apparaissent dans vos contrats. Tout champ laissé vide s'affiche en pointillés à compléter à la main." %}
   </p>
+{% endblock %}
 
-  {% if is_owner %}{% include "components/_company_search.html" with street_field="address" keep_name=True %}{% endif %}
+{% block structure_content %}
+  {% if gaps %}
+    <p class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900" role="status">
+      {% translate "Pour émettre un devis ou une facture, il manque :" %} {{ gaps|join:", " }}.
+    </p>
+  {% endif %}
 
-  <form method="post" enctype="multipart/form-data" class="space-y-4">
+  {% include "components/_company_search.html" with street_field="address" keep_name=True %}
+
+  <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    {% include "components/_sectioned_form.html" %}
-    {% if is_owner %}
-      <div class="flex justify-end">
-        <button type="submit" class="btn btn-primary w-full md:w-auto md:min-w-64">
-          {% translate "Enregistrer" %}
-        </button>
-      </div>
-    {% endif %}
+    {% include "components/_sectioned_form.html" with columns=3 %}
+    <div class="save-bar">
+      <p class="text-sm text-gray-600">{% translate "Les devis et factures déjà émis ne changent pas." %}</p>
+      <button type="submit" class="btn btn-primary btn-block">{% translate "Enregistrer" %}</button>
+    </div>
   </form>
-
 {% endblock %}

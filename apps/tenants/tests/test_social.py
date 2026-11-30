@@ -359,8 +359,8 @@ def test_the_card_of_a_person_lists_their_cachets_for_the_owner_only(client):
 
     page = client.get(url).content.decode()
 
-    assert "Gestion sociale" in page
-    assert "3 cachet(s)" in page
+    assert "Ses dates et ses cachets" in page
+    assert 'data"><span class="lg:hidden">Cachets : </span>3</td>' in page
     assert "99.99 €" in page or "99,99 €" in page
 
     _login(client, role="member")
