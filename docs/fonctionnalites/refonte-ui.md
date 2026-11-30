@@ -75,7 +75,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : aucun (pas de code).
   - Documents à relire : PRODUCT.md ; maquettes validées ; audit-ui-2026-11-29.md.
   - Risques : aucun ; garder le même système de composants.
-- [ ] PR 11 — Accueil et calendrier
+- [x] PR 11 — Accueil et calendrier
   - Objectif : appliquer la maquette validée.
   - Fichiers : templates/core/ (accueil), templates/gigs/gig_calendar.html.
   - Tests : rendu, chiffres de l'accueil inchangés, isolation.
@@ -175,6 +175,10 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — Lot F validé (public-feuille.html, public-formulaire.html, public-connexion.html, public-espace.html). Feuille de route partagée : programme avant le lieu, concert mis en évidence, contacts du lieu et de l'organisateur réunis avec leur origine, tous les membres de l'équipe affichés.
 - 2026-11-29 — Lot F : formulaire organisateur en blocs, un seul contact au départ puis « + Ajouter un autre contact » ; espace de l'équipe, la ligne entière d'une date est cliquable.
 - 2026-11-29 — PR 10 : les écrans et états sans maquette (listes vides, brouillons, devis, formulaires envoyés, vue d'un `member`, pages d'erreur et légales, inscription) reprennent les mêmes composants sans retirer d'action ni d'information.
+- 2026-11-30 — PR 11 : « Ce qui coince » fait partie de la PR (décision de la PR 10) ; groupes dans l'ordre Important, À corriger, À savoir, libellé « Pourquoi cette alerte ? » gardé.
+- 2026-11-30 — PR 11 : le calendrier a sa propre carte compacte (`gigs/_gig_card.html`) ; `_gig_row.html` reste pour les fiches organisateur, lieu, spectacle et personne jusqu'aux PR 12 et 13.
+- 2026-11-30 — PR 11 : les lignes « acompte / solde » de l'accueil et leur calcul (`gig_payment_lines`) sont supprimés, plus aucun écran ne s'en sert.
+- 2026-11-30 — PR 11 : dans les cases du calendrier, le statut est écrit à partir de 640 px ; en dessous, icône seule et mot lu par les lecteurs d'écran.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -206,7 +210,6 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Mes dates : alertes Radar coupées après deux lignes (texte complet au survol et sur la fiche date).
 - Mes dates : sous 1024 px, certains lecteurs d'écran ne voient plus les lignes comme un tableau ; lecteur d'écran et vue d'un `member` non contrôlés.
 - Mes dates : pas de ligne « Saison » dans le bloc de montants (non calculée) ; libellé « Prévisionnel » gardé (maquette : « Prévu »).
-- PR 11 : commentaires de `_gig_row.html`, `_price.html` et `GigPriceView` qui parlent encore des cartes de « Mes dates » (elles ne servent plus que sur l'accueil, le calendrier et les fiches).
 - Social du mois : à 375 px le tableau défile (colonne « Fiche » hors écran) ; écran conçu pour l'ordinateur.
 - Social du mois : la mention de bas de page dit « Page et fichier » alors qu'il y a deux exports.
 - Social du mois : lecteur d'écran, vue d'un `member` et cases « État du mois » après enregistrement non contrôlés à l'écran.
@@ -219,6 +222,10 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - `.impeccable/mocks/` est ignoré par Git : ajouter les maquettes de la PR 10 avec `git add -f`.
 - PR 11 à 16 : les maquettes sont dessinées à la main (icônes du menu en carrés, données fictives) ; le code existant fait foi pour les champs, les actions et les droits.
 - Mots abrégés dans les maquettes (libellés de champs, textes d'aide, messages) : garder les libellés du code.
+- `test_tenant_coverage.py` échoue quand on le lance seul (déjà le cas avant la PR 11) et passe dans la suite complète : à corriger à part.
+- Accueil : à 375 px les trois boutons en pleine largeur n'ont pas été revus à l'écran après la dernière retouche.
+- Accueil et calendrier : sections repliées ouvertes, « Relancer par e-mail », crayons des cartes, lecteur d'écran, clavier et vue d'un `member` non contrôlés à l'écran.
+- PR 12 et 13 : une fois les fiches passées au tableau, supprimer `_gig_row.html` et `_volet_progress.html` s'ils ne servent plus.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -233,3 +240,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-29 — PR 8 (Social du mois) terminée : 3 021 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 9 (Bòrd) terminée : 3 023 tests réussis ; page contrôlée dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-29 — PR 10 (maquettes) terminée : 19 maquettes validées en six lots, contrôlées dans Chromium à 1440 px (375 px pour les pages publiques) ; aucun code d'application modifié.
+- 2026-11-30 — PR 11 (accueil, calendrier, « Ce qui coince ») terminée : 3 014 tests réussis ; trois écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).

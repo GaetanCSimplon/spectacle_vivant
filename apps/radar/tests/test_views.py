@@ -86,3 +86,17 @@ def test_the_list_marks_a_date_with_points_to_look_at(client):
 
     assert "2 points à regarder" in content
     assert "n&#x27;a ni adresse ni ville" in content
+
+
+def test_the_page_groups_by_severity_with_one_main_button(client):
+    membership = MembershipFactory()  # no SIRET nor bank details: several findings
+    client.force_login(membership.user)
+    GigFactory(tenant=membership.tenant, price="0.00")
+
+    response = client.get(reverse("radar:radar"))
+    content = response.content.decode()
+    counts = response.context["counts"]
+
+    assert 'id="radar-important"' in content
+    assert counts["important"] + counts["fix"] + counts["know"] == len(response.context["findings"])
+    assert content.count("btn-primary") == 1

@@ -12,25 +12,52 @@
         <p class="stat-label">{% translate "Bienvenue" %}</p>
         <h1 class="!mb-0">{{ tenant.name }}</h1>
       </div>
-      <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
-        <a href="{% url 'gigs:wizard-show' %}" class="btn btn-primary col-span-2">{% translate "+ Nouvelle date" %}</a>
-        <a href="{% url 'catalog:show-create' %}" class="btn btn-secondary !px-3">
-          <span class="sm:hidden" aria-hidden="true">{% translate "+ Spectacle" %}</span>
-          <span class="hidden sm:inline">{% translate "+ Nouveau spectacle" %}</span>
-          <span class="sr-only sm:hidden">{% translate "Nouveau spectacle" %}</span>
-        </a>
-        <a href="{% url 'addressbook:contact-create' %}" class="btn btn-secondary !px-3">
-          <span class="sm:hidden" aria-hidden="true">{% translate "+ Contact" %}</span>
-          <span class="hidden sm:inline">{% translate "+ Nouveau contact" %}</span>
-          <span class="sr-only sm:hidden">{% translate "Nouveau contact" %}</span>
-        </a>
+      <div class="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
+        <a href="{% url 'addressbook:contact-create' %}" class="btn btn-secondary">{% translate "+ Nouveau contact" %}</a>
+        <a href="{% url 'catalog:show-create' %}" class="btn btn-secondary">{% translate "+ Nouveau spectacle" %}</a>
+        <a href="{% url 'gigs:wizard-show' %}" class="btn btn-primary">{% translate "+ Nouvelle date" %}</a>
       </div>
     </div>
 
     {% if has_gigs %}
-      {# From xl: alerts across the top, then the coming dates on two thirds and the two small blocks on the right. #}
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <section class="overflow-hidden rounded-xl border border-page-line bg-white md:col-span-2 xl:col-span-3 xl:row-start-1" aria-labelledby="alerts-title">
+      <div class="flex flex-col gap-4">
+        <div class="card card-navy flex flex-col gap-4 lg:flex-row lg:items-center">
+          <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-[1.4fr_1fr_1fr]">
+            <section aria-labelledby="balance-title">
+              <h2 id="balance-title" class="stat-label !text-xs !font-semibold">{% if all_years %}{% translate "Reste réel de toutes les années" %}{% else %}{% blocktranslate %}Reste réel de l'année {{ year }}{% endblocktranslate %}{% endif %} ({% translate "TTC encaissé − dépensé" %})</h2>
+              <p class="stat-value">{% if overview.result > 0 %}+ {% endif %}{{ overview.result|floatformat:"0g" }} €</p>
+              <p class="mt-1">
+                {% if overview.result > 0 %}<span class="pill pill-good">{% translate "Excédent" %}</span>
+                {% elif overview.result < 0 %}<span class="pill pill-bad">{% translate "Déficit" %}</span>
+                {% else %}<span class="pill pill-neutral">{% translate "Équilibre" %}</span>{% endif %}
+              </p>
+            </section>
+            <div>
+              <h2 class="stat-label !text-xs !font-semibold">{% translate "Reste à encaisser" %}</h2>
+              <p class="stat-value !text-3xl">{{ overview.to_collect|floatformat:"0g" }} €</p>
+            </div>
+            <section aria-labelledby="shows-title">
+              <h2 id="shows-title" class="stat-label !text-xs !font-semibold">{% translate "Spectacles actifs" %}</h2>
+              <p class="stat-value !text-3xl">{{ active_shows }}</p>
+              <p class="text-sm text-stone-500">{% translate "avec au moins une date à venir" %}</p>
+              <a href="{% url 'catalog:show-list' %}" class="btn btn-secondary btn-sm mt-2">{% translate "Voir mes spectacles" %} →</a>
+            </section>
+          </div>
+          <div class="flex flex-wrap gap-2 border-white/20 lg:flex-col lg:items-start lg:border-l lg:pl-6">
+          <form method="get" class="!m-0" x-data>
+            {% if period != "mois" %}<input type="hidden" name="periode" value="{{ period }}">{% endif %}
+            <label for="year-filter" class="sr-only">{% translate "Année affichée" %}</label>
+            <select id="year-filter" name="annee" class="text-sm" @change="$el.form.submit()">
+              {% for choice in year_choices %}<option value="{{ choice }}" {% if choice == year %}selected{% endif %}>{{ choice }}</option>{% endfor %}
+              <option value="toutes" {% if all_years %}selected{% endif %}>{% translate "Toutes les années" %}</option>
+            </select>
+            <noscript><button type="submit" class="btn btn-secondary">{% translate "Afficher" %}</button></noscript>
+          </form>
+            <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download">{% translate "Exporter mes chiffres (CSV)" %}</a>
+          </div>
+        </div>
+
+        <section class="overflow-hidden rounded-xl border border-page-line bg-white" aria-labelledby="alerts-title">
           {# The header says how pressing it is: red (something urgent), amber (to do), green (nothing). Never by colour alone: the title and the count are written. #}
           <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 {% if alerts.urgent %}bg-red-700 text-white{% elif alerts.items %}bg-amber-100 text-amber-900{% else %}bg-green-50 text-green-900{% endif %}">
             <h2 id="alerts-title" class="!m-0 !text-base font-bold !text-inherit"><span aria-hidden="true">{% if alerts.urgent %}!{% elif alerts.items %}◷{% else %}✓{% endif %}</span> {% translate "Alertes et rappels" %}</h2>
@@ -41,7 +68,7 @@
             </p>
           </div>
           {% if alerts.items %}
-            <ul class="grid grid-cols-1 gap-x-4 px-2 py-2 lg:grid-cols-2">
+            <ul class="grid grid-cols-1 gap-x-4 px-2 py-2">
               {% for alert in alerts.items %}
                 <li class="flex items-start gap-2">
                   <a href="{{ alert.url }}" class="flex min-h-11 min-w-0 flex-1 items-start gap-3 rounded-xl px-2 py-2 hover:bg-blue-50">
@@ -61,36 +88,10 @@
 
         {% include "core/_upcoming_card.html" %}
 
-        {# The two small blocks share one column so that no gap opens between them. #}
-        <div class="flex flex-col gap-4 md:col-span-2 md:grid md:grid-cols-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-2 xl:flex xl:flex-col xl:self-start">
-        <section class="card card-navy" aria-labelledby="shows-title">
-          <h2 id="shows-title" class="stat-label !text-xs !font-semibold">{% translate "Spectacles actifs" %}</h2>
-          <p class="stat-value !text-3xl">{{ active_shows }}</p>
-          <p class="mt-1 text-sm text-stone-500">{% translate "avec au moins une date à venir" %}</p>
-          <a href="{% url 'catalog:show-list' %}" class="btn btn-secondary btn-sm mt-2">{% translate "Voir mes spectacles" %} →</a>
-        </section>
-
-        <section class="card card-accent" aria-labelledby="balance-title">
-          <h2 id="balance-title" class="stat-label !text-xs !font-semibold">{% if all_years %}{% translate "Reste réel de toutes les années" %}{% else %}{% blocktranslate %}Reste réel de l'année {{ year }}{% endblocktranslate %}{% endif %}</h2>
-          <form method="get" class="mt-1" x-data>
-            {% if period != "mois" %}<input type="hidden" name="periode" value="{{ period }}">{% endif %}
-            <label for="year-filter" class="sr-only">{% translate "Année affichée" %}</label>
-            <select id="year-filter" name="annee" class="text-sm" @change="$el.form.submit()">
-              {% for choice in year_choices %}<option value="{{ choice }}" {% if choice == year %}selected{% endif %}>{{ choice }}</option>{% endfor %}
-              <option value="toutes" {% if all_years %}selected{% endif %}>{% translate "Toutes les années" %}</option>
-            </select>
-            <noscript><button type="submit" class="btn btn-secondary">{% translate "Afficher" %}</button></noscript>
-          </form>
-          <p class="stat-value !text-3xl">{% if overview.result > 0 %}+ {% endif %}{{ overview.result|floatformat:"0g" }} €</p>
-          <p class="mt-1">
-            {% if overview.result > 0 %}<span class="pill pill-good">{% translate "Excédent" %}</span>
-            {% elif overview.result < 0 %}<span class="pill pill-bad">{% translate "Déficit" %}</span>
-            {% else %}<span class="pill pill-neutral">{% translate "Équilibre" %}</span>{% endif %}
-            <span class="ml-1 text-sm text-stone-500">{% translate "TTC encaissé − dépensé" %}</span>
-          </p>
-          <details class="mt-3 text-sm">
-            <summary class="flex min-h-11 cursor-pointer items-center font-bold text-blue-700">{% translate "Voir le détail" %}</summary>
-            <div class="space-y-1 pb-1">
+        <section class="card">
+          <details class="fold">
+            <summary><span><strong>{% if all_years %}{% translate "Détail des montants, toutes les années" %}{% else %}{% translate "Détail des montants" %} {{ year }}{% endif %}</strong> <span class="ml-1 text-sm text-stone-500">{% translate "prévu, facturé, encaissé, dépensé" %}</span></span></summary>
+            <div class="max-w-xl space-y-1 pt-2 text-sm">
               <p class="flex justify-between"><span>{% translate "Prévu" %} (HT)</span><span>{{ overview.planned_excl_tax|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between font-semibold" title="{% translate 'Prévu moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span>{{ overview.remaining_planned|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% translate "Facturé" %} (TTC)</span><span>{{ overview.invoiced|floatformat:"0g" }} €</span></p>
@@ -101,11 +102,14 @@
               <p class="pt-1 text-xs text-stone-500">{% translate "Les dates annulées ne sont pas comptées." %}</p>
               <p class="flex justify-between border-t border-page-line pt-2"><span>{% if all_years %}{% translate "Facturé" %}{% else %}{% translate "Facturé en" %} {{ year }}{% endif %} ({% translate "caisse" %})</span><span>{{ invoiced_year|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% if all_years %}{% translate "Encaissé" %}{% else %}{% translate "Encaissé en" %} {{ year }}{% endif %}</span><span>{{ received_year|floatformat:"0g" }} €</span></p>
-              {% if awaiting %}
-                <h3 class="pt-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  {% translate "Factures à encaisser" %}
-                  {% if overdue_count %}<span class="pill pill-bad ml-1">{% blocktranslate count n=overdue_count %}{{ n }} en retard{% plural %}{{ n }} en retard{% endblocktranslate %}</span>{% endif %}
-                </h3>
+            </div>
+          </details>
+          {% if awaiting %}
+            <details class="fold mt-2 border-t border-page-line pt-2">
+              <summary><span><strong>{% translate "Factures à encaisser" %}</strong>
+                <span class="ml-1 text-sm text-stone-500">{% blocktranslate count n=awaiting|length %}{{ n }} facture{% plural %}{{ n }} factures{% endblocktranslate %}</span>
+                {% if overdue_count %}<span class="pill pill-bad ml-1">{% blocktranslate count n=overdue_count %}{{ n }} en retard{% plural %}{{ n }} en retard{% endblocktranslate %}</span>{% endif %}</span></summary>
+              <div class="pt-2 text-sm">
                 <ul class="flex flex-col gap-2 pt-1">
                   {% for row in awaiting %}
                     <li>
@@ -123,13 +127,10 @@
                   {% endfor %}
                 </ul>
                 <p class="pt-1 text-right text-stone-600">{% translate "Total à encaisser" %} : <strong>{{ awaiting_total|floatformat:"0g" }} €</strong></p>
-              {% endif %}
-            </div>
-          </details>
-          <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download mt-2">{% translate "Exporter mes chiffres (CSV)" %}</a>
+              </div>
+            </details>
+          {% endif %}
         </section>
-        </div>
-
       </div>
     {% else %}
       {% translate "Prenez le contrôle de votre tournée." as empty_title %}{% translate "Vous n'avez pas encore de date. Créez la première pour commencer." as empty_text %}

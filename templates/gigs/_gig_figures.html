@@ -6,7 +6,7 @@ width (container queries): full width on the list, half on the calendar.{% endco
   <div class="flex flex-col gap-4 @2xl:flex-row @2xl:items-center">
   <div class="flex-1">
     <h2 id="gig-figures" class="stat-label !text-xs !font-semibold">{% translate "Ce que rapportent ces dates" %}</h2>
-    <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 text-sm @4xl:grid-cols-3">
+    <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 text-sm @md:grid-cols-3">
       <div><dt>{% translate "Prévisionnel" %} (HT)</dt><dd class="data text-2xl font-medium">{{ figures.planned|floatformat:"0g" }} €</dd></div>
       <div><dt>{% translate "Signé" %} (HT)</dt><dd class="data text-2xl font-medium">{{ figures.signed|floatformat:"0g" }} €</dd></div>
       <div><dt>{% translate "Facturé" %} (HT)</dt><dd class="data text-2xl font-medium">{{ figures.invoiced|floatformat:"0g" }} €</dd></div>

@@ -25,10 +25,8 @@ def test_home_shows_the_export_link_without_opening_the_detail(client):
 
     html = client.get(reverse("home")).content.decode()
 
-    card = html.split('aria-labelledby="balance-title"')[1].split("</section>")[0]
     link = reverse(CSV_PAGE)
-    assert link in card
-    assert card.index(link) > card.index("</details>")  # outside the folded detail
+    assert link in html.split('id="alerts-title"')[0]  # in the figures band, nothing to unfold
     assert html.count(f'href="{link}"') == 1
 
 

@@ -973,6 +973,25 @@
     @apply bg-gray-100 text-gray-600;
   }
 
+  /* A status inside a calendar day: the word alone from 640 px, the icon alone below. */
+  .cal-pill {
+    @apply gap-0 px-1 py-0.5 text-[11px];
+  }
+  @media (width >= 40rem) {
+    .cal-pill::before {
+      display: none;
+    }
+  }
+  @media (width < 40rem) {
+    .cal-pill {
+      font-size: 0;
+    }
+    .cal-pill.pill-neutral::before {
+      content: "✕";
+      font-size: 11px;
+    }
+  }
+
   /* Grouped tabs and switches (links, so they work without JavaScript). */
   .segmented {
     @apply inline-flex max-w-full flex-wrap rounded-lg border bg-white p-0.5 text-sm;
@@ -1110,6 +1129,11 @@
 
 :is(.card-navy, .card-accent, .card-info, .card-cream, .card-context, .card-ocean, .card-regie) a:not(.btn) {
   text-decoration: underline;
+}
+
+/* A field on a navy block keeps its own dark text (it would inherit the block's white). */
+.card-navy select {
+  color: var(--bord-text);
 }
 
 /* Decorative shapes of the public home: a slow drift, none for people who ask for less motion. */

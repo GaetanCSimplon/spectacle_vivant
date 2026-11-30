@@ -1,11 +1,14 @@
 {% load i18n %}
 {% comment %}
   The "Prochaines dates" card. HTMX swaps it when the period changes (#upcoming-card).
-  Needs: period, periods, period_end, next_gigs, upcoming_count, upcoming_hidden.
+  Needs: period, periods, upcoming_count, period_end, next_gigs, upcoming_hidden.
 {% endcomment %}
-<section id="upcoming-card" class="overflow-hidden rounded-xl border border-page-line md:col-span-2 xl:col-span-2 xl:col-start-1 xl:row-span-2 xl:row-start-2 xl:self-start" aria-labelledby="upcoming-title">
+<section id="upcoming-card" class="overflow-hidden rounded-xl border border-page-line" aria-labelledby="upcoming-title">
   <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--bord-brand-navy)] px-4 py-3 text-white">
-    <h2 id="upcoming-title" class="!m-0 !text-base font-bold !text-inherit">{% translate "Prochaines dates" %}</h2>
+    <div class="flex items-baseline gap-3">
+      <h2 id="upcoming-title" class="!m-0 !text-base font-bold !text-inherit">{% translate "Prochaines dates" %}</h2>
+      <span class="data text-sm">{% blocktranslate count n=upcoming_count %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}</span>
+    </div>
     <nav class="segmented" aria-label="{% translate 'Période' %}">
       {% for key, label in periods.items %}
         <a href="{% url 'home' %}?periode={{ key }}"
@@ -15,11 +18,22 @@
     </nav>
   </div>
 
-  <div class="bg-[var(--bord-brand-cream)] p-4">
+  <div class="bg-white p-4">
   {% if next_gigs %}
-    <ul class="flex flex-col gap-2">
-      {% for gig in next_gigs %}{% include "gigs/_gig_row.html" %}{% endfor %}
-    </ul>
+    <table class="data-table gig-table">
+      <thead>
+        <tr>
+          <th scope="col" class="w-[76px]">{% translate "Date" %}</th>
+          <th scope="col">{% translate "Spectacle, lieu, organisateur" %}</th>
+          <th scope="col" class="w-[132px]">{% translate "Statut" %}</th>
+          <th scope="col" class="w-[150px]">{% translate "Avancement" %}</th>
+          <th scope="col" class="w-[112px]"><span class="sr-only">{% translate "Ouvrir" %}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gig in next_gigs %}{% include "gigs/_gig_line.html" with compact=True %}{% endfor %}
+      </tbody>
+    </table>
     {% if upcoming_hidden %}
       <p class="mt-2 text-sm text-stone-500">{% blocktranslate count n=upcoming_hidden %}et {{ n }} autre date sur cette période.{% plural %}et {{ n }} autres dates sur cette période.{% endblocktranslate %}</p>
     {% endif %}

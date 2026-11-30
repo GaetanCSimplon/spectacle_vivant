@@ -232,17 +232,15 @@ def test_a_day_with_several_gigs_links_to_the_list_below(client):
     assert f'id="gig-{first.pk}"' in content and f'id="gig-{second.pk}"' in content
 
 
-def test_every_status_gets_its_dot_and_a_text_alternative(client):
+def test_every_day_writes_the_status_and_the_city(client):
     tenant = _login(client)
     for day, status in enumerate([S.OPTION, S.CONFIRMED, S.SIGNED, S.CANCELLED], start=1):
-        GigFactory(tenant=tenant, date=D(2031, 10, day), status=status)
+        GigFactory(tenant=tenant, date=D(2031, 10, day), status=status, venue__city=f"Ville{day}")
 
-    content = _calendar(client, mois="2031-10").content.decode()
+    grid = _calendar(client, mois="2031-10").content.decode().split("Légende")[0]
 
-    for color in ("bg-amber-500", "bg-green-500", "bg-green-700", "bg-gray-400"):
-        assert color in content
-    for label in ("Option", "Confirmée", "Signée", "Annulée"):
-        assert f'<span class="sr-only">{label}</span>' in content
+    for day, label in enumerate(("Option", "Confirmée", "Signée", "Annulée"), start=1):
+        assert label in grid and f"Ville{day}" in grid
 
 
 def test_cancelled_gigs_stay_visible_on_the_calendar(client):

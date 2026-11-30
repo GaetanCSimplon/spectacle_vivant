@@ -84,15 +84,15 @@ def test_list_headers_use_a_round_plus_on_a_phone_and_keep_the_label_for_screen_
         assert f'<span class="hidden sm:inline">+ {label}</span>' in content, name
 
 
-def test_the_home_cards_grid_has_an_explicit_single_column_on_a_phone(client):
-    """Without grid-cols-1 a long venue name made the cards 843 px wide on a 375 px screen."""
+def test_the_home_figures_grid_has_an_explicit_single_column_on_a_phone(client):
+    """Without grid-cols-1 a long venue name made the page 843 px wide on a 375 px screen."""
     membership = MembershipFactory()
     client.force_login(membership.user)
     GigFactory(tenant=membership.tenant)
 
     content = client.get(reverse("home")).content.decode()
 
-    assert 'class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"' in content
+    assert "grid flex-1 grid-cols-1 " in content
 
 
 def test_desktop_navigation_is_a_column_on_the_left_and_the_burger_stays_on_a_phone(client):

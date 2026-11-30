@@ -418,27 +418,27 @@ def test_the_home_page_shows_the_grouped_line_instead_of_a_long_list(client, ten
 # --- redesign: alerts on top, coloured blocks, volets on the dates -----------------------------
 
 
-def test_the_alerts_come_first_then_the_dates_then_the_two_small_blocks(client, tenant):
+def test_the_figures_come_first_then_the_alerts_then_the_dates(client, tenant):
     _gig(tenant, 5, status=Gig.Status.CONFIRMED)
 
     content = client.get(reverse("home")).content.decode()
 
     assert (
-        content.index('id="alerts-title"')
-        < content.index('id="upcoming-title"')
+        content.index('id="balance-title"')
         < content.index('id="shows-title"')
-        < content.index('id="balance-title"')
+        < content.index('id="alerts-title"')
+        < content.index('id="upcoming-title"')
     )
 
 
-def test_the_small_blocks_are_navy_and_coral(client, tenant):
-    _gig(tenant, 5, status=Gig.Status.CONFIRMED)
+def test_what_is_left_to_collect_shows_and_the_coming_dates_carry_no_price(client, tenant):
+    _gig(tenant, 0, status=Gig.Status.CONFIRMED, price="1234.00")
 
     content = client.get(reverse("home")).content.decode()
-    shows = content.split('aria-labelledby="shows-title"')[0].rsplit("<section", 1)[1]
-    balance = content.split('aria-labelledby="balance-title"')[0].rsplit("<section", 1)[1]
+    dates = content.split('id="upcoming-card"')[1].split("</section>")[0]
 
-    assert "card-navy" in shows and "card-accent" in balance
+    assert "Reste à encaisser" in content.split('id="alerts-title"')[0]
+    assert "1234" not in dates and "1 234" not in dates.replace("\xa0", " ")
 
 
 def test_the_alerts_header_says_how_pressing_it_is(client, tenant):
@@ -460,7 +460,7 @@ def test_the_alerts_count_the_urgent_ones(tenant):
     assert _alerts(tenant)["urgent"] == 1
 
 
-def test_the_coming_dates_show_the_four_volets_and_their_rule(client, tenant):
+def test_the_coming_dates_show_the_four_volets(client, tenant):
     _gig(tenant, 0, status=Gig.Status.CONFIRMED)
 
     content = client.get(reverse("home")).content.decode()
@@ -468,8 +468,6 @@ def test_the_coming_dates_show_the_four_volets_and_their_rule(client, tenant):
 
     for name in ("Contrats", "Budget", "Social", "Régie"):
         assert f"{name} : 0 étape(s) sur" in upcoming
-    assert upcoming.count("volet-todo") == 4
-    assert "bg-[var(--bord-brand-navy)]" in upcoming
 
 
 def test_the_period_switch_still_swaps_only_the_dates_card(client, tenant):

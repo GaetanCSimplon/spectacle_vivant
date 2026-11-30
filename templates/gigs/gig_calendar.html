@@ -43,13 +43,17 @@
         {% if day.gigs %}
           <a
             href="{% if day.gigs|length == 1 %}{% url 'gigs:detail' day.gigs.0.pk %}{% else %}#gig-{{ day.gigs.0.pk }}{% endif %}"
-            class="flex min-h-12 flex-col items-center justify-start gap-1 rounded-md border xl:min-h-20 border-gray-200 bg-white py-1 hover:bg-gray-50 {% if day.is_today %}ring-2 ring-blue-500{% endif %}"
+            class="flex min-h-12 min-w-0 flex-col items-center justify-start gap-1 rounded-md border xl:min-h-20 border-gray-200 bg-white py-1 hover:bg-gray-50 {% if day.is_today %}ring-2 ring-blue-500{% endif %}"
             {% if day.is_today %}aria-current="date"{% endif %}
           >
             <span class="font-medium text-gray-900">{{ day.date.day }}</span>
-            <span class="flex flex-wrap justify-center gap-0.5">
-              {% for gig in day.gigs %}{% include "gigs/_status_dot.html" %}{% endfor %}
-            </span>
+            {# The status is written; below 640 px only its icon shows (the word stays for screen readers). #}
+            {% for gig in day.gigs %}
+              <span class="flex w-full min-w-0 flex-col items-center px-0.5">
+                {% include "gigs/_status_badge.html" with extra="cal-pill" %}
+                <span class="w-full truncate text-center text-[11px] text-gray-600 max-sm:sr-only">{{ gig.venue.city }}</span>
+              </span>
+            {% endfor %}
             <span class="sr-only">{% for gig in day.gigs %}{{ gig.show.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
           </a>
         {% else %}
@@ -62,11 +66,11 @@
     {% endfor %}
   </div>
 
-  <ul class="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600" aria-label="{% translate 'Légende' %}">
-    <li class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full bg-amber-500"></span>{% translate "Option" %}</li>
-    <li class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>{% translate "Confirmée" %}</li>
-    <li class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full bg-green-700"></span>{% translate "Signée" %}</li>
-    <li class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full bg-gray-400"></span>{% translate "Annulée" %}</li>
+  <ul class="mb-6 flex flex-wrap gap-2" aria-label="{% translate 'Légende' %}">
+    <li class="pill pill-warn">{% translate "Option" %}</li>
+    <li class="pill pill-good">{% translate "Confirmée" %}</li>
+    <li class="pill pill-good-strong">{% translate "Signée" %}</li>
+    <li class="pill pill-neutral">{% translate "Annulée" %}</li>
   </ul>
 
   </div>
@@ -76,7 +80,7 @@
     {% include "gigs/_gig_figures.html" %}
     <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Dates du mois" %}</h2>
     <ul class="grid grid-cols-1 items-start gap-2">
-      {% for gig in gigs %}{% include "gigs/_gig_row.html" %}{% endfor %}
+      {% for gig in gigs %}{% include "gigs/_gig_card.html" %}{% endfor %}
     </ul>
   {% else %}
     <div class="card">

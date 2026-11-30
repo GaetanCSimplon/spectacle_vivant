@@ -55,31 +55,14 @@ def test_confirmed_and_signed_stay_apart_without_colour():
     assert "pill-good " in _badge("confirmed") or 'pill-good"' in _badge("confirmed")
 
 
-@pytest.mark.parametrize(
-    ("status", "css"),
-    [
-        ("option", "bg-amber-500"),
-        ("confirmed", "bg-green-500"),
-        ("signed", "bg-green-700"),
-        ("cancelled", "bg-gray-400"),
-    ],
-)
-def test_the_calendar_dots_use_the_same_colours_with_a_text_label(status, css):
-    gig = SimpleNamespace(status=status, get_status_display=lambda: status.title())
-
-    html = render_to_string("gigs/_status_dot.html", {"gig": gig})
-
-    assert css in html and 'class="sr-only"' in html
-
-
-def test_the_calendar_legend_matches_the_dots(client):
+def test_the_calendar_legend_uses_the_status_pills(client):
     client.force_login(MembershipFactory().user)
 
     content = client.get(reverse("gigs:calendar")).content.decode()
     legend = content.split("Légende")[1].split("</ul>")[0]
 
-    assert "bg-amber-500" in legend and "bg-green-500" in legend and "bg-green-700" in legend
-    assert "bg-blue-600" not in legend
+    for css in ("pill-warn", "pill-good", "pill-good-strong", "pill-neutral"):
+        assert css in legend
 
 
 def test_the_bord_table_pills_follow_the_charter(client):
