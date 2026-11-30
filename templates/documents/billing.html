@@ -13,62 +13,84 @@
   {% if gig.status == 'cancelled' %}
     <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 mb-4">{% translate "Cette date est annulée : le prix prévu n'est plus attendu. Si des factures ont été émises, annulez-les par un avoir." %}</p>
   {% endif %}
-  <div class="card mb-6 space-y-1 text-sm">
-    <p class="flex justify-between"><span>{% translate "Prix prévu" %} (HT)</span><span>{{ gig.price }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Déjà facturé" %} (HT)</span><span>{{ invoiced }} €</span></p>
-    <p class="flex justify-between font-semibold"><span>{% translate "Reste à facturer" %} (HT)</span><span>{{ remaining }} €</span></p>
-  </div>
+  <section class="card card-navy mb-5" aria-label="{% translate "Montants de la date" %}">
+    <dl class="flex flex-wrap gap-x-14 gap-y-3 text-sm">
+      <div><dt>{% translate "Prix prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ gig.price }} €</dd></div>
+      <div><dt>{% translate "Déjà facturé" %} (HT)</dt><dd class="data text-2xl font-medium">{{ invoiced }} €</dd></div>
+      <div><dt>{% translate "Reste à facturer" %} (HT)</dt><dd class="data text-3xl font-medium">{{ remaining }} €</dd></div>
+    </dl>
+  </section>
 
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Nouveau document" %}</h2>
-  <div class="mb-6 grid grid-cols-2 gap-3">
+  <section class="card mb-5 flex flex-wrap items-center gap-3">
+    <h2 class="mr-3 !text-xl">{% translate "Nouveau document" %}</h2>
     <form method="post" action="{% url 'documents:invoice-create' gig.pk 'acompte' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-primary btn-block">{% translate "Facture d'acompte" %}</button></form>
+      <button type="submit" class="btn btn-primary">{% translate "Facture d'acompte" %}</button></form>
     <form method="post" action="{% url 'documents:invoice-create' gig.pk 'solde' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-secondary btn-block">{% translate "Facture de solde" %}</button></form>
+      <button type="submit" class="btn btn-secondary">{% translate "Facture de solde" %}</button></form>
     <form method="post" action="{% url 'documents:invoice-create' gig.pk 'totale' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-secondary btn-block">{% translate "Facture totale" %}</button></form>
+      <button type="submit" class="btn btn-secondary">{% translate "Facture totale" %}</button></form>
     <form method="post" action="{% url 'documents:quote-create' gig.pk %}">{% csrf_token %}
-      <button type="submit" class="btn btn-secondary btn-block">{% translate "Devis" %}</button></form>
-  </div>
+      <button type="submit" class="btn btn-secondary">{% translate "Devis" %}</button></form>
+  </section>
 
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Factures et avoirs" %}</h2>
-  <ul class="mb-6 space-y-2">
-    {% for invoice in invoices %}
-      <li>
-        <a href="{% url 'documents:document-detail' gig.pk 'factures' invoice.pk %}" class="card card-link flex items-center justify-between gap-3 text-sm">
-          <span class="min-w-0">
-            <span class="font-medium">{{ invoice.number|default:_("Brouillon") }}</span>
-            <span class="text-gray-600">· {{ invoice.get_kind_display }}</span>{% if invoice.title %}<br>
-            <span>{{ invoice.title }}</span>{% endif %}<br>
-            <span class="text-gray-500">{{ invoice.get_status_display }}</span>
-          </span>
-          <span class="shrink-0 font-medium">{{ invoice.total_incl_tax }} €</span>
-        </a>
-      </li>
-    {% empty %}
-      <li class="text-sm text-gray-600">{% translate "Aucune facture pour l'instant." %}</li>
-    {% endfor %}
-  </ul>
+  <section class="card mb-5 !p-0">
+    <div class="flex items-baseline gap-3 px-5 py-3">
+      <h2 class="!text-xl">{% translate "Factures et avoirs" %}</h2><span class="data text-sm text-stone-500">{{ invoices|length }}</span>
+    </div>
+    {% if invoices %}
+      <div class="relative overflow-x-auto">
+        <table class="data-table wrap-break-word">
+          <thead><tr>
+            <th scope="col">{% translate "N°" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "État" %}</th>
+            <th scope="col" class="num">{% translate "Montant TTC" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
+          </tr></thead>
+          <tbody>
+            {% for invoice in invoices %}
+              <tr>
+                <td><span class="data font-semibold text-blue-700">{{ invoice.number|default:_("Brouillon") }}</span>{% if invoice.title %}<span class="block">{{ invoice.title }}</span>{% endif %}</td>
+                <td>{{ invoice.get_kind_display }}</td>
+                <td>{{ invoice.get_status_display }}</td>
+                <td class="num">{{ invoice.total_incl_tax }} €</td>
+                <td class="text-right"><a href="{% url 'documents:document-detail' gig.pk 'factures' invoice.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> {{ invoice.number|default:_("Brouillon") }}</span></a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="border-t border-page-line px-5 py-3 !text-sm text-gray-600">{% translate "Aucune facture pour l'instant." %}</p>
+    {% endif %}
+  </section>
 
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Devis" %}</h2>
-  <ul class="mb-6 space-y-2">
-    {% for quote in quotes %}
-      <li>
-        <a href="{% url 'documents:document-detail' gig.pk 'devis' quote.pk %}" class="card card-link flex items-center justify-between gap-3 text-sm">
-          <span class="min-w-0">
-            <span class="font-medium">{{ quote.number|default:_("Brouillon") }}</span>{% if quote.title %}<br>
-            <span>{{ quote.title }}</span>{% endif %}<br>
-            <span class="text-gray-500">{% if quote.accepted_on %}{% blocktranslate with date=quote.accepted_on|date:"d/m/Y" %}Accepté le {{ date }}{% endblocktranslate %}{% elif quote.is_expired %}{% translate "Expiré" %}{% else %}{{ quote.get_status_display }}{% endif %}</span>
-          </span>
-          <span class="shrink-0 font-medium">{{ quote.total_incl_tax }} €</span>
-        </a>
-      </li>
-    {% empty %}
-      <li class="text-sm text-gray-600">{% translate "Aucun devis pour l'instant." %}</li>
-    {% endfor %}
-  </ul>
+  <section class="card mb-5 !p-0">
+    <div class="flex items-baseline gap-3 px-5 py-3">
+      <h2 class="!text-xl">{% translate "Devis" %}</h2><span class="data text-sm text-stone-500">{{ quotes|length }}</span>
+    </div>
+    {% if quotes %}
+      <div class="relative overflow-x-auto">
+        <table class="data-table wrap-break-word">
+          <thead><tr>
+            <th scope="col">{% translate "N°" %}</th><th scope="col">{% translate "État" %}</th>
+            <th scope="col" class="num">{% translate "Montant TTC" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
+          </tr></thead>
+          <tbody>
+            {% for quote in quotes %}
+              <tr>
+                <td><span class="data font-semibold text-blue-700">{{ quote.number|default:_("Brouillon") }}</span>{% if quote.title %}<span class="block">{{ quote.title }}</span>{% endif %}</td>
+                <td>{% if quote.accepted_on %}{% blocktranslate with date=quote.accepted_on|date:"d/m/Y" %}Accepté le {{ date }}{% endblocktranslate %}{% elif quote.is_expired %}{% translate "Expiré" %}{% else %}{{ quote.get_status_display }}{% endif %}</td>
+                <td class="num">{{ quote.total_incl_tax }} €</td>
+                <td class="text-right"><a href="{% url 'documents:document-detail' gig.pk 'devis' quote.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> {{ quote.number|default:_("Brouillon") }}</span></a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="border-t border-page-line px-5 py-3 !text-sm text-gray-600">{% translate "Aucun devis pour l'instant." %}</p>
+    {% endif %}
+  </section>
 
-  <a href="{% url 'gigs:detail' gig.pk %}" class="text-sm text-gray-500 hover:text-gray-700">{% translate "Retour à la date" %}</a>
+  <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Retour à la date" %}</a>
 
   {% include "components/_legal_notice.html" %}
 {% endblock %}

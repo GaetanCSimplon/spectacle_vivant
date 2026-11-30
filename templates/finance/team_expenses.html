@@ -4,7 +4,7 @@
 {% block title %}{% translate "Mes dépenses" %} — Bòrd Pro{% endblock %}
 
 {% block content %}
-  <p class="mb-4"><a href="{{ back_url }}" class="text-blue-700 underline">← {% translate "Mes dates" %}</a></p>
+  <p class="mb-4"><a href="{{ back_url }}" class="btn btn-secondary btn-sm">← {% translate "Mes dates" %}</a></p>
   <h1 class="!mb-1">{% translate "Mes dépenses" %}</h1>
   <p class="mb-6 text-sm text-gray-600">{% translate "Déclarez ici ce que vous avez payé pour une date. La personne qui s'occupe de la gestion vérifie, puis vous rembourse." %}</p>
 
@@ -15,7 +15,7 @@
     {{ form.non_field_errors }}
     {% for field in form %}{% include "components/_field_p.html" %}{% endfor %}
     <button type="submit" class="btn btn-primary btn-block">{% if editing %}{% translate "Enregistrer" %}{% else %}{% translate "Envoyer la dépense" %}{% endif %}</button>
-    {% if editing %}<a href="{% url 'team-expenses' token %}" class="block text-center text-sm text-gray-500 underline">{% translate "Annuler" %}</a>{% endif %}
+    {% if editing %}<a href="{% url 'team-expenses' token %}" class="btn btn-light btn-sm btn-block">{% translate "Annuler" %}</a>{% endif %}
   </form>
 
   <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Mes déclarations" %}</h2>
@@ -47,10 +47,10 @@
           {% if claim.status == 'pending' %}
             <div class="flex flex-wrap items-center gap-4">
               {% if claim.receipt_file %}<a href="{% url 'team-expense-receipt' token claim.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Justificatif" %}</a>{% endif %}
-              <a href="{% url 'team-expense-edit' token claim.pk %}" class="text-blue-700 underline">{% translate "Corriger" %}</a>
+              <a href="{% url 'team-expense-edit' token claim.pk %}" class="btn btn-light btn-sm">{% translate "Corriger" %}</a>
               <form method="post" action="{% url 'team-expense-delete' token claim.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="text-red-700 underline">{% translate "Retirer" %}</button>
+                <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Retirer" %}</button>
               </form>
             </div>
           {% endif %}

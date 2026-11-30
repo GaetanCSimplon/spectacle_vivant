@@ -7,57 +7,65 @@
 {% block breadcrumb %}{% include "components/_breadcrumb.html" with current=_("Compléter le contrat") %}{% endblock %}
 
 {% block page_content %}
-  <h1 class="mb-1">{% translate "Compléter le contrat" %}</h1>
-  <p class="mb-3">{% include "components/_volet_chip.html" with volet="contrats" %}</p>
-  <p class="mb-6 text-sm text-gray-600">
-    {% blocktranslate with show=gig.show.title date=gig.date|date:"d/m/Y" %}
-      Renseignez ce qui manque pour « {{ show }} » le {{ date }}. Tout est facultatif :
-      un champ vide apparaît en pointillés dans le contrat.
-    {% endblocktranslate %}
-  </p>
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="!mb-1">{% translate "Compléter le contrat" %}</h1>
+      <p class="!mb-1">{% include "components/_volet_chip.html" with volet="contrats" %}</p>
+      <p class="text-sm text-gray-600">
+        {% blocktranslate with show=gig.show.title date=gig.date|date:"d/m/Y" %}
+          Renseignez ce qui manque pour « {{ show }} » le {{ date }}. Tout est facultatif :
+          un champ vide apparaît en pointillés dans le contrat.
+        {% endblocktranslate %}
+      </p>
+    </div>
+    <a href="{% url 'documents:contract-preview' gig.pk %}" target="_blank" class="btn btn-secondary btn-sm">{% translate "Aperçu (brouillon)" %}</a>
+  </div>
 
-  {% include "documents/_contract_checks.html" %}
+  {# From lg: the form on the left, what is still missing stays visible on the right. #}
+  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-5">
+  <aside class="lg:sticky lg:top-4 lg:order-last lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+    {% include "documents/_contract_checks.html" %}
+  </aside>
 
-  <form method="post" class="space-y-6">
+  <form method="post" class="min-w-0 space-y-5">
     {% csrf_token %}
     {# The Enter key presses the first submit button of a form: it must only save. #}
     <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{% translate "Enregistrer" %}</button>
 
-    <div class="space-y-8" x-data="{ free: {{ forms.gig.is_free.value|yesno:'true,false' }}, setting: '{{ forms.gig.setting.value|default:'' }}' }">
+    <div class="space-y-5" x-data="{ free: {{ forms.gig.is_free.value|yesno:'true,false' }}, setting: '{{ forms.gig.setting.value|default:'' }}' }">
 
-    {# The three blocks of the charter: Contrat, Budget, Feuille de route (CTR-06). The colour comes with the volet chip, never alone. #}
-    <section class="space-y-4 border-l-4 border-page-line pl-4" aria-labelledby="block-contract">
-      <h2 id="block-contract" class="flex items-center gap-2 text-base font-semibold">{% include "components/_volet_chip.html" with volet="contrats" %}{% translate "Le contrat" %}</h2>
+    {# The three blocks of the charter: Contrat, Budget, Feuille de route (CTR-06). The colour comes with the letter and the title, never alone. #}
+    <section class="card !p-0" aria-labelledby="block-contract">
+      <h2 id="block-contract" class="volet-contrats rounded-t-xl px-5 py-3 !text-lg">C · {% translate "Le contrat" %}</h2>
+      <div class="space-y-5 p-5">
 
-    <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-      <legend class="px-1 text-sm font-semibold">{% translate "La date" %}</legend>
-      <div class="form-grid">{% for field in forms.gig.contract_fields %}{% include "components/_field_p.html" %}{% endfor %}</div>
+    <fieldset>
+      <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "La date" %}</legend>
+      <div class="form-grid">
+        {% for field in forms.gig.contract_fields %}{% include "components/_field_p.html" %}{% endfor %}
+        {% for field in forms.gig.outdoor_fields %}{% if field.name == "setting" %}{% include "components/_field_p.html" %}{% else %}<div x-show="setting === 'outdoor'">{% include "components/_field_p.html" %}</div>{% endif %}{% endfor %}
+      </div>
     </fieldset>
 
-    <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-      <legend class="px-1 text-sm font-semibold">{% translate "Intérieur ou plein air" %}</legend>
-      <div class="form-grid">{% for field in forms.gig.outdoor_fields %}{% if field.name == "setting" %}{% include "components/_field_p.html" %}{% else %}<div x-show="setting === 'outdoor'">{% include "components/_field_p.html" %}</div>{% endif %}{% endfor %}</div>
-    </fieldset>
-
-    <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-      <legend class="px-1 text-sm font-semibold">{% translate "Le spectacle" %}</legend>
+    <fieldset class="border-t border-page-line pt-4">
+      <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Le spectacle" %}</legend>
       <div class="form-grid">{{ forms.show.as_p }}</div>
     </fieldset>
 
-    <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-      <legend class="px-1 text-sm font-semibold">{% translate "Le lieu" %}</legend>
+    <fieldset class="border-t border-page-line pt-4">
+      <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Le lieu" %}</legend>
       <div class="form-grid">{{ forms.venue.as_p }}</div>
     </fieldset>
 
-    <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-      <legend class="px-1 text-sm font-semibold">{% translate "L'organisateur" %}</legend>
+    <fieldset class="space-y-3 border-t border-page-line pt-4">
+      <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "L'organisateur" %}</legend>
       <dl class="form-grid text-sm">
         <div><dt class="text-gray-600">{% translate "SIRET" %}</dt><dd>{{ gig.promoter.siret|default:_("non renseigné") }}</dd></div>
         <div><dt class="text-gray-600">{% translate "Code APE" %}</dt><dd>{{ gig.promoter.code_ape|default:_("non renseigné") }}</dd></div>
         <div><dt class="text-gray-600">{% translate "Représentant" %}</dt><dd>{{ gig.promoter.representative_name|default:_("non renseigné") }}</dd></div>
         <div><dt class="text-gray-600">{% translate "Qualité du représentant" %}</dt><dd>{{ gig.promoter.representative_role|default:_("non renseigné") }}</dd></div>
       </dl>
-      <button type="submit" name="then" value="promoter" class="text-sm text-blue-700 underline">{% translate "Modifier la fiche de l'organisateur" %}</button>
+      <button type="submit" name="then" value="promoter" class="btn btn-light btn-sm">{% translate "Modifier la fiche de l'organisateur" %}</button>
       <div class="form-grid">{{ forms.promoter.as_p }}</div>
       {# The organiser can fill these in themselves. #}
       <div id="formulaire-organisateur" class="space-y-2 border-t border-page-line pt-3 text-sm">
@@ -80,44 +88,52 @@
       <a href="{% url 'tenants:settings' %}" class="text-blue-700 underline">{% translate "Informations de la structure" %}</a>.
     </p>
 
-    <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-      <legend class="px-1 text-sm font-semibold">{% translate "Signature" %}</legend>
-      {{ forms.contract.as_p }}
+    <fieldset class="border-t border-page-line pt-4">
+      <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Signature" %}</legend>
+      <div class="form-grid">{{ forms.contract.as_p }}</div>
     </fieldset>
+      </div>
     </section>
 
-    <section class="space-y-4 border-l-4 border-page-line pl-4" aria-labelledby="block-budget">
-      <h2 id="block-budget" class="flex items-center gap-2 text-base font-semibold">{% include "components/_volet_chip.html" with volet="budget" %}{% translate "Le budget" %}</h2>
-      <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-        <legend class="px-1 text-sm font-semibold">{% translate "Paiement et accueil pris en charge" %}</legend>
-        <div class="form-grid">{% for field in forms.gig.budget_fields %}{% include "components/_field_p.html" %}{% endfor %}</div>
-      </fieldset>
+    <section class="card !p-0" aria-labelledby="block-budget">
+      <h2 id="block-budget" class="volet-budget rounded-t-xl px-5 py-3 !text-lg">B · {% translate "Le budget" %}</h2>
+      <div class="space-y-5 p-5">
+        <fieldset>
+          <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Paiement et accueil pris en charge" %}</legend>
+          <div class="form-grid">{% for field in forms.gig.budget_fields %}{% include "components/_field_p.html" %}{% endfor %}</div>
+        </fieldset>
+        <fieldset class="border-t border-page-line pt-4">
+          <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Acompte et solde" %}</legend>
+          <div class="form-grid">{% for field in forms.gig.deposit_fields %}{% include "components/_field_p.html" %}{% endfor %}</div>
+        </fieldset>
+        <fieldset class="border-t border-page-line pt-4">
+          <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Repas, hébergement, transport" %}</legend>
+          <div class="form-grid">{% for field in forms.gig.hospitality_fields %}{% include "components/_field_p.html" %}{% endfor %}</div>
+        </fieldset>
+      </div>
     </section>
 
-    <section class="space-y-4 border-l-4 border-page-line pl-4" aria-labelledby="block-roadmap">
-      <h2 id="block-roadmap" class="flex items-center gap-2 text-base font-semibold">{% include "components/_volet_chip.html" with volet="regie" %}{% translate "La feuille de route" %}</h2>
-      <fieldset class="space-y-3 rounded-md border border-gray-200 p-4">
-        <legend class="px-1 text-sm font-semibold">{% translate "Horaires et accueil sur place" %}</legend>
+    <section class="card !p-0" aria-labelledby="block-roadmap">
+      <h2 id="block-roadmap" class="volet-regie rounded-t-xl px-5 py-3 !text-lg">R · {% translate "La feuille de route" %}</h2>
+      <fieldset class="space-y-3 p-5">
+        <legend class="sr-only">{% translate "Horaires et accueil sur place" %}</legend>
         <dl class="form-grid text-sm">
           <div><dt class="text-gray-600">{% translate "Arrivée (get in)" %}</dt><dd>{{ gig.get_in_time|time:"H:i"|default:_("non renseigné") }}</dd></div>
           <div><dt class="text-gray-600">{% translate "Balances" %}</dt><dd>{{ gig.soundcheck_time|time:"H:i"|default:_("non renseigné") }}</dd></div>
           <div><dt class="text-gray-600">{% translate "Concert" %}</dt><dd>{{ gig.performance_time|time:"H:i"|default:_("non renseigné") }}</dd></div>
         </dl>
-        <button type="submit" name="then" value="roadmap" class="text-sm text-blue-700 underline">{% translate "Modifier les horaires dans la feuille de route" %}</button>
+        <button type="submit" name="then" value="roadmap" class="btn btn-light btn-sm">{% translate "Modifier les horaires dans la feuille de route" %}</button>
         <div class="form-grid">{% for field in forms.gig.roadmap_fields %}{% include "components/_field_p.html" %}{% endfor %}</div>
       </fieldset>
     </section>
     </div>
 
-    <div class="flex flex-col gap-3">
-      <button type="submit" class="btn btn-primary btn-block">
-        {% translate "Enregistrer" %}
-      </button>
-      <a href="{% url 'gigs:detail' gig.pk %}" class="text-center text-sm text-gray-500 hover:text-gray-700">
-        {% translate "Annuler" %}
-      </a>
+    <div class="save-bar justify-end">
+      <a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Annuler" %}</a>
+      <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
     </div>
   </form>
+  </div>
 
   {% include "components/_legal_notice.html" %}
 {% endblock %}

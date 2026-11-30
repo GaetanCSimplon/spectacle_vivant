@@ -6,30 +6,33 @@
 {% endcomment %}
 <div id="finance-body">
   {% include "components/_messages.html" %}
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Bilan de la date" %}</h2>
   {% if gig.status == 'cancelled' %}
-    <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 mb-4">{% translate "Cette date est annulée : le « Prévu » ci-dessous n'est plus attendu." %}</p>
+    <p class="mb-4 rounded-lg bg-amber-50 p-3 !text-sm !text-amber-900">{% translate "Cette date est annulée : le « Prévu » ci-dessous n'est plus attendu." %}</p>
   {% endif %}
-  <div class="card mb-6 space-y-1 text-sm">
-    <p class="flex justify-between"><span>{% translate "Prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.planned_excl_tax|floatformat:"2g" }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Facturé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.invoiced|floatformat:"2g" }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span class="data whitespace-nowrap">{{ balance.received|floatformat:"2g" }} €</span></p>
-    <p class="flex justify-between text-gray-600"><span>{% translate "Reste à encaisser" %}</span><span class="data whitespace-nowrap">{{ balance.outstanding|floatformat:"2g" }} €</span></p>
-    <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span class="data whitespace-nowrap">{{ balance.spent|floatformat:"2g" }} €</span></p>
-{% if is_owner %}
-    <p class="flex justify-between pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span class="data whitespace-nowrap">{{ balance.entered|floatformat:"2g" }} €</span></p>
-    {% include "finance/_fees_lines.html" %}
-    {% endif %}
-    <p class="flex justify-between border-t border-gray-200 pt-1 font-semibold" title="{% translate 'Prévu moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>
-    <p class="flex justify-between font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data whitespace-nowrap">{{ balance.result|floatformat:"2g" }} €</span></p>
-  </div>
+  <section class="card card-navy mb-5" aria-labelledby="balance-title">
+    <h2 id="balance-title" class="sr-only">{% translate "Bilan de la date" %}</h2>
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-4">
+      <div><dt>{% translate "Prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ balance.planned_excl_tax|floatformat:"2g" }} €</dd></div>
+      <div><dt>{% translate "Facturé" %} (TTC)</dt><dd class="data text-2xl font-medium">{{ balance.invoiced|floatformat:"2g" }} €</dd></div>
+      <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd class="data text-2xl font-medium">{{ balance.received|floatformat:"2g" }} €</dd></div>
+      <div><dt>{% translate "Reste à encaisser" %}</dt><dd class="data text-2xl font-medium">{{ balance.outstanding|floatformat:"2g" }} €</dd></div>
+      <div><dt>{% translate "Dépensé" %}</dt><dd class="data text-2xl font-medium">{{ balance.spent|floatformat:"2g" }} €</dd></div>
+      {% if is_owner %}<div><dt>{% translate "dont dépenses saisies" %}</dt><dd class="data text-2xl font-medium">{{ balance.entered|floatformat:"2g" }} €</dd></div>{% endif %}
+      <div title="{% translate 'Prévu moins dépensé' %}"><dt>{% translate "Reste prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ balance.remaining_planned|floatformat:"2g" }} €</dd></div>
+      <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC encaissé − dépensé)</dt><dd class="data text-2xl font-medium">{{ balance.result|floatformat:"2g" }} €</dd></div>
+    </dl>
+  </section>
+  {% if is_owner %}
+    <div class="card mb-5 space-y-1 text-sm">{% include "finance/_fees_lines.html" %}</div>
+  {% endif %}
 
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Paiements reçus" %}</h2>
+  <section class="card mb-5">
+    <h2 class="mb-3 !text-xl">{% translate "Paiements reçus" %}</h2>
   {% for row in rows %}
-    <div class="card mb-3 space-y-3 text-sm">
+    <div class="space-y-3 border-t border-page-line py-3 text-sm">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <a href="{% url 'documents:document-detail' gig.pk 'factures' row.invoice.pk %}" class="font-medium text-blue-700 underline">{{ row.invoice.number }}</a>
+          <a href="{% url 'documents:document-detail' gig.pk 'factures' row.invoice.pk %}" class="data font-semibold text-blue-700 underline">{{ row.invoice.number }}</a>
           <span class="text-gray-600">· {{ row.invoice.get_kind_display }}</span>
           <p class="text-gray-600">{{ row.paid }} € {% translate "reçus sur" %} {{ row.invoice.total_incl_tax }} €</p>
         </div>
@@ -57,16 +60,16 @@
                 <span>{{ payment.date|date:"d/m/Y" }} · {{ payment.get_method_display }}</span>
                 <span class="font-medium">{{ payment.amount }} €</span>
               </p>
-              <div class="mt-1 flex gap-4">
+              <div class="mt-1 flex gap-2">
                 <a href="{% url 'finance:payment-edit' gig.pk payment.pk %}"
                    hx-get="{% url 'finance:payment-edit' gig.pk payment.pk %}"
                    hx-target="#finance-body" hx-swap="outerHTML"
-                   class="text-blue-700 underline">{% translate "Modifier" %}</a>
+                   class="btn btn-light btn-sm">{% translate "Modifier" %}</a>
                 <form method="post" action="{% url 'finance:payment-delete' gig.pk payment.pk %}"
                       hx-post="{% url 'finance:payment-delete' gig.pk payment.pk %}"
                       hx-target="#finance-body" hx-swap="outerHTML">
                   {% csrf_token %}
-                  <button type="submit" class="text-red-600 underline">{% translate "Supprimer" %}</button>
+                  <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}</button>
                 </form>
               </div>
             {% endif %}
@@ -77,26 +80,28 @@
       {% if row.form %}
         <form method="post" action="{% url 'finance:payment-add' gig.pk row.invoice.pk %}"
               hx-post="{% url 'finance:payment-add' gig.pk row.invoice.pk %}"
-              hx-target="#finance-body" hx-swap="outerHTML" class="form-highlight space-y-3">
+              hx-target="#finance-body" hx-swap="outerHTML" class="volet-panel">
           {% csrf_token %}
-          <h3 class="text-base font-bold text-blue-900">{% translate "Enregistrer un paiement" %}</h3>
-          {{ row.form.as_p }}
-          <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter le paiement" %}</button>
+          <h3 class="mb-3 !text-base">{% translate "Enregistrer un paiement" %}</h3>
+          <div class="grid gap-x-4 sm:grid-cols-3">{{ row.form.as_p }}</div>
+          <button type="submit" class="btn btn-secondary">{% translate "Ajouter le paiement" %}</button>
         </form>
       {% endif %}
     </div>
   {% empty %}
-    <p class="card mb-6 text-sm text-gray-600">
+    <p class="border-t border-page-line pt-3 !text-sm text-gray-600">
       {% translate "Aucune facture émise : émettez une facture pour pouvoir enregistrer un paiement." %}
       <a href="{% url 'documents:billing' gig.pk %}" class="text-blue-700 underline">{% translate "Devis et factures" %}</a>
     </p>
   {% endfor %}
+  </section>
 
   {% if claims %}
-    <h2 class="mb-2 mt-6 text-sm font-semibold uppercase text-gray-500">{% translate "Dépenses à valider" %}</h2>
-    <ul class="mb-3 space-y-2">
+    <section class="card mb-5 !p-0">
+    <h2 class="flex justify-between gap-3 rounded-t-xl bg-amber-50 px-5 py-3 !text-lg !text-amber-900"><span>{% translate "Dépenses à valider" %}</span><span class="data">{{ claims|length }}</span></h2>
+    <ul class="divide-y divide-page-line">
       {% for claim in claims %}
-        <li class="card card-context text-sm">
+        <li class="px-5 py-3 text-sm">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <p class="font-medium">{{ claim.label }}</p>
@@ -120,96 +125,114 @@
                   hx-post="{% url 'finance:claim-refuse' gig.pk claim.pk %}"
                   hx-target="#finance-body" hx-swap="outerHTML">
               {% csrf_token %}
-              <button type="submit" class="text-red-700 underline">{% translate "Refuser" %}</button>
+              <button type="submit" class="btn btn-light text-red-700">{% translate "Refuser" %}</button>
             </form>
           </div>
         </li>
       {% endfor %}
     </ul>
+    </section>
   {% endif %}
 
-  <h2 class="mb-2 mt-6 text-sm font-semibold uppercase text-gray-500">{% translate "Dépenses" %}</h2>
-  <ul class="mb-3 space-y-2">
-    {% for expense in expenses %}
-      <li class="card text-sm">
-        {% if editing.0 == 'expense' and editing.1 == expense.pk %}
-          <form method="post" action="{% url 'finance:expense-edit' gig.pk expense.pk %}"
-                hx-post="{% url 'finance:expense-edit' gig.pk expense.pk %}" hx-encoding="multipart/form-data"
-                hx-target="#finance-body" hx-swap="outerHTML" enctype="multipart/form-data" class="space-y-3">
-            {% csrf_token %}
-            {{ edit_form.as_p }}
-            <div class="flex gap-3">
-              <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
-              <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary">{% translate "Annuler" %}</a>
-            </div>
-          </form>
-        {% else %}
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="font-medium">{{ expense.label }}</p>
-              <p class="text-gray-600">{{ expense.date|date:"d/m/Y" }} · {{ expense.get_category_display }}</p>
-              {% if expense.person %}
-                <p class="mt-1 flex flex-wrap items-center gap-2">
-                  <span>{% blocktranslate with name=expense.person.full_name %}Avancée par {{ name }}{% endblocktranslate %}</span>
-                  {% if expense.reimbursed_on %}
-                    <span class="pill pill-good">{% blocktranslate with day=expense.reimbursed_on|date:"d/m/Y" %}Remboursée le {{ day }}{% endblocktranslate %}</span>
-                  {% else %}
-                    <span class="pill pill-warn">{% translate "À rembourser" %}</span>
-                  {% endif %}
-                </p>
+  <section class="card mb-5 !p-0">
+    <div class="flex items-baseline gap-3 px-5 py-3">
+      <h2 class="!text-xl">{% translate "Dépenses" %}</h2><span class="data text-sm text-stone-500">{{ expenses|length }}</span>
+    </div>
+    {% if expenses %}
+      <div class="relative overflow-x-auto">
+        <table class="data-table wrap-break-word">
+          <thead><tr>
+            <th scope="col">{% translate "Dépense" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Catégorie" %}</th>
+            <th scope="col">{% translate "Payée par" %}</th><th scope="col" class="num">{% translate "Montant" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
+          </tr></thead>
+          <tbody>
+            {% for expense in expenses %}
+              {% if editing.0 == 'expense' and editing.1 == expense.pk %}
+                <tr><td colspan="6">
+                  <form method="post" action="{% url 'finance:expense-edit' gig.pk expense.pk %}"
+                        hx-post="{% url 'finance:expense-edit' gig.pk expense.pk %}" hx-encoding="multipart/form-data"
+                        hx-target="#finance-body" hx-swap="outerHTML" enctype="multipart/form-data" class="space-y-3">
+                    {% csrf_token %}
+                    <div class="form-grid form-grid-3">{{ edit_form.as_p }}</div>
+                    <div class="flex gap-3">
+                      <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
+                      <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary">{% translate "Annuler" %}</a>
+                    </div>
+                  </form>
+                </td></tr>
+              {% else %}
+                <tr>
+                  <td>
+                    <span class="block font-medium text-blue-700">{{ expense.label }}</span>
+                    {% if expense.receipt_file %}<a href="{% url 'finance:expense-receipt' gig.pk expense.pk %}" class="btn btn-secondary btn-sm btn-download mt-1">{% translate "Justificatif" %}</a>{% endif %}
+                  </td>
+                  <td class="data">{{ expense.date|date:"d/m/Y" }}</td>
+                  <td>{{ expense.get_category_display }}</td>
+                  <td>
+                    {% if expense.person %}
+                      <span class="block">{% blocktranslate with name=expense.person.full_name %}Avancée par {{ name }}{% endblocktranslate %}</span>
+                      {% if expense.reimbursed_on %}
+                        <span class="pill pill-good">{% blocktranslate with day=expense.reimbursed_on|date:"d/m/Y" %}Remboursée le {{ day }}{% endblocktranslate %}</span>
+                      {% else %}
+                        <span class="pill pill-warn">{% translate "À rembourser" %}</span>
+                      {% endif %}
+                    {% else %}
+                      {% translate "La structure" %}
+                    {% endif %}
+                  </td>
+                  <td class="num">{{ expense.amount }} €</td>
+                  <td>
+                    <div class="flex flex-wrap justify-end gap-2 xl:flex-nowrap">
+                      <a href="{% url 'finance:expense-edit' gig.pk expense.pk %}"
+                         hx-get="{% url 'finance:expense-edit' gig.pk expense.pk %}"
+                         hx-target="#finance-body" hx-swap="outerHTML"
+                         class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> {{ expense.label }}</span></a>
+                      {% if expense.person %}
+                        <form method="post" action="{% url 'finance:expense-reimburse' gig.pk expense.pk %}"
+                              hx-post="{% url 'finance:expense-reimburse' gig.pk expense.pk %}"
+                              hx-target="#finance-body" hx-swap="outerHTML">
+                          {% csrf_token %}
+                          {% if expense.reimbursed_on %}
+                            <button type="submit" name="state" value="undo" class="btn btn-light btn-sm">{% translate "Annuler le remboursement" %}</button>
+                          {% else %}
+                            <button type="submit" name="state" value="done" class="btn btn-light btn-sm">{% translate "Marquer comme remboursée" %}</button>
+                          {% endif %}
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{% url 'finance:expense-delete' gig.pk expense.pk %}"
+                            hx-post="{% url 'finance:expense-delete' gig.pk expense.pk %}"
+                            hx-target="#finance-body" hx-swap="outerHTML">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}<span class="sr-only"> {{ expense.label }}</span></button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
               {% endif %}
-              {% if expense.receipt_file %}
-                <a href="{% url 'finance:expense-receipt' gig.pk expense.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Justificatif" %}</a>
-              {% endif %}
-            </div>
-            <p class="shrink-0 font-medium">{{ expense.amount }} €</p>
-          </div>
-          <div class="mt-2 flex gap-4">
-            <a href="{% url 'finance:expense-edit' gig.pk expense.pk %}"
-               hx-get="{% url 'finance:expense-edit' gig.pk expense.pk %}"
-               hx-target="#finance-body" hx-swap="outerHTML"
-               class="text-blue-700 underline">{% translate "Modifier" %}</a>
-            {% if expense.person %}
-              <form method="post" action="{% url 'finance:expense-reimburse' gig.pk expense.pk %}"
-                    hx-post="{% url 'finance:expense-reimburse' gig.pk expense.pk %}"
-                    hx-target="#finance-body" hx-swap="outerHTML">
-                {% csrf_token %}
-                {% if expense.reimbursed_on %}
-                  <button type="submit" name="state" value="undo" class="text-blue-700 underline">{% translate "Annuler le remboursement" %}</button>
-                {% else %}
-                  <button type="submit" name="state" value="done" class="text-blue-700 underline">{% translate "Marquer comme remboursée" %}</button>
-                {% endif %}
-              </form>
-            {% endif %}
-            <form method="post" action="{% url 'finance:expense-delete' gig.pk expense.pk %}"
-                  hx-post="{% url 'finance:expense-delete' gig.pk expense.pk %}"
-                  hx-target="#finance-body" hx-swap="outerHTML">
-              {% csrf_token %}
-              <button type="submit" class="text-red-600 underline">{% translate "Supprimer" %}</button>
-            </form>
-          </div>
-        {% endif %}
-      </li>
-    {% empty %}
-      <li class="card text-sm text-gray-600">{% translate "Aucune dépense pour l'instant." %}</li>
-    {% endfor %}
-  </ul>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="border-t border-page-line px-5 py-3 !text-sm text-gray-600">{% translate "Aucune dépense pour l'instant." %}</p>
+    {% endif %}
 
-  {% if expense_split.members %}
-    <dl class="card mb-3 space-y-1 text-sm">
-      <div class="flex justify-between"><dt>{% translate "Payées par la structure" %}</dt><dd class="data">{{ expense_split.structure }} €</dd></div>
-      <div class="flex justify-between"><dt>{% translate "Avancées par des membres" %}</dt><dd class="data">{{ expense_split.members }} €</dd></div>
-      <div class="flex justify-between font-semibold"><dt>{% translate "Dont à leur rembourser" %}</dt><dd class="data">{{ expense_split.to_reimburse }} €</dd></div>
-    </dl>
-  {% endif %}
+    {% if expense_split.members %}
+      <dl class="space-y-1 border-t border-page-line px-5 py-3 text-sm">
+        <div class="flex justify-between"><dt>{% translate "Payées par la structure" %}</dt><dd class="data">{{ expense_split.structure }} €</dd></div>
+        <div class="flex justify-between"><dt>{% translate "Avancées par des membres" %}</dt><dd class="data">{{ expense_split.members }} €</dd></div>
+        <div class="flex justify-between font-semibold"><dt>{% translate "Dont à leur rembourser" %}</dt><dd class="data">{{ expense_split.to_reimburse }} €</dd></div>
+      </dl>
+    {% endif %}
 
-  <form method="post" action="{% url 'finance:expense-add' gig.pk %}"
-        hx-post="{% url 'finance:expense-add' gig.pk %}" hx-encoding="multipart/form-data"
-        hx-target="#finance-body" hx-swap="outerHTML" enctype="multipart/form-data"
-        class="card form-highlight mb-6 space-y-3">
-    {% csrf_token %}
-    <h3 class="text-base font-bold text-blue-900">{% translate "Ajouter une dépense" %}</h3>
-    {{ expense_form.as_p }}
-    <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter" %}</button>
-  </form>
+    <form method="post" action="{% url 'finance:expense-add' gig.pk %}"
+          hx-post="{% url 'finance:expense-add' gig.pk %}" hx-encoding="multipart/form-data"
+          hx-target="#finance-body" hx-swap="outerHTML" enctype="multipart/form-data"
+          class="volet-panel !rounded-t-none">
+      {% csrf_token %}
+      <h3 class="mb-3 !text-base">{% translate "Ajouter une dépense" %}</h3>
+      <div class="form-grid form-grid-3">{{ expense_form.as_p }}</div>
+      <button type="submit" class="btn btn-secondary">{% translate "Ajouter" %}</button>
+    </form>
+  </section>
 </div>

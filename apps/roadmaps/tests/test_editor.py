@@ -318,5 +318,27 @@ def test_the_editor_frames_the_preview_from_xl_and_reloads_it_after_a_change(cli
     page = client.get(reverse("roadmaps:editor", args=[gig.pk])).content.decode()
 
     assert f'src="{reverse("roadmaps:preview", args=[gig.pk])}"' in page
-    assert "htmx:after-swap.window" in page and 'x-ref="preview"' in page
+    # The frame is inside the swapped block: every change loads it again.
+    fragment = client.post(_url("notes", gig), {"notes": "Ok"}, **HTMX).content.decode()
+    assert "<iframe" in fragment
     assert "Ce que voit l&#x27;artiste" in page or "Ce que voit l'artiste" in page
+
+
+def test_an_add_form_is_folded_and_stays_open_when_refused(client, gig):
+    page = client.get(_url("editor", gig)).content.decode()
+    assert "<details open" not in page.split("Programme de la journée")[1].split("Hébergement")[0]
+
+    refused = client.post(_url("item-add", gig, "creneaux"), {"kind": "other"}, **HTMX)
+
+    block = refused.content.decode().split("Programme de la journée")[1]
+    assert "<details open" in block.split("Hébergement")[0]
+
+
+def test_the_team_shows_two_people_and_folds_the_others(client, gig, tenant):
+    for name in ("Une", "Deux", "Trois"):
+        GigMemberFactory(gig=gig, tenant=tenant, name=name)
+
+    page = client.get(_url("editor", gig)).content.decode()
+
+    assert "Voir l&#x27;autre personne" in page or "Voir l'autre personne" in page
+    assert page.count("equipe/") >= 3  # the folded person keeps its actions

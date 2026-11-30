@@ -13,6 +13,7 @@ from apps.gigs.models import Gig
 from apps.tenants.factories import MembershipFactory
 
 from ..factories import ContractFactory
+from ..forms import GigCompletionForm
 from ..models import Contract
 from ..services import build_contract_context
 
@@ -527,3 +528,18 @@ def test_another_tenant_cannot_send_a_form_for_my_organiser(client):
     foreign = GigFactory()
 
     assert client.post(_invite_url(foreign), {"gig": foreign.pk}).status_code == 404
+
+
+def test_every_budget_field_is_on_the_page_once(client):
+    tenant = _login(client)
+    gig = GigFactory(tenant=tenant)
+
+    content = client.get(_url(gig)).content.decode()
+
+    names = (
+        GigCompletionForm.BUDGET_FIELDS
+        + GigCompletionForm.DEPOSIT_FIELDS
+        + GigCompletionForm.HOSPITALITY_FIELDS
+    )
+    for name in names:
+        assert content.count(f'name="gig-{name}"') == 1, name

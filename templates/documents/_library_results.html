@@ -4,7 +4,7 @@
   {% if filtered %}
     <div class="card">
       <p>{% translate "Aucun document ne correspond à ces filtres." %}</p>
-      <a href="{% url 'document-library' %}" class="mt-2 inline-block text-sm text-blue-700 underline">
+      <a href="{% url 'document-library' %}" class="btn btn-light btn-sm mt-2">
         {% translate "Réinitialiser les filtres" %}
       </a>
     </div>
@@ -35,7 +35,7 @@
     {% endfor %}
   </ul>
   <div class="card hidden !p-0 lg:block">
-    <table class="data-table">
+    <table class="data-table wrap-break-word">
       <thead>
         <tr>
           <th scope="col">{% translate "Type" %}</th>
@@ -58,7 +58,7 @@
             <td>{{ doc.customer }}</td>
             <td class="num">{% if doc.amount_incl_tax is not None %}{{ doc.amount_incl_tax|floatformat:"2g" }} €{% endif %}</td>
             <td>{{ doc.status }}</td>
-            <td><a href="{{ doc.download_url }}" class="btn btn-secondary btn-sm">{% translate "Télécharger" %}<span class="sr-only"> {{ doc.type_label }} {{ doc.number }}</span></a></td>
+            <td><a href="{{ doc.download_url }}" class="btn btn-light btn-sm">{% translate "Télécharger" %}<span class="sr-only"> {{ doc.type_label }} {{ doc.number }}</span></a></td>
           </tr>
         {% endfor %}
       </tbody>
