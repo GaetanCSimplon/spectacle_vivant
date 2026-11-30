@@ -6,47 +6,42 @@
 {% block wizard_content %}
   <h1 class="mb-4">{% translate "Récapitulatif" %}</h1>
 
-  <dl class="mb-6 space-y-2 text-sm">
-    <div class="flex items-center justify-between">
-      <dt class="text-gray-500">{% translate "Spectacle" %}</dt>
-      <dd>
-        {{ show }}
-        <a href="{% url 'gigs:wizard-show' %}" class="ml-2 text-xs text-blue-700 underline">{% translate "modifier" %}</a>
-      </dd>
+  <div class="card">
+  <dl class="text-sm [&>div:last-child]:border-b-0">
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Spectacle" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold">{{ show }}</dd>
+      <a href="{% url 'gigs:wizard-show' %}" class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> : {% translate "Spectacle" %}</span></a>
     </div>
-    <div class="flex items-center justify-between">
-      <dt class="text-gray-500">{% translate "Organisateur" %}</dt>
-      <dd>
-        {{ promoter }}
-        <a href="{% url 'gigs:wizard-promoter' %}" class="ml-2 text-xs text-blue-700 underline">{% translate "modifier" %}</a>
-      </dd>
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Organisateur" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold">{{ promoter }}</dd>
+      <a href="{% url 'gigs:wizard-promoter' %}" class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> : {% translate "Organisateur" %}</span></a>
     </div>
-    <div class="flex items-center justify-between">
-      <dt class="text-gray-500">{% translate "Lieu" %}</dt>
-      <dd>
-        {{ venue }}
-        <a href="{% url 'gigs:wizard-venue' %}" class="ml-2 text-xs text-blue-700 underline">{% translate "modifier" %}</a>
-      </dd>
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Lieu" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold">{{ venue }}</dd>
+      <a href="{% url 'gigs:wizard-venue' %}" class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> : {% translate "Lieu" %}</span></a>
     </div>
-    <div class="flex items-center justify-between">
-      <dt class="text-gray-500">{% translate "Date" %}</dt>
-      <dd>{{ date|date:"d/m/Y" }}</dd>
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Date" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold"><span class="data">{{ date|date:"d/m/Y" }}</span></dd>
     </div>
     {% if option_expires_on %}
-      <div class="flex items-center justify-between">
-        <dt class="text-gray-500">{% translate "Option valable jusqu'au" %}</dt>
-        <dd>{{ option_expires_on|date:"d/m/Y" }}</dd>
-      </div>
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Option valable jusqu'au" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold"><span class="data">{{ option_expires_on|date:"d/m/Y" }}</span></dd>
+    </div>
     {% endif %}
-    <div class="flex items-center justify-between">
-      <dt class="text-gray-500">{% translate "Prix HT" %}</dt>
-      <dd>{{ price }} €</dd>
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Prix HT" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold"><span class="data">{{ price|floatformat:"2g" }} €</span></dd>
     </div>
     {% if event_name %}
-      <div class="flex items-center justify-between">
-        <dt class="text-gray-500">{% translate "Évènement" %}</dt>
-        <dd>{{ event_name }}</dd>
-      </div>
+    <div class="flex min-h-14 flex-wrap items-center gap-x-4 border-b border-page-line py-1.5">
+      <dt class="w-36 text-gray-500">{% translate "Évènement" %}</dt>
+      <dd class="min-w-0 flex-1 font-semibold">{{ event_name }}</dd>
+    </div>
     {% endif %}
   </dl>
 
@@ -55,8 +50,7 @@
   {# is required so the success message survives to be displayed there. #}
   <form method="post" hx-boost="false">
     {% csrf_token %}
-    <button type="submit" class="btn btn-primary btn-block">
-      {% translate "Créer la date" %}
-    </button>
+    {% include "gigs/wizard/_foot.html" with label=_("Créer la date") %}
   </form>
+  </div>
 {% endblock %}

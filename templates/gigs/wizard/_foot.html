@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}Last row of a step: back (or leave) on the left, the action on the right.
+Needs: label ; previous_url comes from the view.{% endcomment %}
+<div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-page-line pt-4">
+  {% if previous_url %}
+    <a href="{{ previous_url }}" class="btn btn-secondary">← {% translate "Précédent" %}</a>
+  {% else %}
+    <a href="{% url 'gigs:list' %}" hx-boost="false" class="btn btn-secondary">{% translate "Annuler" %}</a>
+  {% endif %}
+  <button type="submit" class="btn btn-primary">{{ label }}</button>
+</div>

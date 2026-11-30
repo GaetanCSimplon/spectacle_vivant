@@ -10,41 +10,35 @@
     x-data="{ mode: '{% if create_form.errors %}new{% elif not has_choices %}new{% else %}existing{% endif %}' }"
     class="space-y-6"
   >
-    <div class="flex gap-4 border-b border-gray-200 text-sm">
+    <div class="segmented">
       <button
         type="button"
         @click="mode = 'existing'"
-        :class="mode === 'existing' ? 'border-b-2 border-blue-600 text-blue-700' : 'text-gray-500'"
-        class="pb-2"
+        :aria-pressed="mode === 'existing'"
       >
         {% translate "Choisir un spectacle existant" %}
       </button>
       <button
         type="button"
         @click="mode = 'new'"
-        :class="mode === 'new' ? 'border-b-2 border-blue-600 text-blue-700' : 'text-gray-500'"
-        class="pb-2"
+        :aria-pressed="mode === 'new'"
       >
         {% translate "Créer un nouveau spectacle" %}
       </button>
     </div>
 
-    <form method="post" x-show="mode === 'existing'">
+    <form method="post" class="card" x-show="mode === 'existing'">
       {% csrf_token %}
       <input type="hidden" name="mode" value="existing">
       {{ choice_form.as_p }}
-      <button type="submit" class="btn btn-primary btn-block mt-4">
-        {% translate "Continuer" %}
-      </button>
+      {% include "gigs/wizard/_foot.html" with label=_("Continuer") %}
     </form>
 
-    <form method="post" x-show="mode === 'new'">
+    <form method="post" class="card" x-show="mode === 'new'">
       {% csrf_token %}
       <input type="hidden" name="mode" value="new">
       {{ create_form.as_p }}
-      <button type="submit" class="btn btn-primary btn-block mt-4">
-        {% translate "Créer et continuer" %}
-      </button>
+      {% include "gigs/wizard/_foot.html" with label=_("Créer et continuer") %}
     </form>
   </div>
 {% endblock %}
