@@ -1,6 +1,6 @@
 # Informations à compléter avant l'ouverture publique
 
-> Dernière mise à jour : 2026-11-10. À cocher au fur et à mesure ; quand une ligne est faite, retirer le crochet `[À compléter]` dans le gabarit indiqué.
+> Dernière mise à jour : 2026-11-30. À cocher au fur et à mesure ; quand une ligne est faite, retirer le crochet `[À compléter]` dans le gabarit indiqué.
 > La plupart de ces informations dépendent de la **structure juridique** (décision ouverte, voir `feuille-de-route.md`, « Décisions à prendre »).
 
 ## 1. Pages légales (`templates/legal/`)
@@ -9,14 +9,11 @@ Tant qu'un crochet `[À compléter]` reste, le bandeau « Texte provisoire » s'
 
 | ☐ | Information | Où la mettre | Qui la fournit | Dépend de |
 |---|---|---|---|---|
-| ☐ | Nom de l'éditeur, forme juridique, capital, SIRET, adresse du siège | `mentions.html`, « Éditeur du site » | Associé / vous | Structure juridique créée |
-| ☐ | Directeur de la publication (nom d'une personne physique) | `mentions.html`, « Éditeur du site » | Associé / vous | Idem |
-| ☐ | Adresse du siège de Scalingo | `mentions.html`, « Hébergement » | À copier depuis `scalingo.com/legal-notice` (les sources trouvées se contredisent : 13 rue Jacques Peirotes ou 15 avenue du Rhin, Strasbourg) | Rien, à vérifier |
 | ☐ | Conservation des factures émises après suppression du compte (obligation de 10 ans) | `privacy.html`, « Combien de temps ? » | Comptable | Relecteur professionnel |
 | ☐ | Tarifs, durée, résiliation | `terms.html`, article 6 | Associé / vous | Modèle économique et page Tarifs |
 | ☐ | Tribunal compétent, médiation de la consommation | `terms.html`, article 7 | Juriste | Structure juridique |
 
-Déjà rempli (2026-11-10) : contact `contact@bordpro.fr`, hébergeur Scalingo, stockage Scaleway (Paris), e-mails Brevo, suivi d'erreurs Sentry (UE).
+Déjà rempli (2026-11-10) : contact `contact@bordpro.fr`, hébergeur Scalingo, stockage Scaleway (Paris), e-mails Brevo, suivi d'erreurs Sentry (UE), éditeurs et codirecteurs de la publication (2026-11-30), aucun numéro de téléphone sur les mentions légales (choix du 2026-11-30, à faire confirmer par le relecteur), adresse du siège de Scalingo (2026-11-30, `scalingo.com/legal-notice`).
 
 ## 2. Site vitrine (`templates/site/`)
 
