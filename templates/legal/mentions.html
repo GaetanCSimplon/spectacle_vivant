@@ -2,34 +2,72 @@
 {% block legal_title %}Mentions légales{% endblock %}
 {% block legal_heading %}Mentions légales{% endblock %}
 {% block legal_body %}
-  <h2 class="font-semibold text-gray-900">Éditeur du site</h2>
+  <p>Dernière mise à jour : 30 novembre 2026.</p>
+
+  <h2 class="font-semibold text-gray-900">1. Éditeur</h2>
   <p>
-    Bòrd Pro est édité par [À compléter : nom de la société ou de l'association,
-    forme juridique, capital, SIRET, adresse du siège].<br>
-    Directeur de la publication : [À compléter].<br>
-    Contact : <a class="underline" href="mailto:contact@bordpro.fr">contact@bordpro.fr</a>.
+    Le service Bòrd Pro (application et site de présentation accessibles à l'adresse
+    app.bordpro.fr, nom de domaine bordpro.fr) est édité conjointement par ses deux associés :
+  </p>
+  <ul class="list-disc space-y-1 pl-5">
+    <li>Jean-François Bonnier, entrepreneur individuel (EI), nom commercial « hophophop conseil. »,
+      422 route de Soumont, 34700 Lodève. Immatriculé au Registre national des entreprises (RNE)
+      sous le n° SIREN 987 540 804 (SIRET 987 540 804 00018). TVA non applicable, article 293 B
+      du CGI.</li>
+    <li>Gaëtan Courtieu, entrepreneur individuel (EI),
+      283 rue du Pré aux Clercs, 34090 Montpellier. Immatriculé au Registre national des entreprises (RNE) sous le
+      n° SIREN 934 230 400 (SIRET 934 230 400 00012). TVA non applicable, article 293 B du CGI.</li>
+  </ul>
+  <p>Adresse e-mail : <a class="underline" href="mailto:contact@bordpro.fr">contact@bordpro.fr</a></p>
+
+  <h2 class="font-semibold text-gray-900">2. Directeur de la publication</h2>
+  <p>
+    Jean-François Bonnier et Gaëtan Courtieu, entrepreneurs individuels, codirecteurs de la
+    publication.
   </p>
 
-  <h2 class="font-semibold text-gray-900">Hébergement</h2>
+  <h2 class="font-semibold text-gray-900">3. Hébergement</h2>
   <p>
-    Le site est hébergé par Scalingo SAS (RCS Strasbourg 808 665 483),
-    [À compléter : adresse du siège, à copier depuis scalingo.com/legal-notice], France,
-    sur des serveurs situés en France.
-  </p>
-  <p>
-    Les fichiers (contrats, justificatifs) sont stockés chez Scaleway SAS (RCS Paris 433 115 904),
-    8 rue de la Ville-l'Évêque, 75008 Paris, France, dans un espace privé situé à Paris.
+    L'application, le site de présentation et les données sont hébergés par Scalingo SAS, société
+    par actions simplifiée au capital de 35 291,90 €, immatriculée au RCS de Strasbourg sous le
+    n° 808 665 483, dont le siège est 13 rue Jacques Peirotes, 67000 Strasbourg, France. Serveurs situés en France.
   </p>
 
-  <h2 class="font-semibold text-gray-900">Propriété intellectuelle</h2>
+  <h2 class="font-semibold text-gray-900">4. Stockage des données</h2>
+  <p>Les données traitées par Bòrd Pro sont stockées par :</p>
+  <ul class="list-disc space-y-1 pl-5">
+    <li>Scalingo SAS (voir ci-dessus) : base de données et application ;</li>
+    <li>Scaleway SAS (RCS Paris 433 115 904), 8 rue de la Ville-l'Évêque, 75008 Paris, France :
+      documents PDF et pièces jointes, dans un espace privé situé à Paris.</li>
+  </ul>
   <p>
-    Le logiciel, son interface et ses textes sont protégés. Les documents que vous créez
-    (contrats, devis, factures, feuilles de route) et les données que vous saisissez
-    restent les vôtres.
+    Les autres prestataires (e-mails, suivi des erreurs, cartes) sont listés dans la
+    <a class="underline" href="{% url 'legal-privacy' %}">politique de confidentialité</a>.
   </p>
 
-  <h2 class="font-semibold text-gray-900">Données personnelles</h2>
+  <h2 class="font-semibold text-gray-900">5. Propriété intellectuelle</h2>
   <p>
-    Voir la <a class="underline" href="{% url 'legal-privacy' %}">politique de confidentialité</a>.
+    La marque Bòrd Pro, le logo, les éléments graphiques, les textes et le code de l'application
+    sont la propriété des éditeurs. Toute reproduction ou réutilisation sans leur autorisation
+    écrite est interdite. Les contenus saisis par les utilisateurs (fiches, contrats, documents)
+    restent leur propriété.
   </p>
+
+  <h2 class="font-semibold text-gray-900">6. Données personnelles et cookies</h2>
+  <p>
+    Le traitement des données personnelles est décrit dans la
+    <a class="underline" href="{% url 'legal-privacy' %}">politique de confidentialité</a>, et l'usage des cookies dans sa
+    <a class="underline" href="{% url 'legal-privacy' %}#cookies">rubrique « Cookies »</a>. Pour
+    exercer vos droits : <a class="underline" href="mailto:contact@bordpro.fr">contact@bordpro.fr</a>. Vous pouvez aussi saisir la CNIL
+    (<span class="whitespace-nowrap">www.cnil.fr</span>).
+  </p>
+
+  <h2 class="font-semibold text-gray-900">7. Conditions d'utilisation</h2>
+  <p>
+    L'utilisation de Bòrd Pro est régie par les
+    <a class="underline" href="{% url 'legal-terms' %}">conditions générales d'utilisation</a>.
+  </p>
+
+  <h2 class="font-semibold text-gray-900">8. Contact</h2>
+  <p>Pour toute question ou tout signalement de contenu : <a class="underline" href="mailto:contact@bordpro.fr">contact@bordpro.fr</a>.</p>
 {% endblock %}
