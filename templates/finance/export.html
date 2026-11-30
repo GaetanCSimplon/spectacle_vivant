@@ -11,16 +11,16 @@
     {% translate "Des fichiers CSV à ouvrir dans Excel ou à donner à votre comptable. Choisissez la période, puis le fichier voulu." %}
   </p>
 
-  <form method="get" class="card mb-6 space-y-4">
-    {{ form.as_p }}
-    <div class="flex flex-col gap-3">
-      <button type="submit" formaction="{% url 'export-csv' 'factures' %}" class="btn btn-primary btn-block btn-download">
+  <form method="get" class="card mb-6 space-y-4 lg:max-w-3xl">
+    <div class="form-grid">{{ form.as_p }}</div>
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" formaction="{% url 'export-csv' 'factures' %}" class="btn btn-primary btn-download">
         {% translate "Factures et avoirs émis" %}
       </button>
-      <button type="submit" formaction="{% url 'export-csv' 'recettes' %}" class="btn btn-secondary btn-block btn-download">
+      <button type="submit" formaction="{% url 'export-csv' 'recettes' %}" class="btn btn-secondary btn-download">
         {% translate "Recettes (paiements reçus)" %}
       </button>
-      <button type="submit" formaction="{% url 'export-csv' 'depenses' %}" class="btn btn-secondary btn-block btn-download">
+      <button type="submit" formaction="{% url 'export-csv' 'depenses' %}" class="btn btn-secondary btn-download">
         {% translate "Dépenses" %}
       </button>
     </div>
@@ -34,5 +34,5 @@
     <a href="{% url 'tenants:data-export' %}" class="text-blue-700 underline">{% translate "le téléchargement de toutes mes données" %}</a>.
   </p>
 
-  <a href="{% url 'home' %}" class="text-sm text-gray-500 hover:text-gray-700">{% translate "Retour à l'accueil" %}</a>
+  <a href="{% url 'home' %}" class="btn btn-light btn-sm">{% translate "Retour à l'accueil" %}</a>
 {% endblock %}

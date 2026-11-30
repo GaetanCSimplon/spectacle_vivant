@@ -6,63 +6,93 @@
 {% block breadcrumb %}{% if is_credit_note %}{% translate "Avoir" as crumb %}{% elif is_invoice %}{% translate "Facture" as crumb %}{% else %}{% translate "Devis" as crumb %}{% endif %}{% include "components/_breadcrumb.html" with current=crumb %}{% endblock %}
 
 {% block page_content %}
-  <div class="mb-4 flex items-start justify-between gap-3">
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div class="min-w-0">
-      <h1>
+      <h1 class="!mb-1">
         {% if is_credit_note %}{% translate "Avoir" %}{% elif is_invoice %}{% translate "Facture" %} — {{ document.get_kind_display|lower }}{% else %}{% translate "Devis" %}{% endif %}
         {% if document.number %}{{ document.number }}{% endif %}
       </h1>
-      {% if document.title %}<p class="font-medium">{{ document.title }}</p>{% endif %}
-      <p class="text-sm text-gray-600">{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }}</p>
+      {% if document.title %}<p class="!mb-1 font-medium">{{ document.title }}</p>{% endif %}
+      <p class="flex flex-wrap items-center gap-2 !text-sm text-gray-600">
+        <span class="pill {% if document.is_draft %}pill-warn{% elif document.status == 'issued' or document.status == 'paid' %}pill-good{% else %}pill-neutral{% endif %}">{{ document.get_status_display }}</span>
+        <span>{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }}</span>
+        {% if not document.is_draft %}
+          <span>{% translate "Émis le" %} {{ document.issue_date|date:"d/m/Y" }}{% if is_invoice and document.due_date %} · {% translate "échéance" %} {{ document.due_date|date:"d/m/Y" }}{% endif %}{% if not is_invoice and document.valid_until %} · {% translate "valable jusqu'au" %} {{ document.valid_until|date:"d/m/Y" }}{% endif %}{% if is_invoice and document.purchase_order_number %} · {% translate "bon de commande" %} {{ document.purchase_order_number }}{% endif %}</span>
+        {% endif %}
+      </p>
     </div>
-    <span class="pill shrink-0 {% if document.is_draft %}pill-warn{% elif document.status == 'issued' or document.status == 'paid' %}pill-good{% else %}pill-neutral{% endif %}">
-      {{ document.get_status_display }}
-    </span>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if document.is_draft %}
+        <form method="post" action="{% url 'documents:document-delete' gig.pk doc_type document.pk %}"
+              onsubmit="return confirm('{% translate "Supprimer ce brouillon ?" %}')">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer le brouillon" %}</button>
+        </form>
+        <a href="{% url 'documents:document-pdf' gig.pk doc_type document.pk %}" target="_blank" class="btn btn-secondary">{% translate "Aperçu PDF" %}</a>
+        {% if not missing and rows %}
+          <a href="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-get="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Émettre" %}</a>
+        {% endif %}
+      {% else %}
+        {% if is_invoice and can_credit %}
+          <form method="post" action="{% url 'documents:credit-note-create' gig.pk document.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">{% translate "Créer un avoir" %}</button>
+          </form>
+        {% endif %}
+        {% if is_invoice and not is_credit_note and document.status != 'cancelled' %}
+          <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary">{% translate "Paiements" %}</a>
+        {% endif %}
+        <a href="{% url 'documents:document-pdf' gig.pk doc_type document.pk %}" class="btn btn-primary btn-download">{% translate "Télécharger le PDF" %}</a>
+      {% endif %}
+    </div>
   </div>
 
-  <form method="post" action="{% url 'documents:document-title' gig.pk doc_type document.pk %}" class="mb-4 flex items-end gap-2 text-sm">
-    {% csrf_token %}
-    <label class="min-w-0 flex-1">
-      <span class="mb-1 block text-xs font-semibold uppercase text-gray-500">{% translate "Nom (pour vous repérer, absent du PDF)" %}</span>
-      <input type="text" name="title" value="{{ document.title }}" maxlength="100" placeholder="{% translate 'Ex. : Devis tournée automne' %}" class="w-full">
-    </label>
-    <button type="submit" class="btn btn-secondary">{% translate "Enregistrer" %}</button>
-  </form>
-
   {% if is_credit_note and document.credit_note_of %}
-    <p class="mb-4 text-sm text-gray-600">
+    <p class="mb-4 !text-sm text-gray-600">
       {% translate "Avoir sur la facture" %}
       <a href="{% url 'documents:document-detail' gig.pk 'factures' document.credit_note_of.pk %}" class="text-blue-700 underline">{{ document.credit_note_of.number }}</a>
     </p>
   {% endif %}
 
-  <div class="card mb-4 grid gap-4 text-sm sm:grid-cols-2">
-    <div>
-      <h2 class="mb-1 text-xs font-semibold uppercase text-gray-500">{% translate "Émetteur" %}</h2>
-      <p>{{ issuer.name }}</p>
-      <p class="text-gray-600">{{ issuer.address|linebreaksbr }}</p>
-      {% if issuer.siret %}<p class="text-gray-600">SIRET {{ issuer.siret|siret }}</p>{% endif %}
-      {% if issuer.code_ape %}<p class="text-gray-600">{% translate "Code APE" %} {{ issuer.code_ape }}</p>{% endif %}
-    </div>
-    <div>
-      <h2 class="mb-1 text-xs font-semibold uppercase text-gray-500">{% translate "Client" %}</h2>
-      <p>{{ customer.name }}</p>
-      <p class="text-gray-600">{{ customer.billing_address|linebreaksbr }}</p>
-      {% if customer.siret %}<p class="text-gray-600">SIRET {{ customer.siret|siret }}</p>{% endif %}
-      {% if customer.vat_number %}<p class="text-gray-600">{% translate "N° de TVA" %} {{ customer.vat_number }}</p>{% endif %}
-    </div>
-    {% if not document.is_draft %}
-      <p class="text-gray-600 sm:col-span-2">
-        {% translate "Émis le" %} {{ document.issue_date|date:"d/m/Y" }}
-        {% if is_invoice and document.due_date %} · {% translate "échéance" %} {{ document.due_date|date:"d/m/Y" }}{% endif %}
-        {% if not is_invoice and document.valid_until %} · {% translate "valable jusqu'au" %} {{ document.valid_until|date:"d/m/Y" }}{% endif %}
-        {% if is_invoice and document.purchase_order_number %} · {% translate "bon de commande" %} {{ document.purchase_order_number }}{% endif %}
+  {% if document.is_draft and missing %}
+    <div class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p class="font-medium">{% translate "Pour pouvoir émettre ce document, complétez :" %}</p>
+      <ul class="ml-5 list-disc">
+        {% for item in missing %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      <p class="mt-1">
+        <a href="{% url 'tenants:settings' %}" class="underline">{% translate "Informations de la structure" %}</a> ·
+        <a href="{% url 'addressbook:promoter-update' gig.promoter.pk %}" class="underline">{% translate "L'organisateur" %}</a> ·
+        <a href="{% url 'addressbook:promoter-detail' gig.promoter.pk %}#formulaire" class="underline">{% translate "Lui envoyer un formulaire" %}</a>
       </p>
-    {% endif %}
-  </div>
+    </div>
+  {% endif %}
+
+  {# From lg: the document on the left, the reminder and its name on the right. #}
+  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-5">
+  <div class="min-w-0">
+  <section class="card mb-5 !p-5">
+    <div class="mb-4 grid gap-4 text-sm sm:grid-cols-2">
+      <div>
+        <h2 class="mb-1 !text-xs font-semibold uppercase !tracking-wider text-stone-500">{% translate "Émetteur" %}</h2>
+        <p class="!text-sm font-semibold">{{ issuer.name }}</p>
+        <p class="!text-sm">{{ issuer.address|linebreaksbr }}</p>
+        {% if issuer.siret %}<p class="!text-sm">SIRET {{ issuer.siret|siret }}</p>{% endif %}
+        {% if issuer.code_ape %}<p class="!text-sm">{% translate "Code APE" %} {{ issuer.code_ape }}</p>{% endif %}
+      </div>
+      <div>
+        <h2 class="mb-1 !text-xs font-semibold uppercase !tracking-wider text-stone-500">{% translate "Client" %}</h2>
+        <p class="!text-sm font-semibold">{{ customer.name }}</p>
+        <p class="!text-sm">{{ customer.billing_address|linebreaksbr }}</p>
+        {% if customer.siret %}<p class="!text-sm">SIRET {{ customer.siret|siret }}</p>{% endif %}
+        {% if customer.vat_number %}<p class="!text-sm">{% translate "N° de TVA" %} {{ customer.vat_number }}</p>{% endif %}
+      </div>
+    </div>
+    {% include "documents/_document_lines.html" %}
+  </section>
 
   {% if details_form %}
-    <form method="post" action="{% url 'documents:invoice-details' gig.pk document.pk %}" class="card mb-4 grid gap-3 text-sm sm:grid-cols-2">
+    <form method="post" action="{% url 'documents:invoice-details' gig.pk document.pk %}" class="card mb-5 grid gap-3 text-sm sm:grid-cols-2">
       {% csrf_token %}
       {% for field in details_form %}
         <label>
@@ -76,7 +106,7 @@
   {% endif %}
 
   {% if accept_form %}
-    <div class="card mb-4 text-sm">
+    <div class="card mb-5 text-sm">
       {% if document.accepted_on %}
         <p class="font-medium">{% blocktranslate with date=document.accepted_on|date:"d/m/Y" %}Devis accepté le {{ date }}.{% endblocktranslate %}</p>
         {% if document.signed_file %}
@@ -111,56 +141,8 @@
     </div>
   {% endif %}
 
-  {% if document.is_draft and missing %}
-    <div class="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <p class="font-medium">{% translate "Pour pouvoir émettre ce document, complétez :" %}</p>
-      <ul class="ml-5 list-disc">
-        {% for item in missing %}<li>{{ item }}</li>{% endfor %}
-      </ul>
-      <p class="mt-1">
-        <a href="{% url 'tenants:settings' %}" class="underline">{% translate "Informations de la structure" %}</a> ·
-        <a href="{% url 'addressbook:promoter-update' gig.promoter.pk %}" class="underline">{% translate "L'organisateur" %}</a> ·
-        <a href="{% url 'addressbook:promoter-detail' gig.promoter.pk %}#formulaire" class="underline">{% translate "Lui envoyer un formulaire" %}</a>
-      </p>
-    </div>
-  {% endif %}
-
-  {% include "documents/_document_lines.html" %}
-  {% include "documents/_history.html" %}
-
-  <div class="mb-6 flex flex-col gap-3">
-    {% if document.is_draft %}
-      <a href="{% url 'documents:document-pdf' gig.pk doc_type document.pk %}" target="_blank" class="btn btn-secondary btn-block">
-        {% translate "Aperçu PDF" %}
-      </a>
-      {% if not missing and rows %}
-        <a href="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-get="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary btn-block">
-          {% translate "Émettre" %}
-        </a>
-      {% endif %}
-      <form method="post" action="{% url 'documents:document-delete' gig.pk doc_type document.pk %}"
-            onsubmit="return confirm('{% translate "Supprimer ce brouillon ?" %}')">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-secondary btn-block">{% translate "Supprimer le brouillon" %}</button>
-      </form>
-    {% else %}
-      <a href="{% url 'documents:document-pdf' gig.pk doc_type document.pk %}" class="btn btn-primary btn-block btn-download">
-        {% translate "Télécharger le PDF" %}
-      </a>
-    {% endif %}
-    {% if not document.is_draft and is_invoice and not is_credit_note and document.status != 'cancelled' %}
-      <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Paiements" %}</a>
-    {% endif %}
-    {% if not document.is_draft and is_invoice and can_credit %}
-      <form method="post" action="{% url 'documents:credit-note-create' gig.pk document.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-secondary btn-block">{% translate "Créer un avoir" %}</button>
-      </form>
-    {% endif %}
-  </div>
-
   {% if credit_notes %}
-    <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Avoirs" %}</h2>
+    <h2 class="mb-3 !text-xl">{% translate "Avoirs" %}</h2>
     <ul class="mb-6 space-y-2">
       {% for note in credit_notes %}
         <li>
@@ -172,9 +154,22 @@
     </ul>
   {% endif %}
 
-  <a href="{% url 'documents:billing' gig.pk %}" class="text-sm text-gray-500 hover:text-gray-700">
-    {% translate "Retour aux devis et factures" %}
-  </a>
+  </div>
+
+  <aside class="min-w-0 space-y-4">
+    {% include "documents/_history.html" %}
+    <form method="post" action="{% url 'documents:document-title' gig.pk doc_type document.pk %}" class="card text-sm">
+      {% csrf_token %}
+      <label class="block">
+        <span class="mb-1 block font-semibold">{% translate "Nom (pour vous repérer, absent du PDF)" %}</span>
+        <input type="text" name="title" value="{{ document.title }}" maxlength="100" placeholder="{% translate 'Ex. : Devis tournée automne' %}">
+      </label>
+      <button type="submit" class="btn btn-secondary btn-sm mt-2">{% translate "Enregistrer" %}</button>
+    </form>
+  </aside>
+  </div>
+
+  <a href="{% url 'documents:billing' gig.pk %}" class="btn btn-light btn-sm">{% translate "Retour aux devis et factures" %}</a>
 
   {% include "components/_legal_notice.html" %}
 {% endblock %}

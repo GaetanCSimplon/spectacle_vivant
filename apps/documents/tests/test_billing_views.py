@@ -331,6 +331,7 @@ def test_an_issued_page_is_read_only_and_shows_the_frozen_data(client):
     assert "Ajouter une ligne" not in content
     assert "Supprimer le brouillon" not in content
     assert "Émettre" not in content
+    assert "/lignes/" not in content  # no add, edit or remove of a line
     assert invoice.number in content
 
 

@@ -3,68 +3,76 @@
   The lines of a document and its totals: the block HTMX swaps after each change (#lines).
   Needs: document, doc_type, gig, rows, show_vat, line_form, editing, edit_form, error.
 {% endcomment %}
-<div id="lines" class="mb-6">
+<div id="lines">
   {% include "components/_messages.html" %}
   {% if error %}
     <p class="mb-3 rounded-md bg-red-50 px-4 py-2 text-sm text-red-800">{{ error }}</p>
   {% endif %}
 
-  <ul class="space-y-2">
-    {% for row in rows %}
-      {% with line=row.line %}
-        <li class="card text-sm">
-          {% if editing == line.pk %}
-            <form method="post"
-                  action="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
-                  hx-post="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
-                  hx-target="#lines" hx-swap="outerHTML" class="space-y-3"
-                  x-data="{ kind: '{{ line.kind }}' }">
-              {% csrf_token %}
-              {{ edit_form.as_p }}
-              <div class="flex gap-3">
-                <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
-                <a href="{% url 'documents:document-detail' gig.pk doc_type document.pk %}" class="btn btn-secondary">{% translate "Annuler" %}</a>
-              </div>
-            </form>
-          {% else %}
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <p class="font-medium">{{ line.label }}</p>
-                <p class="text-gray-600">
-                  {{ line.get_kind_display }} · {{ line.quantity }} {{ line.get_unit_display }} × {{ line.unit_price_excl_tax }} € HT{% if show_vat %} · TVA {{ line.vat_rate }} %{% endif %}
-                </p>
-              </div>
-              <p class="shrink-0 font-medium">{{ row.total }} €</p>
-            </div>
-            {% if document.is_draft %}
-              <div class="mt-2 flex gap-4">
-                <a href="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
-                   hx-get="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
-                   hx-target="#lines" hx-swap="outerHTML"
-                   class="text-blue-700 underline">{% translate "Modifier" %}</a>
-                <form method="post" action="{% url 'documents:line-remove' gig.pk doc_type document.pk line.pk %}"
-                      hx-post="{% url 'documents:line-remove' gig.pk doc_type document.pk line.pk %}"
-                      hx-target="#lines" hx-swap="outerHTML">
+  <div class="relative overflow-x-auto">
+    <table class="data-table wrap-break-word">
+      <thead><tr>
+        <th scope="col">{% translate "Désignation" %}</th>
+        <th scope="col">{% translate "Quantité et prix HT" %}</th>
+        <th scope="col" class="num">{% translate "Montant HT" %}</th>
+        {% if document.is_draft %}<th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>{% endif %}
+      </tr></thead>
+      <tbody>
+        {% for row in rows %}
+          {% with line=row.line %}
+            {% if editing == line.pk %}
+              <tr><td colspan="4">
+                <form method="post"
+                      action="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
+                      hx-post="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
+                      hx-target="#lines" hx-swap="outerHTML" class="space-y-3"
+                      x-data="{ kind: '{{ line.kind }}' }">
                   {% csrf_token %}
-                  <button type="submit" class="text-red-600 underline">{% translate "Supprimer" %}</button>
+                  <div class="form-grid">{{ edit_form.as_p }}</div>
+                  <div class="flex gap-3">
+                    <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
+                    <a href="{% url 'documents:document-detail' gig.pk doc_type document.pk %}" class="btn btn-secondary">{% translate "Annuler" %}</a>
+                  </div>
                 </form>
-              </div>
+              </td></tr>
+            {% else %}
+              <tr>
+                <td><span class="block font-medium text-blue-700">{{ line.label }}</span><span class="text-xs">{{ line.get_kind_display }}</span></td>
+                <td class="data">{{ line.quantity }} {{ line.get_unit_display }} × {{ line.unit_price_excl_tax }} €{% if show_vat %} · TVA {{ line.vat_rate }} %{% endif %}</td>
+                <td class="num">{{ row.total }} €</td>
+                {% if document.is_draft %}
+                  <td>
+                    <div class="flex flex-wrap justify-end gap-2 xl:flex-nowrap">
+                      <a href="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
+                         hx-get="{% url 'documents:line-edit' gig.pk doc_type document.pk line.pk %}"
+                         hx-target="#lines" hx-swap="outerHTML"
+                         class="btn btn-light btn-sm">{% translate "Modifier" %}<span class="sr-only"> {{ line.label }}</span></a>
+                      <form method="post" action="{% url 'documents:line-remove' gig.pk doc_type document.pk line.pk %}"
+                            hx-post="{% url 'documents:line-remove' gig.pk doc_type document.pk line.pk %}"
+                            hx-target="#lines" hx-swap="outerHTML">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}<span class="sr-only"> {{ line.label }}</span></button>
+                      </form>
+                    </div>
+                  </td>
+                {% endif %}
+              </tr>
             {% endif %}
-          {% endif %}
-        </li>
-      {% endwith %}
-    {% empty %}
-      <li class="card text-sm text-gray-600">{% translate "Aucune ligne pour l'instant." %}</li>
-    {% endfor %}
-  </ul>
+          {% endwith %}
+        {% empty %}
+          <tr><td colspan="4">{% translate "Aucune ligne pour l'instant." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
-  <div class="card mt-3 space-y-1 text-sm">
+  <div class="mt-3 space-y-1 border-t border-page-line px-3 pt-3 text-sm">
     {% if show_vat %}
       <p class="flex justify-between"><span>{% translate "Total HT" %}</span><span>{{ document.total_excl_tax }} €</span></p>
       <p class="flex justify-between"><span>{% translate "TVA" %}</span><span>{{ document.total_vat }} €</span></p>
-      <p class="flex justify-between font-semibold"><span>{% translate "Total TTC" %}</span><span>{{ document.total_incl_tax }} €</span></p>
+      <p class="flex justify-between text-lg font-semibold"><span>{% translate "Total TTC" %}</span><span>{{ document.total_incl_tax }} €</span></p>
     {% else %}
-      <p class="flex justify-between font-semibold"><span>{% translate "Total" %}</span><span>{{ document.total_incl_tax }} €</span></p>
+      <p class="flex justify-between text-lg font-semibold"><span>{% translate "Total" %}</span><span>{{ document.total_incl_tax }} €</span></p>
       {% for mention in vat_mentions %}<p class="text-gray-500">{{ mention }}</p>{% endfor %}
     {% endif %}
   </div>
@@ -72,12 +80,12 @@
   {% if document.is_draft and editing is None %}
     <form method="post" action="{% url 'documents:line-add' gig.pk doc_type document.pk %}"
           hx-post="{% url 'documents:line-add' gig.pk doc_type document.pk %}"
-          hx-target="#lines" hx-swap="outerHTML" class="card mt-3 space-y-3"
+          hx-target="#lines" hx-swap="outerHTML" class="mt-4 border-t border-page-line pt-4"
           x-data="{ kind: '{{ line_form.kind.value|default:'other' }}' }">
       {% csrf_token %}
       <h3 class="text-sm font-semibold">{% translate "Ajouter une ligne" %}</h3>
-      {{ line_form.as_p }}
-      <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter" %}</button>
+      <div class="form-grid">{{ line_form.as_p }}</div>
+      <button type="submit" class="btn btn-secondary">{% translate "Ajouter" %}</button>
     </form>
   {% endif %}
 </div>
