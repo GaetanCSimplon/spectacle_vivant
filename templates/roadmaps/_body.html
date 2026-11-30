@@ -1,88 +1,136 @@
 {% load i18n %}
 {% comment %}
-  Everything editable on a roadmap: the block HTMX swaps after each change (#roadmap-body).
+  The whole roadmap editor, title included: the block HTMX swaps after each change
+  (#roadmap-body), so the share button and the preview are always up to date.
   Needs: gig, roadmap, sections, notes_form, share_url.
 {% endcomment %}
 <div id="roadmap-body">
   {% include "components/_messages.html" %}
-  <h2 id="partage" class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Partage" %}</h2>
-  <div class="card mb-6 space-y-3 text-sm">
-    <a href="{% url 'roadmaps:preview' gig.pk %}" target="_blank" class="btn btn-secondary btn-sm xl:hidden">{% translate "Voir ce que verra l'artiste" %}</a>
-    {% if roadmap.is_published %}
-      <p>{% translate "Toute personne qui a ce lien peut voir la feuille de route, sans compte." %}</p>
-      <div x-data="{ copied: false }" class="space-y-2">
-        <input type="text" readonly aria-label="{% translate 'Adresse du lien de partage' %}" value="{{ share_url }}" class="w-full" onfocus="this.select()">
-        <button type="button" class="btn btn-secondary btn-block"
-                @click="navigator.clipboard.writeText('{{ share_url|escapejs }}').then(() => copied = true)">
-          <span x-show="!copied">{% translate "Copier le lien" %}</span>
-          <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
-        </button>
-      </div>
-      <a href="{% url 'roadmaps:pdf' gig.pk %}" target="_blank" class="btn btn-secondary btn-block btn-download">{% translate "Télécharger en PDF" %}</a>
-      <form method="post" action="{% url 'roadmaps:share' gig.pk 'arreter' %}">
-        {% csrf_token %}
-        <button type="submit" class="text-red-600 underline">{% translate "Arrêter le partage" %}</button>
-        <p class="mt-1 text-gray-500">{% translate "Le lien actuel ne marchera plus. Réactiver le partage crée un nouveau lien." %}</p>
-      </form>
-    {% else %}
-      <p>{% translate "Le partage est désactivé : personne ne peut voir cette feuille de route avec un lien." %}</p>
-      {% if share_alerts %}
-        {# Radar has something to say: Radar's modal lists it first (the user can still go on). #}
-        <a href="{% url 'roadmaps:share' gig.pk 'activer' %}" hx-get="{% url 'roadmaps:share' gig.pk 'activer' %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary btn-block">{% translate "Activer le partage" %}</a>
-      {% else %}
-      <form method="post" action="{% url 'roadmaps:share' gig.pk 'activer' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-primary btn-block">{% translate "Activer le partage" %}</button>
-      </form>
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="!mb-1">{% translate "Feuille de route" %}</h1>
+      <p class="!mb-1">{% include "components/_volet_chip.html" with volet="regie" %}</p>
+      <p class="!text-sm text-gray-600">{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="{% url 'roadmaps:preview' gig.pk %}" target="_blank" class="btn btn-secondary xl:hidden">{% translate "Voir ce que verra l'artiste" %}</a>
+      <a href="{% url 'roadmaps:pdf' gig.pk %}" target="_blank" class="btn btn-secondary btn-download">{% translate "Télécharger en PDF" %}</a>
+      {% if not roadmap.is_published %}
+        {% if share_alerts %}
+          {# Radar has something to say: Radar's modal lists it first (the user can still go on). #}
+          <a href="{% url 'roadmaps:share' gig.pk 'activer' %}" hx-get="{% url 'roadmaps:share' gig.pk 'activer' %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Activer le partage" %}</a>
+        {% else %}
+          <form method="post" action="{% url 'roadmaps:share' gig.pk 'activer' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">{% translate "Activer le partage" %}</button>
+          </form>
+        {% endif %}
       {% endif %}
-    {% endif %}
+    </div>
   </div>
 
-  <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Notes" %}</h2>
+  <section id="partage" aria-label="{% translate "Partage" %}" class="mb-5">
+    {% if roadmap.is_published %}
+      <div class="card space-y-3 text-sm">
+        <p>{% translate "Toute personne qui a ce lien peut voir la feuille de route, sans compte." %}</p>
+        <div x-data="{ copied: false }" class="flex flex-wrap gap-3">
+          <input type="text" readonly aria-label="{% translate 'Adresse du lien de partage' %}" value="{{ share_url }}" class="min-w-0 !w-auto flex-1" onfocus="this.select()">
+          <button type="button" class="btn btn-secondary"
+                  @click="navigator.clipboard.writeText('{{ share_url|escapejs }}').then(() => copied = true)">
+            <span x-show="!copied">{% translate "Copier le lien" %}</span>
+            <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'roadmaps:share' gig.pk 'arreter' %}" class="flex flex-wrap items-center gap-3">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Arrêter le partage" %}</button>
+          <p class="!text-sm text-gray-500">{% translate "Le lien actuel ne marchera plus. Réactiver le partage crée un nouveau lien." %}</p>
+        </form>
+      </div>
+    {% else %}
+      <p class="rounded-xl bg-amber-50 px-4 py-3 !text-sm font-semibold !text-amber-900">{% translate "Le partage est désactivé : personne ne peut voir cette feuille de route avec un lien." %}</p>
+    {% endif %}
+  </section>
+
+  {# From xl: the editor on the left, what the reader will see on the right. #}
+  <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-5">
+  <div class="min-w-0">
+  {% if no_map %}
+    <p class="card card-context mb-5 text-sm">
+      {% translate "Pas de carte pour :" %}
+      {% for place in no_map %}<strong>{% if place.name %}{{ place.name }}{% endif %}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.
+      {% translate "L'adresse n'est pas reconnue par le service de cartes : vérifiez le numéro, la rue, le code postal et la ville (« Itinéraire » et « Copier l'adresse » fonctionnent quand même)." %}
+    </p>
+  {% endif %}
+
+  {% for section in sections %}
+    <section class="card relative mb-5 !p-0">
+      <div class="flex items-baseline gap-3 px-5 py-3 sm:min-h-[4.25rem] sm:items-center sm:pr-64">
+        <h2 class="!text-xl">{{ section.title }}</h2><span class="data text-sm text-stone-500">{{ section.items|length }}</span>
+      </div>
+      <ul class="divide-y divide-page-line border-t border-page-line">
+        {% for item in section.items %}
+          {% if section.key != 'equipe' or forloop.counter <= 2 %}{% include "roadmaps/_editor_item.html" %}{% endif %}
+        {% empty %}
+          <li class="px-5 py-3 text-sm text-gray-600">{% translate "Rien pour l'instant." %}</li>
+        {% endfor %}
+      </ul>
+      {% if section.key == 'equipe' and section.items|length > 2 %}
+        <details class="border-t border-page-line"{% if section.editing_pk %} open{% endif %}>
+          <summary class="btn btn-light btn-sm mx-5 my-2 cursor-pointer list-none">{% blocktranslate count n=section.items|length|add:"-2" %}Voir l'autre personne{% plural %}Voir les {{ n }} autres{% endblocktranslate %}</summary>
+          <ul class="divide-y divide-page-line border-t border-page-line">
+            {% for item in section.items %}{% if forloop.counter > 2 %}{% include "roadmaps/_editor_item.html" %}{% endif %}{% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+      {% if section.add_form %}
+        {# Folded behind its button (top right of the card); stays open on a refused entry. #}
+        <details{% if section.add_form.errors %} open{% endif %}>
+          <summary class="btn btn-secondary btn-sm mx-5 my-3 cursor-pointer list-none sm:absolute sm:right-4 sm:top-3 sm:m-0">+ {{ section.add_label }}</summary>
+          <div class="volet-panel !rounded-t-none">
+            {% if section.key == 'equipe' and team_choices %}
+              <form method="post" action="{% url 'roadmaps:team-add' gig.pk %}"
+                    hx-post="{% url 'roadmaps:team-add' gig.pk %}"
+                    hx-target="#roadmap-body" hx-swap="outerHTML" class="mb-4 border-b border-page-line pb-4">
+                {% csrf_token %}
+                <h3 class="mb-3 !text-base">{% translate "Ajouter depuis mon équipe" %}</h3>
+                <div class="flex flex-wrap gap-3">
+                  <select name="person" aria-label="{% translate 'Personne de mon équipe' %}" class="min-w-0 !w-auto flex-1" required>
+                    <option value="">{% translate "Choisir une personne…" %}</option>
+                    {% for person in team_choices %}<option value="{{ person.pk }}">{{ person.full_name }}{% if person.role %} · {{ person.role }}{% endif %}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-secondary">{% translate "Ajouter à la date" %}</button>
+                </div>
+              </form>
+            {% endif %}
+            <form method="post" action="{% url 'roadmaps:item-add' gig.pk section.key %}"
+                  hx-post="{% url 'roadmaps:item-add' gig.pk section.key %}"
+                  hx-target="#roadmap-body" hx-swap="outerHTML">
+              {% csrf_token %}
+              <div class="form-grid">{{ section.add_form.as_p }}</div>
+              <button type="submit" class="btn btn-secondary">{% translate "Ajouter" %}</button>
+            </form>
+          </div>
+        </details>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  <section class="card mb-5">
+  <h2 class="mb-3 !text-xl">{% translate "Notes" %}</h2>
   <form method="post" action="{% url 'roadmaps:notes' gig.pk %}"
         hx-post="{% url 'roadmaps:notes' gig.pk %}"
-        hx-target="#roadmap-body" hx-swap="outerHTML" class="card mb-6 space-y-3">
+        hx-target="#roadmap-body" hx-swap="outerHTML" class="space-y-3">
     {% csrf_token %}
     <p class="text-sm text-gray-600">{% translate "Ces notes sont visibles par toute personne qui a le lien." %}</p>
     {{ notes_form.as_p }}
-    <button type="submit" class="btn btn-secondary btn-block">{% translate "Enregistrer les notes" %}</button>
+    <button type="submit" class="btn btn-secondary">{% translate "Enregistrer les notes" %}</button>
   </form>
+  </section>
 
-  <h2 id="regie" class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Régie de tournée" %}</h2>
-  <div class="card mb-6 space-y-3 text-sm">
-    {% if tour_request and tour_request.status == 'answered' %}
-      <p class="font-medium text-blue-900">{% blocktranslate with date=tour_request.completed_at|date:"d/m/Y" %}L'organisateur a répondu le {{ date }}.{% endblocktranslate %}</p>
-      <a href="{% url 'roadmaps:tour-request-review' gig.pk %}" class="btn btn-primary btn-block">{% translate "Vérifier les informations reçues" %}</a>
-    {% elif tour_request and tour_request.status == 'active' %}
-      <p>{% blocktranslate with date=tour_request.expires_at|date:"d/m/Y" %}Un lien est actif jusqu'au {{ date }}. Envoyez-le à l'organisateur : il pourra donner les horaires, l'accueil, les repas et l'hébergement sans compte, une seule fois, et vous vérifierez avant de les ajouter ici.{% endblocktranslate %}</p>
-      <div x-data="{ copied: false }" class="space-y-2">
-        <input type="text" readonly aria-label="{% translate 'Adresse du formulaire' %}" value="{{ tour_request_url }}" class="w-full" onfocus="this.select()">
-        <button type="button" class="btn btn-secondary btn-block"
-                @click="navigator.clipboard.writeText('{{ tour_request_url|escapejs }}').then(() => copied = true)">
-          <span x-show="!copied">{% translate "Copier le lien" %}</span>
-          <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
-        </button>
-      </div>
-      <form method="post" action="{% url 'roadmaps:tour-request-revoke' gig.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="text-red-700 underline">{% translate "Annuler ce lien" %}</button>
-      </form>
-    {% else %}
-      <p>
-        {% if tour_request and tour_request.status == 'expired' %}{% translate "Le dernier lien a expiré." %}
-        {% elif tour_request and tour_request.status == 'revoked' %}{% translate "Le dernier lien a été annulé." %}
-        {% elif tour_request and tour_request.status == 'reviewed' %}{% translate "La dernière réponse a été traitée." %}{% endif %}
-        {% translate "Plutôt que de tout saisir vous-même, envoyez un lien à l'organisateur : il indique les horaires, l'accueil, le repas, l'hébergement et un contact sur place, et vous vérifiez avant de l'ajouter à la feuille de route." %}
-      </p>
-      <form method="post" action="{% url 'roadmaps:tour-request-create' gig.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-secondary btn-block">{% translate "Envoyer une demande de régie à l'organisateur" %}</button>
-      </form>
-    {% endif %}
-  </div>
-
-  <h2 id="documents" class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Documents pour l'équipe" %}</h2>
-  <div class="card mb-6 space-y-3 text-sm">
+  <section class="card relative mb-5">
+  <h2 id="documents" class="mb-3 !text-xl sm:flex sm:min-h-11 sm:items-center sm:pr-56">{% translate "Documents pour l'équipe" %}</h2>
+  <div class="space-y-3 text-sm">
     <p class="text-gray-600">{% translate "Billet de train, plan, accréditation… Ces documents ne sont visibles que dans l'espace personnel des personnes concernées, jamais avec le lien de partage de la feuille de route." %}</p>
     {% if documents %}
       <ul class="space-y-2">
@@ -98,22 +146,61 @@
             </div>
             <form method="post" action="{% url 'roadmaps:document-delete' gig.pk document.pk %}">
               {% csrf_token %}
-              <button type="submit" class="text-red-700 underline">{% translate "Supprimer" %}</button>
+              <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}</button>
             </form>
           </li>
         {% endfor %}
       </ul>
     {% endif %}
-    <form method="post" action="{% url 'roadmaps:document-add' gig.pk %}" enctype="multipart/form-data" class="space-y-3 border-t border-page-line pt-3">
+    <details{% if document_form.errors %} open{% endif %}>
+    <summary class="btn btn-secondary btn-sm cursor-pointer list-none sm:absolute sm:right-4 sm:top-3">+ {% translate "Ajouter un document" %}</summary>
+    <form method="post" action="{% url 'roadmaps:document-add' gig.pk %}" enctype="multipart/form-data" class="volet-panel mt-3">
       {% csrf_token %}
-      <h3 class="text-sm font-semibold">{% translate "Ajouter un document" %}</h3>
-      {{ document_form.as_p }}
-      <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter le document" %}</button>
+      <div class="form-grid">{{ document_form.as_p }}</div>
+      <button type="submit" class="btn btn-secondary">{% translate "Ajouter le document" %}</button>
     </form>
+    </details>
   </div>
+  </section>
 
-  <h2 id="contrat-signe" class="mb-2 text-sm font-semibold uppercase text-gray-500">{% translate "Contrat signé" %}</h2>
-  <div class="card mb-6 space-y-3 text-sm">
+  <section class="card mb-5">
+  <h2 id="regie" class="mb-3 !text-xl">{% translate "Régie de tournée" %}</h2>
+  <div class="space-y-3 text-sm">
+    {% if tour_request and tour_request.status == 'answered' %}
+      <p class="font-medium text-blue-900">{% blocktranslate with date=tour_request.completed_at|date:"d/m/Y" %}L'organisateur a répondu le {{ date }}.{% endblocktranslate %}</p>
+      <a href="{% url 'roadmaps:tour-request-review' gig.pk %}" class="btn btn-primary">{% translate "Vérifier les informations reçues" %}</a>
+    {% elif tour_request and tour_request.status == 'active' %}
+      <p>{% blocktranslate with date=tour_request.expires_at|date:"d/m/Y" %}Un lien est actif jusqu'au {{ date }}. Envoyez-le à l'organisateur : il pourra donner les horaires, l'accueil, les repas et l'hébergement sans compte, une seule fois, et vous vérifierez avant de les ajouter ici.{% endblocktranslate %}</p>
+      <div x-data="{ copied: false }" class="space-y-2">
+        <input type="text" readonly aria-label="{% translate 'Adresse du formulaire' %}" value="{{ tour_request_url }}" class="w-full" onfocus="this.select()">
+        <button type="button" class="btn btn-secondary"
+                @click="navigator.clipboard.writeText('{{ tour_request_url|escapejs }}').then(() => copied = true)">
+          <span x-show="!copied">{% translate "Copier le lien" %}</span>
+          <span x-show="copied" x-cloak>{% translate "Lien copié" %}</span>
+        </button>
+      </div>
+      <form method="post" action="{% url 'roadmaps:tour-request-revoke' gig.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Annuler ce lien" %}</button>
+      </form>
+    {% else %}
+      <p>
+        {% if tour_request and tour_request.status == 'expired' %}{% translate "Le dernier lien a expiré." %}
+        {% elif tour_request and tour_request.status == 'revoked' %}{% translate "Le dernier lien a été annulé." %}
+        {% elif tour_request and tour_request.status == 'reviewed' %}{% translate "La dernière réponse a été traitée." %}{% endif %}
+        {% translate "Plutôt que de tout saisir vous-même, envoyez un lien à l'organisateur : il indique les horaires, l'accueil, le repas, l'hébergement et un contact sur place, et vous vérifiez avant de l'ajouter à la feuille de route." %}
+      </p>
+      <form method="post" action="{% url 'roadmaps:tour-request-create' gig.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">{% translate "Envoyer une demande de régie à l'organisateur" %}</button>
+      </form>
+    {% endif %}
+  </div>
+  </section>
+
+  <section class="card mb-5">
+  <h2 id="contrat-signe" class="mb-3 !text-xl">{% translate "Contrat signé" %}</h2>
+  <div class="space-y-3 text-sm">
     {% if signed_contract %}
       {% if roadmap.share_signed_contract %}
         <p class="font-medium text-blue-900">{% translate "Le contrat signé est visible des personnes de la date qui ont un espace personnel." %}</p>
@@ -126,10 +213,10 @@
           {% csrf_token %}
           {% if roadmap.share_signed_contract %}
             <input type="hidden" name="share" value="0">
-            <button type="submit" class="btn btn-secondary btn-block">{% translate "Ne plus montrer le contrat à l'équipe" %}</button>
+            <button type="submit" class="btn btn-secondary">{% translate "Ne plus montrer le contrat à l'équipe" %}</button>
           {% else %}
             <input type="hidden" name="share" value="1">
-            <button type="submit" class="btn btn-secondary btn-block">{% translate "Montrer le contrat signé à l'équipe" %}</button>
+            <button type="submit" class="btn btn-secondary">{% translate "Montrer le contrat signé à l'équipe" %}</button>
           {% endif %}
         </form>
       {% else %}
@@ -139,111 +226,17 @@
       <p class="text-gray-600">{% translate "Pas encore de contrat signé pour cette date. Une fois signé, vous pourrez le montrer à l'équipe d'ici." %}</p>
     {% endif %}
   </div>
+  </section>
 
-  {% if no_map %}
-    <p class="card card-context mb-6 text-sm">
-      {% translate "Pas de carte pour :" %}
-      {% for place in no_map %}<strong>{% if place.name %}{{ place.name }}{% endif %}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.
-      {% translate "L'adresse n'est pas reconnue par le service de cartes : vérifiez le numéro, la rue, le code postal et la ville (« Itinéraire » et « Copier l'adresse » fonctionnent quand même)." %}
-    </p>
-  {% endif %}
+  </div>
 
-  {% for section in sections %}
-    <h2 class="mb-2 text-sm font-semibold uppercase text-gray-500">{{ section.title }}</h2>
-    <ul class="mb-3 space-y-2">
-      {% for item in section.items %}
-        <li class="card text-sm">
-          {% if section.editing_pk == item.pk %}
-            <form method="post" action="{% url 'roadmaps:item-edit' gig.pk section.key item.pk %}"
-                  hx-post="{% url 'roadmaps:item-edit' gig.pk section.key item.pk %}"
-                  hx-target="#roadmap-body" hx-swap="outerHTML" class="space-y-3">
-              {% csrf_token %}
-              {{ section.edit_form.as_p }}
-              <div class="flex gap-3">
-                <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
-                <a href="{% url 'roadmaps:editor' gig.pk %}" class="btn btn-secondary">{% translate "Annuler" %}</a>
-              </div>
-            </form>
-          {% else %}
-            {% include section.item_template %}
-            {% if section.with_contacts %}
-              <div class="mt-3 space-y-2 border-t border-page-line pt-2">
-                <p class="text-xs font-semibold uppercase text-gray-500">{% translate "Contacts" %}</p>
-                {% for contact in item.contacts.all %}
-                  <div class="flex items-center justify-between gap-3">
-                    <p class="min-w-0">{{ contact.name }}{% if contact.role %} <span class="text-gray-600">· {{ contact.role }}</span>{% endif %}{% if contact.phone %} <span class="data text-gray-600">· {{ contact.phone }}</span>{% endif %}</p>
-                    <form method="post" action="{% url 'roadmaps:contact-delete' gig.pk section.key item.pk contact.pk %}"
-                          hx-post="{% url 'roadmaps:contact-delete' gig.pk section.key item.pk contact.pk %}"
-                          hx-target="#roadmap-body" hx-swap="outerHTML">
-                      {% csrf_token %}
-                      <button type="submit" class="text-red-600 underline">{% translate "Retirer" %}</button>
-                    </form>
-                  </div>
-                {% endfor %}
-                <details>
-                  <summary class="cursor-pointer text-blue-700 underline">{% translate "Ajouter un contact" %}</summary>
-                  <form method="post" action="{% url 'roadmaps:contact-add' gig.pk section.key item.pk %}"
-                        hx-post="{% url 'roadmaps:contact-add' gig.pk section.key item.pk %}"
-                        hx-target="#roadmap-body" hx-swap="outerHTML" class="mt-2 space-y-3">
-                    {% csrf_token %}
-                    {% with pk_text=item.pk|stringformat:"s" %}{% with prefix="contact-"|add:section.key|add:"-"|add:pk_text %}
-                    <p><label for="{{ prefix }}-name">{% translate "Nom" %} :</label>
-                      <input type="text" name="name" id="{{ prefix }}-name" maxlength="255" required></p>
-                    <p><label for="{{ prefix }}-role">{% translate "Fonction" %} :</label>
-                      <input type="text" name="role" id="{{ prefix }}-role" maxlength="100"></p>
-                    <p><label for="{{ prefix }}-phone">{% translate "Téléphone" %} :</label>
-                      <input type="tel" name="phone" id="{{ prefix }}-phone" maxlength="50">
-                      <span class="helptext">{% translate "Visible par toute personne qui a le lien de la feuille de route." %}</span></p>
-                    {% endwith %}{% endwith %}
-                    <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter le contact" %}</button>
-                  </form>
-                </details>
-              </div>
-            {% endif %}
-            <div class="mt-2 flex gap-4">
-              <a href="{% url 'roadmaps:item-edit' gig.pk section.key item.pk %}"
-                 hx-get="{% url 'roadmaps:item-edit' gig.pk section.key item.pk %}"
-                 hx-target="#roadmap-body" hx-swap="outerHTML"
-                 class="text-blue-700 underline">{% translate "Modifier" %}</a>
-              <form method="post" action="{% url 'roadmaps:item-delete' gig.pk section.key item.pk %}"
-                    hx-post="{% url 'roadmaps:item-delete' gig.pk section.key item.pk %}"
-                    hx-target="#roadmap-body" hx-swap="outerHTML">
-                {% csrf_token %}
-                <button type="submit" class="text-red-600 underline">{% translate "Supprimer" %}</button>
-              </form>
-            </div>
-          {% endif %}
-        </li>
-      {% empty %}
-        <li class="card text-sm text-gray-600">{% translate "Rien pour l'instant." %}</li>
-      {% endfor %}
-    </ul>
-    {% if section.key == 'equipe' and team_choices %}
-      <form method="post" action="{% url 'roadmaps:team-add' gig.pk %}"
-            hx-post="{% url 'roadmaps:team-add' gig.pk %}"
-            hx-target="#roadmap-body" hx-swap="outerHTML" class="card mb-3 space-y-3">
-        {% csrf_token %}
-        <h3 class="text-sm font-semibold">{% translate "Ajouter depuis mon équipe" %}</h3>
-        <select name="person" aria-label="{% translate 'Personne de mon équipe' %}" class="w-full" required>
-          <option value="">{% translate "Choisir une personne…" %}</option>
-          {% for person in team_choices %}<option value="{{ person.pk }}">{{ person.full_name }}{% if person.role %} · {{ person.role }}{% endif %}</option>{% endfor %}
-        </select>
-        <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter à la date" %}</button>
-      </form>
-    {% endif %}
-    {% if section.add_form %}
-      <form method="post" action="{% url 'roadmaps:item-add' gig.pk section.key %}"
-            hx-post="{% url 'roadmaps:item-add' gig.pk section.key %}"
-            hx-target="#roadmap-body" hx-swap="outerHTML" class="card mb-6 space-y-3">
-        {% csrf_token %}
-        <h3 class="text-sm font-semibold">{{ section.add_label }}</h3>
-        {{ section.add_form.as_p }}
-        <button type="submit" class="btn btn-secondary btn-block">{% translate "Ajouter" %}</button>
-      </form>
-    {% else %}
-      <div class="mb-6"></div>
-    {% endif %}
-  {% endfor %}
+  <aside class="hidden xl:sticky xl:top-4 xl:block" aria-labelledby="preview-title">
+    <h2 id="preview-title" class="mb-2 !text-sm font-semibold uppercase text-gray-500">{% translate "Ce que voit l'artiste" %}</h2>
+    <iframe src="{% url 'roadmaps:preview' gig.pk %}" title="{% translate "Aperçu de la feuille de route" %}"
+            class="h-[calc(100vh-8rem)] min-h-[32rem] w-full rounded-2xl border border-page-line bg-white"></iframe>
+    <p class="mt-2"><a href="{% url 'roadmaps:preview' gig.pk %}" target="_blank" class="btn btn-light btn-sm">{% translate "Ouvrir l'aperçu en grand" %}</a></p>
+  </aside>
+  </div>
 
   <datalist id="member-roles">
     <option value="Chant"></option>

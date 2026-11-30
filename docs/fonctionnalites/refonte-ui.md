@@ -93,7 +93,7 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
   - Tests : rendu, données personnelles visibles du seul propriétaire, isolation.
   - Documents à relire : maquettes PR 10 ; CLAUDE.md §6.3.
   - Risques : adresse et n° GUSO réservés au propriétaire.
-- [ ] PR 14 — Documents, paiements et dépenses, éditeur de feuille de route
+- [x] PR 14 — Documents, paiements et dépenses, éditeur de feuille de route
   - Objectif : appliquer les maquettes validées aux écrans du contrat, des devis, factures et avoirs, des paiements et dépenses, et de l'éditeur de feuille de route.
   - Fichiers : templates/documents/, templates/finance/, templates/roadmaps/.
   - Tests : rendu ; facture émise et contrat signé toujours figés (aucune action de modification) ; isolation.
@@ -191,6 +191,11 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 13 : « ? » à côté du libellé dans tous les formulaires (règle CSS commune).
 - 2026-11-30 — PR 13 : fiche d'une personne, historique commun (`about="person"`) sans colonne « Année » (année sous le lieu) ; « Gestion sociale » devient « Ses dates et ses cachets » (« Ses dates » pour un `member`).
 - 2026-11-30 — PR 13 : non repris de la maquette (nouvelle fonction) : bouton « Compléter » de l'alerte des informations manquantes.
+- 2026-11-30 — PR 14 : une seule PR (plan validé) ; les confirmations (signature, envoi, émission, partage) et la vérification des réponses de régie restent en PR 15.
+- 2026-11-30 — PR 14 : le titre et le partage de la feuille de route sont dans le bloc rechargé (`#roadmap-body`), pour que « Activer le partage » suive les alertes Radar ; l'aperçu se recharge avec lui, sans script.
+- 2026-11-30 — PR 14 : ajouts de la feuille de route repliés (`<details>`), ouverts si la saisie est refusée ; il faut rouvrir après chaque ajout réussi.
+- 2026-11-30 — PR 14 : « Compléter le contrat » garde les libellés du code ; le budget a trois groupes (`DEPOSIT_FIELDS`, `HOSPITALITY_FIELDS`) ; « Aperçu (brouillon) » montre ce qui est déjà enregistré.
+- 2026-11-30 — PR 14 : `documents/_history.html` inchangé (partagé avec le PDF de facture) ; la ligne des cachets est sous le bloc nuit, pas dedans.
 
 ## Points en suspens
 - Radar : sous 1024 px, le bouton passe encore au-dessus du contenu pendant le défilement.
@@ -244,6 +249,10 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - Ma structure : premier démarrage, historique social, « Quitter la structure », mes données, vue d'un `member`, listes vides, clavier et lecteur d'écran non contrôlés à l'écran.
 - Formulaires : les libellés affichent « : » (rendu Django), absent des maquettes ; à voir en PR 15.
 - Fiche d'une personne : à 375 px, « Cachets » et le montant brut se lisent mal (pas de libellé « Brut ») ; écran conçu pour l'ordinateur.
+- PR 14 : non contrôlés à l'écran : partage activé, contrat signé ou avec des versions, bibliothèque de documents, devis, avoirs, demande de régie en cours, vue d'un `member`, clavier et lecteur d'écran.
+- Paiements et dépenses : à 375 px le tableau des dépenses défile, « Modifier » et « Supprimer » sont hors écran ; écran conçu pour l'ordinateur.
+- Bòrd, onglet Dépenses : la colonne « Pour la date » affiche « 2026-12-30 » (existait avant).
+- Compléter le contrat : la liste des éléments manquants peut être longue (une trentaine) et défile à part.
 
 ## Journal
 - 2026-11-29 — Audit `impeccable` (23/40) et maquettes des 4 pages validées.
@@ -261,3 +270,4 @@ Donner à toute l'application connectée une interface cohérente, lisible et à
 - 2026-11-30 — PR 11 (accueil, calendrier, « Ce qui coince ») terminée : 3 014 tests réussis ; trois écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 12 (annuaire et spectacles) terminée : 3 022 tests réussis ; huit écrans contrôlés dans Chromium à 1440, 1100 et 375 px. Audit `tenant-guard` non fait (agent absent).
 - 2026-11-30 — PR 13 (Ma structure et Équipe) terminée : 3 027 tests réussis ; huit écrans photographiés dans Chromium à 1440, 1100 et 375 px (une partie relue à l'œil), trois défauts corrigés. Audit `tenant-guard` non fait (agent absent).
+- 2026-11-30 — PR 14 (documents, paiements et dépenses, éditeur de feuille de route) terminée : 3 031 tests réussis ; écrans contrôlés dans Chromium à 1440, 1100 et 375 px, dont « Mes dépenses » de l'équipe à 375 px. Audit `tenant-guard` non fait (agent absent).
