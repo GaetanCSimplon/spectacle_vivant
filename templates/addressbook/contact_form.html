@@ -19,10 +19,11 @@
 
   <form method="post" class="space-y-4">
     {% csrf_token %}
+    {% include "components/_error_summary.html" %}
     {{ form.non_field_errors }}
     <fieldset class="card mb-6">
       <legend class="px-1 font-heading text-lg font-extrabold text-blue-700">{% translate "La personne" %}</legend>
-      <div class="form-grid mt-2">
+      <div class="form-grid form-grid-3 mt-2">
         {% for field in form.visible_fields %}
           {% if field.name == "name" or field.name == "role" or field.name == "email" or field.name == "phone" %}{% include "components/_field_p.html" %}{% endif %}
         {% endfor %}
@@ -30,7 +31,7 @@
     </fieldset>
     <fieldset class="card mb-6">
       <legend class="px-1 font-heading text-lg font-extrabold text-blue-700">{% translate "Rattachements (facultatif)" %}</legend>
-      <div class="form-grid mt-2">
+      <div class="form-grid form-grid-3 mt-2">
         {% for field in form.visible_fields %}
           {% if field.name == "promoters" or field.name == "venues" %}{% include "components/_field_p.html" %}{% endif %}
         {% endfor %}
@@ -41,8 +42,9 @@
       <option value="Technique"></option>
       <option value="Comm'"></option>
     </datalist>
-    <div class="flex justify-end">
-      <button type="submit" class="btn btn-primary w-full md:w-auto md:min-w-64">{% translate "Enregistrer" %}</button>
+    <div class="save-bar">
+      <a href="{% if parent %}{{ parent.get_absolute_url }}{% else %}{% url 'addressbook:directory' %}?type=personnes{% endif %}" class="btn btn-light">{% translate "Annuler" %}</a>
+      <button type="submit" class="btn btn-primary btn-block">{% translate "Enregistrer" %}</button>
     </div>
   </form>
 
@@ -50,7 +52,7 @@
     <div class="mt-6">{% include "addressbook/_info_form_block.html" %}</div>
     <a
       href="{% url 'addressbook:contact-delete' object.pk %}"
-      class="mt-6 inline-block text-sm text-red-600 hover:text-red-700"
+      class="btn btn-light btn-sm mt-6 text-red-700"
     >{% translate "Supprimer ce contact" %}</a>
   {% endif %}
 {% endblock %}

@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}Top of a long form the server refused: each label leads to its field.
+Plain anchors, so it works without JavaScript. The messages stay under the fields.{% endcomment %}
+{% if form.errors %}
+<div class="mb-5 rounded-xl bg-red-50 px-5 py-3 text-sm font-semibold text-red-700" role="alert">
+  {% translate "Rien n'est enregistré : corrigez les informations signalées." %}
+  <ul class="flex flex-wrap gap-x-4">
+    {% for field in form %}{% if field.errors %}<li><a href="#{{ field.auto_id }}" class="inline-flex min-h-11 items-center underline underline-offset-4">{{ field.label }}</a></li>{% endif %}{% endfor %}
+  </ul>
+</div>
+{% endif %}

@@ -14,13 +14,14 @@
 
   <form method="post" enctype="multipart/form-data" class="space-y-4">
     {% csrf_token %}
-    {% include "components/_sectioned_form.html" %}
-    <fieldset class="card mb-6 space-y-3">
+    {% include "components/_sectioned_form.html" with columns=3 %}
+    <fieldset class="card mb-6">
       <legend class="px-1 text-sm font-semibold">{% translate "Ajouter un autre membre à l'équipe" %}</legend>
-      <p class="text-sm text-gray-600">{% translate "Il rejoint votre équipe (onglet Équipe) et la distribution de ce spectacle. Le reste de sa fiche (adresse, statut…) se complète ensuite dans l'équipe." %}</p>
+      <p class="mb-3 text-sm text-gray-600">{% translate "Il rejoint votre équipe (onglet Équipe) et la distribution de ce spectacle. Le reste de sa fiche (adresse, statut…) se complète ensuite dans l'équipe." %}</p>
+      <div class="form-grid form-grid-3">
       {% for field in form.new_member_fields %}
         {% if field.name == "new_is_artist" %}
-          <div class="flex flex-wrap items-center gap-x-8 gap-y-2" role="group" aria-label="{% translate 'Artiste ou technicien' %}">
+          <div class="form-wide mb-4 flex flex-wrap items-center gap-x-8 gap-y-2" role="group" aria-label="{% translate 'Artiste ou technicien' %}">
             <label class="mb-0 inline-flex min-h-11 items-center gap-2 font-medium">{{ form.new_is_artist }} {% translate "Artiste" %}</label>
             <label class="mb-0 inline-flex min-h-11 items-center gap-2 font-medium">{{ form.new_is_technician }} {% translate "Technicien" %}</label>
           </div>
@@ -28,9 +29,11 @@
           {% include "components/_field_p.html" %}
         {% endif %}
       {% endfor %}
+      </div>
     </fieldset>
-    <div class="flex justify-end">
-      <button type="submit" class="btn btn-primary w-full md:w-auto md:min-w-64">{% translate "Enregistrer" %}</button>
+    <div class="save-bar">
+      <a href="{% if object %}{% url 'catalog:show-detail' object.pk %}{% else %}{% url 'catalog:show-list' %}{% endif %}" class="btn btn-light">{% translate "Annuler" %}</a>
+      <button type="submit" class="btn btn-primary btn-block">{% translate "Enregistrer" %}</button>
     </div>
   </form>
 {% endblock %}
