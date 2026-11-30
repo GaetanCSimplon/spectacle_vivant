@@ -8,7 +8,7 @@
 {% elif name == "sacem_object_number" %}{% translate "Le numéro attribué à votre œuvre ou spectacle par la SACEM." as rule %}{% translate "123456" as example %}
 {% elif name == "postal_code" %}{% translate "5 chiffres." as rule %}{% translate "34000" as example %}
 {% endif %}
-{% if rule %}<span class="relative inline-block align-middle" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
+{% if rule %}<span class="format-help relative inline-block align-middle" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
   <button type="button" class="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-blue-700 text-sm font-bold text-blue-700" :aria-expanded="open" aria-controls="help-{{ field.auto_id }}" aria-label="{% translate 'Aide pour ce champ' %}" @click="open = !open">?</button>
   <span id="help-{{ field.auto_id }}" x-show="open" x-cloak role="note" class="absolute left-0 top-8 z-10 w-64 rounded border border-blue-700 bg-white p-3 text-sm font-normal shadow">{{ rule }} <strong>{% translate "Exemple :" %}</strong> {{ example }}</span>
 </span>{% endif %}

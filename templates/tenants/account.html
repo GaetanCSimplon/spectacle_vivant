@@ -4,11 +4,11 @@
 {% block title %}Compte et offre — Bòrd Pro{% endblock %}
 
 {% block structure_content %}
-  <h2 class="mb-2 text-lg font-semibold">{% translate "Compte et offre" %}</h2>
+  <h1 class="!mb-1">{% translate "Compte et offre" %}</h1>
   <p class="mb-6 text-sm text-gray-600">{% translate "Bòrd Pro n'a pas encore d'offre payante : il n'y a rien à régler ici. Vous retrouvez vos exports et la suppression de votre structure." %}</p>
 
-  <section class="mb-8 border-b border-gray-200 pb-4">
-    <h2 class="mb-2 text-base font-semibold">{% translate "Exports et données" %}</h2>
+  <section class="card mb-5">
+    <h2 class="mb-3 !text-xl">{% translate "Exports et données" %}</h2>
     <ul class="space-y-3 text-sm">
       <li>
         <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download mb-1">
@@ -25,8 +25,8 @@
     </ul>
   </section>
 
-  <section class="mb-8 border-b border-gray-200 pb-4">
-    <h2 class="mb-2 text-base font-semibold text-red-700">{% translate "Zone sensible" %}</h2>
+  <section class="card">
+    <h2 class="mb-3 !text-xl text-red-700">{% translate "Zone sensible" %}</h2>
     {% if pending_deletion_date %}
       <p class="mb-2 text-sm text-gray-700">
         {% blocktranslate with date=pending_deletion_date|date:"d/m/Y" %}La suppression est prévue le {{ date }}. Toutes les données seront alors effacées.{% endblocktranslate %}
@@ -36,7 +36,7 @@
         <button type="submit" class="btn btn-secondary btn-block">{% translate "Annuler la suppression" %}</button>
       </form>
     {% else %}
-      <a href="{% url 'tenants:delete' %}" class="text-sm text-red-700 underline">{% translate "Supprimer ma structure et mes données" %}</a>
+      <a href="{% url 'tenants:delete' %}" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer ma structure et mes données" %}</a>
     {% endif %}
   </section>
 {% endblock %}

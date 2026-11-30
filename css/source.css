@@ -271,6 +271,11 @@
     @apply mb-1.5 block text-sm font-medium text-blue-700;
   }
 
+  /* The « ? » sits beside its label, not under it. */
+  form label:has(+ .format-help) {
+    @apply inline-block;
+  }
+
   form .helptext {
     @apply mt-1 block text-xs text-stone-500;
   }
@@ -721,6 +726,19 @@
     .form-grid > .form-wide {
       grid-column: 1 / -1;
     }
+  }
+
+  @media (min-width: 80rem) {
+    .form-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* The "Enregistrer" bar of a long form: stays at the bottom of the window
+     on a computer (below, the Radar button would cover it). */
+  .save-bar {
+    @apply bottom-0 z-10 lg:sticky flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-5 py-3;
+    border-color: var(--bord-card-line);
   }
 
   /* Facts of a sheet: label on the left, value on the right, one line each. */

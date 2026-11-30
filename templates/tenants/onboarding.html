@@ -10,7 +10,7 @@
     {% translate "Avant de créer votre première date, dites-nous en un peu plus sur votre structure. Vous pourrez compléter ces informations plus tard depuis « Ma structure »." %}
   </p>
 
-  <form method="post" class="space-y-4">
+  <form method="post" class="card">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit" class="btn btn-primary btn-block">

@@ -16,11 +16,12 @@
     </a>
   </div>
 
-  {# shortcut: one column while the "Ma structure" tabs are vertical; two columns like the other sheets with the horizontal tabs (UI redesign, PR 13). #}
-  <div class="space-y-5">
-    {% include "gigs/_history_table.html" with about="show" %}
+  <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div class="min-w-0">
+      {% include "gigs/_history_table.html" with about="show" %}
+    </div>
 
-    <div class="grid items-start gap-5 xl:grid-cols-2">
+    <aside class="min-w-0 space-y-5">
       <section class="card" aria-labelledby="facts-title">
         <h2 id="facts-title" class="mb-2 !text-xl">{% translate "En bref" %}</h2>
         <dl class="facts">
@@ -59,7 +60,7 @@
           {% endif %}
         </section>
       {% endif %}
-    </div>
+    </aside>
   </div>
 
   <p class="mt-5">

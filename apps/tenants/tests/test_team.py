@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 
 from apps.core.tests.isolation_registry import mark_isolation_tested
+from apps.gigs.factories import GigMemberFactory
 
 from ..data_export import build_export_zip
 from ..factories import MembershipFactory, PersonFactory, TenantFactory
@@ -185,3 +186,46 @@ def test_a_member_never_sees_the_reference_fee(client):
     detail = client.get(reverse("tenants:person-detail", args=[person.pk])).content.decode()
 
     assert "300" not in detail and "Cachet de référence" not in detail
+
+
+# --- sheet and list layout (UI redesign, PR 13) -----------------------------------------
+
+
+@pytest.mark.parametrize("role", ["owner", "member"])
+def test_the_sheet_shows_the_cachet_columns_to_the_owner_only(client, role):
+    tenant = _login(client, role=role)
+    person = PersonFactory(tenant=tenant, social_security_number="185057800608491")
+    GigMemberFactory(gig__tenant=tenant, person=person, cachet_count=2, cachet_amount="137.50")
+
+    page = client.get(reverse("tenants:person-detail", args=[person.pk])).content.decode()
+
+    for text in ("Ses dates et ses cachets", ">Brut</th>", "137,50", "Informations sociales"):
+        assert (text in page) == (role == "owner"), text
+    assert ("Ses dates</h2>" in page) == (role == "member")
+
+
+def test_the_sheet_folds_the_dates_after_the_fifth_and_ignores_other_structures(client):
+    tenant = _login(client)
+    person = PersonFactory(tenant=tenant)
+    gigs = [GigMemberFactory(gig__tenant=tenant, person=person).gig for _ in range(7)]
+    foreign = GigMemberFactory().gig
+
+    page = client.get(reverse("tenants:person-detail", args=[person.pk])).content.decode()
+
+    assert all(f'id="gig-{gig.pk}"' in page for gig in gigs)
+    assert page.count('x-show="all" x-cloak') == 2
+    assert "Voir les 2 autres dates" in page
+    assert f'id="gig-{foreign.pk}"' not in page
+
+
+@pytest.mark.parametrize("role", ["owner", "member"])
+def test_the_team_page_title_holds_no_markup_and_the_tabs_follow_the_role(client, role):
+    _login(client, role=role)
+
+    page = client.get(reverse(LIST)).content.decode()
+
+    title = page.split("<title>")[1].split("</title>")[0]
+    assert "<" not in title
+    nav = page.split('aria-label="Ma structure" class="segmented"')[1].split("</nav>")[0]
+    assert ("Compte et offre" in nav) == (role == "owner")
+    assert "Spectacles" in nav

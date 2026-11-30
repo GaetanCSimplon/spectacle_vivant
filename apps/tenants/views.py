@@ -306,11 +306,12 @@ class PersonDetailView(TenantScopedMixin, DetailView):
             context["space_url"] = self.request.build_absolute_uri(
                 reverse("team-space", args=[self.object.access_token])
             )
-        context["gigs"] = (
+        gigs = list(
             Gig.objects.filter(tenant=self.request.tenant, members__person=self.object)
-            .select_related("show", "venue")
+            .select_related("show", "venue", "promoter")
             .order_by("-date")
         )
+        context["gigs"] = gigs
         expenses = Expense.objects.filter(tenant=self.request.tenant, person=self.object)
         context["expenses"] = expenses.select_related("gig__show").order_by("-date", "-id")
         context["owed"] = expenses.filter(reimbursed_on__isnull=True).aggregate(
@@ -318,9 +319,11 @@ class PersonDetailView(TenantScopedMixin, DetailView):
         )["total"]
         if context["is_owner"]:
             context.update(info_views.form_block(self.request, self.object))
-            context["social_rows"] = social.social_rows(
-                self.request.tenant, person=self.object, newest_first=True
-            )
+            # Cancelled dates have no row: their cachet columns stay empty.
+            rows = social.social_rows(self.request.tenant, person=self.object)
+            members = {row.gig.pk: row.member for row in rows}
+            for gig in gigs:
+                gig.member = members.get(gig.pk)
         return context
 
 
