@@ -65,7 +65,18 @@ def parse_year(value, tenant, today):
 
 
 def awaiting_payment(tenant, today):
-    """Issued invoices not fully paid, oldest due date first, with what is left to pay."""
+    """Issued invoices not fully paid, oldest due date first, with what is left to pay.
+
+    Cancelled dates expect nothing: their open invoices are only reminded (see `alerts`).
+    """
+    return [row for row in _unpaid_invoices(tenant, today) if not _is_cancelled(row["gig"])]
+
+
+def _is_cancelled(gig):
+    return gig.status == Gig.Status.CANCELLED
+
+
+def _unpaid_invoices(tenant, today):
     paid = (
         Payment.objects.filter(invoice=OuterRef("pk"), tenant=tenant)
         .values("invoice")
@@ -253,6 +264,18 @@ def alerts(tenant, today, awaiting=None):
                 }
             )
 
+    # An invoice left open on a cancelled date still exists legally: a credit note is due.
+    for row in _unpaid_invoices(tenant, today):
+        if _is_cancelled(row["gig"]):
+            found.append(
+                {
+                    "level": "amber",
+                    "text": _("Date annulée : facture %(number)s à annuler par un avoir")
+                    % {"number": row["invoice"].number},
+                    "url": reverse("documents:billing", args=[row["gig"].pk]),
+                }
+            )
+
     no_contract = list(gigs_without_contract(tenant, today))
     if len(no_contract) >= GROUP_FROM:
         soonest = no_contract[0]  # ordered by date
@@ -386,13 +409,15 @@ def alerts(tenant, today, awaiting=None):
 
 
 def year_overview(tenant, year, with_fees=False):
-    """Planned against real money for the live gigs dated in `year`, all incl. tax (F-76).
+    """Planned against real money for the gigs dated in `year`, all incl. tax (F-76).
 
-    Cancelled gigs are left out. There is no planned expense yet: spent is what was recorded.
+    Cancelled gigs expect nothing (no price, no invoice, nothing to collect), but the money really
+    received or spent on them stays counted. There is no planned expense yet: spent is recorded.
     """
-    gigs = Gig.objects.filter(tenant=tenant).exclude(status=Gig.Status.CANCELLED)
+    dated = Gig.objects.filter(tenant=tenant)
     if year is not None:
-        gigs = gigs.filter(date__year=year)
+        dated = dated.filter(date__year=year)
+    gigs = dated.exclude(status=Gig.Status.CANCELLED)
     rate = invoicing.vat_rate_for(tenant)
     prices = list(gigs.values_list("price", flat=True))
     planned_excl_tax = sum(prices, ZERO)
@@ -400,10 +425,10 @@ def year_overview(tenant, year, with_fees=False):
     invoiced = Invoice.objects.filter(tenant=tenant, gig__in=gigs, status__in=INVOICED).aggregate(
         total=Sum("total_incl_tax")
     )["total"]
-    received = Payment.objects.filter(tenant=tenant, invoice__gig__in=gigs).aggregate(
-        total=Sum("amount")
-    )["total"]
-    spent = Expense.objects.filter(tenant=tenant, gig__in=gigs).aggregate(total=Sum("amount"))[
+    payments = Payment.objects.filter(tenant=tenant, invoice__gig__in=dated)
+    received = payments.aggregate(total=Sum("amount"))["total"]
+    received_live = payments.filter(invoice__gig__in=gigs).aggregate(total=Sum("amount"))["total"]
+    spent = Expense.objects.filter(tenant=tenant, gig__in=dated).aggregate(total=Sum("amount"))[
         "total"
     ]
     invoiced, received, spent = invoiced or ZERO, received or ZERO, spent or ZERO
@@ -416,7 +441,7 @@ def year_overview(tenant, year, with_fees=False):
         "received": received,
         "spent": spent,
         "to_invoice": planned - invoiced,
-        "to_collect": invoiced - received,
+        "to_collect": invoiced - (received_live or ZERO),
         "planned_excl_tax": planned_excl_tax,
         "remaining_planned": remaining_planned(planned_excl_tax, spent),
         "result": remaining_real(received, spent),

@@ -32,7 +32,7 @@ def tenant(client):
 
 @pytest.fixture
 def gig(tenant):
-    return make_gig(tenant=tenant, price="1000.00")
+    return make_gig(tenant=tenant, price="1000.00", gig_fields={"status": Gig.Status.CONFIRMED})
 
 
 def _data(**extra):
@@ -266,7 +266,7 @@ def test_the_export_says_who_paid_and_when_it_was_paid_back(client, tenant, gig)
 def test_each_operation_has_a_debit_and_a_credit():
     tenant = TenantFactory(**TENANT_FIELDS)
     lea = PersonFactory(tenant=tenant)
-    gig = make_gig(tenant=tenant, price="1000.00")
+    gig = make_gig(tenant=tenant, price="1000.00", gig_fields={"status": Gig.Status.CONFIRMED})
     ExpenseFactory(gig=gig, amount="100.00")
     ExpenseFactory(gig=gig, amount="30.00", person=lea)
     quiet = make_gig(tenant=tenant, price="500.00")
@@ -314,12 +314,13 @@ def test_the_bord_debit_adds_the_team_pay_for_the_owner_only():
     _fee(gig, "250.50")
     cancelled = make_gig(tenant=tenant, gig_fields={"status": Gig.Status.CANCELLED})
     _fee(cancelled, "999.00")
+    ExpenseFactory(gig=cancelled, amount="5.00")  # listed for its expense, not for the fee
 
     owner = {r["gig"].pk: r for r in bord.operations(tenant, _filters(), with_fees=True)}
     member = {r["gig"].pk: r for r in bord.operations(tenant, _filters())}
 
     assert owner[gig.pk]["debit"] == D("350.50")
-    assert owner[cancelled.pk]["debit"] == D("0")
+    assert owner[cancelled.pk]["debit"] == D("5.00")
     assert member[gig.pk]["debit"] == D("100.00")
 
 
@@ -345,7 +346,7 @@ def test_the_team_pay_of_another_tenant_is_never_counted():
 def test_the_total_covers_every_date_and_gives_the_balance():
     tenant = TenantFactory(**TENANT_FIELDS)
     for _i in range(23):  # more than the 20 rows shown
-        gig = make_gig(tenant=tenant, price="100.00")
+        gig = make_gig(tenant=tenant, price="100.00", gig_fields={"status": Gig.Status.CONFIRMED})
         ExpenseFactory(gig=gig, amount="30.10")
 
     total = bord.operations_total(bord.operations(tenant, _filters()))

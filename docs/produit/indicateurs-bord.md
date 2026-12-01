@@ -41,7 +41,7 @@ Le Bord se lit de deux façons, au choix en haut de la page, avec la même péri
 | Solde | chiffre choisi − dépenses des dates | encaissé − dépensé |
 | Tableau | une ligne par date (« Opérations récentes ») | les paiements et les montants attendus, par date (« Mouvements de la période ») |
 
-**Date d'un montant attendu (À encaisser).** Pour chaque date confirmée ou signée : une facture émise non soldée est attendue à son échéance ; la part du prix **pas encore facturée** est attendue à l'échéance de l'acompte (si aucun acompte n'est facturé : le pourcentage d'acompte de la date) puis à l'échéance du solde ; une échéance manquante est remplacée par la date du concert. Les options et les dates annulées n'attendent rien. « Reste à encaisser » et « dont en retard » restent un état à ce jour (suit le filtre de spectacle, pas la période).
+**Date d'un montant attendu (À encaisser).** Pour chaque date confirmée ou signée : une facture émise non soldée est attendue à son échéance ; la part du prix **pas encore facturée** est attendue à l'échéance de l'acompte (si aucun acompte n'est facturé : le pourcentage d'acompte de la date) puis à l'échéance du solde ; une échéance manquante est remplacée par la date du concert. Les options et les dates annulées n'attendent rien, y compris les factures émises restées impayées sur une date annulée (l'accueil rappelle seulement de les annuler par un avoir). « Reste à encaisser » et « dont en retard » restent un état à ce jour (suit le filtre de spectacle, pas la période).
 
 **Cas de contrôle (recette n°1).** Concert le 15/03/2027, 3 000 € HT, acompte de 900 € facturé et encaissé le 10/11/2026 : activité 2027 = 3 000 € ; argent 2026 = 900 € encaissés ; argent 2027 = le restant (2 100 € HT, plus la TVA le cas échéant) à encaisser. Une facture émise sur une date annulée reste comptée (avoirs en négatif).
 
@@ -63,7 +63,7 @@ Le Bord se lit de deux façons, au choix en haut de la page, avec la même péri
 
 **Lecture des chiffres.** Les cartes suivent les dates de référence du §3 (une facture émise hors période n'est pas dans la carte « Facturé »). La table des opérations liste les **dates de la période** avec, pour chacune, ses montants complets (prévu, facturé, encaissé), quelle que soit la date de la facture ou du paiement. Le « restant à encaisser » est un état **à ce jour** : il suit le filtre de spectacle, pas la période. Les dépenses sont de l'argent réellement dépensé (même pour une date annulée) et sont reprises telles que saisies.
 
-**Statut d'une opération** (table « Opérations récentes ») : *annulé* = date annulée ; *payé* = toutes les factures de la date sont soldées ; *en attente* = le reste. Seul « annulé » se modifie à la main ; « payé » vient des paiements.
+**Statut d'une opération** (table « Opérations récentes ») : une date annulée sans paiement, sans dépense et sans montant facturé net n'y figure pas ; seules les dates confirmées ou signées ont un prévisionnel (le Total égale les cartes). *annulé* = date annulée ; *payé* = toutes les factures de la date sont soldées ; *en attente* = le reste. Seul « annulé » se modifie à la main ; « payé » vient des paiements.
 
 ## 5. « À traiter maintenant » (cinq lignes au maximum)
 Chaque ligne : libellé clair, date ou facture concernée, échéance, montant s'il y en a un, action (lien), et **la raison** de l'alerte. Les seuils sont des choix de produit, pas des délais réglementaires.

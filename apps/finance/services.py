@@ -136,6 +136,7 @@ class GigBalance:
     fees: Decimal  # gross pay of the team members of the date (not an expense row)
     fees_double_count: bool = False  # a "Cachets" expense exists next to the team fees
     fees_employer_cost: Decimal = ZERO  # estimation only: information, never added to `spent`
+    cancelled: bool = False  # nothing is expected any more
 
     @property
     def spent(self):
@@ -143,7 +144,7 @@ class GigBalance:
 
     @property
     def outstanding(self):
-        return self.invoiced - self.received
+        return ZERO if self.cancelled else self.invoiced - self.received
 
     @property
     def remaining_planned(self):
@@ -170,8 +171,10 @@ def gig_balance(gig, with_fees=True):
     rate = invoicing.vat_rate_for(gig.tenant)
     invoices = Invoice.objects.filter(gig=gig, tenant=gig.tenant, status__in=INVOICED)
     expenses = Expense.objects.filter(gig=gig, tenant=gig.tenant)
+    cancelled = gig.status == Gig.Status.CANCELLED
+    price = ZERO if cancelled else gig.price
     fees = ZERO
-    if with_fees and gig.status != Gig.Status.CANCELLED:
+    if with_fees and not cancelled:
         fees = (
             GigMember.objects.filter(gig=gig, tenant=gig.tenant).aggregate(
                 total=Sum("cachet_amount")
@@ -179,14 +182,15 @@ def gig_balance(gig, with_fees=True):
             or ZERO
         )
     return GigBalance(
-        planned_excl_tax=gig.price,
-        planned_incl_tax=invoicing.money(gig.price * (100 + rate) / 100),
+        planned_excl_tax=price,
+        planned_incl_tax=invoicing.money(price * (100 + rate) / 100),
         invoiced=sum((i.total_incl_tax for i in invoices), ZERO),
         received=_total(Payment.objects.filter(invoice__gig=gig, tenant=gig.tenant)),
         entered=_total(expenses),
         fees=fees,
         fees_double_count=fees > 0 and expenses.filter(category=Expense.Category.FEES).exists(),
         fees_employer_cost=estimated_employer_cost(fees, gig.tenant.employer_cost_rate) or ZERO,
+        cancelled=cancelled,
     )
 
 

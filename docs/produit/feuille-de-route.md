@@ -566,6 +566,7 @@ Source : `docs/marque/sources-associe/bord-pro-retours-recette-1.md`. Ordre des 
 Suivi et découpage en 14 PR : `docs/fonctionnalites/retours-recette-2.md`.
 
 - [x] PR 1 (GEN-01) : après la déconnexion, « Précédent » ne réaffiche plus de page privée (`Cache-Control: no-store` pour les utilisateurs connectés, plus de copie des pages par HTMX).
+- [x] PR 2 (BRD-07, BRD-08 probable, sans migration) : une date annulée n'a plus de prévu, de signé ni de « à recevoir » (Bòrd, accueil, page de la date, Paiements) ; l'argent reçu ou dépensé reste compté ; sans mouvement d'argent elle sort des « Opérations récentes » ; une facture restée impayée donne un rappel « à annuler par un avoir ».
 
 ## Radar (copilote « Ce qui coince »)
 

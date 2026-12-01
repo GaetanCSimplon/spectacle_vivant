@@ -21,7 +21,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : CLAUDE.md §6.3.
   - Risques : authentification (plan à valider avant de coder) ; les PDF et fichiers statiques ne doivent pas être touchés (whitenoise) ; vérifier dans un vrai navigateur (Chromium via Playwright) que le retour arrière ne montre plus rien.
 
-- [ ] PR 2 — Montants des dates annulées (BRD-07, BRD-08 probable, réunion « Date annulée » et « Opérations récentes »)
+- [x] PR 2 — Montants des dates annulées (BRD-07, BRD-08 probable, réunion « Date annulée » et « Opérations récentes »)
   - Objectif : une date annulée ne compte plus de prévu, de signé ni de « à recevoir » nulle part. Ce qui a été réellement encaissé ou dépensé reste compté jusqu'au remboursement. Une date annulée sans aucun mouvement d'argent disparaît des « Opérations récentes ». Le Total du tableau devient cohérent avec les capsules du Bord.
   - Fichiers : `apps/finance/bord.py` (`operations`, `operations_total`, `expected_items`), éventuellement `apps/finance/dashboard.py`, `apps/finance/services.py` (`gig_balance`), `templates/tenants/_bord_results.html`, tests dans `apps/finance/tests/`.
   - Tests : date annulée sans argent absente du tableau ; avec un paiement, seul l'encaissé reste ; avec une dépense, la dépense reste ; Total égal à la somme des capsules ; isolation inchangée.
@@ -125,11 +125,15 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Signataire : le représentant légal signe par défaut ; sinon on saisit la personne habilitée (prénom, nom, fonction). Plus de confirmation séparée de l'habilitation.
 - 2026-12-01 — Contrat : contacts, modalités de facturation, intérieur ou plein air et détail du plein air deviennent de simples avertissements (« À préciser » dans le contrat).
 - 2026-12-01 — Déconnexion (PR 1) : `no-store` sur toutes les réponses d'un utilisateur connecté, PDF et exports compris ; HTMX ne garde plus de copie des pages (`historyCacheSize: 0`), « Précédent » recharge depuis le serveur.
+- 2026-12-01 — Date annulée (PR 2) : une facture émise restée impayée sort de tous les « à encaisser » ; l'accueil rappelle de l'annuler par un avoir. Le « facturé » reste compté tant qu'aucun avoir ne l'annule.
+- 2026-12-01 — « Opérations récentes » (PR 2) : seules les dates confirmées ou signées ont un prévisionnel (les options affichent « – »), pour que le Total égale les capsules.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
-- BRD-08 (Ligne « Total », défaut sans note) : probablement les dates annulées (PR 2), à faire confirmer.
+- BRD-08 (Ligne « Total », défaut sans note) : corrigé par la PR 2 (dates annulées et options comptées dans le Total), à faire confirmer à la recette.
 - BRD-10 « Récap léger, + de données » : quelles données, sur quel écran ?
+- Date annulée avec un acompte conservé : le rappel « à annuler par un avoir » reste tant que la facture n'est pas soldée (à revoir avec la PR 13).
+- Export CSV des factures : le « Reste à payer » d'une date annulée n'est pas remis à zéro (reflet des factures telles qu'émises).
 - CTR-18 « liaison régie ne fonctionne pas » : qu'est-ce qui a été saisi, où, et qu'est-ce qui n'est pas apparu ?
 - RAD-50 et RAD-51 (gênes sans note) : qu'est-ce qui a gêné ?
 - FAC-07 « ne doit pas être bloquant » : qu'est-ce qui a bloqué ?
@@ -141,3 +145,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 ## Journal
 - 2026-12-01 — Plan validé.
 - 2026-12-01 — PR 1 codée (3046 tests, ruff propre).
+- 2026-12-01 — PR 2 codée (3052 tests, ruff propre).

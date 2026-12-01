@@ -319,7 +319,7 @@ def test_overview_compares_planned_invoiced_received_and_spent():
     assert overview["result"] == D("60.00")
 
 
-def test_overview_ignores_other_years_cancelled_gigs_and_other_tenants():
+def test_overview_ignores_other_years_and_tenants_and_expects_nothing_of_cancelled_gigs():
     gig = make_gig(price="1000.00", gig_fields={"date": datetime.date(2026, 11, 5)})
     tenant = gig.tenant
     make_gig(tenant=tenant, price="500.00", gig_fields={"date": datetime.date(2027, 1, 5)})
@@ -336,7 +336,7 @@ def test_overview_ignores_other_years_cancelled_gigs_and_other_tenants():
 
     assert overview["gig_count"] == 1
     assert overview["planned"] == D("1000.00")
-    assert overview["spent"] == D("0.00")
+    assert overview["spent"] == D("90.00")  # money really spent on the cancelled date
 
 
 def test_overview_of_an_empty_year_is_all_zero():

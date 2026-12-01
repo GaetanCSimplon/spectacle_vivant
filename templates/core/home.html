@@ -99,7 +99,7 @@
               <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span>{{ overview.received|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between text-stone-500"><span>{% translate "Reste à encaisser" %}</span><span>{{ overview.to_collect|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span>{{ overview.spent|floatformat:"0g" }} €</span></p>
-              <p class="pt-1 text-xs text-stone-500">{% translate "Les dates annulées ne sont pas comptées." %}</p>
+              <p class="pt-1 text-xs text-stone-500">{% translate "Dates annulées : seul l'argent déjà reçu ou dépensé est compté." %}</p>
               <p class="flex justify-between border-t border-page-line pt-2"><span>{% if all_years %}{% translate "Facturé" %}{% else %}{% translate "Facturé en" %} {{ year }}{% endif %} ({% translate "caisse" %})</span><span>{{ invoiced_year|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% if all_years %}{% translate "Encaissé" %}{% else %}{% translate "Encaissé en" %} {{ year }}{% endif %}</span><span>{{ received_year|floatformat:"0g" }} €</span></p>
             </div>
@@ -117,7 +117,6 @@
                         <span class="min-w-0">
                           <span class="block font-medium">{{ row.invoice.number }} · {{ row.gig.show.title }}</span>
                           {% if row.invoice.title %}<span class="block text-stone-600">{{ row.invoice.title }}</span>{% endif %}
-                          {% if row.gig.status == 'cancelled' %}<span class="block text-amber-700">{% translate "Date annulée : créez un avoir si elle n'aura pas lieu" %}</span>{% endif %}
                           {% if row.overdue %}<span class="block text-red-700">{% blocktranslate with n=row.late_days %}En retard de {{ n }} j{% endblocktranslate %} · {% translate "échéance" %} {{ row.invoice.due_date|date:"d/m/Y" }}</span>
                           {% elif row.invoice.due_date %}<span class="block text-stone-600">{% translate "Échéance" %} {{ row.invoice.due_date|date:"d/m/Y" }}</span>{% endif %}
                         </span>
