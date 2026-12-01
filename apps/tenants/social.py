@@ -50,10 +50,15 @@ def employment_label(person):
     return ""
 
 
+def date_employment(member, person):
+    """The job chosen on the date, else the one(s) of the team card."""
+    return member.get_employment_display() if member.employment else employment_label(person)
+
+
 def missing_items(member, person):
     """What the payroll still needs and the user has not filled in (never blocks anything)."""
     items = []
-    if not employment_label(person):
+    if not date_employment(member, person):
         items.append(_("emploi"))
     if person.birth_date is None:
         items.append(_("date de naissance"))
@@ -62,9 +67,10 @@ def missing_items(member, person):
     if not person.address:
         items.append(_("adresse"))
     if worked_hours(member, person) is None:
-        items.append(
-            _("heures") if person.is_technician and not person.is_artist else _("nombre de cachets")
+        by_hours = member.employment == GigMember.Employment.TECHNICIAN or (
+            not member.employment and person.is_technician and not person.is_artist
         )
+        items.append(_("heures") if by_hours else _("nombre de cachets"))
     if member.cachet_amount is None:
         items.append(_("montant du cachet"))
     if not member.gig.show.sacem_object_number:
@@ -76,10 +82,18 @@ HOURS_PER_CACHET = 12  # France Travail rule, for artists paid by the cachet
 
 
 def worked_hours(member, person):
-    """Cachets x 12 for an artist with cachets; the real hours otherwise; None if unknown."""
-    if member.cachet_count is not None and (person.is_artist or member.hours is None):
+    """Cachets x 12 for an artist, the real hours for a technician; None if unknown.
+
+    Without a choice on the date: cachets x 12 for an artist with cachets, else the hours.
+    """
+    if member.employment == GigMember.Employment.TECHNICIAN:
+        return member.hours
+    chosen_artist = member.employment == GigMember.Employment.ARTIST
+    if member.cachet_count is not None and (
+        chosen_artist or person.is_artist or member.hours is None
+    ):
         return Decimal(member.cachet_count * HOURS_PER_CACHET)
-    return member.hours
+    return None if chosen_artist else member.hours
 
 
 def employer_missing(tenant):
@@ -130,7 +144,7 @@ def social_rows(tenant, start=None, end=None, person=None, newest_first=False):
     else:
         members = members.order_by("person__last_name", "person__first_name", "gig__date", "id")
     return [
-        SocialRow(m, m.person, m.gig, employment_label(m.person), missing_items(m, m.person))
+        SocialRow(m, m.person, m.gig, date_employment(m, m.person), missing_items(m, m.person))
         for m in members
     ]
 
@@ -152,6 +166,13 @@ class SocialLine:
     gross: Decimal | None
     employer_cost: Decimal | None  # an estimation, never a real computation
     expenses: Decimal  # paid back apart from the gross
+
+    @property
+    def cachets(self):
+        """None for a technician: cachets typed before the choice are kept, not shown."""
+        if self.row.member.employment == GigMember.Employment.TECHNICIAN:
+            return None
+        return self.row.member.cachet_count
 
     @property
     def complete(self):
@@ -318,7 +339,7 @@ def csv_response(tenant, year, month):
                     text(p.guso_number),
                     text(line.row.employment.lower()),
                     text(m.role),
-                    m.cachet_count if m.cachet_count is not None else "",
+                    "" if line.cachets is None else line.cachets,
                     "" if line.hours is None else f"{line.hours:.2f}",
                     _number(line.gross),
                     _number(line.expenses),
@@ -349,7 +370,7 @@ def people_recap(data):
                 },
             )
             total["pays"] += 1
-            total["cachets"] += line.row.member.cachet_count or 0
+            total["cachets"] += line.cachets or 0
             total["hours"] += line.hours or 0
             total["gross"] += line.gross or 0
             total["employer_cost"] += line.employer_cost or 0
@@ -389,6 +410,13 @@ def fingerprint(data):
     parts = [data.pay_count, data.people_count, data.to_complete_count, data.totals.hours]
     parts += [data.totals.gross, data.totals.expenses]
     parts += [(line.row.member.pk, line.gross, line.hours) for b in data.shows for line in b.lines]
+    # Only the dates with a choice, so that months exported before the choice existed stay equal.
+    parts += [
+        (line.row.member.pk, line.row.member.employment)
+        for b in data.shows
+        for line in b.lines
+        if line.row.member.employment
+    ]
     return hashlib.sha256(repr(parts).encode()).hexdigest()
 
 

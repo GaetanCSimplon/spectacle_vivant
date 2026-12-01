@@ -91,7 +91,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
     - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83 (à mettre à jour).
     - Risques : isolation (plan à valider) ; aucune migration attendue (les coches sont déjà stockées en JSON).
 
-- [ ] PR C — Artiste ou technicien, numéro de départ des factures (PR 11 et 12)
+- [x] PR C — Artiste ou technicien, numéro de départ des factures (PR 11 et 12)
   - PR 11 — Artiste ou technicien au choix sur chaque date (SOC-04)
     - Objectif : dans le bloc Équipe d'une date, choisir si la personne travaille comme artiste (cachets) ou comme technicien (heures). La valeur par défaut vient de sa fiche. La Navette sociale utilise ce choix.
     - Fichiers : `apps/gigs/models.py` (`GigMember`), migration, formulaire et gabarit `templates/gigs/_team.html`, `apps/tenants/social.py`, tests de la Navette sociale.
@@ -142,6 +142,9 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Budget (PR B) : les 4 lignes acompte / solde sont retirées de l'écran ; elles restent dans l'export des données.
 - 2026-12-01 — Étapes (PR B) : une coche à la main compte dans l'avancement, « Mes dates » et « À faire », sans rien créer ni changer ailleurs ; les données priment (case « automatique ») ; auteur = dernière modification de la liste, pas par case ; la page se recharge après la coche d'une étape.
 
+- 2026-12-01 — Emploi sur une date (PR C) : « selon la fiche » par défaut (champ vide), règle de calcul inchangée dans ce cas, y compris pour une personne artiste et technicienne. « Artiste » compte cachets × 12 seulement ; « Technicien » compte les heures saisies, ses cachets restent enregistrés mais sortent de la Navette.
+- 2026-12-01 — Numéro de départ (PR C) : sans migration, on règle le compteur `DocumentSequence` de l'année sous le même verrou que l'émission ; format `F-AAAA-NNNN` inchangé.
+
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
 - BRD-08 (Ligne « Total », défaut sans note) : corrigé par la PR 2 (dates annulées et options comptées dans le Total), à faire confirmer à la recette.
@@ -176,6 +179,10 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR B : d'anciennes coches manuelles (contrat, devis, feuille de route) réapparaissent en « fait à la main » ; une coche masquée par les données réapparaît si les données reviennent en arrière.
 - PR B : page d'une date non contrôlée à 375 px.
 
+- PR C : la fiche d'une personne (historique des dates) affiche encore les cachets d'une date passée en « Technicien » ; le coût des cachets reste aussi compté dans les dépenses de la date.
+- PR C : continuité de la numérotation avec les factures faites hors de Bòrd Pro à faire confirmer à la relecture professionnelle.
+- PR C : page d'une date et « Ma structure » non contrôlées à 375 px ; écran et PDF de la Navette non relus à l'œil.
+
 ## Journal
 - 2026-12-01 — Plan validé.
 - 2026-12-01 — PR 1 codée (3046 tests, ruff propre).
@@ -187,3 +194,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR 7 codée (3067 tests, ruff propre).
 - 2026-12-01 — PR A codée (sujets 8 et 14), Bòrd, accueil et page du contrat vérifiés dans Chromium.
 - 2026-12-01 — PR B codée (sujets 9 et 10), les quatre volets vérifiés dans Chromium à 1440 px.
+- 2026-12-01 — PR C codée (sujets 11 et 12), bloc Équipe et « Devis et factures » vérifiés dans Chromium à 1440 px.

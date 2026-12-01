@@ -10,10 +10,11 @@
     <form method="post" action="{% url 'gigs:cachets' gig.pk %}#equipe" class="space-y-3">
       {% csrf_token %}
       <div class="overflow-x-auto">
-        <table class="data-table [&_input]:min-w-20 [&_input[name$=cachet_amount]]:min-w-28">
+        <table class="data-table [&_input]:min-w-20 [&_select]:min-w-80 [&_input[name$=cachet_amount]]:min-w-28">
           <thead>
             <tr>
               <th scope="col">{% translate "Personne" %}</th>
+              <th scope="col">{% translate "Emploi" %}</th>
               <th scope="col">{% translate "Cachets" %}</th>
               <th scope="col">{% translate "Heures (technicien)" %}</th>
               <th scope="col">{% translate "Brut (€)" %}</th>
@@ -28,6 +29,7 @@
                   {% if member.role %}<span class="block font-normal text-gray-600">{{ member.role }}</span>{% endif %}
                 </th>
                 {% if member.person_id %}
+                  <td>{{ form.employment }}{{ form.employment.errors }}</td>
                   <td>{{ form.cachet_count }}{{ form.cachet_count.errors }}</td>
                   <td>{{ form.hours }}{{ form.hours.errors }}</td>
                   <td>{{ form.cachet_amount }}{{ form.cachet_amount.errors }}</td>
@@ -39,7 +41,7 @@
                     {% endif %}
                   </td>
                 {% else %}
-                  <td colspan="4">{% translate "Ajoutée à la main : sans fiche d'équipe, elle n'apparaît pas dans la gestion sociale." %}</td>
+                  <td colspan="5">{% translate "Ajoutée à la main : sans fiche d'équipe, elle n'apparaît pas dans la gestion sociale." %}</td>
                 {% endif %}
               </tr>
             {% endfor %}

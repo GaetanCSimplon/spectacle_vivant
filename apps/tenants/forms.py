@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.models import Show
 from apps.core.forms import AddressModelForm, SectionedFormMixin
+from apps.documents import invoicing
 from apps.finance import bord
 
 from . import choices, message_templates, services
@@ -151,7 +152,10 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
             ],
         ),
         (_("Coordonnées bancaires"), ["iban", "bic"]),
-        (_("Devis et factures"), ["quote_validity_days", "payment_term_days", "mediator"]),
+        (
+            _("Devis et factures"),
+            ["quote_validity_days", "payment_term_days", "first_invoice_number", "mediator"],
+        ),
         (_("Social"), ["employer_cost_rate"]),
         (
             _("Représentant et tribunal"),
@@ -203,6 +207,14 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
         required=False,
         max_length=10,
         help_text=_("À remplir seulement si vous avez choisi « Autre » : 4 chiffres et 1 lettre."),
+    )
+
+    # Not a field of the structure: it sets this year's invoice counter (FAC-03).
+    first_invoice_number = forms.IntegerField(
+        label=_("Numéro de la première facture de l'année"),
+        required=False,
+        min_value=1,
+        max_value=999999,
     )
 
     # A delay left empty keeps its current value: it is never stored empty.
@@ -283,6 +295,7 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
         for name in self.DELAY_FIELDS:
             self.fields[name].required = False
         self._show_current_choices()
+        self._prepare_first_invoice_number()
         self.initial["siret"] = format_siret(self.instance.siret)
         instance = self.instance
         if instance.representative_name and not (
@@ -293,6 +306,23 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
             self.fields["representative_last_name"].help_text = _(
                 "Ce nom était saisi en un seul champ : répartissez-le entre prénom et nom."
             )
+
+    def _prepare_first_invoice_number(self):
+        field = self.fields["first_invoice_number"]
+        year = timezone.localdate().year
+        if self.instance.pk is None:  # an unbound check of the form: nothing to read
+            return
+        if invoicing.invoice_numbering_started(self.instance):
+            field.disabled = True
+            field.help_text = _(
+                "Une facture de %(year)s est déjà émise : la numérotation ne se règle plus."
+            ) % {"year": year}
+        else:
+            field.initial = invoicing.first_invoice_number(self.instance)
+            field.help_text = _(
+                "Pour continuer après vos factures faites ailleurs : 42 donne F-%(year)s-0042. "
+                "La continuité avec ces factures est de votre responsabilité."
+            ) % {"year": year}
 
     def clean_logo(self):
         logo = self.cleaned_data["logo"]
@@ -305,6 +335,9 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
 
     def save(self, commit=True):
         tenant = super().save(commit=commit)
+        number = self.cleaned_data.get("first_invoice_number")
+        if commit and number and "first_invoice_number" in self.changed_data:
+            invoicing.set_first_invoice_number(tenant, number)
         # The previous file is removed once the new one (or the removal) is saved.
         if commit and self._old_logo and self._old_logo != tenant.logo.name:
             storage, name = tenant.logo.storage, self._old_logo

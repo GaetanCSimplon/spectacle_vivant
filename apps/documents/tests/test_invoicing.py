@@ -522,3 +522,28 @@ def test_issuing_copies_the_code_ape_into_the_snapshot():
     gig.tenant.save()
 
     assert Invoice.objects.get(pk=invoice.pk).issuer_snapshot["code_ape"] == "9001Z"
+
+
+# --- first number of the year (FAC-03) ----------------------------------------
+
+
+def test_the_first_invoice_takes_the_chosen_number_and_the_next_follows():
+    gig, other = _gig(), _gig()
+    invoicing.set_first_invoice_number(gig.tenant, 42)
+
+    with transaction.atomic():
+        numbers = [invoicing.next_document_number(gig.tenant, "invoice") for _ in range(2)]
+        untouched = invoicing.next_document_number(other.tenant, "invoice")
+
+    assert numbers == [f"F-{YEAR}-0042", f"F-{YEAR}-0043"]
+    assert untouched == f"F-{YEAR}-0001"
+
+
+def test_the_first_number_is_locked_once_an_invoice_is_issued():
+    gig = _gig()
+    invoicing.issue_invoice(invoicing.create_invoice(gig, Invoice.Kind.FULL))
+
+    with pytest.raises(InvoicingError):
+        invoicing.set_first_invoice_number(gig.tenant, 42)
+
+    assert invoicing.first_invoice_number(gig.tenant) == 2

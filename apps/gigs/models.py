@@ -300,6 +300,10 @@ class GigChecklist(TenantOwnedModel):
 class GigMember(TenantOwnedModel):
     """A person travelling for a gig (musician, technician…), shown on the roadmap."""
 
+    class Employment(models.TextChoices):
+        ARTIST = "artist", _("Artiste")
+        TECHNICIAN = "technician", _("Technicien")
+
     gig = models.ForeignKey(Gig, on_delete=models.CASCADE, related_name="members")
     # Set when the person was picked from the team. The fields below are copies, so the
     # roadmap stays as it was if the team card changes or is deleted (F-06).
@@ -326,6 +330,10 @@ class GigMember(TenantOwnedModel):
         null=True,
         blank=True,
         validators=[MinValueValidator(Decimal("0"))],
+    )
+    # The job on this date (Navette sociale); empty = as on the team card.
+    employment = models.CharField(
+        _("emploi"), max_length=20, choices=Employment.choices, blank=True
     )
     # Real hours worked (technicians); an artist's hours are cachets x 12 (Navette sociale).
     hours = models.DecimalField(

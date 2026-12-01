@@ -302,6 +302,41 @@ def next_document_number(tenant, kind):
     return f"{prefix}-{year}-{sequence.last_number:04d}"
 
 
+def invoice_numbering_started(tenant):
+    """Whether an invoice (or credit note) of this year already has its number."""
+    prefix = f"F-{timezone.localdate().year}-"
+    return Invoice.objects.filter(tenant=tenant, number__startswith=prefix).exists()
+
+
+def first_invoice_number(tenant):
+    """The number the first invoice of this year will get (while none is issued)."""
+    sequence = DocumentSequence.objects.filter(
+        tenant=tenant, kind=DocumentSequence.Kind.INVOICE, year=timezone.localdate().year
+    ).first()
+    return sequence.last_number + 1 if sequence else 1
+
+
+@transaction.atomic
+def set_first_invoice_number(tenant, number):
+    """Start this year's invoices at `number`, only before the first one is issued.
+
+    Same row lock as the issue: no number can be handed out while we check, so no gap.
+    """
+    key = {
+        "tenant": tenant,
+        "kind": DocumentSequence.Kind.INVOICE,
+        "year": timezone.localdate().year,
+    }
+    DocumentSequence.objects.get_or_create(**key)
+    sequence = DocumentSequence.objects.select_for_update().get(**key)
+    if invoice_numbering_started(tenant):
+        raise InvoicingError(
+            _("Une facture est déjà émise cette année : la numérotation ne se règle plus.")
+        )
+    sequence.last_number = number - 1
+    sequence.save(update_fields=["last_number"])
+
+
 def _iso(value):
     return value.isoformat() if value else None
 

@@ -2,7 +2,11 @@ from decimal import Decimal
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
+from apps.documents import invoicing
+from apps.documents.models import Invoice
+from apps.gigs.factories import GigFactory
 from apps.tenants.models import Tenant
 
 from ..factories import MembershipFactory, TenantFactory
@@ -305,3 +309,36 @@ def test_an_invalid_licence_date_is_rejected(client):
     assert response.status_code == 200
     tenant.refresh_from_db()
     assert tenant.licence_valid_until is None
+
+
+def test_the_owner_sets_the_first_invoice_number_of_the_year(client):
+    tenant = _login(client)
+
+    client.post(URL, _payload(first_invoice_number="42"))
+
+    assert invoicing.first_invoice_number(tenant) == 42
+
+
+def test_a_zero_first_invoice_number_is_refused(client):
+    tenant = _login(client)
+
+    response = client.post(URL, _payload(first_invoice_number="0"))
+
+    assert response.status_code == 200
+    assert invoicing.first_invoice_number(tenant) == 1
+
+
+def test_the_first_invoice_number_is_greyed_once_an_invoice_is_issued(client):
+    tenant = _login(client)
+    Invoice.objects.create(
+        tenant=tenant,
+        gig=GigFactory(tenant=tenant),
+        status="issued",
+        number=f"F-{timezone.localdate().year}-0001",
+    )
+
+    client.post(URL, _payload(first_invoice_number="42"))
+
+    field = client.get(URL).context["form"]["first_invoice_number"]
+    assert field.field.disabled
+    assert invoicing.first_invoice_number(tenant) == 1
