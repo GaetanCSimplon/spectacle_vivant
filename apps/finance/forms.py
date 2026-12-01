@@ -42,6 +42,14 @@ class PaymentForm(forms.ModelForm):
         widgets = {"amount": _money_widget(), "date": _date_widget()}
 
 
+class RefundForm(PaymentForm):
+    """Same fields as a payment; the amount is typed positive, the service stores it negative."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["date"].label = _("Date du remboursement")
+
+
 class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense

@@ -15,7 +15,7 @@ from apps.documents.models import Invoice
 from apps.gigs.models import Gig
 
 from . import exports, services
-from .forms import ExpenseForm, PaymentForm, PeriodForm
+from .forms import ExpenseForm, PaymentForm, PeriodForm, RefundForm
 from .models import Expense, ExpenseClaim, Payment
 
 
@@ -44,7 +44,43 @@ class FinanceMixin(TenantScopedMixin):
     def get_expense(self, pk):
         return get_object_or_404(Expense, pk=pk, gig=self.gig, tenant=self.request.tenant)
 
-    def context(self, payment_forms=None, expense_form=None, editing=None, edit_form=None):
+    def refunds(self, forms):
+        """One row per credit note that has, or can still get, a refund."""
+        notes = Invoice.objects.filter(
+            gig=self.gig,
+            tenant=self.request.tenant,
+            kind=Invoice.Kind.CREDIT_NOTE,
+            status__in=services.PAYABLE,
+        ).select_related("credit_note_of")
+        rows = []
+        for note in notes.order_by("number"):
+            payments = note.payments.filter(tenant=self.request.tenant)
+            remaining = services.refundable_amount(note)
+            if not remaining and not payments:
+                continue
+            form = forms.get(note.pk)
+            if form is None and remaining:
+                form = RefundForm(
+                    initial=_payment_initial(remaining), auto_id=f"id_refund{note.pk}_%s"
+                )
+            rows.append(
+                {
+                    "note": note,
+                    "payments": [(p, -p.amount) for p in payments],
+                    "remaining": remaining,
+                    "form": form,
+                }
+            )
+        return rows
+
+    def context(
+        self,
+        payment_forms=None,
+        expense_form=None,
+        editing=None,
+        edit_form=None,
+        refund_forms=None,
+    ):
         """Bound forms go back to the page after an error; `editing` = ("payment"|"expense", pk)."""
         tenant = self.request.tenant
         payment_forms = payment_forms or {}
@@ -71,6 +107,7 @@ class FinanceMixin(TenantScopedMixin):
             "is_owner": owner,
             "balance": services.gig_balance(self.gig, with_fees=owner),
             "rows": rows,
+            "refunds": self.refunds(refund_forms or {}),
             "claims": ExpenseClaim.objects.filter(
                 gig=self.gig, tenant=tenant, status=ExpenseClaim.Status.PENDING
             ).select_related("person"),
@@ -127,6 +164,23 @@ class PaymentAddView(FinanceMixin, View):
         return self.render_body_or_page(payment_forms={invoice.pk: form})
 
 
+class RefundAddView(FinanceMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, gig_id, invoice_pk):
+        self.load(gig_id)
+        note = self.get_invoice(invoice_pk)
+        form = RefundForm(request.POST, auto_id=f"id_refund{note.pk}_%s")
+        if form.is_valid():
+            try:
+                services.record_refund(note, **form.cleaned_data)
+            except services.PaymentError as error:
+                form.add_error(None, error.args[0])
+            else:
+                return self.done(_("Le remboursement est enregistré."))
+        return self.render_body_or_page(refund_forms={note.pk: form})
+
+
 class PaymentEditView(FinanceMixin, View):
     """GET shows one payment as a form, POST saves it."""
 
@@ -155,8 +209,16 @@ class PaymentDeleteView(FinanceMixin, View):
 
     def post(self, request, gig_id, pk):
         self.load(gig_id)
-        services.delete_payment(self.get_payment(pk))
-        return self.done(_("Le paiement est supprimé."))
+        payment = self.get_payment(pk)
+        is_refund = payment.amount < 0
+        try:
+            services.delete_payment(payment)
+        except services.PaymentError as error:
+            messages.error(request, error.args[0])
+            return self.done()
+        return self.done(
+            _("Le remboursement est supprimé.") if is_refund else _("Le paiement est supprimé.")
+        )
 
 
 # --- expenses ----------------------------------------------------------------

@@ -165,6 +165,7 @@ ROUTES = [
     ),
     ("finance:page", {"gig_id": "gig"}),
     ("finance:payment-add", {"gig_id": "gig", "invoice_pk": "invoice"}),
+    ("finance:refund-add", {"gig_id": "gig", "invoice_pk": "invoice"}),
     ("finance:payment-edit", {"gig_id": "gig", "pk": "payment"}),
     ("finance:payment-delete", {"gig_id": "gig", "pk": "payment"}),
     ("finance:expense-add", {"gig_id": "gig"}),

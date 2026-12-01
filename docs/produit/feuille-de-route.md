@@ -578,6 +578,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 - [x] PR B, sujet 10 (sans migration) : toute étape sans rapport avec l'argent peut être cochée à la main (« fait à la main ») et compte dans l'avancement ; cocher ne crée ni document ni paiement.
 - [x] PR C, sujet 11 (SOC-04, migration `gigs/0017`, une colonne ajoutée) : « Emploi » au choix sur chaque personne d'une date (artiste : cachets × 12 ; technicien : heures saisies ; sinon selon la fiche), repris par la Navette sociale (écran, CSV, PDF).
 - [x] PR C, sujet 12 (FAC-03, sans migration) : « Numéro de la première facture de l'année » dans « Ma structure », modifiable tant qu'aucune facture n'est émise cette année-là.
+- [x] PR D, sujet 13 (migration `finance/0005`, une contrainte remplacée) : à l'annulation d'une date encaissée, l'avoir est proposé ; remboursement à l'organisateur saisi sur l'avoir (montant encaissé négatif).
 
 ## Radar (copilote « Ce qui coince »)
 
