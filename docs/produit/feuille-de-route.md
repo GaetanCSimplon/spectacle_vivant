@@ -569,6 +569,7 @@ Suivi et découpage en 14 PR : `docs/fonctionnalites/retours-recette-2.md`.
 - [x] PR 2 (BRD-07, BRD-08 probable, sans migration) : une date annulée n'a plus de prévu, de signé ni de « à recevoir » (Bòrd, accueil, page de la date, Paiements) ; l'argent reçu ou dépensé reste compté ; sans mouvement d'argent elle sort des « Opérations récentes » ; une facture restée impayée donne un rappel « à annuler par un avoir ».
 - [x] PR 3 (CTR-21, ORG-09, sans migration) : le représentant légal de « Ma structure » signe le contrat par défaut ; les champs « Signature » ne servent que si quelqu'un d'autre signe ; plus de confirmation d'habilitation côté structure.
 - [x] PR 4 (ORG-09, migration `addressbook.0021`) : le représentant légal de l'organisateur signe par défaut ; « Si quelqu'un d'autre signe » (nom et fonction) sur sa fiche et sur le formulaire qu'il remplit ; confirmation d'habilitation supprimée.
+- [x] PR 5 (CTR-13, ORG-11, STR-12, sans migration) : contacts (organisateur et structure), modalités de facturation, intérieur ou plein air et détail du plein air ne bloquent plus le contrat, qui affiche « À préciser » (décision D10) ; Radar ne les compte plus.
 
 ## Radar (copilote « Ce qui coince »)
 

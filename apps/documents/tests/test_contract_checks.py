@@ -3,6 +3,7 @@ import datetime
 import pytest
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from apps.gigs.factories import GigFactory
 from apps.gigs.models import Gig
@@ -47,7 +48,6 @@ BLOCKERS = [
     ("tenant", {"siret": ""}, "PRODUCTEUR_SIRET_MANQUANT"),
     ("tenant", {"siret": "12345678901234"}, "PRODUCTEUR_SIRET_INVALIDE"),
     ("tenant", {"legal_form": ""}, "PRODUCTEUR_FORME_MANQUANTE"),
-    ("tenant", {"contact_name": ""}, "PRODUCTEUR_CONTACT_MANQUANT"),
     ("tenant", {"vat_confirmed_on": None}, "PRODUCTEUR_TVA_NON_CONFIRMEE"),
     ("tenant", {"vat_regime": "taxable", "vat_rate": None}, "PRODUCTEUR_TAUX_TVA_MANQUANT"),
     ("tenant", {"vat_regime": "not_taxable"}, "PRODUCTEUR_FONDEMENT_SANS_TVA"),
@@ -61,13 +61,10 @@ BLOCKERS = [
     ("tenant", {"licence_exempt": True}, "PRODUCTEUR_DISPENSE_SANS_MOTIF"),
     ("promoter", {"representative_role": ""}, "ORGANISATEUR_QUALITE_MANQUANTE"),
     ("promoter", {"siret": ""}, "ORGANISATEUR_SIRET_MANQUANT"),
-    ("promoter", {"admin_contact_email": ""}, "ORGANISATEUR_EMAIL_MANQUANT"),
     ("promoter", {"legal_form": ""}, "ORGANISATEUR_FORME_MANQUANTE"),
     ("promoter", {"licence_number": ""}, "ORGANISATEUR_LICENCE_A_VERIFIER"),
     ("promoter", {"representative_name": ""}, "ORGANISATEUR_SIGNATAIRE_MANQUANT"),
     ("promoter", {"signatory_name": "Nora Blanc"}, "ORGANISATEUR_QUALITE_MANQUANTE"),
-    ("gig", {"setting": ""}, "INTERIEUR_PLEIN_AIR_MANQUANT"),
-    ("gig", {"setting": "outdoor"}, "PLEIN_AIR_REPLI_MANQUANT"),
     ("gig", {"performance_time": None}, "HEURE_DE_PASSAGE_MANQUANTE"),
     ("gig", {"copies_count": 1}, "EXEMPLAIRES_INSUFFISANTS"),
     ("gig", {"crew_headcount": None}, "EFFECTIF_MANQUANT"),
@@ -86,7 +83,6 @@ BLOCKERS = [
     ),
     ("gig", {"balance_due_on": None}, "SOLDE_ECHEANCE_MANQUANTE"),
     ("gig", {"extra_fees_description": "Piano"}, "FRAIS_SANS_MONTANT"),
-    ("gig", {"billing_notes": ""}, "FACTURATION_NON_PRECISEE"),
 ]
 
 
@@ -103,6 +99,70 @@ def test_a_missing_or_wrong_fact_blocks(where, change, code):
 
     assert code in {a.code for a in anomalies if a.level == checks.BLOCKING}
     assert not checks.is_ready(anomalies)
+
+
+# (object, change, codes that only warn, what the contract then says)
+LENIENT = [
+    ("tenant", {"contact_name": ""}, {"PRODUCTEUR_CONTACT_MANQUANT"}, "Contact : À préciser"),
+    ("tenant", {"email": ""}, {"PRODUCTEUR_EMAIL_MANQUANT"}, "— À préciser"),
+    (
+        "promoter",
+        {"admin_contact_name": ""},
+        {"ORGANISATEUR_CONTACT_MANQUANT"},
+        "Contact : À préciser",
+    ),
+    (
+        "promoter",
+        {"admin_contact_email": "", "email": ""},
+        {"ORGANISATEUR_EMAIL_MANQUANT"},
+        "— À préciser",
+    ),
+    (
+        "gig",
+        {"billing_notes": ""},
+        {"FACTURATION_NON_PRECISEE"},
+        "spécifiques à la commande sont les suivantes : À préciser.",
+    ),
+    (
+        "gig",
+        {"setting": ""},
+        {"INTERIEUR_PLEIN_AIR_MANQUANT"},
+        "Intérieur ou plein air : À préciser.",
+    ),
+    (
+        "gig",
+        {"setting": "outdoor"},
+        {"PLEIN_AIR_REPLI_MANQUANT", "PLEIN_AIR_PROCEDURE_MANQUANTE"}
+        | {"PLEIN_AIR_REFERENTS_MANQUANTS"},
+        "Repli : À préciser.",
+    ),
+    (
+        "gig",
+        {"setting": "outdoor", "outdoor_fallback": "provided"},
+        {"PLEIN_AIR_MODALITES_MANQUANTES"},
+        "Modalités du repli : À préciser.",
+    ),
+]
+
+
+@pytest.mark.parametrize(("where", "change", "codes", "printed"), LENIENT)
+def test_these_missing_facts_only_warn_and_the_contract_says_so(where, change, codes, printed):
+    gig = _ready_gig()
+    target = {"tenant": gig.tenant, "promoter": gig.promoter, "gig": gig}[where]
+    for name, value in change.items():
+        setattr(target, name, value)
+    target.save()
+    gig = Gig.objects.get(pk=gig.pk)
+
+    assert codes <= _codes(gig, checks.WARNING)
+    assert checks.is_ready(checks.check_contract(gig))
+    html = render_to_string(
+        "documents/contracts/contract.html", services.build_contract_context(gig)
+    )
+    text = " ".join(strip_tags(html).split())
+    assert printed in text
+    if gig.setting != Gig.Setting.OUTDOOR and "setting" in change:
+        assert "la représentation a lieu en intérieur" not in text
 
 
 def test_a_private_promoter_needs_no_siret_legal_form_or_licence():
