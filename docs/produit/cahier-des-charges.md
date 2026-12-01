@@ -125,7 +125,7 @@ Un utilisateur = une structure en MVP (modèle `Membership` prêt pour plusieurs
 ### 4.6 Devis et factures (M5)
 - **F-50** Création de devis et de factures depuis une date (lignes : désignation, quantité, prix HT, taux de TVA).
 - **F-51** Types de facture : acompte, solde, totale. Suggestion automatique de l'acompte et du solde selon les conditions de la date.
-- **F-52** Numérotation séquentielle sans trou par structure et par année, attribuée à l'émission.
+- **F-52** Numérotation séquentielle sans trou par structure et par année, attribuée à l'émission. *(Depuis le 2026-12-01 : le propriétaire peut choisir le numéro de la première facture de l'année, dans « Ma structure », tant qu'aucune facture n'est émise cette année-là ; pas de format libre.)*
 - **F-53** Statuts : `draft` → `issued` → `paid` ; `cancelled` par avoir uniquement. Une facture `issued` n'est plus modifiable.
 - **F-54** Avoir : facture négative liée à la facture d'origine.
 - **F-55** PDF avec mentions obligatoires et snapshot des infos légales à l'émission.

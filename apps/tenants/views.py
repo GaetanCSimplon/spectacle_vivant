@@ -3,6 +3,7 @@ from urllib.parse import parse_qsl, urlencode
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Count, ProtectedError, Q, Sum
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -26,6 +27,7 @@ from django.views.generic import (
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import info_views
 from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.documents.invoicing import InvoicingError
 from apps.documents.models import Invoice
 from apps.finance import bord
 from apps.finance.models import Expense
@@ -159,8 +161,14 @@ class TenantSettingsView(OwnerRequiredMixin, UpdateView):
         )
 
     def form_valid(self, form):
+        try:
+            with transaction.atomic():  # all or nothing
+                response = super().form_valid(form)
+        except InvoicingError as error:  # an invoice was issued while the page was open
+            form.add_error(None, error.args[0])
+            return self.form_invalid(form)
         messages.success(self.request, _("Les informations de votre structure sont enregistrées."))
-        return super().form_valid(form)
+        return response
 
 
 class AccountView(OwnerRequiredMixin, TemplateView):
