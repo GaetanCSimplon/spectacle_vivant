@@ -28,7 +28,7 @@ Fichiers modifiés non commités :
    - le code existant concerné.
 6. Présente un plan détaillé pour cette PR seulement : fichiers créés ou modifiés, étapes, tests. Signale tout écart avec le découpage prévu.
 7. Attends ma validation. N'écris aucun code avant.
-8. Après validation, implémente en écrivant les tests avec le code, puis applique la définition de « terminé » de CLAUDE.md §8. Corrige jusqu'à ce que tout passe.
+8. Après validation, implémente en écrivant les tests avec le code, puis applique la définition de « terminé » de CLAUDE.md §8. Lance seulement les tests des applications touchées (`pytest -n auto --reuse-db apps/<app>`) et `ruff check .` : la suite complète tourne au push. Corrige jusqu'à ce que tout passe.
 9. Termine par ce message :
    « Implémentation terminée. Teste dans le navigateur, puis lance /terminer-pr $slug. »
 

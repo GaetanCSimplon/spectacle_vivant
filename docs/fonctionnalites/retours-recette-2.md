@@ -63,54 +63,55 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : spécification du contrat (§ RIB, ligne 245).
   - Risques : PDF (plan à valider) ; un contrat déjà signé garde son PDF figé.
 
-- [ ] PR 8 — Libellés et petits ajustements (réunion « Bord » et « Accueil », BRD-09, STR-11, STR-13)
-  - Objectif : « Ce que rapportent mes dates » devient « Mon chiffre d'affaires » (sous-titre « Ce que me rapportent mes dates ») ; « Argent reçu et à recevoir » devient « Ma trésorerie » (même sous-titre) ; « Solde de l'année » devient « Solde de trésorerie (prévisionnel) de l'année » ; filtre « Dépenses faites par » au-dessus du récapitulatif ; champ « catégories de licence » retiré de « Ma structure » ; n° de licence en saisie libre, non bloquant ; médiateur montré seulement pour un organisateur particulier, non bloquant.
-  - Fichiers : `apps/finance/bord.py`, `templates/tenants/_bord_results.html`, `templates/gigs/_gig_figures.html`, gabarit de l'accueil, `apps/tenants/forms.py`, contrôles du médiateur dans `apps/documents/` et `apps/radar/rules.py`, tests qui citent ces libellés.
-  - Tests : libellés mis à jour ; médiateur absent pour un organisateur professionnel ; licence vide non bloquante.
-  - Documents à relire : indicateurs-bord.md, charte.
-  - Risques : faibles ; le champ « catégories » reste en base (pas de migration), seulement retiré du formulaire et des documents.
+- [ ] PR A — Petits ajustements d'affichage (PR 8 et 14)
+  - PR 8 — Libellés et petits ajustements (réunion « Bord » et « Accueil », BRD-09, STR-11, STR-13)
+    - Objectif : « Ce que rapportent mes dates » devient « Mon chiffre d'affaires » (sous-titre « Ce que me rapportent mes dates ») ; « Argent reçu et à recevoir » devient « Ma trésorerie » (même sous-titre) ; « Solde de l'année » devient « Solde de trésorerie (prévisionnel) de l'année » ; filtre « Dépenses faites par » au-dessus du récapitulatif ; champ « catégories de licence » retiré de « Ma structure » ; n° de licence en saisie libre, non bloquant ; médiateur montré seulement pour un organisateur particulier, non bloquant.
+    - Fichiers : `apps/finance/bord.py`, `templates/tenants/_bord_results.html`, `templates/gigs/_gig_figures.html`, gabarit de l'accueil, `apps/tenants/forms.py`, contrôles du médiateur dans `apps/documents/` et `apps/radar/rules.py`, tests qui citent ces libellés.
+    - Tests : libellés mis à jour ; médiateur absent pour un organisateur professionnel ; licence vide non bloquante.
+    - Documents à relire : indicateurs-bord.md, charte.
+    - Risques : faibles ; le champ « catégories » reste en base (pas de migration), seulement retiré du formulaire et des documents.
+  - PR 14 — Facture d'acompte à côté du contrat (CTR-19, CTR-23)
+    - Objectif : sur la page du contrat, quand une facture d'acompte est émise, la proposer au téléchargement à côté du contrat, en second fichier. Le lien secret envoyé à l'organisateur ne change pas (un seul PDF).
+    - Fichiers : gabarit de la page du contrat, vue du contrat dans `apps/documents/views.py`, tests.
+    - Tests : lien affiché seulement s'il existe un acompte émis ; lien d'un autre tenant introuvable.
+    - Documents à relire : CLAUDE.md §6.3.
+    - Risques : faibles ; le PDF du contrat et son lien secret restent inchangés.
 
-- [ ] PR 9 — Page d'une date : devis dans le volet Budget, 4 étapes (DEV-04, réunion « Interface date » et « Volet budget »)
-  - Objectif : le devis quitte le volet Contrat pour le volet Budget. Le volet Budget a 4 étapes : devis émis, devis validé, facture émise, facture payée. L'acceptation du devis devient visible depuis le volet. Vérifier l'emplacement des autres éléments.
-  - Fichiers : `apps/gigs/services.py` (`date_progress`), `apps/gigs/checklist.py` (`VOLET_ITEMS`), `templates/gigs/gig_detail.html`, tests de `apps/gigs/tests/`.
-  - Tests : les 4 étapes s'affichent dans l'ordre et se cochent d'après les données ; le volet Contrat ne montre plus le devis.
-  - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83.
-  - Risques : faibles ; vérifier le rendu dans un navigateur.
+- [ ] PR B — Étapes de la page d'une date (PR 9 et 10)
+  - PR 9 — Page d'une date : devis dans le volet Budget, 4 étapes (DEV-04, réunion « Interface date » et « Volet budget »)
+    - Objectif : le devis quitte le volet Contrat pour le volet Budget. Le volet Budget a 4 étapes : devis émis, devis validé, facture émise, facture payée. L'acceptation du devis devient visible depuis le volet. Vérifier l'emplacement des autres éléments.
+    - Fichiers : `apps/gigs/services.py` (`date_progress`), `apps/gigs/checklist.py` (`VOLET_ITEMS`), `templates/gigs/gig_detail.html`, tests de `apps/gigs/tests/`.
+    - Tests : les 4 étapes s'affichent dans l'ordre et se cochent d'après les données ; le volet Contrat ne montre plus le devis.
+    - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83.
+    - Risques : faibles ; vérifier le rendu dans un navigateur.
+  - PR 10 — Valider une étape à la main
+    - Objectif : chaque étape automatique peut être marquée faite à la main (mention « fait à la main »), sauf les étapes d'argent (facture émise, acompte reçu, solde reçu, facture payée), qui restent automatiques. Cocher ne crée ni document ni paiement. Une étape banale ne retient plus l'avancement de la date.
+    - Fichiers : `apps/gigs/checklist.py` (`AUTOMATIC_KEYS`, `set_item`, `checklist_sections`), `apps/gigs/services.py` (`date_progress` tient compte de la coche manuelle), `templates/gigs/_checklist_item.html`, `templates/gigs/_volet_steps.html`, tests.
+    - Tests : une étape non financière cochée à la main compte comme faite ; une étape d'argent refuse la coche manuelle ; la coche est enregistrée avec son auteur ; isolation (B ne peut pas cocher une date de A : 404).
+    - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83 (à mettre à jour).
+    - Risques : isolation (plan à valider) ; aucune migration attendue (les coches sont déjà stockées en JSON).
 
-- [ ] PR 10 — Valider une étape à la main
-  - Objectif : chaque étape automatique peut être marquée faite à la main (mention « fait à la main »), sauf les étapes d'argent (facture émise, acompte reçu, solde reçu, facture payée), qui restent automatiques. Cocher ne crée ni document ni paiement. Une étape banale ne retient plus l'avancement de la date.
-  - Fichiers : `apps/gigs/checklist.py` (`AUTOMATIC_KEYS`, `set_item`, `checklist_sections`), `apps/gigs/services.py` (`date_progress` tient compte de la coche manuelle), `templates/gigs/_checklist_item.html`, `templates/gigs/_volet_steps.html`, tests.
-  - Tests : une étape non financière cochée à la main compte comme faite ; une étape d'argent refuse la coche manuelle ; la coche est enregistrée avec son auteur ; isolation (B ne peut pas cocher une date de A : 404).
-  - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83 (à mettre à jour).
-  - Risques : isolation (plan à valider) ; aucune migration attendue (les coches sont déjà stockées en JSON).
+- [ ] PR C — Artiste ou technicien, numéro de départ des factures (PR 11 et 12)
+  - PR 11 — Artiste ou technicien au choix sur chaque date (SOC-04)
+    - Objectif : dans le bloc Équipe d'une date, choisir si la personne travaille comme artiste (cachets) ou comme technicien (heures). La valeur par défaut vient de sa fiche. La Navette sociale utilise ce choix.
+    - Fichiers : `apps/gigs/models.py` (`GigMember`), migration, formulaire et gabarit `templates/gigs/_team.html`, `apps/tenants/social.py`, tests de la Navette sociale.
+    - Tests : défaut repris de la fiche ; changement enregistré ; calcul des heures (artiste = cachets × 12, technicien = heures saisies) ; isolation.
+    - Documents à relire : docs/fonctionnalites/navette-sociale.md.
+    - Risques : **migration** (plan à valider) ; données privées, réservées au propriétaire.
+  - PR 12 — Numéro de départ des factures (FAC-03)
+    - Objectif : dans « Ma structure », choisir le numéro de la première facture de l'année, seulement tant qu'aucune facture n'a été émise cette année-là. Pas de format libre.
+    - Fichiers : `apps/documents/invoicing.py` (`next_document_number`), `apps/documents/models.py` (`DocumentSequence`, sans nouveau champ si possible), formulaire et vue de réglage, tests.
+    - Tests : numéro de départ appliqué ; refusé après la première émission ; numérotation toujours sans trou et verrouillée (`select_for_update`) ; isolation par structure.
+    - Documents à relire : cahier des charges F-52, RG-05.
+    - Risques : numérotation légale ; plan à valider si un champ est ajouté.
 
-- [ ] PR 11 — Artiste ou technicien au choix sur chaque date (SOC-04)
-  - Objectif : dans le bloc Équipe d'une date, choisir si la personne travaille comme artiste (cachets) ou comme technicien (heures). La valeur par défaut vient de sa fiche. La Navette sociale utilise ce choix.
-  - Fichiers : `apps/gigs/models.py` (`GigMember`), migration, formulaire et gabarit `templates/gigs/_team.html`, `apps/tenants/social.py`, tests de la Navette sociale.
-  - Tests : défaut repris de la fiche ; changement enregistré ; calcul des heures (artiste = cachets × 12, technicien = heures saisies) ; isolation.
-  - Documents à relire : docs/fonctionnalites/navette-sociale.md.
-  - Risques : **migration** (plan à valider) ; données privées, réservées au propriétaire.
-
-- [ ] PR 12 — Numéro de départ des factures (FAC-03)
-  - Objectif : dans « Ma structure », choisir le numéro de la première facture de l'année, seulement tant qu'aucune facture n'a été émise cette année-là. Pas de format libre.
-  - Fichiers : `apps/documents/invoicing.py` (`next_document_number`), `apps/documents/models.py` (`DocumentSequence`, sans nouveau champ si possible), formulaire et vue de réglage, tests.
-  - Tests : numéro de départ appliqué ; refusé après la première émission ; numérotation toujours sans trou et verrouillée (`select_for_update`) ; isolation par structure.
-  - Documents à relire : cahier des charges F-52, RG-05.
-  - Risques : numérotation légale ; plan à valider si un champ est ajouté.
-
-- [ ] PR 13 — Remboursement d'une date annulée (réunion « Opérations récentes »)
-  - Objectif : à l'annulation d'une date dont une facture est encaissée, proposer (sans l'imposer) de créer un avoir. Permettre ensuite de saisir le remboursement versé à l'organisateur, qui sort de l'encaissé et de la trésorerie.
-  - Fichiers : `apps/finance/models.py` (remboursement, à définir : nouveau modèle ou paiement négatif lié à l'avoir), migration, `apps/finance/services.py`, `apps/finance/bord.py`, `apps/gigs/views.py` (`GigCancelView`, page de confirmation), gabarits, test d'isolation obligatoire, mise à jour du cahier des charges.
-  - Tests : proposition d'avoir affichée seulement s'il y a de l'encaissé ; remboursement saisi = encaissé net réduit ; montants au centime ; isolation ; `test_tenant_coverage` vert.
-  - Documents à relire : cahier des charges F-36, F-53, F-54, F-57.
-  - Risques : **modèle, migration et argent** (plan à valider) ; la PR la plus délicate ; nouvelle fonctionnalité à inscrire au cahier des charges.
-
-- [ ] PR 14 — Facture d'acompte à côté du contrat (CTR-19, CTR-23)
-  - Objectif : sur la page du contrat, quand une facture d'acompte est émise, la proposer au téléchargement à côté du contrat, en second fichier. Le lien secret envoyé à l'organisateur ne change pas (un seul PDF).
-  - Fichiers : gabarit de la page du contrat, vue du contrat dans `apps/documents/views.py`, tests.
-  - Tests : lien affiché seulement s'il existe un acompte émis ; lien d'un autre tenant introuvable.
-  - Documents à relire : CLAUDE.md §6.3.
-  - Risques : faibles ; le PDF du contrat et son lien secret restent inchangés.
+- [ ] PR D — Remboursement d'une date annulée (PR 13)
+  - PR 13 — Remboursement d'une date annulée (réunion « Opérations récentes »)
+    - Objectif : à l'annulation d'une date dont une facture est encaissée, proposer (sans l'imposer) de créer un avoir. Permettre ensuite de saisir le remboursement versé à l'organisateur, qui sort de l'encaissé et de la trésorerie.
+    - Fichiers : `apps/finance/models.py` (remboursement, à définir : nouveau modèle ou paiement négatif lié à l'avoir), migration, `apps/finance/services.py`, `apps/finance/bord.py`, `apps/gigs/views.py` (`GigCancelView`, page de confirmation), gabarits, test d'isolation obligatoire, mise à jour du cahier des charges.
+    - Tests : proposition d'avoir affichée seulement s'il y a de l'encaissé ; remboursement saisi = encaissé net réduit ; montants au centime ; isolation ; `test_tenant_coverage` vert.
+    - Documents à relire : cahier des charges F-36, F-53, F-54, F-57.
+    - Risques : **modèle, migration et argent** (plan à valider) ; la PR la plus délicate ; nouvelle fonctionnalité à inscrire au cahier des charges.
 
 ## Décisions prises
 - 2026-12-01 — Ménage du dépôt : 146 branches fusionnées supprimées sur GitHub et en local, suppression automatique des branches après fusion activée. `feature/nav-fil-ariane` est gardée en local (commit `f97702e`, jamais poussé).
@@ -132,6 +133,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Contrat moins bloquant (PR 5) : les quatre champs de contact (nom et e-mail, des deux côtés) deviennent des avertissements ; Radar (RAD-10) ne compte plus aucun des champs assouplis ; les conditions financières du plein air laissées vides ne sont pas « À préciser » (l'article 9 s'applique).
 - 2026-12-01 — Anomalies du contrat (PR 6) : une rubrique repliable par thème (structure, organisateur, date, spectacle), fermée sauf celle qui porte un bouton « Confirmer » ; une confirmation en attente reste comptée dans « à compléter » ; durée et nom du groupe renvoient à la fiche du spectacle, lieu incomplet à la fiche du lieu.
 - 2026-12-01 — IBAN sur le contrat (PR 7) : sans IBAN, l'article 5 garde la phrase sur le relevé d'identité bancaire ; un changement d'IBAN après génération ne signale pas le contrat « à actualiser ».
+- 2026-12-01 — Les PR 8 à 14 sont regroupées en 4 PR (A à D), avec un commit par ancienne PR : l'attente des tests dépassait le temps de travail. Écart accepté à « une petite PR par sujet » (CLAUDE.md §9). Les numéros 8 à 14 restent les repères de ce fichier.
+- 2026-12-01 — Tests : pendant le travail, seulement les applications touchées ; la suite complète tourne au push (hook `pre-push`) puis en CI.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
