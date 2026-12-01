@@ -32,7 +32,7 @@ Bòrd = « Où en suis-je ? » : une synthèse qui ouvre le détail de chaque ch
 ## 3 bis. Deux lectures de la même donnée (BRD-04, 2026-11-12)
 Le Bord se lit de deux façons, au choix en haut de la page, avec la même période et le même filtre de spectacle. Libellés sans jargon comptable.
 
-| | **« Ce que rapportent mes dates »** (activité) | **« Argent reçu et à recevoir »** (argent) |
+| | **« Mon chiffre d'affaires »** (activité) | **« Ma trésorerie »** (argent) |
 |---|---|---|
 | Date de référence | la **date du concert** | la **date de l'argent** |
 | Chiffres | Prévisionnel (HT), Signé (HT, contrat signé), Facturé (HT) | Encaissé (TTC), À encaisser (TTC), en retard |

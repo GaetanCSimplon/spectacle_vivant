@@ -49,8 +49,8 @@ FIGURES = {
 DEFAULT_FIGURE = "planned"
 
 VIEWS = {
-    "activity": _("Ce que rapportent mes dates"),
-    "cash": _("Argent reçu et à recevoir"),
+    "activity": _("Mon chiffre d'affaires"),
+    "cash": _("Ma trésorerie"),
 }
 DEFAULT_VIEW = "activity"
 # The figures each reading offers; the first one is the default of that reading.

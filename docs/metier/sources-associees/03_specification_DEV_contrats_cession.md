@@ -328,6 +328,8 @@ Choix explicites : « n° de licence renseigné », « dispense renseignée », 
 | Situation à vérifier | Blocage ; ne pas la convertir automatiquement en dispense |
 | Validité ne couvrant pas la représentation | Blocage du parcours automatique ; vérification/renouvellement à documenter |
 
+> **Mise à jour du 2026-12-01 (recette n°2).** Un n° de licence ou une date de validité manquants ne sont plus que des avertissements (« À préciser » dans le contrat), pour la structure comme pour l'organisateur ; les catégories ne sont plus exigées. Restent bloquants : une licence expirée à la date de la représentation et une dispense sans motif.
+
 Ne pas proposer une dispense incompatible avec l’activité du producteur sans examen. La seule présence d’un numéro ne certifie ni validité ni adéquation. Prévoir séparément les alertes de renouvellement et les justificatifs de vigilance requis selon le cas.
 
 ## 13. Représentation : champs obligatoires

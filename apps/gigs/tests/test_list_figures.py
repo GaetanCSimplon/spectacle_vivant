@@ -136,6 +136,6 @@ def test_the_two_remaining_labels_sit_side_by_side_on_each_summary(client, url):
     page = client.get(reverse(url)).content.decode()
 
     assert "Reste prévu" in page
-    assert "Reste réel" in page
-    assert "Solde de l'année" not in page
+    # The home card names the real balance in the associate's words (recette 2).
+    assert ("Solde de trésorerie" if url == "home" else "Reste réel") in page
     assert "Ce qu'il reste après ces frais" not in page

@@ -51,8 +51,6 @@ BLOCKERS = [
     ("tenant", {"vat_confirmed_on": None}, "PRODUCTEUR_TVA_NON_CONFIRMEE"),
     ("tenant", {"vat_regime": "taxable", "vat_rate": None}, "PRODUCTEUR_TAUX_TVA_MANQUANT"),
     ("tenant", {"vat_regime": "not_taxable"}, "PRODUCTEUR_FONDEMENT_SANS_TVA"),
-    ("tenant", {"licence_number": ""}, "PRODUCTEUR_LICENCE_A_VERIFIER"),
-    ("tenant", {"licence_categories": ""}, "PRODUCTEUR_LICENCE_INCOMPLETE"),
     (
         "tenant",
         {"licence_valid_until": datetime.date(2000, 1, 1)},
@@ -62,7 +60,6 @@ BLOCKERS = [
     ("promoter", {"representative_role": ""}, "ORGANISATEUR_QUALITE_MANQUANTE"),
     ("promoter", {"siret": ""}, "ORGANISATEUR_SIRET_MANQUANT"),
     ("promoter", {"legal_form": ""}, "ORGANISATEUR_FORME_MANQUANTE"),
-    ("promoter", {"licence_number": ""}, "ORGANISATEUR_LICENCE_A_VERIFIER"),
     ("promoter", {"representative_name": ""}, "ORGANISATEUR_SIGNATAIRE_MANQUANT"),
     ("promoter", {"signatory_name": "Nora Blanc"}, "ORGANISATEUR_QUALITE_MANQUANTE"),
     ("gig", {"performance_time": None}, "HEURE_DE_PASSAGE_MANQUANTE"),
@@ -103,6 +100,19 @@ def test_a_missing_or_wrong_fact_blocks(where, change, code):
 
 # (object, change, codes that only warn, what the contract then says)
 LENIENT = [
+    (
+        "tenant",
+        {"licence_number": ""},
+        {"PRODUCTEUR_LICENCE_A_VERIFIER"},
+        "spectacles : À préciser.",
+    ),
+    ("tenant", {"licence_valid_until": None}, {"PRODUCTEUR_LICENCE_INCOMPLETE"}, "L-1."),
+    (
+        "promoter",
+        {"licence_number": ""},
+        {"ORGANISATEUR_LICENCE_A_VERIFIER"},
+        "spectacles : À préciser.",
+    ),
     ("tenant", {"contact_name": ""}, {"PRODUCTEUR_CONTACT_MANQUANT"}, "Contact : À préciser"),
     ("tenant", {"email": ""}, {"PRODUCTEUR_EMAIL_MANQUANT"}, "— À préciser"),
     (

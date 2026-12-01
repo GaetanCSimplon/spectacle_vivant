@@ -18,7 +18,7 @@
     <p>
       {{ producer.name|default:"……" }}, {{ producer.legal_form|default:"……" }}, dont le siège ou l’adresse professionnelle est situé {{ producer.address|default:"……" }}, SIRET {{ producer.siret|siret|default:"……" }}.<br>
       Représenté par {{ producer.signatory_name|default:"……" }}, en qualité de {{ producer.signatory_role|default:"……" }}, dûment habilité à signer le présent contrat.<br>
-      N° de licence d’entrepreneur de spectacles : {{ producer.licence|default:"……" }}.<br>
+      N° de licence d’entrepreneur de spectacles : {{ producer.licence|default:"À préciser" }}.<br>
       Contact : {{ producer.contact_name|default:"À préciser" }} — {{ producer.contact_email|default:"À préciser" }}{% if producer.contact_phone %} — {{ producer.contact_phone }}{% endif %}.
     </p>
     <p>Ci-après « le producteur ».</p>
@@ -27,7 +27,7 @@
     <p>
       {{ organiser.name|default:"……" }}, {{ organiser.legal_form|default:"……" }}, dont le siège ou l’adresse professionnelle est situé {{ organiser.address|default:"……" }}{% if not organiser.is_private %}, SIRET {{ organiser.siret|siret|default:"……" }}{% endif %}.<br>
       Représenté par {{ organiser.signatory_name|default:"……" }}, en qualité de {{ organiser.signatory_role|default:"……" }}, dûment habilité à signer le présent contrat.<br>
-      {% if organiser.licence %}N° de licence d’entrepreneur de spectacles : {{ organiser.licence }}.<br>{% endif %}
+      {% if organiser.licence or not organiser.is_private %}N° de licence d’entrepreneur de spectacles : {{ organiser.licence|default:"À préciser" }}.<br>{% endif %}
       Contact : {{ organiser.contact_name|default:"À préciser" }} — {{ organiser.contact_email|default:"À préciser" }}{% if organiser.contact_phone %} — {{ organiser.contact_phone }}{% endif %}.
     </p>
     <p>Ci-après « l’organisateur ».</p>

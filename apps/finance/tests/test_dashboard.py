@@ -354,6 +354,6 @@ def test_overview_is_shown_on_the_home_page(client):
 
     content = client.get(reverse("home")).content.decode()
 
-    assert "Reste réel de l&#x27;année" in content or "Reste réel de l'année" in content
+    assert "Solde de trésorerie de l" in content
     assert "Reste prévu" in content
     assert "Reste à facturer" in content

@@ -93,7 +93,7 @@ def test_the_page_shows_the_blocks_to_every_member(client):
         "Budget",
         "Social",
         "Régie",
-        "Ce que rapportent mes dates",
+        "Mon chiffre d&#x27;affaires",
         "Les frais de ces dates",
         "Reste prévu",
         "Reste réel",
@@ -134,7 +134,7 @@ def test_the_page_offers_the_two_readings_and_keeps_the_period_between_them(clie
 
     page = client.get(URL, {"period": "trimestre"}).content.decode()
 
-    assert "Ce que rapportent mes dates" in page and "Argent reçu et à recevoir" in page
+    assert "Mon chiffre d&#x27;affaires" in page and "Ma trésorerie" in page
     assert "period=trimestre&amp;view=cash" in page
 
 
@@ -149,7 +149,7 @@ def test_the_cash_reading_shows_the_money_of_the_period(client):
 
     assert response.context["filters"].view == "cash"
     assert response.context["filters"].figure == "received"
-    assert "Argent reçu et à recevoir" in page and "Mouvements de la période" in page
+    assert "Ma trésorerie" in page and "Mouvements de la période" in page
     assert "Opérations récentes" not in page
     assert [row["kind"] for row in response.context["movements"]][0] == "received"
 
@@ -506,3 +506,12 @@ def test_the_row_menu_holds_cancel_or_restore_for_the_owner_only(client):
         assert any(_status_url(gig) in menu and word in menu for menu in menus)
     client.force_login(MembershipFactory(role="member", tenant=owner.tenant).user)
     assert "row-menu" not in client.get(URL).content.decode()
+
+
+def test_the_spender_filter_sits_outside_the_folded_filters(client):
+    _membership(client)
+
+    page = client.get(URL).content.decode()
+
+    assert page.index("</details>") < page.index('name="spender"') < page.index('id="bord-results"')
+    assert "Ce que me rapportent mes dates" in page

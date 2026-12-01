@@ -45,9 +45,9 @@
           {% for key, label in figures %}<option value="{{ key }}" {% if filters.figure == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
         </select></div>
       <div>{{ form.status.label_tag }} {{ form.status }}</div>
-      <div>{{ form.spender.label_tag }} {{ form.spender }}</div>
     </div>
     </details>
+    <div class="mt-2">{{ form.spender.label_tag }} {{ form.spender }}</div>
     <noscript><button type="submit" class="btn btn-secondary mt-3">{% translate "Filtrer" %}</button></noscript>
   </form>
   </div>
