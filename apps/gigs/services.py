@@ -17,7 +17,7 @@ from apps.finance.models import Expense
 from apps.roadmaps.models import Roadmap
 from apps.tenants.social import missing_items
 
-from . import payment_terms
+from . import checklist, payment_terms
 from .models import Gig, GigMember, PriceChange
 
 
@@ -338,19 +338,30 @@ def refresh_due_dates(gig):
     return gig
 
 
-def _volet(key, letter, label, steps):
-    """A volet with its steps [(label, done, url, todo)]; it is done when every step is.
+def _volet(key, letter, label, hand, steps):
+    """A volet with its steps [(key, label, data, url, todo)]; it is done when every step is.
 
+    `data` says the app knows the step is done; otherwise it may have been ticked by `hand`.
     `todo` is the same step as an instruction, offered as the next action while it is not done.
     """
-    done_count = sum(1 for _label, done, _url, _todo in steps if done)
+    rows = [
+        {
+            "key": key,
+            "label": lab,
+            "done": data or key in hand,
+            "auto": data or key in checklist.MONEY_KEYS,
+            "by_hand": not data and key in hand,
+            "url": url,
+            "todo": todo,
+        }
+        for key, lab, data, url, todo in steps
+    ]
+    done_count = sum(1 for row in rows if row["done"])
     return {
         "key": key,
         "letter": letter,
         "label": label,
-        "steps": [
-            {"label": lab, "done": done, "url": url, "todo": todo} for lab, done, url, todo in steps
-        ],
+        "steps": rows,
         "done_count": done_count,
         "total": len(steps),
         "percent": round(100 * done_count / len(steps)),
@@ -380,6 +391,7 @@ def _progress_facts(gigs):
             "payroll_missing": False,
             "filled": False,
             "shared": False,
+            "hand": set(),
         }
         for gig_id in ids
     }
@@ -415,6 +427,8 @@ def _progress_facts(gigs):
         # The same rule as Bòrd › Social, so the two never disagree.
         if missing_items(member, member.person):
             facts[member.gig_id]["payroll_missing"] = True
+    for gig_id, keys in checklist.hand_ticks(scope).items():
+        facts[gig_id]["hand"] = keys
     for roadmap in Roadmap.objects.filter(**scope).prefetch_related("slots"):
         facts[roadmap.gig_id]["filled"] = bool(roadmap.slots.all())
         facts[roadmap.gig_id]["shared"] = roadmap.is_published
@@ -436,26 +450,54 @@ def _volets_from_facts(gig, row):
             "contrats",
             "C",
             _("Contrats"),
+            row["hand"],
             [
-                (_("Contrat généré"), row["generated"], contract_url, _("Générer le contrat")),
                 (
+                    "contract_generated",
+                    _("Contrat généré"),
+                    row["generated"],
+                    contract_url,
+                    _("Générer le contrat"),
+                ),
+                (
+                    "contract_sent",
                     _("Contrat envoyé"),
                     row["sent"],
                     contract_url,
                     _("Marquer le contrat comme envoyé"),
                 ),
-                (_("Contrat signé"), row["signed"], contract_url, _("Faire signer le contrat")),
+                (
+                    "contract_signed",
+                    _("Contrat signé"),
+                    row["signed"],
+                    contract_url,
+                    _("Faire signer le contrat"),
+                ),
             ],
         ),
         _volet(
             "budget",
             "B",
             _("Budget"),
+            row["hand"],
             [
-                (_("Devis émis"), row["quoted"], billing_url, _("Émettre le devis")),
-                (_("Devis validé"), row["accepted"], quote_url, _("Faire valider le devis")),
-                (_("Facture émise"), row["invoiced"], billing_url, _("Émettre la facture")),
+                ("quote_sent", _("Devis émis"), row["quoted"], billing_url, _("Émettre le devis")),
                 (
+                    "quote_accepted",
+                    _("Devis validé"),
+                    row["accepted"],
+                    quote_url,
+                    _("Faire valider le devis"),
+                ),
+                (
+                    "invoice_issued",
+                    _("Facture émise"),
+                    row["invoiced"],
+                    billing_url,
+                    _("Émettre la facture"),
+                ),
+                (
+                    "invoice_paid",
                     _("Facture payée"),
                     row["invoiced"] and not row["unpaid"],
                     reverse("finance:page", args=[gig.pk]),
@@ -467,14 +509,17 @@ def _volets_from_facts(gig, row):
             "social",
             "S",
             _("Social"),
+            row["hand"],
             [
                 (
+                    "team_added",
                     _("Équipe ajoutée"),
                     row["team"],
                     reverse("gigs:detail", args=[gig.pk]) + "#equipe",
                     _("Ajouter l'équipe"),
                 ),
                 (
+                    "payroll_complete",
                     _("Infos de paie complètes"),
                     row["team"] and not row["payroll_missing"],
                     reverse("gigs:detail", args=[gig.pk]) + "#equipe",
@@ -486,14 +531,17 @@ def _volets_from_facts(gig, row):
             "regie",
             "R",
             _("Régie"),
+            row["hand"],
             [
                 (
+                    "roadmap_filled",
                     _("Feuille de route remplie"),
                     row["filled"],
                     roadmap_url,
                     _("Remplir la feuille de route"),
                 ),
                 (
+                    "roadmap_sent",
                     _("Feuille de route partagée"),
                     row["shared"],
                     roadmap_url,
@@ -502,7 +550,7 @@ def _volets_from_facts(gig, row):
             ],
         ),
     ]
-    if pending:
+    if pending and not volets[1]["steps"][1]["done"]:
         volets[1]["steps"][1]["action"] = _("Enregistrer l'accord")
     return volets
 

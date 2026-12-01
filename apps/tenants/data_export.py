@@ -282,7 +282,9 @@ def gigs_rows(tenant):
 def checklists_rows(tenant):
     """One row per gig that has a checklist: "oui" for a done box, "non" otherwise."""
     boxes = [(key, str(label)) for _title, items in gig_checklist.SECTIONS for key, label in items]
-    header = ["Date", "Spectacle", *(label for _key, label in boxes), "Dernière modification"]
+    steps = [(key, str(label)) for key, label in gig_checklist.STEP_ONLY.items()]
+    labels = [label for _key, label in boxes + steps]
+    header = ["Date", "Spectacle", *labels, "Dernière modification"]
     checklists = (
         GigChecklist.objects.filter(tenant=tenant)
         .select_related("gig__show")
@@ -301,6 +303,7 @@ def checklists_rows(tenant):
                 day(c.gig.date),
                 text(c.gig.show.title),
                 *(_yes(key in done_keys) for key, _label in boxes),
+                *(_yes(c.items.get(key) is True) for key, _label in steps),
                 day(c.updated_at.date()),
             ]
         )

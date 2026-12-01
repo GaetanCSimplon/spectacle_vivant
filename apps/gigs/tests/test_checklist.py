@@ -258,14 +258,29 @@ def test_a_cancelled_invoice_and_a_draft_tick_nothing():
     assert _done(gig) == set()
 
 
-def test_an_automatic_box_cannot_be_ticked_by_hand():
+@pytest.mark.parametrize("key", sorted(checklist.MONEY_KEYS))
+def test_a_money_step_cannot_be_ticked_by_hand(key):
     with pytest.raises(checklist.InvalidChecklistItem):
-        checklist.set_item(GigFactory(), "contract_signed", True, None)
+        checklist.set_item(GigFactory(), key, True, None)
+
+    assert not GigChecklist.objects.exists()
 
 
-def test_an_old_manual_tick_on_an_automatic_box_is_ignored():
+def test_a_box_the_app_knows_can_also_be_ticked_by_hand():
+    from apps.documents.models import Contract
+
+    gig, user = GigFactory(), UserFactory()
+
+    checklist.set_item(gig, "contract_signed", True, user)
+
+    assert _done(gig) == {"contract_signed"}
+    assert GigChecklist.objects.get(gig=gig).updated_by == user
+    assert not Contract.objects.exists()  # a memo only: no document, no status
+
+
+def test_a_stored_tick_on_a_money_box_is_ignored():
     gig = GigFactory()
-    GigChecklist.objects.create(gig=gig, tenant=gig.tenant, items={"contract_signed": True})
+    GigChecklist.objects.create(gig=gig, tenant=gig.tenant, items={"deposit_received": True})
 
     assert _done(gig) == set()
 

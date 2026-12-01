@@ -45,8 +45,8 @@
       <div class="grid grid-cols-1 gap-5 p-5 text-sm{% if volet.key != 'social' %} lg:grid-cols-[minmax(0,1fr)_20rem]{% endif %} lg:items-start">
         {% if volet.key == 'contrats' %}
           <div class="min-w-0 space-y-3">
-            <ul>{% include "gigs/_volet_steps.html" with step=volet.steps.0 %}</ul>
             <ul class="divide-y divide-page-line">
+              {% for step in volet.steps %}{% include "gigs/_checklist_item.html" with item=step %}{% endfor %}
               {% for item in volet.boxes %}{% include "gigs/_checklist_item.html" %}{% endfor %}
             </ul>
           </div>
@@ -62,7 +62,7 @@
           </div>
         {% elif volet.key == 'budget' %}
           <div class="min-w-0 space-y-3">
-            <ul>{% for step in volet.steps %}{% include "gigs/_volet_steps.html" %}{% endfor %}</ul>
+            <ul class="divide-y divide-page-line">{% for step in volet.steps %}{% include "gigs/_checklist_item.html" with item=step %}{% endfor %}</ul>
             <div class="flex flex-wrap gap-2">
               <a href="{% url 'documents:billing' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Devis et factures" %}</a>
               <a href="{% url 'finance:page' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Paiements et dépenses" %}</a>
@@ -81,7 +81,7 @@
           </div>
         {% elif volet.key == 'social' %}
           <div class="min-w-0 space-y-3">
-            <ul>{% for step in volet.steps %}{% include "gigs/_volet_steps.html" %}{% endfor %}</ul>
+            <ul class="divide-y divide-page-line">{% for step in volet.steps %}{% include "gigs/_checklist_item.html" with item=step %}{% endfor %}</ul>
             {% include "gigs/_team.html" %}
           </div>
           <div class="volet-panel">
@@ -106,7 +106,7 @@
           </div>
           <div class="volet-panel space-y-2">
             <h3>{% translate "Feuille de route" %}</h3>
-            <ul>{% for step in volet.steps %}{% include "gigs/_volet_steps.html" %}{% endfor %}</ul>
+            <ul class="divide-y divide-page-line">{% for step in volet.steps %}{% include "gigs/_checklist_item.html" with item=step %}{% endfor %}</ul>
             <p>
               {% if gig.roadmap.is_published %}{% translate "Partage activé : le lien est actif." %}
               {% else %}{% translate "Horaires, hébergement, repas et équipe, à partager avec les musiciens." %}{% endif %}

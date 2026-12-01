@@ -366,6 +366,8 @@ def test_a_box_of_a_volet_is_read_only_when_automatic_and_stays_ticked_when_manu
 
     sent = content.split('id="checklist-contract_sent"')[1].split("</li>")[0]
     assert "disabled checked" in sent and "<form" not in sent
+    paid = content.split('id="checklist-invoice_paid"')[1].split("</li>")[0]
+    assert "disabled" in paid and "<form" not in paid
     rider = content.split('id="checklist-rider_sent"')[1].split("</li>")[0]
     assert 'value="true" checked' in rider
 
@@ -428,23 +430,29 @@ def test_the_regie_volet_shows_the_program_of_the_day(client):
     assert "17:30" in regie and "Balances plateau" in regie
 
 
-def test_every_box_a_step_does_not_say_is_once_on_the_page(client):
+def test_every_box_and_step_is_once_on_the_page(client):
     gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
 
     content = _page(client, gig)
 
-    shown = {key for keys in checklist.VOLET_ITEMS.values() for key in keys}
-    assert shown == checklist.ITEM_KEYS - {
-        "roadmap_sent",
-        "quote_sent",
-        "quote_accepted",
-        "deposit_invoice_sent",
-        "deposit_received",
-        "balance_invoice_sent",
-        "balance_received",
-    }
-    for key in checklist.ITEM_KEYS:
-        assert content.count(f'id="checklist-{key}"') == (1 if key in shown else 0)
+    boxes = {key for keys in checklist.VOLET_ITEMS.values() for key in keys}
+    steps = {step["key"] for volet in services.date_progress(gig) for step in volet["steps"]}
+    assert not boxes & steps
+    assert steps - checklist.MONEY_KEYS == checklist.STEP_KEYS
+    for key in boxes | steps:
+        assert content.count(f'id="checklist-{key}"') == 1
+
+
+def test_a_step_ticked_by_hand_moves_the_progress_of_the_page_and_of_the_list():
+    gig = GigFactory(status=Gig.Status.CONFIRMED)
+    for key in ("quote_sent", "quote_accepted"):
+        checklist.set_item(gig, key, True, None)
+
+    [bulk] = services.attach_progress([gig])
+
+    assert bulk.progress == services.date_progress(gig)
+    assert bulk.progress[1]["done_count"] == 2
+    assert services.overall_progress(bulk.progress) == 12
 
 
 def test_the_budget_volet_has_four_steps_and_the_quote_left_the_contract_volet(client):

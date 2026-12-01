@@ -169,3 +169,28 @@ def test_the_floating_button_is_gone_from_the_date_and_the_contract_page(client,
         content = client.get(url).content.decode()
 
         assert "checklist-button" not in content and "checklist-modal" not in content
+
+
+def test_ticking_a_step_reloads_the_page_and_counts_it_as_done(client, gig):
+    response = _tick(client, gig, "team_added", **HTMX)
+
+    assert response.status_code == 200 and response.headers["HX-Refresh"] == "true"
+    content = client.get(_url("detail", gig)).content.decode()
+    row = content.split('id="checklist-team_added"')[1].split("</li>")[0]
+    assert 'value="true" checked' in row and "fait à la main" in row
+    social = content.split('id="volet-social"')[1].split("</section>")[0]
+    assert "1/2" in social
+
+
+def test_a_money_step_is_refused_by_the_view(client, gig):
+    for key in ("invoice_issued", "invoice_paid", "balance_received"):
+        assert _tick(client, gig, key, **HTMX).status_code == 400
+
+    assert not GigChecklist.objects.exists()
+
+
+def test_a_step_of_another_tenants_date_cannot_be_ticked(client, membership):
+    foreign = GigFactory(tenant=TenantFactory())
+
+    assert _tick(client, foreign, "contract_generated", **HTMX).status_code == 404
+    assert not GigChecklist.objects.exists()

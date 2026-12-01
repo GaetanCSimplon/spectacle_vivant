@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Value
 from django.db.models.functions import Coalesce
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -755,6 +755,9 @@ class GigChecklistItemView(TenantScopedMixin, View):
             return HttpResponseBadRequest()
         if not wants_fragment(request):
             return redirect(reverse("gigs:detail", args=[gig.pk]) + f"#checklist-{key}")
+        if key in checklist.STEP_KEYS:
+            # A step moves the counters and the to-do list: reload the whole page.
+            return HttpResponse(headers={"HX-Refresh": "true"})
         item = next(
             i
             for section in checklist.checklist_sections(gig)
