@@ -27,6 +27,8 @@ PROMOTER_FIELDS = [
     ("vat_number", _("N° de TVA intracommunautaire")),
     ("representative_name", _("Représentant légal")),
     ("representative_role", _("Qualité du représentant")),
+    ("signatory_name", _("Autre signataire")),
+    ("signatory_role", _("Fonction du signataire")),
     ("legal_form", _("Nature juridique")),
     ("licence_number", _("N° de licence d'entrepreneur de spectacles")),
     ("licence_categories", _("Catégories de la licence")),

@@ -338,6 +338,20 @@ def test_the_review_screen_compares_and_the_user_applies_the_checked_fields(clie
     assert invitation.status == PromoterInvitation.Status.REVIEWED and invitation.response == {}
 
 
+def test_another_signatory_given_by_the_organiser_waits_for_the_review(client):
+    membership = _login(client)
+    promoter = PromoterFactory(tenant=membership.tenant)
+    _answered(promoter, signatory_name="Nora Blanc", signatory_role="Adjointe")
+    promoter.refresh_from_db()
+    assert promoter.signatory_name == ""
+
+    url = reverse("addressbook:promoter-answer", args=[promoter.pk])
+    client.post(url, {"fields": ["signatory_name", "signatory_role"]})
+
+    promoter.refresh_from_db()
+    assert (promoter.signatory_name, promoter.signatory_role) == ("Nora Blanc", "Adjointe")
+
+
 def test_unchecked_everything_changes_nothing(client):
     membership = _login(client)
     promoter = PromoterFactory(tenant=membership.tenant, city="Montpellier")

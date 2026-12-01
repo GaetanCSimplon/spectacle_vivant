@@ -35,7 +35,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : spécification du contrat (D1 à D9).
   - Risques : PDF du contrat (plan à valider) ; un contrat signé reste figé.
 
-- [ ] PR 4 — Signataire de l'organisateur : représentant légal ou autre personne habilitée (ORG-09, réunion « Organisateur › Modifier » et « Formulaire organisateur »)
+- [x] PR 4 — Signataire de l'organisateur : représentant légal ou autre personne habilitée (ORG-09, réunion « Organisateur › Modifier » et « Formulaire organisateur »)
   - Objectif : sur la fiche de l'organisateur et sur le formulaire envoyé à l'organisateur, le représentant légal (prénom, nom, fonction) est le signataire par défaut. Sinon, on saisit la personne habilitée à signer (prénom, nom, fonction). Plus de case ni de message de confirmation de l'habilitation : remplir le bloc suffit. Corrige le défaut « habilitation confirmée, mais le contrat demande de corriger ».
   - Fichiers : `apps/addressbook/models.py` (champs du signataire s'il diffère du représentant ; retrait de la confirmation), migration, `apps/addressbook/forms.py` (fiche et formulaire public), `apps/addressbook/services.py` (champs du formulaire public et de la relecture des réponses), `apps/documents/checks.py`, `apps/documents/services.py` (bloc organisateur du contrat), `templates/addressbook/`, `apps/tenants/data_export.py`, `apps/core/management/commands/seed_demo.py`, `apps/documents/factories.py`, tests.
   - Tests : représentant seul = signataire du contrat ; autre signataire = il prime dans le PDF ; formulaire public : les réponses restent vérifiées avant d'être appliquées ; isolation (organisateur de A introuvable pour B) ; migration des organisateurs existants sans perte.
@@ -128,6 +128,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Date annulée (PR 2) : une facture émise restée impayée sort de tous les « à encaisser » ; l'accueil rappelle de l'annuler par un avoir. Le « facturé » reste compté tant qu'aucun avoir ne l'annule.
 - 2026-12-01 — « Opérations récentes » (PR 2) : seules les dates confirmées ou signées ont un prévisionnel (les options affichent « – »), pour que le Total égale les capsules.
 - 2026-12-01 — Signataire de la structure (PR 3) : un autre signataire doit avoir sa propre qualité, celle du représentant légal n'est jamais reprise pour lui. L'enregistrement n'est pas refusé, seule la génération définitive est bloquée.
+- 2026-12-01 — Signataire de l'organisateur (PR 4) : un seul champ « prénom et nom » (pas de découpage) ; les noms déjà saisis deviennent le représentant légal ; les dates de confirmation d'habilitation sont effacées.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -144,9 +145,12 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - Envoi automatique de la facture d'acompte à l'organisateur (CTR-23) : plus tard, avec l'envoi du dossier par e-mail.
 - PR 3 : un contrat qui avait un nom de signataire sans qualité reste bloqué tant que la qualité manque, même si ce nom est celui du représentant.
 - PR 3 : dans le guide de test, CTR-21 désigne « Organisateur particulier », pas le signataire de la structure : vérifier dans les résultats de la recette ce que ce retour demandait.
+- PR 4 : un organisateur particulier doit toujours remplir un nom et une « qualité » de signataire, étrange pour une personne seule.
+- PR 4 : l'ancien bloc s'appelait « Signataire du contrat » : si on y avait saisi une autre personne que le représentant légal, elle apparaît maintenant comme représentant légal (le contrat ne change pas, la fiche est à corriger à la main).
 
 ## Journal
 - 2026-12-01 — Plan validé.
 - 2026-12-01 — PR 1 codée (3046 tests, ruff propre).
 - 2026-12-01 — PR 2 codée (3052 tests, ruff propre).
 - 2026-12-01 — PR 3 codée (3055 tests, ruff propre), bloc « Signature » vérifié dans Chromium.
+- 2026-12-01 — PR 4 codée (3057 tests, ruff propre), fiche et formulaires vérifiés dans Chromium.

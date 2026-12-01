@@ -275,14 +275,24 @@ def _promoter(promoter, gig):
     missing("ORGANISATEUR_ADRESSE_MANQUANTE", _("l'adresse"), promoter.billing_address)
     missing("ORGANISATEUR_CODE_POSTAL_MANQUANT", _("le code postal"), promoter.postal_code)
     missing("ORGANISATEUR_VILLE_MANQUANTE", _("la ville"), promoter.city)
-    missing(
-        "ORGANISATEUR_SIGNATAIRE_MANQUANT", _("le nom du signataire"), promoter.representative_name
-    )
-    missing(
-        "ORGANISATEUR_QUALITE_MANQUANTE",
-        _("la qualité du signataire"),
-        promoter.representative_role,
-    )
+    # The legal representative signs unless the card names someone else, who needs their own role.
+    if not _blank(promoter.signatory_name):
+        missing(
+            "ORGANISATEUR_QUALITE_MANQUANTE",
+            _("la fonction du signataire"),
+            promoter.signatory_role,
+        )
+    else:
+        missing(
+            "ORGANISATEUR_SIGNATAIRE_MANQUANT",
+            _("le nom du représentant légal"),
+            promoter.representative_name,
+        )
+        missing(
+            "ORGANISATEUR_QUALITE_MANQUANTE",
+            _("la qualité du représentant légal"),
+            promoter.representative_role,
+        )
     missing(
         "ORGANISATEUR_CONTACT_MANQUANT",
         _("le nom du contact administratif"),
@@ -293,15 +303,6 @@ def _promoter(promoter, gig):
         _("l'e-mail du contact administratif"),
         promoter.admin_contact_email,
     )
-    if not _blank(promoter.representative_name) and not promoter.representative_confirmed:
-        out.append(
-            _block(
-                "ORGANISATEUR_HABILITATION_NON_CONFIRMEE",
-                _("Organisateur : confirmez que le signataire est habilité à signer."),
-                "promoter",
-                url,
-            )
-        )
     if not promoter.is_private:
         missing("ORGANISATEUR_FORME_MANQUANTE", _("la nature juridique"), promoter.legal_form)
         if _blank(promoter.siret):

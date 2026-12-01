@@ -59,12 +59,6 @@ class PromoterForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelFor
     usual_periods = _criterion("usual_periods")
     event_roles = _criterion("event_roles")
 
-    representative_confirmed = forms.BooleanField(
-        label=_("Cette personne est habilitée à signer pour l'organisateur"),
-        required=False,
-        help_text=_("À vous de la confirmer : elle est annulée si le nom ou la qualité change."),
-    )
-
     layout = [
         (_("L'organisateur"), ["name", "follow_up", "email", "phone"]),
         (
@@ -100,10 +94,8 @@ class PromoterForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelFor
                 "licence_exemption_reason",
             ],
         ),
-        (
-            _("Signataire du contrat"),
-            ["representative_name", "representative_role", "representative_confirmed"],
-        ),
+        (_("Représentant légal"), ["representative_name", "representative_role"]),
+        (_("Si quelqu'un d'autre signe"), ["signatory_name", "signatory_role"]),
         (
             _("Contact administratif"),
             ["admin_contact_name", "admin_contact_email", "admin_contact_phone"],
@@ -137,6 +129,8 @@ class PromoterForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelFor
             "licence_exemption_reason",
             "representative_name",
             "representative_role",
+            "signatory_name",
+            "signatory_role",
             "is_private",
             "admin_contact_name",
             "admin_contact_email",
@@ -152,6 +146,8 @@ class PromoterForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelFor
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
         help_texts = {
+            "representative_name": _("Prénom et nom. Cette personne signe les contrats."),
+            "signatory_name": _("Prénom et nom. À remplir seulement si quelqu'un d'autre signe."),
             "follow_up": _("Un repère pour vous : à vous de le changer au fil des échanges."),
             "qualification_other": _("Pour tout ce qui ne figure pas dans les listes ci-dessus."),
             "legal_form": _(
@@ -165,7 +161,6 @@ class PromoterForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelFor
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.initial["representative_confirmed"] = self.instance.representative_confirmed
         # Dates that come back every year (ORG-03): up to MAX_RANGES, one text field each.
         ranges = self.instance.usual_date_ranges if self.instance.pk else []
         for number in range(1, date_ranges.MAX_RANGES + 1):
@@ -194,21 +189,7 @@ class PromoterForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressModelFor
                 parsed.append(found)
         # Saved with the rest of the organiser (the model form saves the whole instance).
         self.instance.usual_date_ranges = parsed
-        self._apply_signatory_confirmation(cleaned)
         return cleaned
-
-    def _apply_signatory_confirmation(self, cleaned):
-        instance = self.instance
-        instance.representative_name = cleaned.get("representative_name", "")
-        instance.representative_role = cleaned.get("representative_role", "")
-        if not cleaned.get("representative_confirmed"):
-            instance.representative_confirmed_as = ""
-            instance.representative_confirmed_on = None
-        elif not instance.representative_name.strip():
-            self.add_error("representative_confirmed", _("Indiquez d'abord le nom du signataire."))
-        elif not instance.representative_confirmed:
-            instance.representative_confirmed_as = instance.signatory_key
-            instance.representative_confirmed_on = timezone.localdate()
 
 
 class PromoterFilterForm(forms.Form):
@@ -371,9 +352,10 @@ class PromoterPublicForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressMo
             ],
         ),
         (
-            _("Signataire et coordonnées"),
-            ["representative_name", "representative_role", "email", "phone"],
+            _("Signature du contrat"),
+            ["representative_name", "representative_role", "signatory_name", "signatory_role"],
         ),
+        (_("Coordonnées"), ["email", "phone"]),
     ]
 
     # Declared here so that "213 400 000 000 19" is accepted and cleaned to 14 digits.
@@ -387,10 +369,13 @@ class PromoterPublicForm(SectionedFormMixin, PromoterIdentifiersMixin, AddressMo
             "billing_address": _("Adresse"),
             "representative_name": _("Nom du représentant légal"),
             "representative_role": _("Qualité du représentant"),
+            "signatory_name": _("Autre signataire"),
+            "signatory_role": _("Fonction de ce signataire"),
             "licence_number": _("N° de licence d'entrepreneur de spectacles"),
         }
         help_texts = {
-            "representative_name": _("La personne qui signe le contrat (maire, président…)."),
+            "representative_name": _("Prénom et nom (maire, président…)."),
+            "signatory_name": _("Prénom et nom, seulement si quelqu'un d'autre signe le contrat."),
             "licence_number": _("Si votre structure en a une."),
         }
 

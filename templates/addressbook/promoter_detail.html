@@ -36,7 +36,8 @@
           {% if promoter.code_ape %}<div><dt>{% translate "Code APE" %}</dt><dd class="data">{{ promoter.code_ape }}</dd></div>{% endif %}
           {% if promoter.vat_number %}<div><dt>{% translate "N° de TVA" %}</dt><dd class="data">{{ promoter.vat_number }}</dd></div>{% endif %}
           {% if promoter.legal_form %}<div><dt>{% translate "Forme juridique" %}</dt><dd>{{ promoter.legal_form }}</dd></div>{% endif %}
-          {% if promoter.representative_name %}<div><dt>{% translate "Représenté par" %}</dt><dd>{{ promoter.representative_name }}{% if promoter.representative_role %}, {{ promoter.representative_role }}{% endif %}{% if promoter.representative_confirmed %} <span class="text-gray-600">({% translate "habilitation confirmée" %})</span>{% endif %}</dd></div>{% endif %}
+          {% if promoter.representative_name %}<div><dt>{% translate "Représenté par" %}</dt><dd>{{ promoter.representative_name }}{% if promoter.representative_role %}, {{ promoter.representative_role }}{% endif %}</dd></div>{% endif %}
+          {% if promoter.signatory_name %}<div><dt>{% translate "Signataire du contrat" %}</dt><dd>{{ promoter.signatory_name }}{% if promoter.signatory_role %}, {{ promoter.signatory_role }}{% endif %}</dd></div>{% endif %}
           {% if promoter.licence_exempt %}<div><dt>{% translate "Licence" %}</dt><dd>{% translate "Dispensé de licence" %}{% if promoter.licence_exemption_reason %} : {{ promoter.licence_exemption_reason }}{% endif %}</dd></div>{% endif %}
           {% if promoter.admin_contact_name %}<div><dt>{% translate "Contact administratif" %}</dt><dd>{{ promoter.admin_contact_name }}{% if promoter.admin_contact_email %}, {{ promoter.admin_contact_email }}{% endif %}{% if promoter.admin_contact_phone %}, {{ promoter.admin_contact_phone }}{% endif %}</dd></div>{% endif %}
           {% for title, labels in promoter.qualification_tags %}<div><dt>{{ title }}</dt><dd>{{ labels|join:", " }}</dd></div>{% endfor %}

@@ -305,6 +305,8 @@ La génération définitive exige l’absence de blocage et l’enregistrement d
 
 **Organisateur particulier (décision D2).** Le bloc d'identité devient : « [Prénom Nom], particulier, demeurant [adresse] ». Pas de SIRET ni de forme juridique sociétaire. La mention de licence est remplacée par une mention propre au particulier, à faire valider par un juriste avant mise en ligne. Tous les autres contrôles s'appliquent.
 
+> **Mise à jour du 2026-12-01 (recette n°2), côté organisateur.** Le représentant légal signe par défaut. Si quelqu'un d'autre signe, on saisit son nom et sa propre fonction sur la fiche de l'organisateur. La confirmation d'habilitation est supprimée (tableau ci-dessus et § 11.3).
+
 ### 11.3. Règles communes
 
 Utiliser la même identité juridique et les mêmes données de signature dans tout le document. Ne pas déduire l’habilitation d’un intitulé de poste. Prévoir une vérification manuelle documentée si un service externe de SIRET est indisponible ou ne retourne aucun résultat : absence de résultat ne signifie pas automatiquement invalidité.
