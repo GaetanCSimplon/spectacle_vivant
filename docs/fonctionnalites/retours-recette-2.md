@@ -49,7 +49,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : spécification du contrat (tableau des niveaux, lignes 301, 333, 378).
   - Risques : PDF du contrat (plan à valider) ; le plein air protège en cas d'intempéries, d'où un avertissement visible.
 
-- [ ] PR 6 — « Génération impossible » plus lisible (CTR-16, RAD-51 probable)
+- [x] PR 6 — « Génération impossible » plus lisible (CTR-16, RAD-51 probable)
   - Objectif : remplacer le grand bloc d'anomalies par un résumé court (« 3 informations à compléter ») et des rubriques repliables par thème (organisateur, structure, date, spectacle), au ton moins alarmant. L'aperçu reste toujours possible.
   - Fichiers : gabarit de la page du contrat dans `templates/documents/`, éventuellement le regroupement dans `apps/documents/checks.py`, tests de rendu.
   - Tests : les anomalies sont groupées par thème, chaque lien mène au bon écran, le compte est juste.
@@ -130,6 +130,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Signataire de la structure (PR 3) : un autre signataire doit avoir sa propre qualité, celle du représentant légal n'est jamais reprise pour lui. L'enregistrement n'est pas refusé, seule la génération définitive est bloquée.
 - 2026-12-01 — Signataire de l'organisateur (PR 4) : un seul champ « prénom et nom » (pas de découpage) ; les noms déjà saisis deviennent le représentant légal ; les dates de confirmation d'habilitation sont effacées.
 - 2026-12-01 — Contrat moins bloquant (PR 5) : les quatre champs de contact (nom et e-mail, des deux côtés) deviennent des avertissements ; Radar (RAD-10) ne compte plus aucun des champs assouplis ; les conditions financières du plein air laissées vides ne sont pas « À préciser » (l'article 9 s'applique).
+- 2026-12-01 — Anomalies du contrat (PR 6) : une rubrique repliable par thème (structure, organisateur, date, spectacle), fermée sauf celle qui porte un bouton « Confirmer » ; une confirmation en attente reste comptée dans « à compléter » ; durée et nom du groupe renvoient à la fiche du spectacle, lieu incomplet à la fiche du lieu.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -150,6 +151,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR 4 : l'ancien bloc s'appelait « Signataire du contrat » : si on y avait saisi une autre personne que le représentant légal, elle apparaît maintenant comme représentant légal (le contrat ne change pas, la fiche est à corriger à la main).
 - PR 5 : mise en page du PDF avec « À préciser » non contrôlée à l'œil (`pdftoppm` absent), seul le texte a été relu.
 - PR 5 : un contrat en plein air peut être généré sans repli ni procédure d'intempéries, avec le seul avertissement de la page du contrat.
+- PR 6 : le compte « à compléter » inclut les confirmations (par exemple une date passée) ; ajouter une pastille « à confirmer » si cela gêne à la recette.
+- PR 8 : sur « Compléter le contrat », l'introduction dit « Tout est facultatif » à côté de la liste des informations à compléter ; à reformuler avec les libellés.
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -158,3 +161,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR 3 codée (3055 tests, ruff propre), bloc « Signature » vérifié dans Chromium.
 - 2026-12-01 — PR 4 codée (3057 tests, ruff propre), fiche et formulaires vérifiés dans Chromium.
 - 2026-12-01 — PR 5 codée (3060 tests, ruff propre), texte du PDF relu.
+- 2026-12-01 — PR 6 codée (3063 tests, ruff propre), page du contrat vérifiée dans Chromium à 1440 et 375 px.
