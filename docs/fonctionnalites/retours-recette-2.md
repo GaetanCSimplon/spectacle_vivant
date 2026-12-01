@@ -14,7 +14,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - Résultats de la recette : artefact « Bòrd Pro, guide de test de la recette n°2 » (résultats collés dans la conversation du 2026-12-01)
 
 ## Découpage en PR
-- [ ] PR 1 — Plus de page privée au retour arrière après déconnexion (GEN-01)
+- [x] PR 1 — Plus de page privée au retour arrière après déconnexion (GEN-01)
   - Objectif : après la déconnexion, le bouton « Précédent » du navigateur ne réaffiche plus une page privée. Les réponses des pages connectées partent avec `Cache-Control: no-store`, et la page déjà affichée n'est plus resservie depuis le cache.
   - Fichiers : `apps/core/middleware.py` (petit middleware ou ajout dans un middleware existant), `config/settings/base.py` (ordre des middlewares), tests dans `apps/core/tests/`.
   - Tests : une page connectée renvoie `no-store` ; les pages publiques (feuille de route, pages légales, connexion) gardent leur comportement ; après la déconnexion, une page privée redirige vers la connexion.
@@ -124,8 +124,10 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Étapes : on peut cocher à la main toute étape non financière ; les étapes de facture et de paiement restent automatiques.
 - 2026-12-01 — Signataire : le représentant légal signe par défaut ; sinon on saisit la personne habilitée (prénom, nom, fonction). Plus de confirmation séparée de l'habilitation.
 - 2026-12-01 — Contrat : contacts, modalités de facturation, intérieur ou plein air et détail du plein air deviennent de simples avertissements (« À préciser » dans le contrat).
+- 2026-12-01 — Déconnexion (PR 1) : `no-store` sur toutes les réponses d'un utilisateur connecté, PDF et exports compris ; HTMX ne garde plus de copie des pages (`historyCacheSize: 0`), « Précédent » recharge depuis le serveur.
 
 ## Points en suspens
+- GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
 - BRD-08 (Ligne « Total », défaut sans note) : probablement les dates annulées (PR 2), à faire confirmer.
 - BRD-10 « Récap léger, + de données » : quelles données, sur quel écran ?
 - CTR-18 « liaison régie ne fonctionne pas » : qu'est-ce qui a été saisi, où, et qu'est-ce qui n'est pas apparu ?
@@ -138,3 +140,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 
 ## Journal
 - 2026-12-01 — Plan validé.
+- 2026-12-01 — PR 1 codée (3046 tests, ruff propre).

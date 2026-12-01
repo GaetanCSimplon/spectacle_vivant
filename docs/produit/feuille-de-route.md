@@ -561,6 +561,12 @@ Source : `docs/marque/sources-associe/bord-pro-retours-recette-1.md`. Ordre des 
 
 ---
 
+## Retours de la recette n°2 (2026-12-01)
+
+Suivi et découpage en 14 PR : `docs/fonctionnalites/retours-recette-2.md`.
+
+- [x] PR 1 (GEN-01) : après la déconnexion, « Précédent » ne réaffiche plus de page privée (`Cache-Control: no-store` pour les utilisateurs connectés, plus de copie des pages par HTMX).
+
 ## Radar (copilote « Ce qui coince »)
 
 Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-copilote.md` et `03-PARATGE-agent.md` font foi). Décisions du 2026-11-13 : une seule app `radar` ; Radar seul d'abord, Paratge ensuite (calculs dans `apps/finance/services.py`) ; ajouts à `CLAUDE.md` acceptés (faits). Alertes **calculées à l'affichage**, sans modèle ni migration en V0. Aucune alerte ne bloque.

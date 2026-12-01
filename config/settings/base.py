@@ -57,6 +57,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.NoStoreMiddleware",
     "apps.core.middleware.TenantMiddleware",
     "apps.core.middleware.OnboardingRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
