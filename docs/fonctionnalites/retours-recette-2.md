@@ -63,7 +63,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : spécification du contrat (§ RIB, ligne 245).
   - Risques : PDF (plan à valider) ; un contrat déjà signé garde son PDF figé.
 
-- [ ] PR A — Petits ajustements d'affichage (PR 8 et 14)
+- [x] PR A — Petits ajustements d'affichage (PR 8 et 14)
   - PR 8 — Libellés et petits ajustements (réunion « Bord » et « Accueil », BRD-09, STR-11, STR-13)
     - Objectif : « Ce que rapportent mes dates » devient « Mon chiffre d'affaires » (sous-titre « Ce que me rapportent mes dates ») ; « Argent reçu et à recevoir » devient « Ma trésorerie » (même sous-titre) ; « Solde de l'année » devient « Solde de trésorerie (prévisionnel) de l'année » ; filtre « Dépenses faites par » au-dessus du récapitulatif ; champ « catégories de licence » retiré de « Ma structure » ; n° de licence en saisie libre, non bloquant ; médiateur montré seulement pour un organisateur particulier, non bloquant.
     - Fichiers : `apps/finance/bord.py`, `templates/tenants/_bord_results.html`, `templates/gigs/_gig_figures.html`, gabarit de l'accueil, `apps/tenants/forms.py`, contrôles du médiateur dans `apps/documents/` et `apps/radar/rules.py`, tests qui citent ces libellés.
@@ -135,6 +135,10 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — IBAN sur le contrat (PR 7) : sans IBAN, l'article 5 garde la phrase sur le relevé d'identité bancaire ; un changement d'IBAN après génération ne signale pas le contrat « à actualiser ».
 - 2026-12-01 — Les PR 8 à 14 sont regroupées en 4 PR (A à D), avec un commit par ancienne PR : l'attente des tests dépassait le temps de travail. Écart accepté à « une petite PR par sujet » (CLAUDE.md §9). Les numéros 8 à 14 restent les repères de ce fichier.
 - 2026-12-01 — Tests : pendant le travail, seulement les applications touchées ; la suite complète tourne au push (hook `pre-push`) puis en CI.
+- 2026-12-01 — Accueil (PR A) : « Solde de trésorerie de l'année », sans « prévisionnel » : le montant est l'encaissé moins le dépensé. Un solde prévisionnel serait un nouveau calcul.
+- 2026-12-01 — Les deux vues du Bord (PR A) portent le même sous-titre « Ce que me rapportent mes dates ».
+- 2026-12-01 — Licence (PR A), structure et organisateur : numéro ou date de validité manquants = avertissement (« À préciser » si le numéro manque) ; catégories plus exigées. Licence expirée et dispense sans motif restent bloquantes. L'organisateur garde son champ « catégories ».
+- 2026-12-01 — Médiateur (PR A) : rien à coder, il n'apparaît déjà que pour un particulier et ne bloque pas.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -156,10 +160,15 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR 5 : mise en page du PDF avec « À préciser » non contrôlée à l'œil (`pdftoppm` absent), seul le texte a été relu.
 - PR 5 : un contrat en plein air peut être généré sans repli ni procédure d'intempéries, avec le seul avertissement de la page du contrat.
 - PR 6 : le compte « à compléter » inclut les confirmations (par exemple une date passée) ; ajouter une pastille « à confirmer » si cela gêne à la recette.
-- PR 8 : sur « Compléter le contrat », l'introduction dit « Tout est facultatif » à côté de la liste des informations à compléter ; à reformuler avec les libellés.
 - PR 7 : mise en page du PDF avec l'IBAN non contrôlée à l'œil.
 - PR 7 : après un changement d'IBAN, un contrat déjà généré garde l'ancien sans alerte ; à régénérer à la main (alerte possible plus tard).
 - PR 7 : l'aide du champ BIC (« Affiché avec l'IBAN sur les contrats qui le demandent ») est inexacte ; la corriger demande une migration, à joindre à une prochaine migration de `tenants`.
+- PR A : le guide de test de la recette n°2 est dépassé sur ORG-10 (« À vérifier » ne bloque plus) et STR-11 (plus de catégories).
+- PR A : l'assouplissement sur la licence (spécification §12) est à faire valider à la relecture professionnelle du contrat.
+- PR A : sans numéro de licence, une date de validité dépassée ne bloque pas (seul l'avertissement « numéro à renseigner » s'affiche).
+- PR A : « Reste prévu » (détail de l'accueil) n'a plus « Reste réel » en vis-à-vis ; la liste des dates garde « Ce que rapportent ces dates ».
+- PR A : placement du filtre « Dépenses faites par » sous le bouton « Filtres » à confirmer à la recette.
+- PR A : mise en page du PDF avec « À préciser » sur la licence non contrôlée à l'œil.
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -170,3 +179,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR 5 codée (3060 tests, ruff propre), texte du PDF relu.
 - 2026-12-01 — PR 6 codée (3063 tests, ruff propre), page du contrat vérifiée dans Chromium à 1440 et 375 px.
 - 2026-12-01 — PR 7 codée (3067 tests, ruff propre).
+- 2026-12-01 — PR A codée (sujets 8 et 14), Bòrd, accueil et page du contrat vérifiés dans Chromium.

@@ -242,10 +242,10 @@ def test_history_requires_login(client):
 
 def test_an_issued_deposit_invoice_is_offered_next_to_the_contract(client):
     membership = _login(client)
-    gig = GigFactory(
-        tenant=membership.tenant, price="1000.00", deposit_required=True, deposit_percent=30
-    )
+    gig = GigFactory(tenant=membership.tenant)
     make_contract_ready(gig)  # also gives the legal details an invoice needs
+    gig.price, gig.deposit_required, gig.deposit_percent = 1000, True, 30
+    gig.save()
     page_url = reverse("documents:contract-history", args=[gig.pk])
     draft = invoicing.create_invoice(gig, Invoice.Kind.DEPOSIT)
     pdf_url = reverse("documents:document-pdf", args=[gig.pk, "factures", draft.pk])
@@ -255,6 +255,9 @@ def test_an_issued_deposit_invoice_is_offered_next_to_the_contract(client):
 
     page = client.get(page_url).content.decode()
     assert pdf_url in page and invoice.number in page
+
+    invoicing.issue_invoice(invoicing.create_credit_note(invoice))
+    assert pdf_url not in client.get(page_url).content.decode()
 
     _login(client)
     assert client.get(pdf_url).status_code == 404
