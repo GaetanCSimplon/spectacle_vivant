@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from apps.addressbook import services as addressbook_services
 from apps.addressbook.factories import ContactFactory
-from apps.documents.models import Invoice
+from apps.documents.models import Invoice, Quote
 from apps.documents.services import generate_contract_pdf, mark_contract_sent, mark_contract_signed
 from apps.finance.models import Payment
 from apps.gigs import checklist, services
@@ -248,7 +248,7 @@ def test_the_lines_of_my_dates_show_the_four_volets_with_their_steps(client):
 
     assert content.count("volet-step volet-contrats") == 1  # signed: the full letter
     assert "Contrats : 3 étape(s) sur 3" in content
-    assert "Budget : 0 étape(s) sur 2" in content
+    assert "Budget : 0 étape(s) sur 4" in content
     assert content.count('class="volet-step ') == 4  # the letter of every volet is written
 
 
@@ -366,6 +366,8 @@ def test_a_box_of_a_volet_is_read_only_when_automatic_and_stays_ticked_when_manu
 
     sent = content.split('id="checklist-contract_sent"')[1].split("</li>")[0]
     assert "disabled checked" in sent and "<form" not in sent
+    paid = content.split('id="checklist-invoice_paid"')[1].split("</li>")[0]
+    assert "disabled" in paid and "<form" not in paid
     rider = content.split('id="checklist-rider_sent"')[1].split("</li>")[0]
     assert 'value="true" checked' in rider
 
@@ -428,22 +430,61 @@ def test_the_regie_volet_shows_the_program_of_the_day(client):
     assert "17:30" in regie and "Balances plateau" in regie
 
 
-def test_every_box_but_the_roadmap_one_is_once_on_the_page(client):
+def test_every_box_and_step_is_once_on_the_page(client):
     gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
 
     content = _page(client, gig)
 
-    for key in checklist.ITEM_KEYS - {"roadmap_sent"}:
+    boxes = {key for keys in checklist.VOLET_ITEMS.values() for key in keys}
+    steps = {step["key"] for volet in services.date_progress(gig) for step in volet["steps"]}
+    assert not boxes & steps
+    assert steps - checklist.MONEY_KEYS == checklist.STEP_KEYS
+    for key in boxes | steps:
         assert content.count(f'id="checklist-{key}"') == 1
-    assert 'id="checklist-roadmap_sent"' not in content
 
 
-def test_a_step_already_shown_as_a_box_is_not_listed_twice(client):
+def test_a_step_ticked_by_hand_moves_the_progress_of_the_page_and_of_the_list():
+    gig = GigFactory(status=Gig.Status.CONFIRMED)
+    for key in ("quote_sent", "quote_accepted"):
+        checklist.set_item(gig, key, True, None)
+
+    [bulk] = services.attach_progress([gig])
+
+    assert bulk.progress == services.date_progress(gig)
+    assert bulk.progress[1]["done_count"] == 2
+    assert services.overall_progress(bulk.progress) == 12
+
+
+def test_the_budget_volet_has_four_steps_and_the_quote_left_the_contract_volet(client):
     gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
 
     content = _page(client, gig)
 
     contrats = content.split('id="volet-contrats"')[1].split("</section>")[0]
     assert "Contrat généré" in contrats and contrats.count(">Contrat envoyé<") == 1
+    assert "Devis" not in contrats
     budget = content.split('id="volet-budget"')[1].split("</section>")[0]
-    assert "Facture émise" not in budget and "Factures payées" not in budget
+    labels = ["Devis émis", "Devis validé", "Facture émise", "Facture payée"]
+    positions = [budget.index(f">{label}<") for label in labels]
+    assert positions == sorted(positions)
+    assert "Enregistrer l'accord" not in budget and "Enregistrer l&#x27;accord" not in budget
+
+
+def test_the_quote_steps_follow_the_quote_and_offer_to_record_the_agreement(client):
+    gig = GigFactory(tenant=_login(client), status=Gig.Status.CONFIRMED)
+    quote = Quote.objects.create(gig=gig, tenant=gig.tenant)
+
+    def budget():
+        return [step["done"] for step in services.date_progress(gig)[1]["steps"]]
+
+    assert budget() == [False, False, False, False]  # a draft is not issued
+    quote.status = Quote.Status.ISSUED
+    quote.save()
+    assert budget() == [True, False, False, False]
+    url = reverse("documents:document-detail", args=[gig.pk, "devis", quote.pk])
+    card = _page(client, gig).split('id="volet-budget"')[1].split("</section>")[0]
+    assert f'href="{url}"' in card
+    Quote.objects.filter(pk=quote.pk).update(accepted_on=datetime.date(2030, 1, 2))
+    assert budget() == [True, True, False, False]
+    card = _page(client, gig).split('id="volet-budget"')[1].split("</section>")[0]
+    assert f'href="{url}"' not in card

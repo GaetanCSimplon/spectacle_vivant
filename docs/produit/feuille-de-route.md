@@ -574,6 +574,8 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 - [x] PR 7 (CTR-24, sans migration) : l'article 5 du contrat affiche l'IBAN et le BIC de la structure quand ils sont renseignés ; rien n'est bloqué sans eux.
 - [x] PR A, sujet 8 (BRD-09, STR-11, sans migration) : « Mon chiffre d'affaires » et « Ma trésorerie » sur le Bòrd, « Solde de trésorerie de l'année » sur l'accueil, filtre « Dépenses faites par » sorti du panneau « Filtres » ; « catégories de licence » retirées de « Ma structure » ; n° de licence ou date de validité manquants non bloquants (une licence expirée ou une dispense sans motif bloquent toujours).
 - [x] PR A, sujet 14 (CTR-19, CTR-23, sans migration) : la page du contrat propose au téléchargement la facture d'acompte émise ; le PDF du contrat et le lien envoyé à l'organisateur ne changent pas.
+- [x] PR B, sujet 9 (DEV-04, sans migration) : le devis passe du volet Contrats au volet Budget, qui a 4 étapes (devis émis, devis validé, facture émise, facture payée) ; « Enregistrer l'accord » mène au devis ; les 4 lignes acompte / solde sont retirées de l'écran (elles restent dans l'export).
+- [x] PR B, sujet 10 (sans migration) : toute étape sans rapport avec l'argent peut être cochée à la main (« fait à la main ») et compte dans l'avancement ; cocher ne crée ni document ni paiement.
 
 ## Radar (copilote « Ce qui coince »)
 

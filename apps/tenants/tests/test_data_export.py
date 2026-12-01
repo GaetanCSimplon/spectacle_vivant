@@ -152,6 +152,7 @@ def test_zip_holds_the_contracting_checklists(client):
     tenant = gig.tenant
     checklist.set_item(gig, "rider_sent", True, None)
     checklist.set_item(gig, "closed", True, None)
+    checklist.set_item(gig, "team_added", True, None)
     GigFactory(tenant=tenant)  # no checklist: no row
     foreign = make_gig(gig_fields={"show__title": "Concert Autre"})
     checklist.set_item(foreign, "rider_sent", True, None)
@@ -161,12 +162,13 @@ def test_zip_holds_the_contracting_checklists(client):
     header, *rows = _csv_rows(zf, "checklists-contractualisation.csv")
 
     assert header[:3] == ["Date", "Spectacle", "Devis envoyé"]
-    assert header[-2:] == ["Date clôturée", "Dernière modification"]
-    assert len(header) == 2 + 16 + 1
+    assert header[-1] == "Dernière modification"
+    assert len(header) == 2 + 16 + len(checklist.STEP_ONLY) + 1
     assert len(rows) == 1
     row = dict(zip(header, rows[0], strict=True))
     assert row["Spectacle"] == "Concert A"
     assert row["Rider envoyé"] == "oui" and row["Date clôturée"] == "oui"
     assert row["Solde reçu"] == "non"
+    assert row["Équipe ajoutée (à la main)"] == "oui"
     assert "Concert Autre" not in _everything(zf)
     assert "checklists de contractualisation" in zf.read("LISEZMOI.txt").decode()

@@ -1,9 +1,9 @@
 """The contracting checklist of a gig (F-83): which steps are done, nothing else.
 
-A box is done or not done. There is no alert, no block and no progress. The list below is the
-single source of the boxes: adding one here needs no migration. The boxes the app can know
-(quote, contract, invoices, payments, roadmap) are computed from the data and cannot be ticked by
-hand; the others are ticked by the user and stored.
+A box is done or not done. There is no alert and no block. The list below is the single source
+of the boxes: adding one here needs no migration. The boxes the app can know (quote, contract,
+invoices, payments, roadmap) are computed from the data; any box or volet step that is not about
+money can also be ticked by hand, which records a memo and changes nothing else.
 """
 
 from django.db import transaction
@@ -65,27 +65,35 @@ SECTIONS = [
 ]
 
 # Where each box is shown on the date page: its volet, or "La date" for the closing ones.
-# "roadmap_sent" has no box: the step "Feuille de route partagée" of Régie already says it.
+# The boxes shown as lines of their own: the steps of the volets say all the others.
 VOLET_ITEMS = {
     "contrats": [
-        "quote_sent",
-        "quote_accepted",
-        "contract_sent",
-        "contract_signed",
         "tech_sheet_sent",
         "rider_sent",
-    ],
-    "budget": [
-        "deposit_invoice_sent",
-        "deposit_received",
-        "balance_invoice_sent",
-        "balance_received",
     ],
     "social": ["crew_contracts_signed", "dpae_sent", "dpae_receipt_received"],
     "cloture": ["documents_archived", "closed"],
 }
 
 ITEM_KEYS = {key for _title, items in SECTIONS for key, _label in items}
+
+# Volet steps that are not one of the 16 boxes, with the title of their column in the export.
+STEP_ONLY = {
+    "contract_generated": _("Contrat généré (à la main)"),
+    "team_added": _("Équipe ajoutée (à la main)"),
+    "payroll_complete": _("Infos de paie complètes (à la main)"),
+    "roadmap_filled": _("Feuille de route remplie (à la main)"),
+}
+
+# Invoices and payments: only the data says them.
+MONEY_KEYS = {
+    "invoice_issued",
+    "invoice_paid",
+    "deposit_invoice_sent",
+    "deposit_received",
+    "balance_invoice_sent",
+    "balance_received",
+}
 
 
 def automatic_items(gig):
@@ -124,14 +132,28 @@ AUTOMATIC_KEYS = {
 }
 
 
+# What a user may tick, and among them the volet steps (their counters change with them).
+HAND_KEYS = (ITEM_KEYS | STEP_ONLY.keys()) - MONEY_KEYS
+STEP_KEYS = (AUTOMATIC_KEYS | STEP_ONLY.keys()) - MONEY_KEYS
+
+
+def hand_ticks(gigs_scope):
+    """{gig id: set of the keys ticked by hand}, money keys never included."""
+    return {
+        gig_id: {key for key, value in items.items() if value is True and key in HAND_KEYS}
+        for gig_id, items in GigChecklist.objects.filter(**gigs_scope).values_list(
+            "gig_id", "items"
+        )
+    }
+
+
 class InvalidChecklistItem(Exception):
     """The box does not exist, or the value is not a plain true / false."""
 
 
 def checklist_sections(gig):
     """The sections with every box and whether it is done. Reading creates nothing."""
-    checklist = GigChecklist.objects.filter(gig=gig, tenant=gig.tenant).first()
-    done = checklist.items if checklist else {}
+    done = hand_ticks({"gig": gig, "tenant": gig.tenant}).get(gig.pk, set())
     automatic = automatic_items(gig)
     return [
         {
@@ -140,8 +162,10 @@ def checklist_sections(gig):
                 {
                     "key": key,
                     "label": label,
-                    "auto": key in AUTOMATIC_KEYS,
-                    "done": key in automatic if key in AUTOMATIC_KEYS else done.get(key) is True,
+                    # Locked: the data already says it, or it is about money.
+                    "auto": key in automatic or key in MONEY_KEYS,
+                    "done": key in automatic or key in done,
+                    "by_hand": key in AUTOMATIC_KEYS and key not in automatic and key in done,
                 }
                 for key, label in items
             ],
@@ -152,7 +176,7 @@ def checklist_sections(gig):
 
 def set_item(gig, key, value, user):
     """Tick or untick one box, leaving every other box as it is."""
-    if key not in ITEM_KEYS or key in AUTOMATIC_KEYS or not isinstance(value, bool):
+    if key not in HAND_KEYS or not isinstance(value, bool):
         raise InvalidChecklistItem(key)
     with transaction.atomic():
         # Locked, so two quick clicks on two boxes both survive.

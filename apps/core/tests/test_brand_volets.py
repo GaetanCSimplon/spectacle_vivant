@@ -107,7 +107,11 @@ def test_every_volet_card_shows_its_icon_and_the_state_of_each_step(client):
     for name in ("contrats", "budget", "social", "regie"):
         assert f"brand/volet-{name}.svg" in content
     assert "Contrat généré" in content and "Contrat signé" in content
-    assert "fait" in content and "à faire" in content
+    # Each step is a real checkbox: ticked when the data says so, free to tick otherwise.
+    done = content.split('id="checklist-contract_generated"')[1].split("</li>")[0]
+    assert "disabled checked" in done
+    todo = content.split('id="checklist-contract_signed"')[1].split("</li>")[0]
+    assert 'type="checkbox"' in todo and "checked" not in todo
 
 
 def test_the_four_volet_icons_are_flat_svgs():

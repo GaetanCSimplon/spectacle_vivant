@@ -1,6 +1,0 @@
-{% load i18n %}{% comment %}The steps of a volet that no box says. Param: step.{% endcomment %}
-<li class="flex min-h-8 items-center gap-2">
-  <span aria-hidden="true" class="font-mono">{% if step.done %}✓{% else %}○{% endif %}</span>
-  <span {% if step.done %}class="text-stone-600"{% endif %}>{{ step.label }}</span>
-  <span class="sr-only">{% if step.done %}{% translate "fait" %}{% else %}{% translate "à faire" %}{% endif %}</span>
-</li>
