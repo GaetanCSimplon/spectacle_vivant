@@ -7,6 +7,7 @@ from django.urls import reverse
 from apps.gigs.factories import GigFactory
 from apps.gigs.models import Gig
 from apps.tenants.factories import MembershipFactory
+from apps.tenants.models import Tenant
 
 from .. import checks, services
 from ..factories import make_contract_ready
@@ -155,24 +156,49 @@ def test_a_past_date_asks_for_a_confirmation_that_a_change_of_date_cancels():
     assert checks.PAST_DATE in _codes(gig, checks.CONFIRMATION)
 
 
-def test_the_producer_signatory_is_confirmed_until_they_change():
+def _with_signatory(name="", role="", **tenant):
+    """A ready date whose contract and structure carry these signatories."""
     gig = _ready_gig()
+    Contract.objects.filter(gig=gig).update(signatory_name=name, signatory_role=role)
+    values = {"representative_name": "Julie Martin", "representative_role": "Présidente", **tenant}
+    Tenant.objects.filter(pk=gig.tenant_id).update(**values)
+    return Gig.objects.get(pk=gig.pk)
+
+
+def _producer_signatory(gig):
+    producer = services.build_parties_snapshot(gig, gig.contract)["producer"]
+    return producer["signatory_name"], producer["signatory_role"]
+
+
+def test_the_legal_representative_signs_by_default_without_any_confirmation():
+    gig = _with_signatory()
+
     assert checks.is_ready(checks.check_contract(gig))
-
-    contract = gig.contract
-    contract.signatory_role = "Présidente"
-    contract.save()
-    gig.refresh_from_db()
-
-    assert checks.PRODUCER_SIGNATORY in _codes(gig, checks.CONFIRMATION)
+    assert _producer_signatory(gig) == ("Julie Martin", "Présidente")
 
 
-def test_a_missing_producer_signatory_blocks():
-    gig = _ready_gig()
-    Contract.objects.filter(gig=gig).update(signatory_name="")
-    gig.refresh_from_db()
+@pytest.mark.parametrize("missing", ["representative_name", "representative_role"])
+def test_a_missing_legal_representative_gives_one_message_leading_to_the_structure(missing):
+    gig = _with_signatory(**{missing: ""})
 
-    assert "PRODUCTEUR_SIGNATAIRE_MANQUANT" in _codes(gig, checks.BLOCKING)
+    found = [a for a in checks.check_contract(gig) if "SIGNATAIRE" in a.code or "QUALITE" in a.code]
+
+    assert [a.code for a in found] == ["PRODUCTEUR_SIGNATAIRE_MANQUANT"]
+    assert found[0].level == checks.BLOCKING and found[0].url == reverse("tenants:settings")
+
+
+def test_another_signatory_replaces_the_legal_representative():
+    gig = _with_signatory("Léa Roux", "Trésorière", representative_name="")
+
+    assert checks.is_ready(checks.check_contract(gig))
+    assert _producer_signatory(gig) == ("Léa Roux", "Trésorière")
+
+
+def test_another_signatory_needs_their_own_role():
+    gig = _with_signatory("Léa Roux")
+
+    assert "PRODUCTEUR_QUALITE_MANQUANTE" in _codes(gig, checks.BLOCKING)
+    assert _producer_signatory(gig) == ("Léa Roux", "")
 
 
 def test_confirm_only_records_what_the_checks_ask_for(client):

@@ -90,6 +90,14 @@
 
     <fieldset class="border-t border-page-line pt-4">
       <legend class="mb-3 font-heading font-extrabold text-blue-700">{% translate "Signature" %}</legend>
+      <p class="mb-3 text-sm">
+        {% if gig.tenant.representative_name and gig.tenant.representative_role %}
+          {% blocktranslate with name=gig.tenant.representative_name role=gig.tenant.representative_role %}Par défaut, le représentant légal signe : {{ name }}, {{ role }}.{% endblocktranslate %}
+        {% else %}
+          {% translate "Par défaut, le représentant légal signe. Indiquez son nom et sa qualité dans" %}
+          <a href="{% url 'tenants:settings' %}" class="text-blue-700 underline">{% translate "Informations de la structure" %}</a>.
+        {% endif %}
+      </p>
       <div class="form-grid">{{ forms.contract.as_p }}</div>
     </fieldset>
       </div>

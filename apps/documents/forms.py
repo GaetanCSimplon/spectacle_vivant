@@ -285,7 +285,7 @@ class ContractCompletionForm(forms.ModelForm):
         model = Contract
         fields = ["signatory_name", "signatory_role"]
         help_texts = {
-            "signatory_name": _("À remplir seulement si le signataire n'est pas le représentant."),
+            "signatory_name": _("À remplir seulement si quelqu'un d'autre signe."),
         }
 
 
