@@ -498,6 +498,7 @@ def test_the_row_menu_holds_cancel_or_restore_for_the_owner_only(client):
     owner = _membership(client)
     live = _gig(owner.tenant)
     cancelled = _gig(owner.tenant, status=Gig.Status.CANCELLED)
+    ExpenseFactory(gig=cancelled)  # a cancelled date is only listed if money moved
 
     menus = client.get(URL).content.decode().split('class="row-menu"')[1:]
 

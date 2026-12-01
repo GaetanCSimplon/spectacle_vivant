@@ -523,6 +523,8 @@ def operations(tenant, filters, limit=None, with_fees=False):
 
     Amounts are per gig, whatever the date of the invoice or of the payment. Status: cancelled
     = cancelled gig; paid = fully invoiced and every invoice settled; pending = the rest.
+    Only confirmed and signed gigs have a planned amount, as in the cards. A cancelled gig with
+    no payment, no expense and nothing left invoiced is not an operation.
     """
     gigs = list(
         _gigs(tenant, filters)
@@ -545,6 +547,8 @@ def operations(tenant, filters, limit=None, with_fees=False):
         paid_by_gig[row["invoice__gig_id"]] = row["total"]
 
     spent_rows = Expense.objects.filter(tenant=tenant, gig_id__in=ids)
+    # Whoever spent: the "spent by" filter must not make a cancelled date disappear.
+    with_expense = set(spent_rows.values_list("gig_id", flat=True))
     if filters.spender == "structure":
         spent_rows = spent_rows.filter(person__isnull=True)
     elif filters.spender:
@@ -569,6 +573,13 @@ def operations(tenant, filters, limit=None, with_fees=False):
         invoiced_excl = sum((i.total_excl_tax for i in mine), ZERO)
         invoiced_incl = sum((i.total_incl_tax for i in mine), ZERO)
         received = paid_by_gig.get(gig.pk, ZERO)
+        if (
+            gig.status == Gig.Status.CANCELLED
+            and gig.pk not in paid_by_gig
+            and gig.pk not in with_expense
+            and not invoiced_excl
+        ):
+            continue
         if gig.status == Gig.Status.CANCELLED:
             status = "cancelled"
         elif invoiced_incl >= _planned_incl_tax(gig) and received >= invoiced_incl:
@@ -601,7 +612,7 @@ def operations(tenant, filters, limit=None, with_fees=False):
                 }
             )
         amount = {
-            "planned": gig.price,
+            "planned": gig.price if gig.status in CONFIRMED else ZERO,
             "signed": gig.price if gig.status == Gig.Status.SIGNED else ZERO,
             "invoiced": invoiced_excl,
             "received": received,

@@ -475,6 +475,7 @@ def test_operations_give_a_status_an_amount_and_the_documents(tenant):
     invoice = issued_invoice(paid)
     _pay(invoice, "500.00")
     issued_invoice(pending)
+    ExpenseFactory(gig=cancelled, amount="10.00")  # without money it would not be listed
 
     rows = {row["gig"].pk: row for row in bord.operations(tenant, _filters())}
 

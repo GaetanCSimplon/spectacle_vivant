@@ -1,10 +1,16 @@
 """A cancelled gig must not look like money still expected (issued invoices stay, by law)."""
 
+import datetime
+from decimal import Decimal
+
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
+from apps.finance import bord, dashboard, services
+from apps.finance.factories import ExpenseFactory
 from apps.gigs.models import Gig
-from apps.tenants.factories import MembershipFactory
+from apps.tenants.factories import MembershipFactory, TenantFactory
 
 from .helpers import TENANT_FIELDS, issued_invoice, make_gig
 
@@ -74,3 +80,84 @@ def test_home_flags_unpaid_invoices_of_a_cancelled_gig(client):
 def test_home_does_not_flag_a_live_gig(client):
     _setup(client, cancelled=False)
     assert "Date annulée" not in client.get(reverse("home")).content.decode()
+
+
+# --- amounts (retours recette n°2, PR 2) ------------------------------------
+
+D = Decimal
+TODAY = timezone.localdate()
+
+
+def _gig(tenant, status=Gig.Status.CONFIRMED, price="1000.00"):
+    return make_gig(tenant=tenant, price=price, gig_fields={"status": status, "date": TODAY})
+
+
+def _cancel(gig):
+    Gig.objects.filter(pk=gig.pk).update(status=Gig.Status.CANCELLED)
+    gig.refresh_from_db()
+    return gig
+
+
+def _filters(**kwargs):
+    return bord.Filters(start=TODAY, end=TODAY, **kwargs)
+
+
+def test_a_cancelled_date_without_money_leaves_the_operations():
+    tenant = TenantFactory(**TENANT_FIELDS)
+    _gig(tenant, Gig.Status.CANCELLED)
+
+    assert bord.operations(tenant, _filters()) == []
+
+
+@pytest.mark.parametrize("figure", ["planned", "signed", "invoiced"])
+def test_the_total_of_the_operations_matches_the_cards(figure):
+    tenant = TenantFactory(**TENANT_FIELDS)
+    _gig(tenant, price="1000.00")
+    _gig(tenant, Gig.Status.SIGNED, price="500.00")
+    _gig(tenant, Gig.Status.OPTION, price="300.00")
+    cancelled = _gig(tenant, price="900.00")
+    issued_invoice(cancelled)  # no credit note: still invoiced, so still listed
+    ExpenseFactory(gig=_cancel(cancelled), amount="60.00", date=TODAY)
+
+    filters = _filters(figure=figure)
+    total = bord.operations_total(bord.operations(tenant, filters))
+
+    assert total["credit"] == bord.revenue(tenant, filters)[figure]
+    assert total["debit"] == bord.expenses(tenant, filters)["total"] == D("60.00")
+
+
+def test_only_the_real_money_of_a_cancelled_date_stays():
+    tenant = TenantFactory(**TENANT_FIELDS)
+    gig = _gig(tenant)
+    invoice = issued_invoice(gig)
+    services.record_payment(invoice, "300.00", TODAY, "transfer")
+    ExpenseFactory(gig=gig, amount="60.00", date=TODAY)
+    _cancel(gig)
+
+    [row] = bord.operations(tenant, _filters())
+    totals = bord.revenue(tenant, _filters())
+    balance = services.gig_balance(gig)
+    overview = dashboard.year_overview(tenant, TODAY.year)
+
+    assert (row["status"], row["amount"], row["debit"]) == ("cancelled", D("0"), D("60.00"))
+    assert (totals["planned"], totals["signed"], totals["expected"]) == (0, 0, 0)
+    assert totals["received"] == D("300.00")
+    assert bord.receivables(tenant, TODAY)["remaining"] == 0
+    assert (balance.planned_excl_tax, balance.planned_incl_tax, balance.outstanding) == (0, 0, 0)
+    assert (balance.received, balance.spent) == (D("300.00"), D("60.00"))
+    assert (overview["planned"], overview["invoiced"], overview["to_collect"]) == (0, 0, 0)
+    assert (overview["received"], overview["spent"]) == (D("300.00"), D("60.00"))
+
+
+def test_an_open_invoice_of_a_cancelled_date_is_reminded_but_not_expected():
+    tenant = TenantFactory(**TENANT_FIELDS)
+    gig = _gig(tenant)
+    invoice = issued_invoice(gig)
+    type(invoice).objects.filter(pk=invoice.pk).update(due_date=TODAY - datetime.timedelta(days=3))
+    _cancel(gig)
+
+    assert dashboard.awaiting_payment(tenant, TODAY) == []
+    assert bord.attention(tenant, TODAY) == ([], 0)
+    [alert] = dashboard.alerts(tenant, TODAY)["items"]
+    assert invoice.number in alert["text"] and "avoir" in alert["text"]
+    assert dashboard.alerts(TenantFactory(**TENANT_FIELDS), TODAY)["items"] == []

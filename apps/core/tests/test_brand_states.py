@@ -11,6 +11,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.finance.factories import ExpenseFactory
 from apps.finance.tests.helpers import TENANT_FIELDS, issued_invoice, make_gig
 from apps.gigs.factories import GigFactory
 from apps.gigs.models import Gig
@@ -72,9 +73,11 @@ def test_the_bord_table_pills_follow_the_charter(client):
     pending = make_gig(tenant=tenant, gig_fields={"status": Gig.Status.OPTION})
     cancelled = make_gig(tenant=tenant, gig_fields={"status": Gig.Status.CANCELLED})
     assert pending.pk != cancelled.pk
+    ExpenseFactory(gig=cancelled)  # a cancelled date is only listed if money moved
 
     content = client.get(reverse("tenants:profile")).content.decode()
-    table = content.split('id="operations"')[1]
+    # The rows only: the total line below may be a deficit, in red.
+    table = content.split('id="operations"')[1].split("<tbody")[1].split("</tbody>")[0]
 
     assert "pill pill-warn" in table and "En attente" in table
     assert "pill pill-neutral" in table and "Annulé" in table

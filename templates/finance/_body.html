@@ -7,7 +7,7 @@
 <div id="finance-body">
   {% include "components/_messages.html" %}
   {% if gig.status == 'cancelled' %}
-    <p class="mb-4 rounded-lg bg-amber-50 p-3 !text-sm !text-amber-900">{% translate "Cette date est annulée : le « Prévu » ci-dessous n'est plus attendu." %}</p>
+    <p class="mb-4 rounded-lg bg-amber-50 p-3 !text-sm !text-amber-900">{% translate "Cette date est annulée : plus rien n'est attendu. L'argent déjà reçu ou dépensé reste compté." %}</p>
   {% endif %}
   <section class="card card-navy mb-5" aria-labelledby="balance-title">
     <h2 id="balance-title" class="sr-only">{% translate "Bilan de la date" %}</h2>
