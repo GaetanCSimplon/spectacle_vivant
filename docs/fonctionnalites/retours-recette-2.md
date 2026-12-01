@@ -42,7 +42,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : spécification du contrat (identité et signataire de l'organisateur) ; CLAUDE.md §6.3 (formulaire envoyé par lien secret).
   - Risques : **migration** et formulaire public (plan à valider) ; données existantes à reprendre sans rien perdre.
 
-- [ ] PR 5 — Contrat moins bloquant (CTR-13, ORG-11, STR-12, réunion « Compléter contrat »)
+- [x] PR 5 — Contrat moins bloquant (CTR-13, ORG-11, STR-12, réunion « Compléter contrat »)
   - Objectif : passer en simples avertissements : contact administratif de l'organisateur, contact de production de la structure, modalités de facturation, intérieur ou plein air, et le détail du plein air (repli, procédure, référents). Le contrat affiche « À préciser » quand c'est vide. Les autres contrôles restent bloquants.
   - Fichiers : `apps/documents/checks.py`, `templates/documents/contracts/contract.html`, `apps/radar/rules.py` si RAD-10 reprend ces contrôles, `docs/metier/sources-associees/03_specification_DEV_contrats_cession.md` (note de mise à jour), tests.
   - Tests : chaque champ vide ne bloque plus et affiche « À préciser » ; un contrôle resté bloquant (SIRET, fiche technique) bloque toujours.
@@ -129,6 +129,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — « Opérations récentes » (PR 2) : seules les dates confirmées ou signées ont un prévisionnel (les options affichent « – »), pour que le Total égale les capsules.
 - 2026-12-01 — Signataire de la structure (PR 3) : un autre signataire doit avoir sa propre qualité, celle du représentant légal n'est jamais reprise pour lui. L'enregistrement n'est pas refusé, seule la génération définitive est bloquée.
 - 2026-12-01 — Signataire de l'organisateur (PR 4) : un seul champ « prénom et nom » (pas de découpage) ; les noms déjà saisis deviennent le représentant légal ; les dates de confirmation d'habilitation sont effacées.
+- 2026-12-01 — Contrat moins bloquant (PR 5) : les quatre champs de contact (nom et e-mail, des deux côtés) deviennent des avertissements ; Radar (RAD-10) ne compte plus aucun des champs assouplis ; les conditions financières du plein air laissées vides ne sont pas « À préciser » (l'article 9 s'applique).
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -147,6 +148,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR 3 : dans le guide de test, CTR-21 désigne « Organisateur particulier », pas le signataire de la structure : vérifier dans les résultats de la recette ce que ce retour demandait.
 - PR 4 : un organisateur particulier doit toujours remplir un nom et une « qualité » de signataire, étrange pour une personne seule.
 - PR 4 : l'ancien bloc s'appelait « Signataire du contrat » : si on y avait saisi une autre personne que le représentant légal, elle apparaît maintenant comme représentant légal (le contrat ne change pas, la fiche est à corriger à la main).
+- PR 5 : mise en page du PDF avec « À préciser » non contrôlée à l'œil (`pdftoppm` absent), seul le texte a été relu.
+- PR 5 : un contrat en plein air peut être généré sans repli ni procédure d'intempéries, avec le seul avertissement de la page du contrat.
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -154,3 +157,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR 2 codée (3052 tests, ruff propre).
 - 2026-12-01 — PR 3 codée (3055 tests, ruff propre), bloc « Signature » vérifié dans Chromium.
 - 2026-12-01 — PR 4 codée (3057 tests, ruff propre), fiche et formulaires vérifiés dans Chromium.
+- 2026-12-01 — PR 5 codée (3060 tests, ruff propre), texte du PDF relu.

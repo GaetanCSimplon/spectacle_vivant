@@ -163,14 +163,14 @@ def test_scenario_10_without_a_sacem_number_a_replacement_text_is_printed():
     assert "_codes" not in text and not {c for c in _codes(gig) if "SACEM" in c}
 
 
-def test_scenario_11_an_open_air_date_needs_its_fallback_procedure_and_referents():
+def test_scenario_11_an_open_air_date_is_warned_about_its_missing_details():
     gig = _ready(setting="outdoor", outdoor_fallback="", outdoor_procedure="", outdoor_referents="")
 
     assert {
         "PLEIN_AIR_REPLI_MANQUANT",
         "PLEIN_AIR_PROCEDURE_MANQUANTE",
         "PLEIN_AIR_REFERENTS_MANQUANTS",
-    } <= _codes(gig, checks.BLOCKING)
+    } <= _codes(gig, checks.WARNING)
 
 
 def test_scenario_11_no_fallback_accepted_is_stated_without_an_implicit_price_guarantee():

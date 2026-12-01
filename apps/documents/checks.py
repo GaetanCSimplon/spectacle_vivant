@@ -145,13 +145,10 @@ def _producer(tenant, gig):
     url = reverse("tenants:settings")
     out = []
 
-    def missing(code, text, value):
+    def missing(code, text, value, anomaly=_block):
         if _blank(value):
-            out.append(
-                _block(
-                    code, _("%(what)s de la structure manque.") % {"what": text}, "structure", url
-                )
-            )
+            message = _("%(what)s de la structure manque.") % {"what": text}
+            out.append(anomaly(code, message, "structure", url))
 
     missing("PRODUCTEUR_NOM_MANQUANT", _("Le nom"), tenant.name)
     missing("PRODUCTEUR_FORME_MANQUANTE", _("La forme juridique"), tenant.legal_form)
@@ -159,9 +156,14 @@ def _producer(tenant, gig):
     missing("PRODUCTEUR_CODE_POSTAL_MANQUANT", _("Le code postal"), tenant.postal_code)
     missing("PRODUCTEUR_VILLE_MANQUANTE", _("La ville"), tenant.city)
     missing(
-        "PRODUCTEUR_CONTACT_MANQUANT", _("Le nom du contact de production"), tenant.contact_name
+        "PRODUCTEUR_CONTACT_MANQUANT",
+        _("Le nom du contact de production"),
+        tenant.contact_name,
+        _warn,
     )
-    missing("PRODUCTEUR_EMAIL_MANQUANT", _("L'e-mail du contact de production"), tenant.email)
+    missing(
+        "PRODUCTEUR_EMAIL_MANQUANT", _("L'e-mail du contact de production"), tenant.email, _warn
+    )
     if _blank(tenant.siret):
         out.append(
             _block(
@@ -265,11 +267,10 @@ def _promoter(promoter, gig):
     url = reverse("addressbook:promoter-update", args=[promoter.pk])
     out = []
 
-    def missing(code, text, value):
+    def missing(code, text, value, anomaly=_block):
         if _blank(value):
-            out.append(
-                _block(code, _("Organisateur : %(what)s manque.") % {"what": text}, "promoter", url)
-            )
+            message = _("Organisateur : %(what)s manque.") % {"what": text}
+            out.append(anomaly(code, message, "promoter", url))
 
     missing("ORGANISATEUR_NOM_MANQUANT", _("le nom"), promoter.name)
     missing("ORGANISATEUR_ADRESSE_MANQUANTE", _("l'adresse"), promoter.billing_address)
@@ -297,11 +298,13 @@ def _promoter(promoter, gig):
         "ORGANISATEUR_CONTACT_MANQUANT",
         _("le nom du contact administratif"),
         promoter.admin_contact_name,
+        _warn,
     )
     missing(
         "ORGANISATEUR_EMAIL_MANQUANT",
         _("l'e-mail du contact administratif"),
         promoter.admin_contact_email,
+        _warn,
     )
     if not promoter.is_private:
         missing("ORGANISATEUR_FORME_MANQUANTE", _("la nature juridique"), promoter.legal_form)
@@ -379,27 +382,27 @@ def _performance(gig, today):
     if _blank(gig.venue.name) or (_blank(gig.venue.address) and _blank(gig.venue.city)):
         block("LIEU_INCOMPLET", _("Le lieu doit avoir un nom et une adresse ou une ville."))
     if not gig.setting:
-        block(
+        warn(
             "INTERIEUR_PLEIN_AIR_MANQUANT",
             _("Indiquez si la représentation est en intérieur ou en plein air."),
         )
     if gig.setting == Gig.Setting.OUTDOOR:
         if not gig.outdoor_fallback:
-            block(
+            warn(
                 "PLEIN_AIR_REPLI_MANQUANT",
                 _("Plein air : indiquez le repli, ou son absence acceptée."),
             )
         elif gig.outdoor_fallback == Gig.OutdoorFallback.PROVIDED and _blank(
             gig.outdoor_fallback_details
         ):
-            block("PLEIN_AIR_MODALITES_MANQUANTES", _("Plein air : décrivez le repli prévu."))
+            warn("PLEIN_AIR_MODALITES_MANQUANTES", _("Plein air : décrivez le repli prévu."))
         if _blank(gig.outdoor_procedure):
-            block(
+            warn(
                 "PLEIN_AIR_PROCEDURE_MANQUANTE",
                 _("Plein air : indiquez la procédure de maintien, report ou arrêt."),
             )
         if _blank(gig.outdoor_referents):
-            block(
+            warn(
                 "PLEIN_AIR_REFERENTS_MANQUANTS",
                 _("Plein air : indiquez les référents des deux parties."),
             )
@@ -548,7 +551,8 @@ def _tour_and_price(gig):
                 _("Frais supplémentaires : confirmez l'accord de l'organisateur."),
             )
     if _blank(gig.billing_notes):
-        block("FACTURATION_NON_PRECISEE", _("Indiquez les modalités de facturation."))
+        message = _("Indiquez les modalités de facturation.")
+        out.append(_warn("FACTURATION_NON_PRECISEE", message, "contract", url))
     return out
 
 

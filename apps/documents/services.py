@@ -184,18 +184,28 @@ def _payment_text(gig, payment, variant):
 
 
 def _outdoor_clause(gig):
+    if not gig.setting:
+        return "Intérieur ou plein air : À préciser."
     if gig.setting != Gig.Setting.OUTDOOR:
         return "Sans objet : la représentation a lieu en intérieur."
-    parts = [str(gig.get_outdoor_fallback_display())]
-    for label, text in (
-        ("Modalités du repli", gig.outdoor_fallback_details),
-        ("Décision de maintien, de report ou d'arrêt", gig.outdoor_procedure),
-        ("Référents des deux parties", gig.outdoor_referents),
-        ("Conditions financières", gig.outdoor_financial_terms),
+    unknown = "À préciser"
+    parts = [str(gig.get_outdoor_fallback_display()) or f"Repli : {unknown}"]
+    for label, text, expected in (
+        (
+            "Modalités du repli",
+            gig.outdoor_fallback_details,
+            gig.outdoor_fallback == Gig.OutdoorFallback.PROVIDED,
+        ),
+        ("Décision de maintien, de report ou d'arrêt", gig.outdoor_procedure, True),
+        ("Référents des deux parties", gig.outdoor_referents, True),
+        # Empty financial terms are not unknown: article 9 applies by default.
+        ("Conditions financières", gig.outdoor_financial_terms, False),
     ):
         if text.strip():
             parts.append(f"{label} : {' '.join(text.split())}")
-    return " ".join(part if part.endswith(".") else part + "." for part in parts if part)
+        elif expected:
+            parts.append(f"{label} : {unknown}")
+    return " ".join(part if part.endswith(".") else part + "." for part in parts)
 
 
 def _transport_text(gig):

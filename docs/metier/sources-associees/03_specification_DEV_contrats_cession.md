@@ -19,6 +19,8 @@ Cette section relie la spécification au code actuel de Bòrd Pro (CLAUDE.md, le
 | D6 | On garde 4 champs actuels : **nombre d'invitations, nombre d'exemplaires, prix des places, nombre de représentations**. | Intégrés aux deux modèles (article 1 et signatures). |
 | D7 | Les autres champs actuels de « Compléter le contrat » non repris sont **supprimés** : délai de retour du contrat signé, conditions particulières, ville du tribunal compétent. | Le litige relève du droit commun (article 10). Champs à retirer des formulaires et des modèles. |
 
+**Mise à jour du 2026-12-01 (décision D10, retours de la recette n°2).** Passent de BLOCAGE à AVERTISSEMENT : contact administratif de l'organisateur et contact de production de la structure (nom et e-mail), modalités de facturation, intérieur ou plein air, et en plein air le repli, ses modalités, la procédure de décision et les référents. Le contrat affiche « À préciser » à la place. Cette décision prime sur les §7, §13, §15 et §16 pour ces seuls points.
+
 ### 0.2. Vocabulaire : correspondance avec le code
 
 | Dans cette spécification | Dans le code | À l'écran |

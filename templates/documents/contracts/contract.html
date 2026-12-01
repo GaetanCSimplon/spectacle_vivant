@@ -19,7 +19,7 @@
       {{ producer.name|default:"……" }}, {{ producer.legal_form|default:"……" }}, dont le siège ou l’adresse professionnelle est situé {{ producer.address|default:"……" }}, SIRET {{ producer.siret|siret|default:"……" }}.<br>
       Représenté par {{ producer.signatory_name|default:"……" }}, en qualité de {{ producer.signatory_role|default:"……" }}, dûment habilité à signer le présent contrat.<br>
       N° de licence d’entrepreneur de spectacles : {{ producer.licence|default:"……" }}.<br>
-      Contact : {{ producer.contact_name|default:"……" }} — {{ producer.contact_email|default:"……" }}{% if producer.contact_phone %} — {{ producer.contact_phone }}{% endif %}.
+      Contact : {{ producer.contact_name|default:"À préciser" }} — {{ producer.contact_email|default:"À préciser" }}{% if producer.contact_phone %} — {{ producer.contact_phone }}{% endif %}.
     </p>
     <p>Ci-après « le producteur ».</p>
 
@@ -28,7 +28,7 @@
       {{ organiser.name|default:"……" }}, {{ organiser.legal_form|default:"……" }}, dont le siège ou l’adresse professionnelle est situé {{ organiser.address|default:"……" }}{% if not organiser.is_private %}, SIRET {{ organiser.siret|siret|default:"……" }}{% endif %}.<br>
       Représenté par {{ organiser.signatory_name|default:"……" }}, en qualité de {{ organiser.signatory_role|default:"……" }}, dûment habilité à signer le présent contrat.<br>
       {% if organiser.licence %}N° de licence d’entrepreneur de spectacles : {{ organiser.licence }}.<br>{% endif %}
-      Contact : {{ organiser.contact_name|default:"……" }} — {{ organiser.contact_email|default:"……" }}{% if organiser.contact_phone %} — {{ organiser.contact_phone }}{% endif %}.
+      Contact : {{ organiser.contact_name|default:"À préciser" }} — {{ organiser.contact_email|default:"À préciser" }}{% if organiser.contact_phone %} — {{ organiser.contact_phone }}{% endif %}.
     </p>
     <p>Ci-après « l’organisateur ».</p>
 
@@ -42,7 +42,7 @@
         <tr><td>Date</td><td>{{ gig.date|date:"d F Y" }}</td></tr>
         <tr><td>Nombre de représentations</td><td>{{ gig.performances_count }}</td></tr>
         <tr><td>Lieu et adresse</td><td>{{ venue.name }} — {{ venue.one_line_address }}</td></tr>
-        <tr><td>Intérieur / plein air</td><td>{{ gig.get_setting_display|default:"……" }}</td></tr>
+        <tr><td>Intérieur / plein air</td><td>{{ gig.get_setting_display|default:"À préciser" }}</td></tr>
         <tr><td>Durée de la représentation</td><td>{{ show.duration_minutes }} minutes</td></tr>
         <tr><td>Arrivée de l’équipe</td><td>{% if gig.get_in_time %}{{ gig.get_in_time|time:"H\hi" }}{% else %}À préciser dans la fiche d’accueil{% endif %}</td></tr>
         <tr><td>Installation et balances</td><td>{% if gig.soundcheck_time %}{{ gig.soundcheck_time|time:"H\hi" }}{% else %}À préciser dans la fiche d’accueil{% endif %}</td></tr>
@@ -103,7 +103,7 @@
       Les éventuels frais supplémentaires expressément convenus sont : {{ extra_fees_text }}.</p>
       <p>L’organisateur règle le producteur sur présentation de facture, selon l’échéancier suivant : {{ payment_text }}</p>
       <p>Le paiement est effectué par virement sur le compte figurant sur le relevé d’identité bancaire remis par le producteur. Toute modification des coordonnées bancaires fait l’objet d’une vérification auprès du contact habituel du producteur avant paiement.</p>
-      {% if gig.billing_notes %}<p>Les modalités de facturation, de dépôt et de paiement spécifiques à la commande sont les suivantes : {{ gig.billing_notes|linebreaksbr }}.</p>{% endif %}
+      <p>Les modalités de facturation, de dépôt et de paiement spécifiques à la commande sont les suivantes : {% if gig.billing_notes %}{{ gig.billing_notes|linebreaksbr }}{% else %}À préciser{% endif %}.</p>
       <p>En cas de retard, les intérêts, pénalités et indemnités applicables sont ceux prévus par les dispositions légales régissant la relation entre les parties.</p>
     </section>
 
