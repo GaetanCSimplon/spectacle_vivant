@@ -77,7 +77,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
     - Documents à relire : CLAUDE.md §6.3.
     - Risques : faibles ; le PDF du contrat et son lien secret restent inchangés.
 
-- [ ] PR B — Étapes de la page d'une date (PR 9 et 10)
+- [x] PR B — Étapes de la page d'une date (PR 9 et 10)
   - PR 9 — Page d'une date : devis dans le volet Budget, 4 étapes (DEV-04, réunion « Interface date » et « Volet budget »)
     - Objectif : le devis quitte le volet Contrat pour le volet Budget. Le volet Budget a 4 étapes : devis émis, devis validé, facture émise, facture payée. L'acceptation du devis devient visible depuis le volet. Vérifier l'emplacement des autres éléments.
     - Fichiers : `apps/gigs/services.py` (`date_progress`), `apps/gigs/checklist.py` (`VOLET_ITEMS`), `templates/gigs/gig_detail.html`, tests de `apps/gigs/tests/`.
@@ -139,6 +139,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Les deux vues du Bord (PR A) portent le même sous-titre « Ce que me rapportent mes dates ».
 - 2026-12-01 — Licence (PR A), structure et organisateur : numéro ou date de validité manquants = avertissement (« À préciser » si le numéro manque) ; catégories plus exigées. Licence expirée et dispense sans motif restent bloquantes. L'organisateur garde son champ « catégories ».
 - 2026-12-01 — Médiateur (PR A) : rien à coder, il n'apparaît déjà que pour un particulier et ne bloque pas.
+- 2026-12-01 — Budget (PR B) : les 4 lignes acompte / solde sont retirées de l'écran ; elles restent dans l'export des données.
+- 2026-12-01 — Étapes (PR B) : une coche à la main compte dans l'avancement, « Mes dates » et « À faire », sans rien créer ni changer ailleurs ; les données priment (case « automatique ») ; auteur = dernière modification de la liste, pas par case ; la page se recharge après la coche d'une étape.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -169,6 +171,10 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR A : « Reste prévu » (détail de l'accueil) n'a plus « Reste réel » en vis-à-vis ; la liste des dates garde « Ce que rapportent ces dates ».
 - PR A : placement du filtre « Dépenses faites par » sous le bouton « Filtres » à confirmer à la recette.
 - PR A : mise en page du PDF avec « À préciser » sur la licence non contrôlée à l'œil.
+- PR B : un « Contrat signé » coché à la main s'affiche comme signé sur la tuile de la date et dans « Mes dates » ; le contrat, le Bòrd et le « Suivi de la date » ne changent pas. À confirmer à la recette.
+- PR B : une date facturée sans devis reste à 2/4 en Budget et « À faire » propose « Émettre le devis » tant que les deux étapes ne sont pas cochées.
+- PR B : d'anciennes coches manuelles (contrat, devis, feuille de route) réapparaissent en « fait à la main » ; une coche masquée par les données réapparaît si les données reviennent en arrière.
+- PR B : page d'une date non contrôlée à 375 px.
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -180,3 +186,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR 6 codée (3063 tests, ruff propre), page du contrat vérifiée dans Chromium à 1440 et 375 px.
 - 2026-12-01 — PR 7 codée (3067 tests, ruff propre).
 - 2026-12-01 — PR A codée (sujets 8 et 14), Bòrd, accueil et page du contrat vérifiés dans Chromium.
+- 2026-12-01 — PR B codée (sujets 9 et 10), les quatre volets vérifiés dans Chromium à 1440 px.
