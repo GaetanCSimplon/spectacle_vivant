@@ -65,21 +65,14 @@ SECTIONS = [
 ]
 
 # Where each box is shown on the date page: its volet, or "La date" for the closing ones.
-# "roadmap_sent" has no box: the step "Feuille de route partagée" of Régie already says it.
+# The quote and invoice boxes have no line: the steps of Budget say them, as the step
+# "Feuille de route partagée" of Régie says "roadmap_sent".
 VOLET_ITEMS = {
     "contrats": [
-        "quote_sent",
-        "quote_accepted",
         "contract_sent",
         "contract_signed",
         "tech_sheet_sent",
         "rider_sent",
-    ],
-    "budget": [
-        "deposit_invoice_sent",
-        "deposit_received",
-        "balance_invoice_sent",
-        "balance_received",
     ],
     "social": ["crew_contracts_signed", "dpae_sent", "dpae_receipt_received"],
     "cloture": ["documents_archived", "closed"],

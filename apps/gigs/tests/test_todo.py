@@ -54,7 +54,7 @@ def test_an_empty_confirmed_date_offers_one_step_per_volet_the_blocking_contract
 
     assert _steps(tasks) == [
         "Générer le contrat",
-        "Émettre la facture",
+        "Émettre le devis",
         "Ajouter l'équipe",
         "Remplir la feuille de route",
     ]
@@ -140,7 +140,7 @@ def test_a_free_date_has_no_budget_step():
     tasks = gig_todo(_gig(price="0", is_free=True))
 
     # A Radar alert may still carry B: only the steps go.
-    assert "Émettre la facture" not in _titles(tasks)
+    assert "Émettre le devis" not in _titles(tasks)
 
 
 def test_another_tenant_never_changes_the_list():

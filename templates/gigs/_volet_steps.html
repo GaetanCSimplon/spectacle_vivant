@@ -3,4 +3,5 @@
   <span aria-hidden="true" class="font-mono">{% if step.done %}✓{% else %}○{% endif %}</span>
   <span {% if step.done %}class="text-stone-600"{% endif %}>{{ step.label }}</span>
   <span class="sr-only">{% if step.done %}{% translate "fait" %}{% else %}{% translate "à faire" %}{% endif %}</span>
+  {% if step.action %}<a href="{{ step.url }}" class="ml-auto underline">{{ step.action }}</a>{% endif %}
 </li>

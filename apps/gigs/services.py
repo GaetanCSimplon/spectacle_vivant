@@ -372,6 +372,8 @@ def _progress_facts(gigs):
             "generated": False,
             "sent": False,
             "signed": False,
+            "quoted": False,
+            "accepted": False,
             "invoiced": False,
             "unpaid": False,
             "team": False,
@@ -387,6 +389,16 @@ def _progress_facts(gigs):
         row["signed"] = contract.status == Contract.Status.SIGNED
         row["generated"] = bool(contract.versions.all())
         row["sent"] = bool(contract.sent_at) or row["signed"]
+    quotes = Quote.objects.filter(**scope).exclude(status=Quote.Status.DRAFT)
+    for gig_id, pk, accepted_on in quotes.order_by("created_at").values_list(
+        "gig_id", "pk", "accepted_on"
+    ):
+        row = facts[gig_id]
+        row["quoted"] = True
+        if accepted_on:
+            row["accepted"] = True
+        else:
+            row["pending_quote"] = pk
     invoices = (
         Invoice.objects.filter(**scope)
         .exclude(status__in=[Invoice.Status.DRAFT, Invoice.Status.CANCELLED])
@@ -413,7 +425,13 @@ def _volets_from_facts(gig, row):
     contract_url = reverse("documents:contract-history", args=[gig.pk])
     billing_url = reverse("documents:billing", args=[gig.pk])
     roadmap_url = reverse("roadmaps:editor", args=[gig.pk])
-    return [
+    pending = None if row["accepted"] else row.get("pending_quote")
+    quote_url = (
+        reverse("documents:document-detail", args=[gig.pk, "devis", pending])
+        if pending
+        else billing_url
+    )
+    volets = [
         _volet(
             "contrats",
             "C",
@@ -434,9 +452,11 @@ def _volets_from_facts(gig, row):
             "B",
             _("Budget"),
             [
+                (_("Devis émis"), row["quoted"], billing_url, _("Émettre le devis")),
+                (_("Devis validé"), row["accepted"], quote_url, _("Faire valider le devis")),
                 (_("Facture émise"), row["invoiced"], billing_url, _("Émettre la facture")),
                 (
-                    _("Factures payées"),
+                    _("Facture payée"),
                     row["invoiced"] and not row["unpaid"],
                     reverse("finance:page", args=[gig.pk]),
                     _("Enregistrer les paiements"),
@@ -482,12 +502,16 @@ def _volets_from_facts(gig, row):
             ],
         ),
     ]
+    if pending:
+        volets[1]["steps"][1]["action"] = _("Enregistrer l'accord")
+    return volets
 
 
 def date_progress(gig):
     """The four volets of a date, each with its steps (charter v1.3: C, B, S, R).
 
-    Contrats: generated, sent, signed. Budget: an invoice issued, then every invoice paid.
+    Contrats: generated, sent, signed. Budget: a quote issued then accepted, an invoice issued,
+    then every invoice paid.
     Social: someone from the team is on the date, then nothing is missing for the payroll.
     Régie: the roadmap has slots, then is shared.
     """
