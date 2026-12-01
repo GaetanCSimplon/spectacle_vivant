@@ -219,8 +219,8 @@ class ContractGenerateView(TenantScopedMixin, View):
             messages.error(
                 request,
                 ngettext(
-                    "Génération impossible : %(n)d élément à compléter.",
-                    "Génération impossible : %(n)d éléments à compléter.",
+                    "%(n)d information à compléter avant de générer le contrat.",
+                    "%(n)d informations à compléter avant de générer le contrat.",
                     len(anomalies),
                 )
                 % {"n": len(anomalies)},

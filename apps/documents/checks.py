@@ -30,9 +30,9 @@ WARNING = "AVERTISSEMENT"
 PAST_DATE = "DATE_PASSEE"
 
 SCREENS = {
-    "structure": _("Informations de la structure"),
+    "structure": _("Structure"),
     "promoter": _("Organisateur"),
-    "contract": _("Contrat"),
+    "contract": _("Date"),
     "show": _("Spectacle"),
 }
 
@@ -84,12 +84,22 @@ def to_fix(anomalies):
 
 
 def grouped(anomalies):
-    """[(screen label, [anomalies])] in the order of the screens."""
-    return [
-        (label, [a for a in anomalies if a.screen == key])
-        for key, label in SCREENS.items()
-        if any(a.screen == key for a in anomalies)
-    ]
+    """One entry per theme that has anomalies, in the order of SCREENS, with its counts."""
+    out = []
+    for key, label in SCREENS.items():
+        items = [a for a in anomalies if a.screen == key]
+        if items:
+            out.append(
+                {
+                    "label": label,
+                    "items": items,
+                    "to_fix": len(to_fix(items)),
+                    "to_check": len(items) - len(to_fix(items)),
+                    # Its "Confirmer" button must not be hidden in a closed section.
+                    "has_confirmation": any(a.level == CONFIRMATION for a in items),
+                }
+            )
+    return out
 
 
 def confirm(gig, code, user):
@@ -370,17 +380,20 @@ def _performance(gig, today):
     def warn(code, message):
         out.append(_warn(code, message, "contract", url))
 
+    # The completion page has no field for these: they are filled on the show or the venue card.
+    show_url = reverse("catalog:show-update", args=[gig.show.pk])
     if _blank(gig.show.title) or _blank(gig.show.group_name):
-        block(
-            "SPECTACLE_INCOMPLET",
-            _("Spectacle : le titre et le nom de l'artiste ou du groupe sont requis."),
-        )
+        message = _("Spectacle : le titre et le nom de l'artiste ou du groupe sont requis.")
+        out.append(_block("SPECTACLE_INCOMPLET", message, "show", show_url))
     if gig.show.duration_minutes < 1:
-        block("DUREE_MANQUANTE", _("Spectacle : la durée est requise."))
+        message = _("Spectacle : la durée est requise.")
+        out.append(_block("DUREE_MANQUANTE", message, "show", show_url))
     if gig.performances_count < 1:
         block("REPRESENTATIONS_INVALIDES", _("Le nombre de représentations doit être au moins 1."))
     if _blank(gig.venue.name) or (_blank(gig.venue.address) and _blank(gig.venue.city)):
-        block("LIEU_INCOMPLET", _("Le lieu doit avoir un nom et une adresse ou une ville."))
+        message = _("Le lieu doit avoir un nom et une adresse ou une ville.")
+        venue_url = reverse("addressbook:venue-update", args=[gig.venue.pk])
+        out.append(_block("LIEU_INCOMPLET", message, "contract", venue_url))
     if not gig.setting:
         warn(
             "INTERIEUR_PLEIN_AIR_MANQUANT",

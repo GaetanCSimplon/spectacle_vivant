@@ -1,36 +1,42 @@
 {% load i18n %}
-{% comment %}What the contract still lacks, by screen. `confirmable`: show the "Confirmer" buttons (not inside the big form of "Compléter le contrat", a form cannot sit in a form).{% endcomment %}
+{% comment %}What the contract still lacks, one foldable section per theme. `confirmable`: show the "Confirmer" buttons (not inside the big form of "Compléter le contrat", a form cannot sit in a form).{% endcomment %}
 {% if anomaly_groups %}
-  <section class="card mb-5 !p-0 text-sm" aria-labelledby="checks-title">
-    <h2 id="checks-title" class="rounded-t-xl px-4 py-3 !text-lg {% if to_fix_count %}bg-red-800 !text-white{% else %}bg-amber-50 !text-amber-900{% endif %}">
+  <section class="card mb-5 text-sm" aria-labelledby="checks-title">
+    <h2 id="checks-title" class="!mb-1 !text-lg">
       {% if to_fix_count %}
-        {% blocktranslate count n=to_fix_count %}Génération impossible : {{ n }} élément à compléter.{% plural %}Génération impossible : {{ n }} éléments à compléter.{% endblocktranslate %}
+        {% blocktranslate count n=to_fix_count %}{{ n }} information à compléter{% plural %}{{ n }} informations à compléter{% endblocktranslate %}
       {% else %}
-        {% translate "Prêt à générer. À vérifier :" %}
+        {% translate "Prêt à générer" %}
       {% endif %}
     </h2>
-    <div class="space-y-3 p-4">
-      {% for label, items in anomaly_groups %}
-        <div>
-          <p class="!text-xs font-semibold uppercase tracking-wider text-stone-500">{{ label }}</p>
-          <ul class="mt-1 space-y-1">
-            {% for item in items %}
-              <li>
-                {% if item.level == "BLOCAGE" %}<span class="font-semibold">{% translate "À corriger" %}</span>{% elif item.level == "CONFIRMATION_REQUISE" %}<span class="font-semibold">{% translate "À confirmer" %}</span>{% else %}<span class="text-gray-600">{% translate "À vérifier" %}</span>{% endif %}
-                — <a href="{{ item.url }}" class="text-blue-700 underline">{{ item.message }}</a>
-                {% if confirmable and item.level == "CONFIRMATION_REQUISE" %}
-                  <form method="post" action="{% url 'documents:contract-confirm' gig.pk %}" class="mt-1">
-                    {% csrf_token %}
-                    <input type="hidden" name="code" value="{{ item.code }}">
-                    <button type="submit" class="btn btn-secondary btn-sm">{% translate "Confirmer" %}</button>
-                  </form>
-                {% endif %}
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endfor %}
-      <p class="!text-sm text-gray-600">{% translate "L'aperçu reste toujours possible : il porte la mention « brouillon » tant que quelque chose manque." %}</p>
-    </div>
+    <p class="!mb-2 !text-sm text-gray-600">
+      {% if to_fix_count %}{% translate "Avant de générer le contrat définitif. L'aperçu reste toujours possible : il porte la mention « brouillon »." %}{% else %}{% translate "Quelques points restent à vérifier." %}{% endif %}
+    </p>
+    {% for group in anomaly_groups %}
+      <details class="fold border-t border-page-line"{% if confirmable and group.has_confirmation %} open{% endif %}>
+        <summary>
+          <span class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <span class="font-semibold">{{ group.label }}</span>
+            {% if group.to_fix %}<span class="pill pill-bad">{% blocktranslate with n=group.to_fix %}{{ n }} à compléter{% endblocktranslate %}</span>{% endif %}
+            {% if group.to_check %}<span class="pill pill-warn">{% blocktranslate with n=group.to_check %}{{ n }} à vérifier{% endblocktranslate %}</span>{% endif %}
+          </span>
+        </summary>
+        <ul class="space-y-1 pb-3">
+          {% for item in group.items %}
+            <li>
+              {% if item.level == "BLOCAGE" %}<span class="font-semibold">{% translate "À compléter" %}</span>{% elif item.level == "CONFIRMATION_REQUISE" %}<span class="font-semibold">{% translate "À confirmer" %}</span>{% else %}<span class="text-gray-600">{% translate "À vérifier" %}</span>{% endif %}
+              — <a href="{{ item.url }}" class="text-blue-700 underline">{{ item.message }}</a>
+              {% if confirmable and item.level == "CONFIRMATION_REQUISE" %}
+                <form method="post" action="{% url 'documents:contract-confirm' gig.pk %}" class="mt-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="code" value="{{ item.code }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">{% translate "Confirmer" %}</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endfor %}
   </section>
 {% endif %}

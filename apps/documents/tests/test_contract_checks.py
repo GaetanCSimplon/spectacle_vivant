@@ -298,7 +298,7 @@ def test_generating_is_refused_while_something_blocks_and_nothing_is_stored(clie
     assert response.status_code == 302
     assert not ContractVersion.objects.exists()
     page = client.get(reverse("documents:contract-history", args=[gig.pk])).content.decode()
-    assert "Génération impossible" in page
+    assert "à compléter avant de générer" in page
 
 
 def test_generating_works_once_everything_is_filled_and_confirmed(client):
@@ -367,8 +367,8 @@ def test_the_completion_page_lists_what_is_missing_without_confirm_buttons(clien
 
     page = client.get(reverse("documents:contract-complete", args=[gig.pk])).content.decode()
 
-    assert "Génération impossible" in page
-    assert "Informations de la structure" in page
+    assert "informations à compléter" in page
+    assert ">Structure</span>" in page
     assert "contrat/confirmer/" not in page
 
 
@@ -404,3 +404,42 @@ def test_another_signatory_of_the_organiser_never_borrows_the_representatives_ro
     _gig, signatory = _organiser_signatory(signatory_name="Nora Blanc")
 
     assert signatory == ("Nora Blanc", "")
+
+
+def test_anomalies_are_grouped_by_theme_with_their_counts():
+    gig = _ready_gig()
+    gig.show.duration_minutes = 0
+    gig.venue.name = ""
+    gig.get_in_time = None
+
+    groups = {str(g["label"]): g for g in checks.grouped(checks.check_contract(gig))}
+
+    assert list(groups) == ["Date", "Spectacle"]
+    assert (groups["Date"]["to_fix"], groups["Date"]["to_check"]) == (1, 2)
+    assert (groups["Spectacle"]["to_fix"], groups["Spectacle"]["to_check"]) == (1, 0)
+
+
+def test_what_the_completion_page_cannot_fix_links_to_the_right_card():
+    gig = _ready_gig()
+    gig.show.group_name = ""
+    gig.show.duration_minutes = 0
+    gig.venue.name = ""
+
+    urls = {a.code: a.url for a in checks.check_contract(gig)}
+
+    show_url = reverse("catalog:show-update", args=[gig.show.pk])
+    assert urls["SPECTACLE_INCOMPLET"] == urls["DUREE_MANQUANTE"] == show_url
+    assert urls["LIEU_INCOMPLET"] == reverse("addressbook:venue-update", args=[gig.venue.pk])
+
+
+def test_only_a_section_with_something_to_confirm_is_open(client):
+    gig = _ready_gig(date=datetime.date.today() - datetime.timedelta(days=3))
+    ContractConfirmation.objects.all().delete()
+    gig.show.duration_minutes = 0
+    gig.show.save()
+    _login(client, gig)
+
+    page = client.get(reverse("documents:contract-history", args=[gig.pk])).content.decode()
+
+    assert page.count('<details class="fold border-t border-page-line" open>') == 1
+    assert page.count('<details class="fold border-t border-page-line">') == 1
