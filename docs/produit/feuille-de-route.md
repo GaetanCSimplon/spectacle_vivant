@@ -571,6 +571,7 @@ Suivi et découpage en 14 PR : `docs/fonctionnalites/retours-recette-2.md`.
 - [x] PR 4 (ORG-09, migration `addressbook.0021`) : le représentant légal de l'organisateur signe par défaut ; « Si quelqu'un d'autre signe » (nom et fonction) sur sa fiche et sur le formulaire qu'il remplit ; confirmation d'habilitation supprimée.
 - [x] PR 5 (CTR-13, ORG-11, STR-12, sans migration) : contacts (organisateur et structure), modalités de facturation, intérieur ou plein air et détail du plein air ne bloquent plus le contrat, qui affiche « À préciser » (décision D10) ; Radar ne les compte plus.
 - [x] PR 6 (CTR-16, sans migration) : sur la page du contrat, un résumé (« 3 informations à compléter ») et une rubrique repliable par thème (structure, organisateur, date, spectacle) remplacent le bloc rouge « Génération impossible » ; la durée, le nom du groupe et l'adresse du lieu mènent à leur fiche.
+- [x] PR 7 (CTR-24, sans migration) : l'article 5 du contrat affiche l'IBAN et le BIC de la structure quand ils sont renseignés ; rien n'est bloqué sans eux.
 
 ## Radar (copilote « Ce qui coince »)
 

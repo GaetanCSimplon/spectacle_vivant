@@ -136,6 +136,8 @@ def build_parties_snapshot(gig, contract=None):
             "legal_form": tenant.legal_form,
             "address": tenant.one_line_address,
             "siret": tenant.siret,
+            "iban": tenant.iban,
+            "bic": tenant.bic,
             "signatory_name": producer_name,
             "signatory_role": producer_role,
             "licence": _licence_text(tenant),

@@ -248,6 +248,8 @@ Ne pas préremplir un acompte ou une pénalité universelle. Les circuits de pai
 
 Le RIB n’est pas bloquant pour générer le contrat si sa remise séparée est prévue. Il doit être disponible avant une demande de virement lorsque le destinataire ne dispose pas déjà de coordonnées vérifiées. Toute modification bancaire nécessite une vérification adaptée.
 
+> **Mise à jour du 2026-12-01 (recette n°2).** L'article 5 du contrat affiche l'IBAN (et le BIC) de « Ma structure » quand l'IBAN est renseigné. Sans IBAN, il renvoie au relevé d'identité bancaire remis par le producteur. Toujours non bloquant.
+
 ## 9. Taxe CNM
 
 Conserver la clause dans les deux variantes : absence de TVA ne signifie pas absence de taxe CNM.

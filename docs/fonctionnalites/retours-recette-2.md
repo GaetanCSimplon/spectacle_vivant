@@ -56,7 +56,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : DESIGN.md, charte (couleurs d'état jamais décoratives).
   - Risques : accessibilité (`<details>` natif, utilisable au clavier) ; vérifier le rendu dans un navigateur.
 
-- [ ] PR 7 — IBAN sur le contrat (CTR-24, réunion « Contrat »)
+- [x] PR 7 — IBAN sur le contrat (CTR-24, réunion « Contrat »)
   - Objectif : le contrat affiche l'IBAN et le BIC de la structure quand ils sont renseignés. Ce n'est pas bloquant.
   - Fichiers : `apps/documents/services.py` (contexte du contrat), `templates/documents/contracts/contract.html`, note dans la spécification du contrat, tests.
   - Tests : IBAN présent = affiché ; absent = rien, sans blocage.
@@ -131,6 +131,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Signataire de l'organisateur (PR 4) : un seul champ « prénom et nom » (pas de découpage) ; les noms déjà saisis deviennent le représentant légal ; les dates de confirmation d'habilitation sont effacées.
 - 2026-12-01 — Contrat moins bloquant (PR 5) : les quatre champs de contact (nom et e-mail, des deux côtés) deviennent des avertissements ; Radar (RAD-10) ne compte plus aucun des champs assouplis ; les conditions financières du plein air laissées vides ne sont pas « À préciser » (l'article 9 s'applique).
 - 2026-12-01 — Anomalies du contrat (PR 6) : une rubrique repliable par thème (structure, organisateur, date, spectacle), fermée sauf celle qui porte un bouton « Confirmer » ; une confirmation en attente reste comptée dans « à compléter » ; durée et nom du groupe renvoient à la fiche du spectacle, lieu incomplet à la fiche du lieu.
+- 2026-12-01 — IBAN sur le contrat (PR 7) : sans IBAN, l'article 5 garde la phrase sur le relevé d'identité bancaire ; un changement d'IBAN après génération ne signale pas le contrat « à actualiser ».
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -153,6 +154,9 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR 5 : un contrat en plein air peut être généré sans repli ni procédure d'intempéries, avec le seul avertissement de la page du contrat.
 - PR 6 : le compte « à compléter » inclut les confirmations (par exemple une date passée) ; ajouter une pastille « à confirmer » si cela gêne à la recette.
 - PR 8 : sur « Compléter le contrat », l'introduction dit « Tout est facultatif » à côté de la liste des informations à compléter ; à reformuler avec les libellés.
+- PR 7 : mise en page du PDF avec l'IBAN non contrôlée à l'œil.
+- PR 7 : après un changement d'IBAN, un contrat déjà généré garde l'ancien sans alerte ; à régénérer à la main (alerte possible plus tard).
+- PR 7 : l'aide du champ BIC (« Affiché avec l'IBAN sur les contrats qui le demandent ») est inexacte ; la corriger demande une migration, à joindre à une prochaine migration de `tenants`.
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -162,3 +166,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR 4 codée (3057 tests, ruff propre), fiche et formulaires vérifiés dans Chromium.
 - 2026-12-01 — PR 5 codée (3060 tests, ruff propre), texte du PDF relu.
 - 2026-12-01 — PR 6 codée (3063 tests, ruff propre), page du contrat vérifiée dans Chromium à 1440 et 375 px.
+- 2026-12-01 — PR 7 codée (3067 tests, ruff propre).
