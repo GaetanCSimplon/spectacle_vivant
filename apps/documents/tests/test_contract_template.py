@@ -65,6 +65,34 @@ def test_article_5_without_vat_shows_the_mention_and_no_zero_rate():
     assert "0 %" not in html
 
 
+@pytest.mark.parametrize(
+    "bic, expected",
+    [("AGRIFRPP", "IBAN FR76TEST — BIC AGRIFRPP."), ("", "IBAN FR76TEST.")],
+)
+def test_article_5_shows_the_iban_and_the_bic_when_there_is_one(bic, expected):
+    html = _html(_gig_with_regime("franchise", iban="FR76TEST", bic=bic))
+
+    assert f"par virement sur le compte suivant : {expected}" in html
+    assert "relevé d’identité bancaire" not in html
+
+
+def test_without_an_iban_the_contract_refers_to_the_bank_details_handed_over():
+    html = _html(_gig_with_regime("franchise", iban="", bic="AGRIFRPP"))
+
+    assert "compte figurant sur le relevé d’identité bancaire remis par le producteur" in html
+    assert "IBAN" not in html and "AGRIFRPP" not in html
+
+
+def test_a_version_keeps_the_iban_of_the_day_it_was_generated():
+    gig = _gig_with_regime("franchise", iban="FR76OLD")
+    version = generate_contract_pdf(gig).latest_version
+
+    Tenant.objects.filter(pk=gig.tenant.pk).update(iban="FR76NEW")
+    version.refresh_from_db()
+
+    assert version.parties_snapshot["producer"]["iban"] == "FR76OLD"
+
+
 def test_no_template_variable_is_left_in_the_document():
     html = _html(GigFactory())
 
