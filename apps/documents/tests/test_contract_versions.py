@@ -4,11 +4,12 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.tests.isolation_registry import mark_isolation_tested
+from apps.documents import invoicing
 from apps.documents.factories import make_contract_ready
 from apps.gigs.factories import GigFactory
 from apps.tenants.factories import MembershipFactory, TenantFactory
 
-from ..models import Contract, ContractSequence, ContractVersion
+from ..models import Contract, ContractSequence, ContractVersion, Invoice
 from ..services import generate_contract_pdf, next_contract_reference
 
 mark_isolation_tested(ContractVersion)
@@ -237,3 +238,26 @@ def test_history_requires_login(client):
     response = client.get(reverse("documents:contract-history", args=[gig.pk]))
 
     assert response.status_code == 302
+
+
+def test_an_issued_deposit_invoice_is_offered_next_to_the_contract(client):
+    membership = _login(client)
+    gig = GigFactory(tenant=membership.tenant)
+    make_contract_ready(gig)  # also gives the legal details an invoice needs
+    gig.price, gig.deposit_required, gig.deposit_percent = 1000, True, 30
+    gig.save()
+    page_url = reverse("documents:contract-history", args=[gig.pk])
+    draft = invoicing.create_invoice(gig, Invoice.Kind.DEPOSIT)
+    pdf_url = reverse("documents:document-pdf", args=[gig.pk, "factures", draft.pk])
+    assert pdf_url not in client.get(page_url).content.decode()
+
+    invoice = invoicing.issue_invoice(draft)
+
+    page = client.get(page_url).content.decode()
+    assert pdf_url in page and invoice.number in page
+
+    invoicing.issue_invoice(invoicing.create_credit_note(invoice))
+    assert pdf_url not in client.get(page_url).content.decode()
+
+    _login(client)
+    assert client.get(pdf_url).status_code == 404

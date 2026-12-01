@@ -572,6 +572,8 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 - [x] PR 5 (CTR-13, ORG-11, STR-12, sans migration) : contacts (organisateur et structure), modalités de facturation, intérieur ou plein air et détail du plein air ne bloquent plus le contrat, qui affiche « À préciser » (décision D10) ; Radar ne les compte plus.
 - [x] PR 6 (CTR-16, sans migration) : sur la page du contrat, un résumé (« 3 informations à compléter ») et une rubrique repliable par thème (structure, organisateur, date, spectacle) remplacent le bloc rouge « Génération impossible » ; la durée, le nom du groupe et l'adresse du lieu mènent à leur fiche.
 - [x] PR 7 (CTR-24, sans migration) : l'article 5 du contrat affiche l'IBAN et le BIC de la structure quand ils sont renseignés ; rien n'est bloqué sans eux.
+- [x] PR A, sujet 8 (BRD-09, STR-11, sans migration) : « Mon chiffre d'affaires » et « Ma trésorerie » sur le Bòrd, « Solde de trésorerie de l'année » sur l'accueil, filtre « Dépenses faites par » sorti du panneau « Filtres » ; « catégories de licence » retirées de « Ma structure » ; n° de licence ou date de validité manquants non bloquants (une licence expirée ou une dispense sans motif bloquent toujours).
+- [x] PR A, sujet 14 (CTR-19, CTR-23, sans migration) : la page du contrat propose au téléchargement la facture d'acompte émise ; le PDF du contrat et le lien envoyé à l'organisateur ne changent pas.
 
 ## Radar (copilote « Ce qui coince »)
 

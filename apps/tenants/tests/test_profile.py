@@ -282,7 +282,6 @@ def test_owner_can_set_the_contract_fields(client):
         _payload(
             vat_exemption_note="TVA non applicable, art. 293 B du CGI",
             vat_confirmed_on="2026-11-17",
-            licence_categories="2, 3",
             licence_valid_until="2027-06-30",
             licence_exemption_reason="Moins de 7 représentations",
             contact_name="Julie Martin",
@@ -293,7 +292,6 @@ def test_owner_can_set_the_contract_fields(client):
     tenant.refresh_from_db()
     assert tenant.vat_exemption_note == "TVA non applicable, art. 293 B du CGI"
     assert str(tenant.vat_confirmed_on) == "2026-11-17"
-    assert tenant.licence_categories == "2, 3"
     assert str(tenant.licence_valid_until) == "2027-06-30"
     assert tenant.licence_exemption_reason == "Moins de 7 représentations"
     assert tenant.contact_name == "Julie Martin"

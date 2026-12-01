@@ -13,8 +13,8 @@
       <p class="!mb-1">{% include "components/_volet_chip.html" with volet="contrats" %}</p>
       <p class="text-sm text-gray-600">
         {% blocktranslate with show=gig.show.title date=gig.date|date:"d/m/Y" %}
-          Renseignez ce qui manque pour « {{ show }} » le {{ date }}. Tout est facultatif :
-          un champ vide apparaît en pointillés dans le contrat.
+          Renseignez ce qui manque pour « {{ show }} » le {{ date }}. Vous pouvez enregistrer
+          à tout moment : la liste des informations à compléter dit ce qui bloque la génération.
         {% endblocktranslate %}
       </p>
     </div>

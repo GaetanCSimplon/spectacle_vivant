@@ -24,7 +24,7 @@
         <div class="card card-navy flex flex-col gap-4 lg:flex-row lg:items-center">
           <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-[1.4fr_1fr_1fr]">
             <section aria-labelledby="balance-title">
-              <h2 id="balance-title" class="stat-label !text-xs !font-semibold">{% if all_years %}{% translate "Reste réel de toutes les années" %}{% else %}{% blocktranslate %}Reste réel de l'année {{ year }}{% endblocktranslate %}{% endif %} ({% translate "TTC encaissé − dépensé" %})</h2>
+              <h2 id="balance-title" class="stat-label !text-xs !font-semibold">{% if all_years %}{% translate "Solde de trésorerie de toutes les années" %}{% else %}{% blocktranslate %}Solde de trésorerie de l'année {{ year }}{% endblocktranslate %}{% endif %} ({% translate "TTC encaissé − dépensé" %})</h2>
               <p class="stat-value">{% if overview.result > 0 %}+ {% endif %}{{ overview.result|floatformat:"0g" }} €</p>
               <p class="mt-1">
                 {% if overview.result > 0 %}<span class="pill pill-good">{% translate "Excédent" %}</span>

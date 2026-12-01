@@ -217,18 +217,18 @@ def _producer(tenant, gig):
             )
     elif _blank(tenant.licence_number):
         out.append(
-            _block(
+            _warn(
                 "PRODUCTEUR_LICENCE_A_VERIFIER",
-                _("Licence : indiquez votre numéro ou une dispense (situation à vérifier)."),
+                _("Licence : indiquez votre numéro ou une dispense."),
                 "structure",
                 url,
             )
         )
-    elif _blank(tenant.licence_categories) or tenant.licence_valid_until is None:
+    elif tenant.licence_valid_until is None:
         out.append(
-            _block(
+            _warn(
                 "PRODUCTEUR_LICENCE_INCOMPLETE",
-                _("Licence : indiquez les catégories et la date de validité."),
+                _("Licence : indiquez la date de validité."),
                 "structure",
                 url,
             )
@@ -349,11 +349,11 @@ def _promoter(promoter, gig):
                         url,
                     )
                 )
-        elif _blank(promoter.licence_number) or _blank(promoter.licence_categories):
+        elif _blank(promoter.licence_number):
             out.append(
-                _block(
+                _warn(
                     "ORGANISATEUR_LICENCE_A_VERIFIER",
-                    _("Organisateur : licence (numéro et catégories) ou dispense à renseigner."),
+                    _("Organisateur : numéro de licence ou dispense à renseigner."),
                     "promoter",
                     url,
                 )

@@ -96,7 +96,10 @@ def _licence_text(obj):
     if obj.licence_exempt:
         reason = obj.licence_exemption_reason
         return f"dispense de licence ({reason})" if reason else "dispense de licence"
-    parts = [obj.licence_number, obj.licence_categories]
+    if not obj.licence_number:
+        return ""
+    # The structure no longer fills in the categories; an organiser's card still can.
+    parts = [obj.licence_number, "" if isinstance(obj, Tenant) else obj.licence_categories]
     if getattr(obj, "licence_valid_until", None):
         parts.append(f"valable jusqu'au {obj.licence_valid_until:%d/%m/%Y}")
     return ", ".join(part for part in parts if part)

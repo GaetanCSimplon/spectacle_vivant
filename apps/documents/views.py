@@ -13,7 +13,7 @@ from apps.gigs import mail as gig_mail
 from apps.gigs.models import Gig
 from apps.radar import rules as radar_rules
 
-from . import checks, services
+from . import checks, invoicing, services
 from .forms import (
     ContractCompletionForm,
     DocumentFilterForm,
@@ -84,6 +84,8 @@ class ContractHistoryView(TenantScopedMixin, View):
             "gig": gig,
             "contract": contract,
             "versions": versions,
+            # Offered next to the contract; the organiser's secret link stays the contract only.
+            "deposit_invoices": invoicing.deposits_invoiced(gig),
             "can_generate": gig.status != Gig.Status.CANCELLED and not signed,
             "can_sign": gig.status == Gig.Status.CONFIRMED
             and bool(contract and contract.latest_version)
