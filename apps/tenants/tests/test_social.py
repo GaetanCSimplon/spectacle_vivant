@@ -825,3 +825,43 @@ def test_the_history_lists_my_months_only_and_is_owner_only(client):
     for name in ("tenants:social-history",):
         assert client.get(reverse(name)).status_code == 403
     assert client.post(reverse("tenants:social-follow"), {"mois": "2026-11"}).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("employment", "cachets", "hours", "expected", "missing"),
+    [
+        ("", 2, "7", Decimal("24"), []),
+        ("artist", 2, "7", Decimal("24"), []),
+        ("artist", None, "7", None, ["nombre de cachets"]),
+        ("technician", 2, "7", Decimal("7"), []),
+        ("technician", 2, None, None, ["heures"]),
+    ],
+)
+def test_the_job_of_the_date_decides_how_hours_are_counted(
+    client, employment, cachets, hours, expected, missing
+):
+    tenant = _login(client)
+    show = ShowFactory(tenant=tenant, sacem_object_number="123")
+    gig = GigFactory(tenant=tenant, show=show, date=NOV)
+    member = _on(gig, _person(tenant), count=cachets)
+    member.employment = employment
+    member.hours = hours and Decimal(hours)
+    member.save()
+
+    line = social.build_social_month(tenant, 2026, 11).shows[0].lines[0]
+
+    assert line.hours == expected
+    assert [str(item) for item in line.row.missing] == missing
+
+
+def test_a_technician_date_exports_no_cachet_and_the_chosen_job(client):
+    tenant = _login(client)
+    member = _on(GigFactory(tenant=tenant, date=NOV), _person(tenant), count=3)
+    member.employment = "technician"
+    member.hours = Decimal("8")
+    member.save()
+
+    content = social.csv_response(tenant, 2026, 11).content.decode("utf-8-sig")
+    row = next(csv.DictReader(io.StringIO(content), delimiter=";"))
+
+    assert (row["categorie"], row["nb_cachets"], row["nb_heures"]) == ("technicien", "", "8.00")

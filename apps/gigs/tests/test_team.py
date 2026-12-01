@@ -342,3 +342,29 @@ def test_a_plain_member_cannot_save_hours(client):
     response = client.post(_cachet_url(gig), {f"m{member.pk}-hours": "7"})
 
     assert response.status_code == 403
+
+
+# --- artist or technician on this date (SOC-04) ------------------------------------------------
+
+
+def test_the_job_of_the_card_is_the_default_and_a_choice_is_saved(client):
+    gig = GigFactory(tenant=_login(client))
+    member = _member_on(gig)
+    member.person.is_artist = True
+    member.person.save()
+
+    assert "Selon la fiche (Artiste)" in client.get(_detail(gig)).content.decode()
+    client.post(_cachet_url(gig), {**_fields(member), f"m{member.pk}-employment": "technician"})
+
+    member.refresh_from_db()
+    assert member.employment == GigMember.Employment.TECHNICIAN
+
+
+def test_an_unknown_job_is_refused(client):
+    gig = GigFactory(tenant=_login(client))
+    member = _member_on(gig)
+
+    client.post(_cachet_url(gig), {**_fields(member), f"m{member.pk}-employment": "boss"})
+
+    member.refresh_from_db()
+    assert member.employment == ""

@@ -93,7 +93,7 @@
                 <td><a href="{% url 'tenants:person-detail' line.row.person.pk %}" class="cell-main">{{ line.row.person.full_name }}</a>
                   <span class="block text-xs">{{ line.row.employment }}{% if line.row.employment and line.row.member.role %} · {% endif %}{{ line.row.member.role }}</span></td>
                 <td class="whitespace-nowrap font-mono tabular-nums"><a href="{% url 'gigs:detail' line.row.gig.pk %}" class="text-blue-700 underline">{{ line.row.gig.date|date:"d/m/Y" }}</a></td>
-                <td class="num">{{ line.row.member.cachet_count|default_if_none:"—" }}</td>
+                <td class="num">{{ line.cachets|default_if_none:"—" }}</td>
                 <td class="num">{% if line.hours is not None %}{{ line.hours|floatformat:"-2" }}{% else %}—{% endif %}</td>
                 <td class="num">{% if line.gross is not None %}{{ line.gross|floatformat:"2g" }} €{% else %}—{% endif %}</td>
                 <td class="num">{% if line.employer_cost is not None %}{{ line.employer_cost|floatformat:"2g" }} €{% else %}—{% endif %}</td>

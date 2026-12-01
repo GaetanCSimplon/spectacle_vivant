@@ -115,7 +115,7 @@
             {% endifchanged %}
             <tr>
               <td>{{ line.row.person.full_name }} · {% if line.row.member.role %}{{ line.row.member.role }}, {% endif %}{{ line.row.employment|lower }}</td>
-              <td>{% if line.row.member.cachet_count %}{{ line.row.member.cachet_count }} cachet{{ line.row.member.cachet_count|pluralize }}{% elif line.hours is not None %}{{ line.hours|floatformat:"-2" }} h{% else %}—{% endif %}</td>
+              <td>{% if line.cachets %}{{ line.cachets }} cachet{{ line.cachets|pluralize }}{% elif line.hours is not None %}{{ line.hours|floatformat:"-2" }} h{% else %}—{% endif %}</td>
               {% if include_ssn %}<td class="mono">{{ line.row.person.formatted_social_security_number|default:"—" }}</td>{% endif %}
               <td class="num mono">{% if line.hours is not None %}{{ line.hours|floatformat:"-2" }}{% else %}—{% endif %}</td>
               <td class="num mono">{% if line.gross is not None %}{{ line.gross|floatformat:2 }} €{% else %}—{% endif %}</td>

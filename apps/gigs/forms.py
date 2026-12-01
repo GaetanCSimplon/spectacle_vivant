@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.addressbook.models import Promoter, Venue
 from apps.catalog.models import Show
 from apps.core.forms import AddressModelForm
+from apps.tenants.social import employment_label
 
 from . import services
 from .models import Gig, GigMember
@@ -227,13 +228,17 @@ class MemberCachetForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        person = self.instance.person
+        card = person and employment_label(person)
+        default = _("Selon la fiche (%(job)s)") % {"job": card} if card else _("Selon la fiche")
+        self.fields["employment"].choices = [("", default), *GigMember.Employment.choices]
         # In the team table the column header is visual only: each box names its person.
         for field in self.fields.values():
             field.widget.attrs["aria-label"] = f"{field.label} : {self.instance.name}"
 
     class Meta:
         model = GigMember
-        fields = ["cachet_count", "cachet_amount", "hours"]
+        fields = ["employment", "cachet_count", "cachet_amount", "hours"]
         widgets = {
             "cachet_count": forms.NumberInput(attrs={"min": 0, "max": 99}),
             "cachet_amount": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
