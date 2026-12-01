@@ -246,14 +246,14 @@
 {% if filters.view == 'cash' %}
 <details class="card fold mb-6" id="operations" open>
   <summary><span class="flex flex-wrap items-baseline gap-x-3"><h2 id="bord-operations" class="!m-0 !text-xl">{% translate "Mouvements de la période" %}</h2></span></summary>
-  <p class="mt-1 text-sm text-stone-600">{% translate "Les paiements reçus et les montants attendus, par date, tous concerts confondus. Montants TTC." %}</p>
+  <p class="mt-1 text-sm text-stone-600">{% translate "Les paiements reçus, les remboursements et les montants attendus, par date, tous concerts confondus. Montants TTC." %}</p>
   {% if movements %}
     <ul class="mt-3 divide-y divide-page-line text-sm">
       {% for row in movements|slice:":30" %}
         <li class="flex flex-wrap items-center justify-between gap-2 py-2">
           <span class="min-w-0"><span class="data">{{ row.date|date:"d/m/Y" }}</span> · <a href="{% url 'finance:page' row.gig.pk %}" class="text-blue-700 underline">{{ row.gig.show.title }}</a> · {{ row.label }}</span>
           <span class="shrink-0">
-            {% if row.kind == 'received' %}<span class="pill pill-good mr-1">{% translate "reçu" %}</span>{% elif row.late %}<span class="pill pill-bad mr-1">{% translate "en retard" %}</span>{% else %}<span class="pill pill-neutral mr-1">{% translate "attendu" %}</span>{% endif %}
+            {% if row.kind == 'received' %}<span class="pill pill-good mr-1">{% translate "reçu" %}</span>{% elif row.kind == 'refunded' %}<span class="pill pill-warn mr-1">{% translate "remboursé" %}</span>{% elif row.late %}<span class="pill pill-bad mr-1">{% translate "en retard" %}</span>{% else %}<span class="pill pill-neutral mr-1">{% translate "attendu" %}</span>{% endif %}
             <strong class="data">{{ row.amount|floatformat:"0g" }} €</strong>
           </span>
         </li>

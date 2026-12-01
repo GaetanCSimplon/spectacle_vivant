@@ -617,10 +617,21 @@ class GigCancelView(GigTransitionView):
             .exclude(kind=Invoice.Kind.CREDIT_NOTE)
             .order_by("number")
         )
+        paid_invoices = (
+            Invoice.objects.filter(
+                tenant=request.tenant,
+                gig=gig,
+                status__in=(Invoice.Status.ISSUED, Invoice.Status.PAID),
+                payments__isnull=False,
+            )
+            .exclude(kind=Invoice.Kind.CREDIT_NOTE)
+            .order_by("number")
+            .distinct()
+        )
         return render(
             request,
             "gigs/gig_confirm_cancel.html",
-            {"gig": gig, "open_invoices": open_invoices},
+            {"gig": gig, "open_invoices": open_invoices, "paid_invoices": paid_invoices},
         )
 
     def apply(self, gig):

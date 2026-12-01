@@ -105,7 +105,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
     - Documents à relire : cahier des charges F-52, RG-05.
     - Risques : numérotation légale ; plan à valider si un champ est ajouté.
 
-- [ ] PR D — Remboursement d'une date annulée (PR 13)
+- [x] PR D — Remboursement d'une date annulée (PR 13)
   - PR 13 — Remboursement d'une date annulée (réunion « Opérations récentes »)
     - Objectif : à l'annulation d'une date dont une facture est encaissée, proposer (sans l'imposer) de créer un avoir. Permettre ensuite de saisir le remboursement versé à l'organisateur, qui sort de l'encaissé et de la trésorerie.
     - Fichiers : `apps/finance/models.py` (remboursement, à définir : nouveau modèle ou paiement négatif lié à l'avoir), migration, `apps/finance/services.py`, `apps/finance/bord.py`, `apps/gigs/views.py` (`GigCancelView`, page de confirmation), gabarits, test d'isolation obligatoire, mise à jour du cahier des charges.
@@ -144,6 +144,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 
 - 2026-12-01 — Emploi sur une date (PR C) : « selon la fiche » par défaut (champ vide), règle de calcul inchangée dans ce cas, y compris pour une personne artiste et technicienne. « Artiste » compte cachets × 12 seulement ; « Technicien » compte les heures saisies, ses cachets restent enregistrés mais sortent de la Navette.
 - 2026-12-01 — Numéro de départ (PR C) : sans migration, on règle le compteur `DocumentSequence` de l'année sous le même verrou que l'émission ; format `F-AAAA-NNNN` inchangé.
+- 2026-12-01 — Remboursement (PR D) : pas de nouveau modèle, un paiement négatif rattaché à l'avoir ; l'avoir est donc obligatoire avant de rembourser. Un paiement déjà remboursé ne peut être ni supprimé ni baissé en dessous du remboursé. Une erreur de remboursement se supprime puis se ressaisit.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -182,6 +183,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - PR C : la fiche d'une personne (historique des dates) affiche encore les cachets d'une date passée en « Technicien » ; le coût des cachets reste aussi compté dans les dépenses de la date.
 - PR C : continuité de la numérotation avec les factures faites hors de Bòrd Pro à faire confirmer à la relecture professionnelle.
 - PR C : page d'une date et « Ma structure » non contrôlées à 375 px ; écran et PDF de la Navette non relus à l'œil.
+- PR D : remboursement exigeant un avoir à faire confirmer à la relecture professionnelle.
+- PR D : la migration `finance/0005` ne peut plus être annulée une fois un remboursement saisi (l'ancienne contrainte refuse les montants négatifs).
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -195,3 +198,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR A codée (sujets 8 et 14), Bòrd, accueil et page du contrat vérifiés dans Chromium.
 - 2026-12-01 — PR B codée (sujets 9 et 10), les quatre volets vérifiés dans Chromium à 1440 px.
 - 2026-12-01 — PR C codée (sujets 11 et 12), bloc Équipe et « Devis et factures » vérifiés dans Chromium à 1440 px.
+- 2026-12-01 — PR D codée (sujet 13, 3104 tests, ruff propre), « Annuler la date » et Budget vérifiés dans Chromium à 1440 et 375 px, « Ma trésorerie » à 1440 px.

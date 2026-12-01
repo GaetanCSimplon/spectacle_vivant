@@ -16,7 +16,11 @@ def receipt_upload_to(instance, filename):
 
 
 class Payment(TenantOwnedModel):
-    """Money received for an invoice (Paiement)."""
+    """Money received for an invoice (Paiement).
+
+    A refund to the organiser is a negative amount on a credit note, so every total of money
+    received is net without knowing about refunds (see `services.record_refund`).
+    """
 
     class Method(models.TextChoices):
         TRANSFER = "transfer", _("Virement")
@@ -41,9 +45,7 @@ class Payment(TenantOwnedModel):
     class Meta:
         ordering = ["-date", "-id"]
         constraints = [
-            models.CheckConstraint(
-                condition=models.Q(amount__gt=0), name="payment_amount_positive"
-            ),
+            models.CheckConstraint(condition=~models.Q(amount=0), name="payment_amount_not_zero"),
         ]
 
     def __str__(self):

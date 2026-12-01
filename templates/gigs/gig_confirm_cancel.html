@@ -23,6 +23,16 @@
     </div>
   {% endif %}
 
+  {% if paid_invoices %}
+    <div class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 mb-6">
+      <p class="font-medium">{% translate "De l'argent a été encaissé sur :" %}</p>
+      <ul class="mt-1 list-inside list-disc">
+        {% for invoice in paid_invoices %}<li>{{ invoice.number }}</li>{% endfor %}
+      </ul>
+      <p class="mt-1">{% translate "Rien n'est obligatoire : vous pouvez conserver la somme (un acompte par exemple). Pour la rendre, créez un avoir sur la facture, puis saisissez le remboursement dans le Budget de la date." %}</p>
+    </div>
+  {% endif %}
+
   <form method="post" action="{% url 'gigs:cancel' gig.pk %}" class="confirm-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger btn-block">{% translate "Annuler la date" %}</button>

@@ -67,7 +67,7 @@ def _check_amount(invoice, amount, other_payments_total):
 
 def _sync_status(invoice):
     """RG-09: `paid` exactly when the payments reach the total, back to `issued` otherwise."""
-    if invoice.status not in PAYABLE:
+    if invoice.kind == Invoice.Kind.CREDIT_NOTE or invoice.status not in PAYABLE:
         return
     settled = paid_amount(invoice) >= invoice.total_incl_tax
     status = Invoice.Status.PAID if settled else Invoice.Status.ISSUED
@@ -95,6 +95,7 @@ def update_payment(payment, amount, date, method):
         _require_payable(locked)
         others = paid_amount(locked) - payment.amount
         payment.amount = _check_amount(locked, amount, others)
+        _require_covers_refunds(locked, others + payment.amount)
         payment.date = date
         payment.method = method
         payment.save()
@@ -106,9 +107,55 @@ def update_payment(payment, amount, date, method):
 def delete_payment(payment):
     with transaction.atomic():
         locked = _lock(payment.invoice)
+        if locked.kind != Invoice.Kind.CREDIT_NOTE:  # deleting a refund is always possible
+            _require_covers_refunds(locked, paid_amount(locked) - payment.amount)
         payment.delete()
         _sync_status(locked)
     payment.invoice.refresh_from_db(fields=["status"])
+
+
+# --- refunds to the organiser ----------------------------------------------
+
+
+def _refunded(original):
+    """What was given back on all the credit notes of an invoice, as a positive amount."""
+    return -_total(Payment.objects.filter(invoice__credit_note_of=original, tenant=original.tenant))
+
+
+def _require_covers_refunds(invoice, paid_after):
+    if paid_after < _refunded(invoice):
+        raise PaymentError(
+            _("Cet argent a déjà été remboursé : supprimez d'abord le remboursement.")
+        )
+
+
+def refundable_amount(note):
+    """What can still be given back on an issued credit note: never more than the credit note,
+    nor than the money really received on its invoice and not given back yet."""
+    if note.kind != Invoice.Kind.CREDIT_NOTE or note.status not in PAYABLE:
+        return ZERO
+    original = note.credit_note_of
+    left_on_note = paid_amount(note) - note.total_incl_tax  # both are negative
+    kept = paid_amount(original) - _refunded(original)
+    return max(min(left_on_note, kept), ZERO)
+
+
+def record_refund(note, amount, date, method):
+    with transaction.atomic():
+        # The lock is on the original invoice: its payments and all its credit notes share it.
+        if note.kind != Invoice.Kind.CREDIT_NOTE or note.status not in PAYABLE:
+            raise PaymentError(_("Un remboursement se saisit sur un avoir émis."))
+        _lock(note.credit_note_of)
+        amount = invoicing.money(amount)
+        if amount <= ZERO:
+            raise PaymentError(_("Le montant doit être supérieur à zéro."))
+        if amount > refundable_amount(note):
+            raise PaymentError(
+                _("Le remboursement dépasse l'avoir ou l'argent encaissé sur la facture.")
+            )
+        return Payment.objects.create(
+            tenant=note.tenant, invoice=note, amount=-amount, date=date, method=method
+        )
 
 
 # --- balance of a gig ------------------------------------------------------

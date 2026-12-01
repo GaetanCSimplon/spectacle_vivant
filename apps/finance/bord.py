@@ -244,8 +244,8 @@ def expected_items(tenant, filters=None, show=None, today=None):
 
 def cash_movements(tenant, filters, today):
     """The money of the period for the "cash" reading: payments received and amounts expected,
-    one list in date order. Each row: date, kind ("received" or "expected"), gig, label,
-    amount (incl. tax), late (only for what is expected)."""
+    one list in date order. Each row: date, kind ("received", "refunded" or "expected"), gig,
+    label, amount (incl. tax, negative for a refund), late (only for what is expected)."""
     rows = []
     payments = Payment.objects.filter(
         tenant=tenant, date__range=(filters.start, filters.end)
@@ -253,12 +253,14 @@ def cash_movements(tenant, filters, today):
     if filters.show:
         payments = payments.filter(invoice__gig__show=filters.show)
     for payment in payments:
+        refund = payment.amount < 0
         rows.append(
             {
                 "date": payment.date,
-                "kind": "received",
+                "kind": "refunded" if refund else "received",
                 "gig": payment.invoice.gig,
-                "label": f"{_('Paiement')} · {payment.invoice.number}",
+                "label": f"{_('Remboursement') if refund else _('Paiement')} · "
+                f"{payment.invoice.number}",
                 "amount": payment.amount,
                 "late": False,
             }

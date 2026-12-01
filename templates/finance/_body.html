@@ -1,7 +1,7 @@
 {% load i18n %}
 {% comment %}
   Balance, payments and expenses of a gig: the block HTMX swaps after each change (#finance-body).
-  Needs: gig, balance, rows, expenses, expense_form, editing, edit_form.
+  Needs: gig, balance, rows, refunds, expenses, expense_form, editing, edit_form.
   A detail screen of the date: every amount is exact to the cent (F-58).
 {% endcomment %}
 <div id="finance-body">
@@ -40,6 +40,10 @@
           {% if row.invoice.status == 'paid' %}{% translate "Payée" %}{% else %}{% translate "Reste" %} {{ row.remaining }} €{% endif %}
         </span>
       </div>
+
+      {% if gig.status == 'cancelled' and row.paid %}
+        <p><a href="{% url 'documents:document-detail' gig.pk 'factures' row.invoice.pk %}" class="text-blue-700 underline">{% blocktranslate with number=row.invoice.number %}Créer un avoir pour {{ number }}{% endblocktranslate %}</a> {% translate "si vous remboursez tout ou partie de la somme." %}</p>
+      {% endif %}
 
       <ul class="space-y-2">
         {% for payment in row.payments %}
@@ -89,12 +93,53 @@
       {% endif %}
     </div>
   {% empty %}
+    {% if refunds %}<p class="border-t border-page-line pt-3 !text-sm text-gray-600">{% translate "Aucune facture en attente de paiement." %}</p>{% else %}
     <p class="border-t border-page-line pt-3 !text-sm text-gray-600">
       {% translate "Aucune facture émise : émettez une facture pour pouvoir enregistrer un paiement." %}
       <a href="{% url 'documents:billing' gig.pk %}" class="text-blue-700 underline">{% translate "Devis et factures" %}</a>
-    </p>
+    </p>{% endif %}
   {% endfor %}
   </section>
+
+  {% if refunds %}
+    <section class="card mb-5">
+      <h2 class="mb-3 !text-xl">{% translate "Remboursements à l'organisateur" %}</h2>
+      {% for row in refunds %}
+        <div class="space-y-3 border-t border-page-line py-3 text-sm">
+          <p>
+            <a href="{% url 'documents:document-detail' gig.pk 'factures' row.note.pk %}" class="data font-semibold text-blue-700 underline">{{ row.note.number }}</a>
+            <span class="text-gray-600">· {% blocktranslate with number=row.note.credit_note_of.number %}avoir sur la facture {{ number }}{% endblocktranslate %}</span>
+          </p>
+          <ul class="space-y-2">
+            {% for payment, refunded in row.payments %}
+              <li class="rounded-md bg-gray-50 p-2">
+                <p class="flex justify-between gap-3">
+                  <span>{{ payment.date|date:"d/m/Y" }} · {{ payment.get_method_display }}</span>
+                  <span class="font-medium">{{ refunded }} € {% translate "remboursés" %}</span>
+                </p>
+                <form method="post" action="{% url 'finance:payment-delete' gig.pk payment.pk %}"
+                      hx-post="{% url 'finance:payment-delete' gig.pk payment.pk %}"
+                      hx-target="#finance-body" hx-swap="outerHTML" class="mt-1">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+          {% if row.form %}
+            <form method="post" action="{% url 'finance:refund-add' gig.pk row.note.pk %}"
+                  hx-post="{% url 'finance:refund-add' gig.pk row.note.pk %}"
+                  hx-target="#finance-body" hx-swap="outerHTML" class="volet-panel">
+              {% csrf_token %}
+              <h3 class="mb-3 !text-base">{% translate "Enregistrer un remboursement" %}</h3>
+              <div class="grid gap-x-4 sm:grid-cols-3">{{ row.form.as_p }}</div>
+              <button type="submit" class="btn btn-secondary">{% translate "Ajouter le remboursement" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
 
   {% if claims %}
     <section class="card mb-5 !p-0">

@@ -11,6 +11,11 @@ urlpatterns = [
         views.PaymentAddView.as_view(),
         name="payment-add",
     ),
+    path(
+        "avoirs/<int:invoice_pk>/remboursements/ajouter/",
+        views.RefundAddView.as_view(),
+        name="refund-add",
+    ),
     path("paiements/<int:pk>/modifier/", views.PaymentEditView.as_view(), name="payment-edit"),
     path("paiements/<int:pk>/supprimer/", views.PaymentDeleteView.as_view(), name="payment-delete"),
     path("depenses/ajouter/", views.ExpenseAddView.as_view(), name="expense-add"),
