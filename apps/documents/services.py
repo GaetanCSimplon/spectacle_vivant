@@ -123,7 +123,10 @@ def build_parties_snapshot(gig, contract=None):
     """Who signs, as written in the contract: producer (the tenant) and organiser."""
     tenant, promoter = gig.tenant, gig.promoter
     producer_name = (contract and contract.signatory_name) or tenant.representative_name
-    producer_role = (contract and contract.signatory_role) or tenant.representative_role
+    producer_role = contract.signatory_role if contract else ""
+    # Someone else signing never borrows the legal representative's role.
+    if not (contract and contract.signatory_name):
+        producer_role = producer_role or tenant.representative_role
     return {
         "producer": {
             "name": tenant.name,

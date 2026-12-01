@@ -28,7 +28,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : cahier des charges F-36, F-57 ; specification-onglet-bord.md.
   - Risques : calculs d'argent (une seule fonction de calcul, CLAUDE.md §6.2) ; ne pas fusionner prévu, facturé et encaissé.
 
-- [ ] PR 3 — Signataire de la structure : le représentant légal par défaut (CTR-21, ORG-09, « Compléter contrat › Signature »)
+- [x] PR 3 — Signataire de la structure : le représentant légal par défaut (CTR-21, ORG-09, « Compléter contrat › Signature »)
   - Objectif : dans « Compléter le contrat », le signataire de la structure n'est plus demandé quand c'est le représentant légal de « Ma structure ». Un champ vide veut dire « le représentant légal », sans blocage ni confirmation à valider. Les champs ne servent que si quelqu'un d'autre signe.
   - Fichiers : `apps/documents/checks.py` (contrôles `PRODUCTEUR_SIGNATAIRE_MANQUANT`, `PRODUCTEUR_QUALITE_MANQUANTE`, confirmation `SIGNATAIRE_PRODUCTEUR`), `apps/documents/forms.py` (`ContractCompletionForm`), gabarit de complétion, `apps/documents/tests/`.
   - Tests : champ vide + représentant légal renseigné = aucun blocage et le PDF reprend le représentant ; représentant légal absent de « Ma structure » = un seul message clair ; autre signataire saisi = il apparaît dans le PDF.
@@ -127,6 +127,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Déconnexion (PR 1) : `no-store` sur toutes les réponses d'un utilisateur connecté, PDF et exports compris ; HTMX ne garde plus de copie des pages (`historyCacheSize: 0`), « Précédent » recharge depuis le serveur.
 - 2026-12-01 — Date annulée (PR 2) : une facture émise restée impayée sort de tous les « à encaisser » ; l'accueil rappelle de l'annuler par un avoir. Le « facturé » reste compté tant qu'aucun avoir ne l'annule.
 - 2026-12-01 — « Opérations récentes » (PR 2) : seules les dates confirmées ou signées ont un prévisionnel (les options affichent « – »), pour que le Total égale les capsules.
+- 2026-12-01 — Signataire de la structure (PR 3) : un autre signataire doit avoir sa propre qualité, celle du représentant légal n'est jamais reprise pour lui. L'enregistrement n'est pas refusé, seule la génération définitive est bloquée.
 
 ## Points en suspens
 - GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
@@ -141,8 +142,11 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - CTR-22 non compris : à retester (on modifie le prix après la génération, le contrat est signalé « à actualiser »).
 - N° de licence : format réel (l'associé montre X-XXXX) et éventuel contrôle de format.
 - Envoi automatique de la facture d'acompte à l'organisateur (CTR-23) : plus tard, avec l'envoi du dossier par e-mail.
+- PR 3 : un contrat qui avait un nom de signataire sans qualité reste bloqué tant que la qualité manque, même si ce nom est celui du représentant.
+- PR 3 : dans le guide de test, CTR-21 désigne « Organisateur particulier », pas le signataire de la structure : vérifier dans les résultats de la recette ce que ce retour demandait.
 
 ## Journal
 - 2026-12-01 — Plan validé.
 - 2026-12-01 — PR 1 codée (3046 tests, ruff propre).
 - 2026-12-01 — PR 2 codée (3052 tests, ruff propre).
+- 2026-12-01 — PR 3 codée (3055 tests, ruff propre), bloc « Signature » vérifié dans Chromium.

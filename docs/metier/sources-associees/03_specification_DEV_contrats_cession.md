@@ -128,6 +128,8 @@ Identité juridique, forme, adresse, SIRET, n° de licence et catégories, infor
 
 Le signataire doit être confirmé dans la fiche « Contrat ». Il peut être remplacé par une personne habilitée. Ses données doivent être identiques dans l’en-tête et le bloc de signature.
 
+> **Mise à jour du 2026-12-01 (recette n°2), côté producteur seulement.** Le représentant légal de « Ma structure » signe par défaut : la fiche Contrat ne sert que si quelqu'un d'autre signe (nom et qualité). La confirmation d'habilitation du signataire du producteur est supprimée.
+
 ### 3.2. Fiche organisateur
 
 Identité juridique, nature ou forme (dont « Particulier »), adresse, SIRET sauf particulier, n° de licence ou dispense, signataire habilité et qualité, contact administratif, informations de commande et de facturation spécifiques, notamment publiques.

@@ -28,7 +28,6 @@ WARNING = "AVERTISSEMENT"
 
 # Confirmation codes.
 PAST_DATE = "DATE_PASSEE"
-PRODUCER_SIGNATORY = "SIGNATAIRE_PRODUCTEUR"
 
 SCREENS = {
     "structure": _("Informations de la structure"),
@@ -65,7 +64,8 @@ def check_contract(gig, contract=None, today=None):
         *_performance(gig, today),
         *_tour_and_price(gig),
         *_annexes(gig),
-        *_confirmations(gig, contract, today),
+        *_signatory(gig.tenant, contract),
+        *_confirmations(gig, today),
     ]
     # `gig.contract` and `gig.confirmations` can be loaded for a whole list beforehand
     # (select_related / prefetch_related), so a list of dates costs a constant number of queries.
@@ -551,7 +551,7 @@ def _tour_and_price(gig):
     return out
 
 
-def _confirmations(gig, contract, today):
+def _confirmations(gig, today):
     url = reverse("documents:contract-complete", args=[gig.pk])
     out = []
     if gig.date < today:
@@ -570,39 +570,31 @@ def _confirmations(gig, contract, today):
                 gig.date.isoformat(),
             )
         )
+    return out
+
+
+def _signatory(tenant, contract):
+    """The legal representative signs for the structure unless the contract names someone else."""
     name = contract.signatory_name.strip() if contract else ""
-    if not name:
-        out.append(
+    role = contract.signatory_role.strip() if contract else ""
+    if name:
+        if role:
+            return []
+        return [
+            _block(
+                "PRODUCTEUR_QUALITE_MANQUANTE",
+                _("Indiquez la qualité du signataire de la structure."),
+                "contract",
+                reverse("documents:contract-complete", args=[contract.gig_id]),
+            )
+        ]
+    if _blank(tenant.representative_name) or (not role and _blank(tenant.representative_role)):
+        return [
             _block(
                 "PRODUCTEUR_SIGNATAIRE_MANQUANT",
-                _("Indiquez le nom et la qualité de la personne qui signe pour la structure."),
-                "contract",
-                url,
+                _("Indiquez le représentant légal de la structure (nom et qualité)."),
+                "structure",
+                reverse("tenants:settings"),
             )
-        )
-    else:
-        role = contract.signatory_role.strip()
-        if not role:
-            out.append(
-                _block(
-                    "PRODUCTEUR_QUALITE_MANQUANTE",
-                    _("Indiquez la qualité du signataire de la structure."),
-                    "contract",
-                    url,
-                )
-            )
-        else:
-            out.append(
-                Anomaly(
-                    PRODUCER_SIGNATORY,
-                    CONFIRMATION,
-                    str(
-                        _("Confirmez que %(who)s est habilité(e) à signer pour la structure.")
-                        % {"who": f"{name}, {role}"}
-                    ),
-                    "contract",
-                    url,
-                    f"{name} — {role}",
-                )
-            )
-    return out
+        ]
+    return []
