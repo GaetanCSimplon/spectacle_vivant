@@ -64,11 +64,8 @@ BLOCKERS = [
     ("promoter", {"admin_contact_email": ""}, "ORGANISATEUR_EMAIL_MANQUANT"),
     ("promoter", {"legal_form": ""}, "ORGANISATEUR_FORME_MANQUANTE"),
     ("promoter", {"licence_number": ""}, "ORGANISATEUR_LICENCE_A_VERIFIER"),
-    (
-        "promoter",
-        {"representative_name": "Autre Personne"},
-        "ORGANISATEUR_HABILITATION_NON_CONFIRMEE",
-    ),
+    ("promoter", {"representative_name": ""}, "ORGANISATEUR_SIGNATAIRE_MANQUANT"),
+    ("promoter", {"signatory_name": "Nora Blanc"}, "ORGANISATEUR_QUALITE_MANQUANTE"),
     ("gig", {"setting": ""}, "INTERIEUR_PLEIN_AIR_MANQUANT"),
     ("gig", {"setting": "outdoor"}, "PLEIN_AIR_REPLI_MANQUANT"),
     ("gig", {"performance_time": None}, "HEURE_DE_PASSAGE_MANQUANTE"),
@@ -313,3 +310,37 @@ def test_the_completion_page_lists_what_is_missing_without_confirm_buttons(clien
     assert "Génération impossible" in page
     assert "Informations de la structure" in page
     assert "contrat/confirmer/" not in page
+
+
+def _organiser_signatory(**promoter):
+    gig = _ready_gig()
+    for name, value in promoter.items():
+        setattr(gig.promoter, name, value)
+    gig.promoter.save()
+    organiser = services.build_parties_snapshot(gig)["organiser"]
+    return gig, (organiser["signatory_name"], organiser["signatory_role"])
+
+
+def test_the_organisers_legal_representative_signs_without_any_confirmation():
+    gig, signatory = _organiser_signatory()
+
+    assert checks.is_ready(checks.check_contract(gig))
+    assert signatory == ("Paul Durand", "Maire")
+
+
+def test_another_signatory_of_the_organiser_replaces_the_representative():
+    gig, signatory = _organiser_signatory(
+        representative_name="",
+        representative_role="",
+        signatory_name="Nora Blanc",
+        signatory_role="Adjointe",
+    )
+
+    assert checks.is_ready(checks.check_contract(gig))
+    assert signatory == ("Nora Blanc", "Adjointe")
+
+
+def test_another_signatory_of_the_organiser_never_borrows_the_representatives_role():
+    _gig, signatory = _organiser_signatory(signatory_name="Nora Blanc")
+
+    assert signatory == ("Nora Blanc", "")

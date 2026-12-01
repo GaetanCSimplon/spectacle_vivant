@@ -82,8 +82,6 @@ def make_contract_ready(gig):
         for name, value in values.items():
             setattr(obj, name, value)
         obj.save()
-    promoter.representative_confirmed_as = promoter.signatory_key
-    promoter.save()
     contract, _created = Contract.objects.get_or_create(gig=gig, tenant=gig.tenant)
     contract.signatory_name, contract.signatory_role = "Léa Roux", "Trésorière"
     contract.save()

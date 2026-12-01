@@ -127,6 +127,9 @@ def build_parties_snapshot(gig, contract=None):
     # Someone else signing never borrows the legal representative's role.
     if not (contract and contract.signatory_name):
         producer_role = producer_role or tenant.representative_role
+    other = promoter.signatory_name.strip()
+    organiser_name = other or promoter.representative_name
+    organiser_role = promoter.signatory_role if other else promoter.representative_role
     return {
         "producer": {
             "name": tenant.name,
@@ -146,8 +149,8 @@ def build_parties_snapshot(gig, contract=None):
             "address": promoter.one_line_address,
             "siret": promoter.siret,
             "is_private": promoter.is_private,
-            "signatory_name": promoter.representative_name,
-            "signatory_role": promoter.representative_role,
+            "signatory_name": organiser_name,
+            "signatory_role": organiser_role,
             "licence": _licence_text(promoter),
             "contact_name": promoter.admin_contact_name,
             "contact_email": promoter.admin_contact_email or promoter.email,

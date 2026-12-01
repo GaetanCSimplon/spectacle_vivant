@@ -64,6 +64,7 @@
         <div><dt class="text-gray-600">{% translate "Code APE" %}</dt><dd>{{ gig.promoter.code_ape|default:_("non renseigné") }}</dd></div>
         <div><dt class="text-gray-600">{% translate "Représentant" %}</dt><dd>{{ gig.promoter.representative_name|default:_("non renseigné") }}</dd></div>
         <div><dt class="text-gray-600">{% translate "Qualité du représentant" %}</dt><dd>{{ gig.promoter.representative_role|default:_("non renseigné") }}</dd></div>
+        {% if gig.promoter.signatory_name %}<div><dt>{% translate "Signataire du contrat" %}</dt><dd>{{ gig.promoter.signatory_name }}{% if gig.promoter.signatory_role %}, {{ gig.promoter.signatory_role }}{% endif %}</dd></div>{% endif %}
       </dl>
       <button type="submit" name="then" value="promoter" class="btn btn-light btn-sm">{% translate "Modifier la fiche de l'organisateur" %}</button>
       <div class="form-grid">{{ forms.promoter.as_p }}</div>
