@@ -1,0 +1,143 @@
+# Fonctionnalité : Retours de la recette n°2
+
+## Objectif
+Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-11-19`) et pendant la réunion avec l'associé du 2026-12-01 : sécurité de la déconnexion, montants des dates annulées et signataires du contrat. Rendre aussi la création du contrat moins bloquante, et ajouter les petites améliorations demandées (libellés, étapes cochées à la main, numéro de départ des factures, remboursement d'une date annulée).
+
+## Documents de référence
+- CLAUDE.md (§6.1 isolation, §6.2 documents financiers, §6.3 liens secrets)
+- docs/produit/cahier-des-charges.md (F-04, F-36, F-52 à F-57, F-83)
+- docs/produit/recette-2-guide-de-test.md (identifiants STR, ORG, CTR, DEV, FAC, BRD, SOC, RAD, GEN)
+- docs/metier/sources-associees/03_specification_DEV_contrats_cession.md (niveaux BLOCAGE / AVERTISSEMENT, D1 à D9)
+- docs/produit/specification-checklist-contractualisation.md
+- docs/produit/specification-onglet-bord.md, docs/produit/indicateurs-bord.md
+- docs/marque/charte-graphique.md, DESIGN.md
+- Résultats de la recette : artefact « Bòrd Pro, guide de test de la recette n°2 » (résultats collés dans la conversation du 2026-12-01)
+
+## Découpage en PR
+- [x] PR 1 — Plus de page privée au retour arrière après déconnexion (GEN-01)
+  - Objectif : après la déconnexion, le bouton « Précédent » du navigateur ne réaffiche plus une page privée. Les réponses des pages connectées partent avec `Cache-Control: no-store`, et la page déjà affichée n'est plus resservie depuis le cache.
+  - Fichiers : `apps/core/middleware.py` (petit middleware ou ajout dans un middleware existant), `config/settings/base.py` (ordre des middlewares), tests dans `apps/core/tests/`.
+  - Tests : une page connectée renvoie `no-store` ; les pages publiques (feuille de route, pages légales, connexion) gardent leur comportement ; après la déconnexion, une page privée redirige vers la connexion.
+  - Documents à relire : CLAUDE.md §6.3.
+  - Risques : authentification (plan à valider avant de coder) ; les PDF et fichiers statiques ne doivent pas être touchés (whitenoise) ; vérifier dans un vrai navigateur (Chromium via Playwright) que le retour arrière ne montre plus rien.
+
+- [ ] PR 2 — Montants des dates annulées (BRD-07, BRD-08 probable, réunion « Date annulée » et « Opérations récentes »)
+  - Objectif : une date annulée ne compte plus de prévu, de signé ni de « à recevoir » nulle part. Ce qui a été réellement encaissé ou dépensé reste compté jusqu'au remboursement. Une date annulée sans aucun mouvement d'argent disparaît des « Opérations récentes ». Le Total du tableau devient cohérent avec les capsules du Bord.
+  - Fichiers : `apps/finance/bord.py` (`operations`, `operations_total`, `expected_items`), éventuellement `apps/finance/dashboard.py`, `apps/finance/services.py` (`gig_balance`), `templates/tenants/_bord_results.html`, tests dans `apps/finance/tests/`.
+  - Tests : date annulée sans argent absente du tableau ; avec un paiement, seul l'encaissé reste ; avec une dépense, la dépense reste ; Total égal à la somme des capsules ; isolation inchangée.
+  - Documents à relire : cahier des charges F-36, F-57 ; specification-onglet-bord.md.
+  - Risques : calculs d'argent (une seule fonction de calcul, CLAUDE.md §6.2) ; ne pas fusionner prévu, facturé et encaissé.
+
+- [ ] PR 3 — Signataire de la structure : le représentant légal par défaut (CTR-21, ORG-09, « Compléter contrat › Signature »)
+  - Objectif : dans « Compléter le contrat », le signataire de la structure n'est plus demandé quand c'est le représentant légal de « Ma structure ». Un champ vide veut dire « le représentant légal », sans blocage ni confirmation à valider. Les champs ne servent que si quelqu'un d'autre signe.
+  - Fichiers : `apps/documents/checks.py` (contrôles `PRODUCTEUR_SIGNATAIRE_MANQUANT`, `PRODUCTEUR_QUALITE_MANQUANTE`, confirmation `SIGNATAIRE_PRODUCTEUR`), `apps/documents/forms.py` (`ContractCompletionForm`), gabarit de complétion, `apps/documents/tests/`.
+  - Tests : champ vide + représentant légal renseigné = aucun blocage et le PDF reprend le représentant ; représentant légal absent de « Ma structure » = un seul message clair ; autre signataire saisi = il apparaît dans le PDF.
+  - Documents à relire : spécification du contrat (D1 à D9).
+  - Risques : PDF du contrat (plan à valider) ; un contrat signé reste figé.
+
+- [ ] PR 4 — Signataire de l'organisateur : représentant légal ou autre personne habilitée (ORG-09, réunion « Organisateur › Modifier » et « Formulaire organisateur »)
+  - Objectif : sur la fiche de l'organisateur et sur le formulaire envoyé à l'organisateur, le représentant légal (prénom, nom, fonction) est le signataire par défaut. Sinon, on saisit la personne habilitée à signer (prénom, nom, fonction). Plus de case ni de message de confirmation de l'habilitation : remplir le bloc suffit. Corrige le défaut « habilitation confirmée, mais le contrat demande de corriger ».
+  - Fichiers : `apps/addressbook/models.py` (champs du signataire s'il diffère du représentant ; retrait de la confirmation), migration, `apps/addressbook/forms.py` (fiche et formulaire public), `apps/addressbook/services.py` (champs du formulaire public et de la relecture des réponses), `apps/documents/checks.py`, `apps/documents/services.py` (bloc organisateur du contrat), `templates/addressbook/`, `apps/tenants/data_export.py`, `apps/core/management/commands/seed_demo.py`, `apps/documents/factories.py`, tests.
+  - Tests : représentant seul = signataire du contrat ; autre signataire = il prime dans le PDF ; formulaire public : les réponses restent vérifiées avant d'être appliquées ; isolation (organisateur de A introuvable pour B) ; migration des organisateurs existants sans perte.
+  - Documents à relire : spécification du contrat (identité et signataire de l'organisateur) ; CLAUDE.md §6.3 (formulaire envoyé par lien secret).
+  - Risques : **migration** et formulaire public (plan à valider) ; données existantes à reprendre sans rien perdre.
+
+- [ ] PR 5 — Contrat moins bloquant (CTR-13, ORG-11, STR-12, réunion « Compléter contrat »)
+  - Objectif : passer en simples avertissements : contact administratif de l'organisateur, contact de production de la structure, modalités de facturation, intérieur ou plein air, et le détail du plein air (repli, procédure, référents). Le contrat affiche « À préciser » quand c'est vide. Les autres contrôles restent bloquants.
+  - Fichiers : `apps/documents/checks.py`, `templates/documents/contracts/contract.html`, `apps/radar/rules.py` si RAD-10 reprend ces contrôles, `docs/metier/sources-associees/03_specification_DEV_contrats_cession.md` (note de mise à jour), tests.
+  - Tests : chaque champ vide ne bloque plus et affiche « À préciser » ; un contrôle resté bloquant (SIRET, fiche technique) bloque toujours.
+  - Documents à relire : spécification du contrat (tableau des niveaux, lignes 301, 333, 378).
+  - Risques : PDF du contrat (plan à valider) ; le plein air protège en cas d'intempéries, d'où un avertissement visible.
+
+- [ ] PR 6 — « Génération impossible » plus lisible (CTR-16, RAD-51 probable)
+  - Objectif : remplacer le grand bloc d'anomalies par un résumé court (« 3 informations à compléter ») et des rubriques repliables par thème (organisateur, structure, date, spectacle), au ton moins alarmant. L'aperçu reste toujours possible.
+  - Fichiers : gabarit de la page du contrat dans `templates/documents/`, éventuellement le regroupement dans `apps/documents/checks.py`, tests de rendu.
+  - Tests : les anomalies sont groupées par thème, chaque lien mène au bon écran, le compte est juste.
+  - Documents à relire : DESIGN.md, charte (couleurs d'état jamais décoratives).
+  - Risques : accessibilité (`<details>` natif, utilisable au clavier) ; vérifier le rendu dans un navigateur.
+
+- [ ] PR 7 — IBAN sur le contrat (CTR-24, réunion « Contrat »)
+  - Objectif : le contrat affiche l'IBAN et le BIC de la structure quand ils sont renseignés. Ce n'est pas bloquant.
+  - Fichiers : `apps/documents/services.py` (contexte du contrat), `templates/documents/contracts/contract.html`, note dans la spécification du contrat, tests.
+  - Tests : IBAN présent = affiché ; absent = rien, sans blocage.
+  - Documents à relire : spécification du contrat (§ RIB, ligne 245).
+  - Risques : PDF (plan à valider) ; un contrat déjà signé garde son PDF figé.
+
+- [ ] PR 8 — Libellés et petits ajustements (réunion « Bord » et « Accueil », BRD-09, STR-11, STR-13)
+  - Objectif : « Ce que rapportent mes dates » devient « Mon chiffre d'affaires » (sous-titre « Ce que me rapportent mes dates ») ; « Argent reçu et à recevoir » devient « Ma trésorerie » (même sous-titre) ; « Solde de l'année » devient « Solde de trésorerie (prévisionnel) de l'année » ; filtre « Dépenses faites par » au-dessus du récapitulatif ; champ « catégories de licence » retiré de « Ma structure » ; n° de licence en saisie libre, non bloquant ; médiateur montré seulement pour un organisateur particulier, non bloquant.
+  - Fichiers : `apps/finance/bord.py`, `templates/tenants/_bord_results.html`, `templates/gigs/_gig_figures.html`, gabarit de l'accueil, `apps/tenants/forms.py`, contrôles du médiateur dans `apps/documents/` et `apps/radar/rules.py`, tests qui citent ces libellés.
+  - Tests : libellés mis à jour ; médiateur absent pour un organisateur professionnel ; licence vide non bloquante.
+  - Documents à relire : indicateurs-bord.md, charte.
+  - Risques : faibles ; le champ « catégories » reste en base (pas de migration), seulement retiré du formulaire et des documents.
+
+- [ ] PR 9 — Page d'une date : devis dans le volet Budget, 4 étapes (DEV-04, réunion « Interface date » et « Volet budget »)
+  - Objectif : le devis quitte le volet Contrat pour le volet Budget. Le volet Budget a 4 étapes : devis émis, devis validé, facture émise, facture payée. L'acceptation du devis devient visible depuis le volet. Vérifier l'emplacement des autres éléments.
+  - Fichiers : `apps/gigs/services.py` (`date_progress`), `apps/gigs/checklist.py` (`VOLET_ITEMS`), `templates/gigs/gig_detail.html`, tests de `apps/gigs/tests/`.
+  - Tests : les 4 étapes s'affichent dans l'ordre et se cochent d'après les données ; le volet Contrat ne montre plus le devis.
+  - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83.
+  - Risques : faibles ; vérifier le rendu dans un navigateur.
+
+- [ ] PR 10 — Valider une étape à la main
+  - Objectif : chaque étape automatique peut être marquée faite à la main (mention « fait à la main »), sauf les étapes d'argent (facture émise, acompte reçu, solde reçu, facture payée), qui restent automatiques. Cocher ne crée ni document ni paiement. Une étape banale ne retient plus l'avancement de la date.
+  - Fichiers : `apps/gigs/checklist.py` (`AUTOMATIC_KEYS`, `set_item`, `checklist_sections`), `apps/gigs/services.py` (`date_progress` tient compte de la coche manuelle), `templates/gigs/_checklist_item.html`, `templates/gigs/_volet_steps.html`, tests.
+  - Tests : une étape non financière cochée à la main compte comme faite ; une étape d'argent refuse la coche manuelle ; la coche est enregistrée avec son auteur ; isolation (B ne peut pas cocher une date de A : 404).
+  - Documents à relire : specification-checklist-contractualisation.md, cahier des charges F-83 (à mettre à jour).
+  - Risques : isolation (plan à valider) ; aucune migration attendue (les coches sont déjà stockées en JSON).
+
+- [ ] PR 11 — Artiste ou technicien au choix sur chaque date (SOC-04)
+  - Objectif : dans le bloc Équipe d'une date, choisir si la personne travaille comme artiste (cachets) ou comme technicien (heures). La valeur par défaut vient de sa fiche. La Navette sociale utilise ce choix.
+  - Fichiers : `apps/gigs/models.py` (`GigMember`), migration, formulaire et gabarit `templates/gigs/_team.html`, `apps/tenants/social.py`, tests de la Navette sociale.
+  - Tests : défaut repris de la fiche ; changement enregistré ; calcul des heures (artiste = cachets × 12, technicien = heures saisies) ; isolation.
+  - Documents à relire : docs/fonctionnalites/navette-sociale.md.
+  - Risques : **migration** (plan à valider) ; données privées, réservées au propriétaire.
+
+- [ ] PR 12 — Numéro de départ des factures (FAC-03)
+  - Objectif : dans « Ma structure », choisir le numéro de la première facture de l'année, seulement tant qu'aucune facture n'a été émise cette année-là. Pas de format libre.
+  - Fichiers : `apps/documents/invoicing.py` (`next_document_number`), `apps/documents/models.py` (`DocumentSequence`, sans nouveau champ si possible), formulaire et vue de réglage, tests.
+  - Tests : numéro de départ appliqué ; refusé après la première émission ; numérotation toujours sans trou et verrouillée (`select_for_update`) ; isolation par structure.
+  - Documents à relire : cahier des charges F-52, RG-05.
+  - Risques : numérotation légale ; plan à valider si un champ est ajouté.
+
+- [ ] PR 13 — Remboursement d'une date annulée (réunion « Opérations récentes »)
+  - Objectif : à l'annulation d'une date dont une facture est encaissée, proposer (sans l'imposer) de créer un avoir. Permettre ensuite de saisir le remboursement versé à l'organisateur, qui sort de l'encaissé et de la trésorerie.
+  - Fichiers : `apps/finance/models.py` (remboursement, à définir : nouveau modèle ou paiement négatif lié à l'avoir), migration, `apps/finance/services.py`, `apps/finance/bord.py`, `apps/gigs/views.py` (`GigCancelView`, page de confirmation), gabarits, test d'isolation obligatoire, mise à jour du cahier des charges.
+  - Tests : proposition d'avoir affichée seulement s'il y a de l'encaissé ; remboursement saisi = encaissé net réduit ; montants au centime ; isolation ; `test_tenant_coverage` vert.
+  - Documents à relire : cahier des charges F-36, F-53, F-54, F-57.
+  - Risques : **modèle, migration et argent** (plan à valider) ; la PR la plus délicate ; nouvelle fonctionnalité à inscrire au cahier des charges.
+
+- [ ] PR 14 — Facture d'acompte à côté du contrat (CTR-19, CTR-23)
+  - Objectif : sur la page du contrat, quand une facture d'acompte est émise, la proposer au téléchargement à côté du contrat, en second fichier. Le lien secret envoyé à l'organisateur ne change pas (un seul PDF).
+  - Fichiers : gabarit de la page du contrat, vue du contrat dans `apps/documents/views.py`, tests.
+  - Tests : lien affiché seulement s'il existe un acompte émis ; lien d'un autre tenant introuvable.
+  - Documents à relire : CLAUDE.md §6.3.
+  - Risques : faibles ; le PDF du contrat et son lien secret restent inchangés.
+
+## Décisions prises
+- 2026-12-01 — Ménage du dépôt : 146 branches fusionnées supprimées sur GitHub et en local, suppression automatique des branches après fusion activée. `feature/nav-fil-ariane` est gardée en local (commit `f97702e`, jamais poussé).
+- 2026-12-01 — Date annulée : le prévu, le signé et le « à recevoir » sont retirés. L'encaissé et les dépenses réelles restent comptés jusqu'au remboursement. Une date annulée sans mouvement d'argent sort des « Opérations récentes ».
+- 2026-12-01 — Date annulée encaissée : l'avoir est proposé, pas imposé (un acompte peut être conservé). Le remboursement se saisit.
+- 2026-12-01 — L'IBAN revient sur le contrat (annule ce point de la spécification du 13/11).
+- 2026-12-01 — Médiateur : montré seulement pour un organisateur particulier, non bloquant.
+- 2026-12-01 — N° de licence : saisie libre et non bloquante, en attendant des exemples réels ; le champ « catégories » est retiré du formulaire.
+- 2026-12-01 — Factures : numéro de départ réglable avant la première facture de l'année ; pas de format libre.
+- 2026-12-01 — Facture d'acompte : second fichier proposé à côté du contrat dans l'application ; le lien secret envoyé à l'organisateur reste limité au seul contrat.
+- 2026-12-01 — Étapes : on peut cocher à la main toute étape non financière ; les étapes de facture et de paiement restent automatiques.
+- 2026-12-01 — Signataire : le représentant légal signe par défaut ; sinon on saisit la personne habilitée (prénom, nom, fonction). Plus de confirmation séparée de l'habilitation.
+- 2026-12-01 — Contrat : contacts, modalités de facturation, intérieur ou plein air et détail du plein air deviennent de simples avertissements (« À préciser » dans le contrat).
+- 2026-12-01 — Déconnexion (PR 1) : `no-store` sur toutes les réponses d'un utilisateur connecté, PDF et exports compris ; HTMX ne garde plus de copie des pages (`historyCacheSize: 0`), « Précédent » recharge depuis le serveur.
+
+## Points en suspens
+- GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
+- BRD-08 (Ligne « Total », défaut sans note) : probablement les dates annulées (PR 2), à faire confirmer.
+- BRD-10 « Récap léger, + de données » : quelles données, sur quel écran ?
+- CTR-18 « liaison régie ne fonctionne pas » : qu'est-ce qui a été saisi, où, et qu'est-ce qui n'est pas apparu ?
+- RAD-50 et RAD-51 (gênes sans note) : qu'est-ce qui a gêné ?
+- FAC-07 « ne doit pas être bloquant » : qu'est-ce qui a bloqué ?
+- CTR-13 « frais supplémentaires » : faut-il aussi assouplir leurs contrôles ?
+- CTR-22 non compris : à retester (on modifie le prix après la génération, le contrat est signalé « à actualiser »).
+- N° de licence : format réel (l'associé montre X-XXXX) et éventuel contrôle de format.
+- Envoi automatique de la facture d'acompte à l'organisateur (CTR-23) : plus tard, avec l'envoi du dossier par e-mail.
+
+## Journal
+- 2026-12-01 — Plan validé.
+- 2026-12-01 — PR 1 codée (3046 tests, ruff propre).

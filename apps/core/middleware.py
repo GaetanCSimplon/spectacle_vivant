@@ -2,6 +2,25 @@ from django.conf import settings
 from django.shortcuts import redirect
 
 
+class NoStoreMiddleware:
+    """Keep the pages and files of a logged-in user out of the browser cache.
+
+    Without this, the Back button shows private pages again after logout.
+    A view that sets its own Cache-Control keeps it.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        # Read before the view: the logout view turns the user anonymous.
+        private = request.user.is_authenticated
+        response = self.get_response(request)
+        if private and not response.has_header("Cache-Control"):
+            response["Cache-Control"] = "no-store"
+        return response
+
+
 class TenantMiddleware:
     """Attach the current tenant to the request as `request.tenant`.
 

@@ -10,6 +10,8 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'brand/favicon-16.png' %}">
     <link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">
     <meta name="theme-color" content="#FFFFFF">
+    {# No page copy in localStorage: it would survive logout. Back reloads from the server. #}
+    <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
     {% tailwind_css %}
     <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
     <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
