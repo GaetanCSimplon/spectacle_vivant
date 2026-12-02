@@ -2,7 +2,7 @@
 {% comment %}"Historique des dates" of a sheet (organiser, venue, show, team member). Needs: gigs; `about` =
 "promoter" | "venue" | "show" | "person" (the sheet we are on, not repeated in the lines). The
 show sheet adds the price of each date. The sheet of a person shows the first five dates and a
-button for the others, and (owner only, `is_owner`) the `gig.member` cachets. Below 1024 px each
+button for the others, and (owner only, `is_owner`) the `gig.member` cachets (hours as technician). Below 1024 px each
 line is a card (.gig-table).{% endcomment %}
 <section class="card !p-0" x-data="{ all: false }">
   <div class="flex items-baseline gap-3 px-5 pt-4 pb-3">
@@ -16,7 +16,7 @@ line is a card (.gig-table).{% endcomment %}
     <div class="px-3 pb-2 lg:px-0 lg:pb-0">
       <table class="data-table gig-table wrap-break-word {% if about == 'show' %}!table-auto{% endif %}">
         <colgroup>
-          <col class="w-[5.5rem]"><col>{% if about != "person" %}<col class="w-[4.5rem]">{% endif %}<col class="w-[9.5rem]">{% if about == "show" %}<col class="w-[7.5rem]">{% endif %}{% if about == "person" and is_owner %}<col class="w-[5.5rem]"><col class="w-[7rem]">{% endif %}<col class="w-[6.5rem]">
+          <col class="w-[5.5rem]"><col>{% if about != "person" %}<col class="w-[4.5rem]">{% endif %}<col class="w-[9.5rem]">{% if about == "show" %}<col class="w-[7.5rem]">{% endif %}{% if about == "person" and is_owner %}<col class="w-[9.5rem]"><col class="w-[7rem]">{% endif %}<col class="w-[6.5rem]">
         </colgroup>
         <thead>
           <tr>
@@ -25,7 +25,7 @@ line is a card (.gig-table).{% endcomment %}
             {% if about != "person" %}<th scope="col" {% if about == "show" %}class="lg:max-xl:hidden"{% endif %}>{% translate "Année" %}</th>{% endif %}
             <th scope="col">{% translate "Statut" %}</th>
             {% if about == "show" %}<th scope="col" class="num">{% translate "Prix" %}</th>{% endif %}
-            {% if about == "person" and is_owner %}<th scope="col" class="num">{% translate "Cachets" %}</th><th scope="col" class="num">{% translate "Brut" %}</th>{% endif %}
+            {% if about == "person" and is_owner %}<th scope="col" class="num">{% translate "Cachets ou heures" %}</th><th scope="col" class="num">{% translate "Brut" %}</th>{% endif %}
             <th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th>
           </tr>
         </thead>
@@ -60,7 +60,12 @@ line is a card (.gig-table).{% endcomment %}
                 <td class="gig-price num {% if gig.status == 'cancelled' %}line-through{% endif %}">{{ gig.price|floatformat:"-2g" }} € HT</td>
               {% endif %}
               {% if about == "person" and is_owner %}
-                <td class="gig-progress num data"><span class="lg:hidden">{% translate "Cachets" %} : </span>{{ gig.member.cachet_count|default_if_none:"—" }}</td>
+                {# A date as « Technicien » counts in hours: its cachets stay saved but are not shown (same as the Navette). #}
+                {% if gig.member.employment == "technician" %}
+                  <td class="gig-progress num data"><span class="lg:hidden">{% translate "Heures" %} : </span>{% if gig.member.hours is not None %}{{ gig.member.hours|floatformat:"-2g" }} h{% else %}—{% endif %}</td>
+                {% else %}
+                  <td class="gig-progress num data"><span class="lg:hidden">{% translate "Cachets" %} : </span>{{ gig.member.cachet_count|default_if_none:"—" }}</td>
+                {% endif %}
                 <td class="gig-price num data">{% if gig.member.cachet_amount is not None %}{{ gig.member.cachet_amount }} €{% else %}—{% endif %}</td>
               {% endif %}
               <td class="gig-open"><a href="{% url 'gigs:detail' gig.pk %}" class="btn btn-light btn-sm">{% translate "Ouvrir" %}<span class="sr-only"> — {{ gig.display_title }}, {{ gig.date|date:"d/m/Y" }}</span></a></td>

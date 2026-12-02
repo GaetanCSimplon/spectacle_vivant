@@ -266,7 +266,8 @@ def alerts(tenant, today, awaiting=None):
 
     # An invoice left open on a cancelled date still exists legally: a credit note is due.
     for row in _unpaid_invoices(tenant, today):
-        if _is_cancelled(row["gig"]):
+        credited = row["invoice"].credit_notes.filter(status=Invoice.Status.ISSUED).exists()
+        if _is_cancelled(row["gig"]) and not credited:
             found.append(
                 {
                     "level": "amber",

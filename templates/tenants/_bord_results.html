@@ -19,7 +19,13 @@
     <h2 id="bord-contrats" class="stat-label !text-xs !font-semibold">C · {% translate "Contrats" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ volets.contracts_signed }}/{{ volets.contracts_total }}</p>
     <p class="mt-1 text-sm">{% translate "dates signées sur les dates confirmées" %}</p>
-    <p class="mt-1 text-sm">{% blocktranslate count n=dates.options %}{{ n }} option, comptée à part{% plural %}{{ n }} options, comptées à part{% endblocktranslate %} · {% blocktranslate count n=dates.cancelled %}{{ n }} annulée{% plural %}{{ n }} annulées{% endblocktranslate %}</p>
+    <details class="fold mt-1 text-sm" id="bord-contrats-detail">
+      <summary>{% translate "Détail" %}</summary>
+      <ul class="space-y-0.5 pb-1">
+        <li>{% blocktranslate count n=dates.options %}{{ n }} option, comptée à part{% plural %}{{ n }} options, comptées à part{% endblocktranslate %}</li>
+        <li>{% blocktranslate count n=dates.cancelled %}{{ n }} annulée{% plural %}{{ n }} annulées{% endblocktranslate %}</li>
+      </ul>
+    </details>
     {% if incomplete_dates %}
       <p class="mt-2"><span class="pill pill-warn">{% blocktranslate count n=incomplete_dates %}{{ n }} date confirmée à compléter{% plural %}{{ n }} dates confirmées à compléter{% endblocktranslate %}</span></p>
     {% endif %}
@@ -32,6 +38,27 @@
     <p class="mt-1 text-sm">{{ figure_label }}</p>
     <p class="mt-1 flex flex-wrap justify-between gap-x-2 text-sm"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></p>
     {% if receivables.late %}<p class="mt-2"><span class="pill pill-bad">{% blocktranslate with amount=receivables.late|floatformat:"0g" %}dont {{ amount }} € en retard{% endblocktranslate %}</span></p>{% endif %}
+    {# Same variables as the « Mon chiffre d'affaires » / « Ma trésorerie » table: same amounts. #}
+    <details class="fold mt-1 text-sm" id="bord-budget-detail">
+      <summary>{% translate "Détail" %}</summary>
+      <ul class="space-y-0.5 pb-1">
+        {% if filters.view == 'cash' %}
+          <li class="flex justify-between gap-2"><span>{% translate "Encaissé" %} (TTC)</span><strong class="data whitespace-nowrap">{{ revenue.received|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "À encaisser sur la période" %} (TTC)</span><strong class="data whitespace-nowrap">{{ revenue.expected|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "Les frais payés sur la période" %}</span><strong class="data whitespace-nowrap">{{ expenses.total|floatformat:"0g" }} €</strong></li>
+        {% else %}
+          <li class="flex justify-between gap-2"><span>{% translate "Prévisionnel" %} (HT)</span><strong class="data whitespace-nowrap">{{ revenue.planned|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "Signé" %} (HT)</span><strong class="data whitespace-nowrap">{{ revenue.signed|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "Facturé" %} (HT)</span><strong class="data whitespace-nowrap">{{ revenue.invoiced|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "Si les options se confirment" %} (HT)</span><strong class="data whitespace-nowrap">+ {{ revenue.options_planned|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "Les frais de ces dates" %}</span><strong class="data whitespace-nowrap">{{ expenses.total|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "Reste prévu" %} (HT)</span><strong class="data whitespace-nowrap">{% if remaining_planned > 0 %}+ {% endif %}{{ remaining_planned|floatformat:"0g" }} €</strong></li>
+        {% endif %}
+        <li class="flex justify-between gap-2"><span>{% translate "Reste réel" %} (TTC)</span><strong class="data whitespace-nowrap">{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</strong></li>
+        <li class="flex justify-between gap-2"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></li>
+        <li class="flex justify-between gap-2"><span>{% translate "dont en retard" %}</span><strong class="data whitespace-nowrap">{{ receivables.late|default:0|floatformat:"0g" }} €</strong></li>
+      </ul>
+    </details>
     <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="#operations" class="btn btn-secondary btn-sm">{% translate "Voir le détail" %} →</a></div>
   </section>
 
@@ -39,6 +66,14 @@
     <h2 id="bord-social" class="stat-label !text-xs !font-semibold">S · {% translate "Social" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ people }}</p>
     <p class="mt-1 text-sm">{% blocktranslate count n=people %}personne mobilisée sur les dates confirmées{% plural %}personnes mobilisées sur les dates confirmées{% endblocktranslate %}</p>
+    <details class="fold mt-1 text-sm" id="bord-social-detail">
+      <summary>{% translate "Détail" %}</summary>
+      <ul class="space-y-0.5 pb-1">
+        <li class="flex justify-between gap-2"><span>{% translate "Dépenses à valider" %}</span><strong class="data whitespace-nowrap">{{ claims.total|default:0|floatformat:"0g" }} €</strong></li>
+        <li class="flex justify-between gap-2"><span>{% translate "À rembourser aux membres" %}</span><strong class="data whitespace-nowrap">{{ to_reimburse.total|default:0|floatformat:"0g" }} €</strong></li>
+      </ul>
+      <p class="pb-1 text-sm">{% translate "Ces deux montants couvrent toutes les dates, pas seulement la période." %}</p>
+    </details>
     <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">{% if is_owner %}<a href="{% url 'tenants:social' %}" class="btn btn-secondary btn-sm">{% translate "Voir le suivi social" %} →</a>{% endif %}</div>
   </section>
 
@@ -46,6 +81,13 @@
     <h2 id="bord-regie" class="stat-label !text-xs !font-semibold">R · {% translate "Régie" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ volets.roadmaps_shared }}/{{ volets.contracts_total }}</p>
     <p class="mt-1 text-sm">{% translate "feuilles de route partagées sur les dates confirmées" %}</p>
+    <details class="fold mt-1 text-sm" id="bord-regie-detail">
+      <summary>{% translate "Détail" %}</summary>
+      <ul class="space-y-0.5 pb-1">
+        <li>{% blocktranslate count n=dates.confirmed %}{{ n }} date confirmée{% plural %}{{ n }} dates confirmées{% endblocktranslate %}</li>
+        <li>{% blocktranslate count n=volets.roadmaps_shared %}{{ n }} feuille de route partagée{% plural %}{{ n }} feuilles de route partagées{% endblocktranslate %}</li>
+      </ul>
+    </details>
     <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm">{% translate "Voir mes dates" %} →</a></div>
   </section>
 </div>

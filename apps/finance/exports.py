@@ -12,6 +12,7 @@ from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 
 from apps.documents.models import Invoice
+from apps.gigs.models import Gig
 
 from .models import Expense, Payment
 from .services import PAYABLE, ZERO
@@ -66,7 +67,12 @@ def invoices_rows(tenant, start, end):
     )
     rows = []
     for invoice in invoices:
-        payable = invoice.kind != Invoice.Kind.CREDIT_NOTE and invoice.status in PAYABLE
+        # A cancelled date expects no more money, as on screen (a credit note is due instead).
+        payable = (
+            invoice.kind != Invoice.Kind.CREDIT_NOTE
+            and invoice.status in PAYABLE
+            and invoice.gig.status != Gig.Status.CANCELLED
+        )
         remaining = max(invoice.total_incl_tax - invoice.paid, ZERO) if payable else ZERO
         rows.append(
             [
