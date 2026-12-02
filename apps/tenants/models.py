@@ -121,6 +121,8 @@ class Tenant(AddressMixin, models.Model):
         default=30,
         validators=[MinValueValidator(1), MaxValueValidator(60)],
     )
+    quote_note = models.TextField(_("mention des devis"), max_length=500, blank=True)
+    invoice_note = models.TextField(_("mention des factures"), max_length=500, blank=True)
     mediator = models.CharField(
         _("médiateur de la consommation"),
         max_length=255,

@@ -450,3 +450,53 @@ def test_invoice_html_shows_the_code_ape_from_the_snapshot():
     invoice = _issued(_gig(code_ape="9001Z"))
     html = render_to_string("documents/billing_pdf.html", invoicing.build_pdf_context(invoice))
     assert "Code APE : 9001Z" in html
+
+
+# --- free notes of the structure (F-95) -------------------------------------
+
+
+def _quote_issued(gig):
+    return invoicing.issue_quote(invoicing.create_quote(gig))
+
+
+def test_a_quote_prints_the_quote_note_and_an_invoice_or_credit_note_the_invoice_note():
+    gig = _gig(quote_note="Note devis X", invoice_note="Note facture Y")
+
+    quote = _text(_quote_issued(gig))
+    invoice = _issued(gig)
+    credit_note = invoicing.issue_invoice(invoicing.create_credit_note(invoice))
+
+    assert "Note devis X" in quote and "Note facture Y" not in quote
+    for document in (invoice, credit_note):
+        text = _text(document)
+        assert "Note facture Y" in text and "Note devis X" not in text
+
+
+def test_changing_the_note_after_issue_changes_nothing():
+    gig = _gig(invoice_note="Ancienne mention")
+    invoice = _issued(gig)
+    gig.tenant.invoice_note = "Nouvelle mention"
+    gig.tenant.save()
+
+    text = _text(Invoice.objects.get(pk=invoice.pk))
+
+    assert "Ancienne mention" in text and "Nouvelle mention" not in text
+
+
+def test_a_draft_uses_the_current_note_and_an_empty_note_prints_nothing():
+    gig = _gig()
+    draft = invoicing.create_invoice(gig, Invoice.Kind.FULL)
+    assert invoicing.build_pdf_context(draft)["free_note"] == ""
+
+    gig.tenant.invoice_note = "Mention du moment"
+    gig.tenant.save()
+    draft.refresh_from_db()
+
+    assert "Mention du moment" in _text(draft)
+
+
+def test_an_old_snapshot_without_the_note_keys_still_renders():
+    invoice = _issued()
+    invoice.issuer_snapshot.pop("invoice_note")
+
+    assert invoicing.build_pdf_context(invoice)["free_note"] == ""

@@ -631,6 +631,18 @@ class MessageTemplateForm(forms.Form):
         return text
 
 
+class DocumentNotesForm(forms.ModelForm):
+    """The free notes printed under the legal mentions of quotes and invoices."""
+
+    class Meta:
+        model = Tenant
+        fields = ["quote_note", "invoice_note"]
+        widgets = {
+            "quote_note": forms.Textarea(attrs={"rows": 3}),
+            "invoice_note": forms.Textarea(attrs={"rows": 3}),
+        }
+
+
 class ContractClauseForm(forms.ModelForm):
     """One free article of the contract. The structure is set by the view, never by the form."""
 

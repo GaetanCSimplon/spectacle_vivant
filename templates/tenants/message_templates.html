@@ -53,5 +53,26 @@
         </form>
       </section>
     {% endfor %}
+
+    <section class="card" id="message-notes">
+      <h2 class="mb-1 !text-xl">{% translate "Mentions des devis et des factures" %}</h2>
+      <p class="mb-3 text-sm text-gray-600">
+        {% translate "Ce texte s'imprime en bas du document, sous les mentions légales, qu'il ne remplace pas. Un document émis garde la mention qu'il avait à l'émission." %}
+      </p>
+      <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="notes">
+        {% for field in notes_form %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="flex justify-end">
+          <button type="submit" class="btn btn-secondary btn-sm">{% translate "Enregistrer" %}</button>
+        </div>
+      </form>
+    </section>
   </div>
 {% endblock %}

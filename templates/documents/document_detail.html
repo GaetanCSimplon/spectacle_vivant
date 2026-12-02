@@ -169,6 +169,10 @@
   </aside>
   </div>
 
+  {% if free_note %}
+    <p class="mb-4 text-sm text-gray-700">{{ free_note|linebreaksbr }}</p>
+  {% endif %}
+
   <a href="{% url 'documents:billing' gig.pk %}" class="btn btn-light btn-sm">{% translate "Retour aux devis et factures" %}</a>
 
   {% include "components/_legal_notice.html" %}

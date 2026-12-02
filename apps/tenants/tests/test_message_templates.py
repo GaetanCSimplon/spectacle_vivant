@@ -234,3 +234,49 @@ def test_the_texts_are_in_the_data_export(client):
     _header, rows = message_templates_rows(tenant)
 
     assert [r[1] for r in rows] == ["Mon objet"]
+
+
+# --- free notes of quotes and invoices (F-95) -----------------------------------------------
+
+
+def test_the_owner_saves_the_notes_and_they_stay_in_his_structure(client):
+    tenant = _login(client)
+    other = TenantFactory()
+
+    response = client.post(
+        reverse(URL), {"kind": "notes", "quote_note": "Devis ok", "invoice_note": "Facture ok"}
+    )
+
+    assert response.status_code == 302
+    tenant.refresh_from_db()
+    other.refresh_from_db()
+    assert (tenant.quote_note, tenant.invoice_note) == ("Devis ok", "Facture ok")
+    assert (other.quote_note, other.invoice_note) == ("", "")
+
+
+def test_a_too_long_note_is_refused(client):
+    tenant = _login(client)
+
+    response = client.post(reverse(URL), {"kind": "notes", "quote_note": "x" * 501})
+
+    assert response.status_code == 200
+    tenant.refresh_from_db()
+    assert tenant.quote_note == ""
+
+
+def test_a_member_cannot_change_the_notes(client):
+    tenant = _login(client, role=Membership.Role.MEMBER)
+
+    response = client.post(reverse(URL), {"kind": "notes", "quote_note": "Non"})
+
+    assert response.status_code == 403
+    tenant.refresh_from_db()
+    assert tenant.quote_note == ""
+
+
+def test_the_notes_are_in_the_data_export():
+    from apps.tenants.data_export import document_notes_rows
+
+    tenant = TenantFactory(quote_note="Q", invoice_note="F")
+
+    assert document_notes_rows(tenant)[1] == [["Devis", "Q"], ["Factures et avoirs", "F"]]
