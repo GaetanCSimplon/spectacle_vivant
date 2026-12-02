@@ -651,7 +651,7 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 ## Contrat personnalisable (suivi : `docs/fonctionnalites/contrat-personnalisable.md`)
 
 - [x] PR 1 — Onglet « Contrat » et clauses de la structure (F-95)
-- [ ] PR 2 — Clauses dans le PDF du contrat
+- [x] PR 2 — Clauses dans le PDF du contrat
 - [ ] PR 3 — Mentions libres des devis et des factures
 
 ## Refonte de la navigation (suivi : `docs/fonctionnalites/bord-pro-navigation.md`)

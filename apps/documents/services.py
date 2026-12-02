@@ -20,6 +20,7 @@ from . import checks
 from .invoicing import money, vat_mentions
 from .models import (
     Contract,
+    ContractClause,
     ContractSequence,
     ContractShareLink,
     ContractVariant,
@@ -265,6 +266,7 @@ def build_contract_context(
         "reference": contract.reference if contract and contract.reference else "Brouillon",
         "version": version,
         "annexes": annexes or {},
+        "clauses": list(ContractClause.objects.filter(tenant=gig.tenant)),
         "contract": contract,
         "gig": gig,
         "tenant": gig.tenant,
