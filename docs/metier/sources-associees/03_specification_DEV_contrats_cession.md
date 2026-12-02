@@ -381,11 +381,13 @@ Un effectif nourri/hébergé inférieur à l’effectif total impose une confirm
 | Taux | Requis si TVA facturée | BLOCAGE |
 | Mention fiscale | Conforme au profil retenu | BLOCAGE |
 | Fondement sans TVA | Référence renseignée | BLOCAGE |
-| Frais supplémentaires | Montant/calcul convenu ou « Aucun » | BLOCAGE |
+| Frais supplémentaires | Montant/calcul convenu ou « Aucun » | AVERTISSEMENT (mise à jour du 2026-12-02) |
 | Acompte | Choix oui/non explicite | BLOCAGE |
 | Si acompte | Montant et échéance | BLOCAGE |
 | Solde/règlement total | Montant et échéance | BLOCAGE |
 | Modalités de facturation | Renseignées, exigences de l’acheteur comprises | BLOCAGE |
+
+> **Mise à jour du 2026-12-02 (recette n°2, CTR-13).** Des frais supplémentaires sans description, sans montant ou sans accord de l'organisateur ne sont plus que des avertissements : le contrat affiche « À préciser » (description) ou « montant à préciser ». Cette mise à jour prime sur la phrase ci-dessous pour les frais « à définir ».
 
 Bloquer les calculs incohérents, l’acompte supérieur au total, la somme d’échéances incorrecte, les frais « à définir », les contradictions fiscales et les cas multi-taux non gérés. Ne pas bloquer pour un numéro de TVA intracommunautaire qui n’est pas applicable au profil ; une situation particulière doit être vérifiée, non comblée par un faux numéro.
 

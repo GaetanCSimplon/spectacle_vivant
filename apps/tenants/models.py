@@ -83,7 +83,7 @@ class Tenant(AddressMixin, models.Model):
         max_length=11,
         blank=True,
         validators=[validate_bic],
-        help_text=_("Affiché avec l'IBAN sur les contrats qui le demandent."),
+        help_text=_("Affiché avec l'IBAN sur vos contrats et vos factures."),
     )
     phone = models.CharField(_("téléphone"), max_length=30, blank=True)
     email = models.EmailField(_("e-mail"), blank=True)

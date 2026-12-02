@@ -170,6 +170,7 @@ def _sent_contract(gig, **version_kwargs):
         contract=contract,
         number=1,
         key_facts=version_kwargs.pop("key_facts", contract_key_facts(gig)),
+        parties_snapshot=version_kwargs.pop("parties_snapshot", {}),
         pdf_file="x.pdf",
     )
     return contract
@@ -224,6 +225,48 @@ def test_rad_11_ignores_drafts_old_versions_and_a_signed_contract_that_still_mat
     ContractFactory(gig=signed, status=Contract.Status.SIGNED)
 
     assert _rad_11(draft) == [] and _rad_11(old) == [] and _rad_11(signed) == []
+
+
+def _bank(iban="FR7630006000011234567890189", bic="AGRIFRPP"):
+    return {"producer": {"iban": iban, "bic": bic}}
+
+
+@pytest.mark.parametrize("change", [{"iban": "FR1420041010050500013M02606"}, {"bic": "BNPAFRPP"}])
+def test_rad_11_tells_when_the_bank_details_changed_after_the_contract_was_sent(change):
+    gig = _gig(status=Gig.Status.CONFIRMED)
+    _sent_contract(gig, parties_snapshot=_bank())
+    gig.tenant.iban, gig.tenant.bic = _bank()["producer"].values()
+    for name, value in change.items():
+        setattr(gig.tenant, name, value)
+    gig.tenant.save()
+
+    found = _rad_11(gig)
+
+    assert _codes(found) == ["RAD-11"]
+    assert "les coordonnées bancaires de votre structure" in found[0].message
+
+
+def test_rad_11_ignores_the_bank_details_when_unchanged_signed_or_never_written():
+    from apps.documents.models import Contract
+
+    same = _gig(status=Gig.Status.CONFIRMED)
+    _sent_contract(same, parties_snapshot=_bank())
+    same.tenant.iban, same.tenant.bic = _bank()["producer"].values()
+    same.tenant.save()
+
+    signed = _gig(status=Gig.Status.CONFIRMED)
+    contract = _sent_contract(signed, parties_snapshot=_bank())
+    contract.status = Contract.Status.SIGNED
+    contract.save()
+    signed.tenant.iban = "FR1420041010050500013M02606"
+    signed.tenant.save()
+
+    old = _gig(status=Gig.Status.CONFIRMED)
+    _sent_contract(old, parties_snapshot={"producer": {"name": "Avant l'IBAN"}})
+    old.tenant.iban = "FR1420041010050500013M02606"
+    old.tenant.save()
+
+    assert _rad_11(same) == [] and _rad_11(signed) == [] and _rad_11(old) == []
 
 
 def test_rad_11_is_read_for_a_signed_contract_and_shown_before_signing():

@@ -219,14 +219,15 @@ def _transport_text(gig):
 
 
 def _extra_fees_text(gig):
-    if not gig.extra_fees_description.strip():
+    description = gig.extra_fees_description.strip()
+    if not description and not gig.extra_fees_amount:
         return "Aucun"
     amount = (
-        f" ({number_format(gig.extra_fees_amount, decimal_pos=2)} €)"
-        if gig.extra_fees_amount is not None
-        else ""
+        f"{number_format(gig.extra_fees_amount, decimal_pos=2)} €"
+        if gig.extra_fees_amount
+        else "montant à préciser"
     )
-    return f"{gig.extra_fees_description.strip()}{amount}"
+    return f"{description or 'À préciser'} ({amount})"
 
 
 def contract_key_facts(gig):

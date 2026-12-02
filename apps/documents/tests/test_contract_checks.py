@@ -79,7 +79,6 @@ BLOCKERS = [
         "ACOMPTE_ECHEANCE_MANQUANTE",
     ),
     ("gig", {"balance_due_on": None}, "SOLDE_ECHEANCE_MANQUANTE"),
-    ("gig", {"extra_fees_description": "Piano"}, "FRAIS_SANS_MONTANT"),
 ]
 
 
@@ -151,6 +150,24 @@ LENIENT = [
         {"setting": "outdoor", "outdoor_fallback": "provided"},
         {"PLEIN_AIR_MODALITES_MANQUANTES"},
         "Modalités du repli : À préciser.",
+    ),
+    (
+        "gig",
+        {"extra_fees_description": "Piano", "extra_fees_accepted": True},
+        {"FRAIS_SANS_MONTANT"},
+        "frais supplémentaires expressément convenus sont : Piano (montant à préciser).",
+    ),
+    (
+        "gig",
+        {"extra_fees_amount": 150, "extra_fees_accepted": True},
+        {"FRAIS_SANS_DESCRIPTION"},
+        "frais supplémentaires expressément convenus sont : À préciser (150,00 €).",
+    ),
+    (
+        "gig",
+        {"extra_fees_description": "Piano", "extra_fees_amount": 150},
+        {"FRAIS_NON_ACCEPTES"},
+        "frais supplémentaires expressément convenus sont : Piano (150,00 €).",
     ),
 ]
 
@@ -358,6 +375,19 @@ def test_a_version_becomes_to_update_when_the_data_changes_unless_it_was_sent(cl
     assert "À actualiser" not in client.get(history).content.decode()
 
 
+def test_a_generated_draft_becomes_to_update_when_the_iban_changes(client):
+    gig = _ready_gig()
+    _login(client, gig)
+    client.post(reverse("documents:contract-generate", args=[gig.pk]))
+    history = reverse("documents:contract-history", args=[gig.pk])
+    assert "À actualiser" not in client.get(history).content.decode()
+
+    gig.tenant.iban = "FR1420041010050500013M02606"
+    gig.tenant.save()
+
+    assert "À actualiser" in client.get(history).content.decode()
+
+
 def test_old_versions_without_a_fingerprint_are_never_marked(client):
     gig = _ready_gig()
     _login(client, gig)
@@ -453,3 +483,16 @@ def test_only_a_section_with_something_to_confirm_is_open(client):
 
     assert page.count('<details class="fold border-t border-page-line" open>') == 1
     assert page.count('<details class="fold border-t border-page-line">') == 1
+
+
+def test_incomplete_extra_fees_leave_the_radar_quiet_while_the_siret_still_blocks():
+    from apps.radar import rules
+
+    gig = _ready_gig(status=Gig.Status.CONFIRMED, extra_fees_description="Piano")
+    assert rules.rad_10_contract_gaps(gig) is None
+
+    gig.tenant.siret = ""
+    gig.tenant.save()
+    gig = Gig.objects.get(pk=gig.pk)
+    assert "PRODUCTEUR_SIRET_MANQUANT" in _codes(gig, checks.BLOCKING)
+    assert rules.rad_10_contract_gaps(gig) is not None
