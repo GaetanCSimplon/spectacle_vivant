@@ -148,7 +148,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : `docs/produit/indicateurs-bord.md`, `docs/produit/specification-onglet-bord.md`, DESIGN.md, charte ; `docs/fonctionnalites/navette-sociale.md`.
   - Risques : calculs d'argent (réutiliser les fonctions existantes, aucun nouveau calcul) ; données privées de l'équipe (propriétaire seulement). Aucune migration attendue.
 
-- [ ] PR G — Vérifications et guide de test (lot G, aucun code applicatif)
+- [x] PR G — Vérifications et guide de test (lot G, aucun code applicatif)
   - Sujet 22 — Guide de test de la recette n°2 à jour : ORG-10 (« À vérifier » ne bloque plus), STR-11 (plus de catégories de licence), et les comportements changés par les PR 1 à 7 et A à F. Fichier : `docs/produit/recette-2-guide-de-test.md`.
   - Sujet 23 — Contrôles à 375 px dans Chromium : page d'une date, « Ma structure », écran de la Navette (méthode : `docs/technique/verification-visuelle.md`).
   - Sujet 24 — PDF relus à l'œil : contrat avec « À préciser » (contacts, licence, frais), contrat avec IBAN, PDF de la Navette. Il faut un outil PDF → image (`pdftoppm` absent : essayer `poppler-utils` ou `pypdfium2` hors de `requirements/`) ; si impossible, le signaler.
@@ -196,6 +196,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-02 — IBAN modifié (PR E) : un brouillon généré était déjà « à actualiser » (empreinte des données) ; un contrat envoyé est signalé par RAD-11, qui compare l'IBAN et le BIC avec ceux copiés dans la version ; rien pour un contrat signé ni pour une version écrite avant la PR 7. Sans migration.
 - 2026-12-02 — Technicien (PR F) : le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date ; seule la Navette (et la fiche de la personne) parle en heures.
 - 2026-12-02 — Tiroirs du Bòrd (PR F) : Social montre les dépenses à valider et à rembourser de toutes les dates (dit dans le tiroir) ; Régie ne montre pas le nombre de prochaines dates (la liste est limitée à 5) ; « dates confirmées à compléter » reste une pastille hors du tiroir.
+
+- 2026-12-02 — Vérifications (PR G) : à 375 px, aucun débordement ni erreur JS ; PDF relus avec `pypdfium2` installé hors dépôt. Seule remarque : dans le bloc Social de la page d'une date, le tableau d'équipe défile à l'horizontale (colonnes cachet et heures hors écran), écran conçu pour l'ordinateur, laissé tel quel.
 
 ## Points en suspens
 ### À reprendre en début de lot

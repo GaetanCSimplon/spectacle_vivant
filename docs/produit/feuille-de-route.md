@@ -581,6 +581,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 - [x] PR D, sujet 13 (migration `finance/0005`, une contrainte remplacée) : à l'annulation d'une date encaissée, l'avoir est proposé ; remboursement à l'organisateur saisi sur l'avoir (montant encaissé négatif).
 - [x] PR E, sujets 15 à 17 (CTR-13, migration `tenants/0022`, texte d'aide seulement) : frais supplémentaires incomplets en avertissement (« À préciser » ou « montant à préciser » dans le contrat) ; Radar (RAD-11) signale un contrat envoyé dont l'IBAN ou le BIC de la structure a changé, sauf s'il est signé ; aide du champ BIC corrigée. FAC-07 : rien à coder.
 - [x] PR F, sujets 18 à 21 (BRD-10, sans migration) : un tiroir « Détail » repliable sous chaque carte du Bòrd (Contrats : options et annulées ; Budget : les montants du tableau, selon la lecture ; Social : dépenses à valider et à rembourser, toutes dates ; Régie : dates confirmées et feuilles partagées) ; plus de rappel « à annuler par un avoir » quand un avoir est émis ; « Reste à payer » = 0 dans l'export CSV pour une date annulée ; la fiche d'une personne montre les heures d'une date en « Technicien ».
+- [x] PR G, sujets 22 à 24 (aucun code applicatif) : guide de test de la recette n°2 mis à jour ; contrôles à 375 px (page d'une date, « Ma structure », Navette : aucun débordement, aucune erreur JS) ; PDF relus en images (contrat avec « À préciser », contrat avec IBAN, Navette).
 
 ## Radar (copilote « Ce qui coince »)
 
