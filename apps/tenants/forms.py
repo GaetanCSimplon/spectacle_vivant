@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.models import Show
 from apps.core.forms import AddressModelForm, SectionedFormMixin
 from apps.documents import invoicing
+from apps.documents.models import ContractClause
 from apps.finance import bord
 
 from . import choices, message_templates, services
@@ -628,3 +629,12 @@ class MessageTemplateForm(forms.Form):
                 params={"unknown": ", ".join(f"[{n}]" for n in unknown), "allowed": allowed},
             )
         return text
+
+
+class ContractClauseForm(forms.ModelForm):
+    """One free article of the contract. The structure is set by the view, never by the form."""
+
+    class Meta:
+        model = ContractClause
+        fields = ["title", "text"]
+        widgets = {"text": forms.Textarea(attrs={"rows": 5})}

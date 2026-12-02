@@ -19,6 +19,7 @@ urlpatterns = [
         views.MessageTemplatesView.as_view(),
         name="message-templates",
     ),
+    path("structure/contrat/", views.ContractClausesView.as_view(), name="contract-clauses"),
     path("structure/compte/supprimer/", views.DeleteTenantView.as_view(), name="delete"),
     path(
         "structure/compte/annuler-suppression/",

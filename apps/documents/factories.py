@@ -1,8 +1,9 @@
 import factory
 
 from apps.gigs.factories import GigFactory
+from apps.tenants.factories import TenantFactory
 
-from .models import Contract
+from .models import Contract, ContractClause
 
 
 class ContractFactory(factory.django.DjangoModelFactory):
@@ -11,6 +12,16 @@ class ContractFactory(factory.django.DjangoModelFactory):
 
     tenant = factory.SelfAttribute("gig.tenant")
     gig = factory.SubFactory(GigFactory)
+
+
+class ContractClauseFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = ContractClause
+
+    tenant = factory.SubFactory(TenantFactory)
+    title = factory.Sequence(lambda n: f"Clause {n}")
+    text = "Le texte de la clause."
+    position = factory.Sequence(lambda n: n)
 
 
 def make_contract_ready(gig):

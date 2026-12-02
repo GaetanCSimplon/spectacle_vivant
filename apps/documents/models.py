@@ -178,6 +178,22 @@ class ContractSequence(TenantOwnedModel):
         return f"{self.tenant} — {self.year} : {self.last_number}"
 
 
+class ContractClause(TenantOwnedModel):
+    """A free article the structure adds to every contract, after the mandatory ones (F-95)."""
+
+    MAX_PER_TENANT = 10
+
+    title = models.CharField(_("titre"), max_length=150)
+    text = models.TextField(_("texte"), max_length=5000)
+    position = models.PositiveIntegerField(_("position"), default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.title
+
+
 def document_upload_to(instance, filename):
     # Same idea as contracts: an unguessable folder per file.
     return f"{instance._meta.model_name}s/{uuid.uuid4().hex}/{filename}"

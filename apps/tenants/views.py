@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count, ProtectedError, Q, Sum
+from django.db.models import Count, Max, ProtectedError, Q, Sum
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -28,7 +28,7 @@ from apps.accounts.services import is_tenant_owner
 from apps.addressbook import info_views
 from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
 from apps.documents.invoicing import InvoicingError
-from apps.documents.models import Invoice
+from apps.documents.models import ContractClause, Invoice
 from apps.finance import bord
 from apps.finance.models import Expense
 from apps.gigs import services as gig_services
@@ -38,6 +38,7 @@ from . import message_templates, social
 from .data_export import build_export_zip
 from .forms import (
     BordFilterForm,
+    ContractClauseForm,
     DeleteTenantForm,
     MessageTemplateForm,
     OnboardingForm,
@@ -541,3 +542,63 @@ class MessageTemplatesView(OwnerRequiredMixin, TemplateView):
         )
         messages.success(request, _("Votre texte est enregistré."))
         return redirect("tenants:message-templates")
+
+
+class ContractClausesView(OwnerRequiredMixin, TemplateView):
+    """The free clauses added to every contract (owner only): one small form per clause.
+
+    Everything is read and written through `tenant=request.tenant`; a clause of another
+    structure is a 404. Position = order of creation.
+    """
+
+    template_name = "tenants/contract_clauses.html"
+
+    @staticmethod
+    def _form(*args, instance=None, **kwargs):
+        # One page, several forms: field ids must differ.
+        key = instance.pk if instance is not None and instance.pk else "new"
+        return ContractClauseForm(*args, instance=instance, auto_id=f"id_clause{key}_%s", **kwargs)
+
+    def get_context_data(self, bound=None, **kwargs):
+        context = super().get_context_data(**kwargs)
+        clauses = list(ContractClause.objects.filter(tenant=self.request.tenant))
+        for clause in clauses:
+            is_bound = bound is not None and bound.instance.pk == clause.pk
+            clause.form = bound if is_bound else self._form(instance=clause)
+        is_new_bound = bound is not None and bound.instance.pk is None
+        context.update(
+            clauses=clauses,
+            new_form=bound if is_new_bound else self._form(),
+            can_add=len(clauses) < ContractClause.MAX_PER_TENANT,
+            max_clauses=ContractClause.MAX_PER_TENANT,
+        )
+        return context
+
+    def post(self, request, *args, **kwargs):
+        tenant = request.tenant
+        clauses = ContractClause.objects.filter(tenant=tenant)
+        clause_id = request.POST.get("clause")
+        if clause_id:
+            clause = get_object_or_404(clauses, pk=clause_id if clause_id.isdigit() else 0)
+            if request.POST.get("action") == "delete":
+                clause.delete()
+                messages.success(request, _("La clause est supprimée."))
+                return redirect("tenants:contract-clauses")
+            form = self._form(request.POST, instance=clause)
+        else:
+            if clauses.count() >= ContractClause.MAX_PER_TENANT:
+                messages.error(
+                    request,
+                    _("Vous avez déjà %(n)s clauses : supprimez-en une pour en ajouter.")
+                    % {"n": ContractClause.MAX_PER_TENANT},
+                )
+                return redirect("tenants:contract-clauses")
+            position = (clauses.aggregate(last=Max("position"))["last"] or 0) + 1
+            form = self._form(
+                request.POST, instance=ContractClause(tenant=tenant, position=position)
+            )
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(bound=form))
+        form.save()
+        messages.success(request, _("La clause est enregistrée."))
+        return redirect("tenants:contract-clauses")

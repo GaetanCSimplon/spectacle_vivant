@@ -10,7 +10,7 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 - DESIGN.md
 
 ## Découpage en PR
-- [ ] PR 1 — Onglet « Contrat » et clauses de la structure (données et écran)
+- [x] PR 1 — Onglet « Contrat » et clauses de la structure (données et écran)
   - Objectif : nouvel onglet « Contrat » dans « Ma structure », visible du seul propriétaire, placé après « Fiche ». On y ajoute, modifie et supprime des clauses (titre + texte, 10 au maximum, dans l'ordre d'ajout), avec la phrase d'avertissement validée. Le PDF ne change pas encore.
   - Fichiers : `apps/documents/models.py` (`ContractClause(TenantOwnedModel)` : title, text, position), migration `documents`, `apps/tenants/views.py` / `urls.py` (`structure/contrat/`) / `forms.py` (formset lié au tenant), `templates/tenants/contract_clauses.html`, `templates/tenants/_structure_tabs.html`, `apps/tenants/data_export.py`, `apps/documents/factories.py`, cahier des charges (nouvelle F-xx), spécification 03 (D11), CLAUDE.md §11 (à signaler à l'utilisateur).
   - Tests : création, modification, suppression ; titre ou texte vide refusé ; 11e clause refusée ; membre non propriétaire = 403 ; isolation (B ne voit pas les clauses de A, 404 sur une modification) ; `test_tenant_coverage` ; présence dans l'export des données.
@@ -37,10 +37,15 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 - 2026-12-02 — Les clauses valent pour tous les contrats de la structure, sans retrait par contrat (ne recrée pas ce que D7 a supprimé).
 - 2026-12-02 — Deux mentions : une pour les devis, une pour les factures (acompte, solde, avoirs).
 - 2026-12-02 — Avertissement affiché : « Ces clauses s'ajoutent au contrat, elles ne peuvent pas remplacer ses articles obligatoires. Faites-les relire si elles engagent votre responsabilité. »
+- 2026-12-02 — PR 1 : une fiche par clause (enregistrer / supprimer) plutôt qu'un formset : le tenant est posé côté serveur et une clause d'une autre structure donne 404.
+- 2026-12-02 — La nouvelle exigence est F-95 (F-93 et F-94 étaient déjà pris) ; décision D11 ajoutée à la spécification 03.
 
 ## Points en suspens
 - Relecture professionnelle (juriste, comptable) : les clauses libres ne sont pas couvertes par la validation prévue en §21 de la spécification 03.
+- À signaler : CLAUDE.md §11 à compléter par l'utilisateur (nouvel onglet et modèle `ContractClause`).
+- Rendu de l'onglet « Contrat » non vérifié dans un navigateur.
 - Réordonner les clauses, les retirer pour un seul contrat, mise en forme riche : écartés pour l'instant.
 
 ## Journal
 - 2026-12-02 — Plan validé.
+- 2026-12-02 — PR 1 terminée : modèle `ContractClause`, onglet « Contrat », export des données, 9 tests.

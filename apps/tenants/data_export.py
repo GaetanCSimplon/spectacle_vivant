@@ -15,7 +15,7 @@ from pathlib import PurePosixPath
 
 from apps.addressbook.models import Contact, Promoter, Venue
 from apps.catalog.models import Show
-from apps.documents.models import Contract, ContractVersion, Invoice, Quote
+from apps.documents.models import Contract, ContractClause, ContractVersion, Invoice, Quote
 from apps.finance import exports as finance_exports
 from apps.finance.models import Expense, ExpenseClaim
 from apps.gigs import checklist as gig_checklist
@@ -372,6 +372,12 @@ def message_templates_rows(tenant):
     return header, rows
 
 
+def contract_clauses_rows(tenant):
+    header = ["Titre", "Texte"]
+    rows = [[text(c.title), text(c.text)] for c in ContractClause.objects.filter(tenant=tenant)]
+    return header, rows
+
+
 def _finance(builder):
     return lambda tenant: builder(tenant, FIRST_DAY, LAST_DAY)
 
@@ -386,6 +392,7 @@ TABLES = {
     "contacts": contacts_rows,
     "equipe": team_rows,
     "modeles-de-messages": message_templates_rows,
+    "clauses-du-contrat": contract_clauses_rows,
     "factures-et-avoirs": _finance(finance_exports.invoices_rows),
     "recettes": _finance(finance_exports.payments_rows),
     "depenses": _finance(finance_exports.expenses_rows),
@@ -440,7 +447,7 @@ Généré le {today}.
 Ce dossier contient :
 - les fichiers .csv (à ouvrir avec Excel ou LibreOffice, séparateur « ; », encodage UTF-8) :
   dates, checklists de contractualisation, spectacles, organisateurs, lieux, contacts, équipe,
-  modèles de messages, factures et avoirs, recettes, dépenses ;
+  modèles de messages, clauses du contrat, factures et avoirs, recettes, dépenses ;
 - le dossier « fichiers » : vos contrats (toutes les versions et le PDF signé), devis,
   factures, justificatifs de dépenses, ainsi que les fiches techniques et riders.
 
