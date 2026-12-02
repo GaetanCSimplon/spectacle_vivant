@@ -7,6 +7,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.documents import invoicing
 from apps.finance import bord, dashboard, services
 from apps.finance.factories import ExpenseFactory
 from apps.gigs.models import Gig
@@ -161,3 +162,20 @@ def test_an_open_invoice_of_a_cancelled_date_is_reminded_but_not_expected():
     [alert] = dashboard.alerts(tenant, TODAY)["items"]
     assert invoice.number in alert["text"] and "avoir" in alert["text"]
     assert dashboard.alerts(TenantFactory(**TENANT_FIELDS), TODAY)["items"] == []
+
+
+def test_a_credited_invoice_of_a_cancelled_date_is_no_longer_reminded():
+    """A deposit paid in part, then credited: the credit note is done, no reminder left."""
+    tenant = TenantFactory(**TENANT_FIELDS)
+    gig = _gig(tenant)
+    invoice = issued_invoice(gig)
+    services.record_payment(invoice, "100.00", TODAY, "transfer")
+    _cancel(gig)
+    assert len(dashboard.alerts(tenant, TODAY)["items"]) == 1
+
+    note = invoicing.create_credit_note(invoice)  # the unpaid part only: the invoice stays issued
+    invoicing.remove_line(note.lines.get())
+    invoicing.add_line(note, "Annulation", "-500.00")
+    invoicing.issue_invoice(note)
+
+    assert dashboard.alerts(tenant, TODAY)["items"] == []
