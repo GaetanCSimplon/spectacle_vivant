@@ -553,16 +553,21 @@ def _tour_and_price(gig):
         )
     if gig.balance_term == BalanceTerm.SPECIFIC and gig.balance_due_on is None:
         block("SOLDE_ECHEANCE_MANQUANTE", _("Indiquez l'échéance du solde."))
+    # Only warnings (CTR-13): the contract prints « À préciser » for what is missing.
     if not _blank(gig.extra_fees_description) or gig.extra_fees_amount:
+        fees = []
         if _blank(gig.extra_fees_description):
-            block("FRAIS_SANS_DESCRIPTION", _("Frais supplémentaires : décrivez-les."))
+            fees.append(("FRAIS_SANS_DESCRIPTION", _("Frais supplémentaires : décrivez-les.")))
         if not gig.extra_fees_amount:
-            block("FRAIS_SANS_MONTANT", _("Frais supplémentaires : indiquez le montant."))
+            fees.append(("FRAIS_SANS_MONTANT", _("Frais supplémentaires : indiquez le montant.")))
         if not gig.extra_fees_accepted:
-            block(
-                "FRAIS_NON_ACCEPTES",
-                _("Frais supplémentaires : confirmez l'accord de l'organisateur."),
+            fees.append(
+                (
+                    "FRAIS_NON_ACCEPTES",
+                    _("Frais supplémentaires : confirmez l'accord de l'organisateur."),
+                )
             )
+        out.extend(_warn(code, message, "contract", url) for code, message in fees)
     if _blank(gig.billing_notes):
         message = _("Indiquez les modalités de facturation.")
         out.append(_warn("FACTURATION_NON_PRECISEE", message, "contract", url))
