@@ -1,0 +1,47 @@
+{% extends "tenants/structure_base.html" %}
+{% load i18n %}
+
+{% block title %}Clauses du contrat — Bòrd Pro{% endblock %}
+
+{% block breadcrumb %}{% include "components/_crumbs.html" with l1=_("Ma structure") u1=structure_url current=_("Contrat") %}{% endblock %}
+
+{% block structure_content %}
+  <h1 class="!mb-2">{% translate "Clauses du contrat" %}</h1>
+  <p class="mb-2 text-sm text-gray-600">
+    {% translate "Ces clauses s'ajoutent au contrat, elles ne peuvent pas remplacer ses articles obligatoires. Faites-les relire si elles engagent votre responsabilité." %}
+  </p>
+  <p class="mb-4 text-sm text-gray-600">
+    {% blocktranslate %}Elles valent pour tous vos contrats, dans l'ordre d'ajout ({{ max_clauses }} au maximum).{% endblocktranslate %}
+  </p>
+
+  <div class="space-y-6">
+    {% for clause in clauses %}
+      <section class="card" id="clause-{{ clause.pk }}">
+        <form method="post" class="space-y-3">
+          {% csrf_token %}
+          <input type="hidden" name="clause" value="{{ clause.pk }}">
+          {% include "tenants/_clause_fields.html" with form=clause.form %}
+          <div class="flex justify-end gap-2">
+            <button type="submit" name="action" value="delete" class="btn btn-secondary btn-sm" formnovalidate>{% translate "Supprimer" %}</button>
+            <button type="submit" name="action" value="save" class="btn btn-secondary btn-sm">{% translate "Enregistrer" %}</button>
+          </div>
+        </form>
+      </section>
+    {% endfor %}
+
+    {% if can_add %}
+      <section class="card">
+        <h2 class="mb-3 !text-xl">{% translate "Ajouter une clause" %}</h2>
+        <form method="post" class="space-y-3">
+          {% csrf_token %}
+          {% include "tenants/_clause_fields.html" with form=new_form %}
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm">{% translate "Ajouter" %}</button>
+          </div>
+        </form>
+      </section>
+    {% else %}
+      <p class="text-sm text-gray-600">{% translate "Vous avez atteint le maximum de clauses : supprimez-en une pour en ajouter." %}</p>
+    {% endif %}
+  </div>
+{% endblock %}

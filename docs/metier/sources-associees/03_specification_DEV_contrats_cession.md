@@ -21,6 +21,8 @@ Cette section relie la spécification au code actuel de Bòrd Pro (CLAUDE.md, le
 
 **Mise à jour du 2026-12-01 (décision D10, retours de la recette n°2).** Passent de BLOCAGE à AVERTISSEMENT : contact administratif de l'organisateur et contact de production de la structure (nom et e-mail), modalités de facturation, intérieur ou plein air, et en plein air le repli, ses modalités, la procédure de décision et les référents. Le contrat affiche « À préciser » à la place. Cette décision prime sur les §7, §13, §15 et §16 pour ces seuls points.
 
+**Mise à jour du 2026-12-02 (décision D11, contrat personnalisable).** Le modèle reste unique. La structure peut y ajouter jusqu'à 10 clauses libres (titre + texte, dans l'ordre d'ajout), écrites dans l'onglet « Contrat » de « Ma structure » et valables pour tous ses contrats. Elles s'impriment en articles numérotés à la suite des articles obligatoires (PR 2) et ne remplacent jamais ceux-ci. Elles ne sont pas couvertes par la relecture professionnelle du §21.
+
 ### 0.2. Vocabulaire : correspondance avec le code
 
 | Dans cette spécification | Dans le code | À l'écran |
