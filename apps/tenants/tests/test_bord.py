@@ -515,3 +515,55 @@ def test_the_spender_filter_sits_outside_the_folded_filters(client):
 
     assert page.index("</details>") < page.index('name="spender"') < page.index('id="bord-results"')
     assert "Ce que me rapportent mes dates" in page
+
+
+def _drawer(content, name):
+    return content.split(f'id="bord-{name}-detail"')[1].split("</details>")[0]
+
+
+def test_each_volet_has_a_closed_drawer_with_its_detail(client):
+    membership = _membership(client)
+    tenant = membership.tenant
+    gig = _gig(tenant, price="3000.00", date=TODAY)
+    _gig(tenant, price="800.00", status=Gig.Status.OPTION)
+    _gig(tenant, status=Gig.Status.CANCELLED)
+    finance_services.record_payment(issued_invoice(gig), "250.00", TODAY, "transfer")
+    ExpenseFactory(gig=gig, amount="200.00", date=TODAY)
+
+    content = client.get(URL).content.decode()
+
+    for name in ("contrats", "budget", "social", "regie"):
+        assert f'<details class="fold mt-1 text-sm" id="bord-{name}-detail">' in content  # closed
+    contrats = _drawer(content, "contrats")
+    assert "1 option, comptée à part" in contrats and "1 annulée" in contrats
+    budget = _drawer(content, "budget")
+    grid = content.split('class="money-grid"')[1].split("</dl>")[0]
+    # Same amounts as the « Mon chiffre d'affaires » table.
+    for label, amount in (
+        ("Prévisionnel", "3\xa0000"),
+        ("Signé", "3\xa0000"),
+        ("Facturé", "3\xa0000"),
+        ("Si les options se confirment", "800"),
+        ("Les frais de ces dates", "200"),
+        ("Reste prévu", "2\xa0800"),
+        ("Reste réel", "50"),
+    ):
+        assert re.search(rf"{label}[^<]*</span><strong[^>]*>\+? ?{amount} €", budget), label
+        assert re.search(rf"<dt>{label}[^<]*</dt><dd>\+? ?{amount} €</dd>", grid), label
+    assert "Reste à encaisser" in budget and "dont en retard" in budget
+    assert "Dépenses à valider" in _drawer(content, "social")
+    assert "toutes les dates" in _drawer(content, "social")
+    assert "0 feuilles de route partagées" in _drawer(content, "regie")
+    assert "1 date confirmée" in _drawer(content, "regie")
+
+
+def test_the_budget_drawer_follows_the_cash_reading(client):
+    membership = _membership(client)
+    gig = _gig(membership.tenant, price="3000.00", date=TODAY)
+    finance_services.record_payment(issued_invoice(gig), "250.00", TODAY, "transfer")
+
+    content = client.get(URL, {"view": "cash"}).content.decode()
+    budget = _drawer(content, "budget")
+
+    assert re.search(r"Encaissé \(TTC\)</span><strong[^>]*>250 €", budget)
+    assert "À encaisser sur la période" in budget and "Prévisionnel" not in budget
