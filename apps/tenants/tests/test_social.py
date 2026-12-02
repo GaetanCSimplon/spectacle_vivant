@@ -11,6 +11,7 @@ from django.urls import reverse
 from apps.catalog.factories import ShowFactory
 from apps.finance.factories import ExpenseFactory
 from apps.gigs.factories import GigFactory, GigMemberFactory
+from apps.gigs.models import GigMember
 from apps.tenants import social
 from apps.tenants.factories import MembershipFactory, PersonFactory
 
@@ -365,6 +366,30 @@ def test_the_card_of_a_person_lists_their_cachets_for_the_owner_only(client):
 
     _login(client, role="member")
     assert "Gestion sociale" not in client.get(reverse("tenants:person-list")).content.decode()
+
+
+def test_the_card_of_a_person_shows_hours_for_a_date_as_technician(client):
+    tenant = _login(client)
+    person = _person(tenant, is_technician=True)
+    artist = _on(_gig(tenant, datetime.date(2026, 11, 14)), person, count=2)
+    artist.employment = GigMember.Employment.ARTIST
+    artist.save()
+    tech = _on(_gig(tenant, datetime.date(2026, 11, 20)), person, count=5)
+    tech.employment = GigMember.Employment.TECHNICIAN
+    tech.hours = Decimal("7.50")
+    tech.save()
+    url = reverse("tenants:person-detail", args=[person.pk])
+
+    page = client.get(url).content.decode()
+
+    assert "Cachets ou heures" in page
+    assert 'data"><span class="lg:hidden">Heures : </span>7,50 h</td>' in page
+    assert 'data"><span class="lg:hidden">Cachets : </span>2</td>' in page
+    assert "Cachets : </span>5<" not in page  # the technician's cachets are not shown
+
+    client.force_login(MembershipFactory(role="member", tenant=tenant).user)
+    page = client.get(url).content.decode()
+    assert "7,50 h" not in page and "Cachets ou heures" not in page
 
 
 # --- the month helpers --------------------------------------------------------------------------
