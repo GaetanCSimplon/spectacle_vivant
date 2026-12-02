@@ -130,7 +130,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : spécification du contrat (tableau des niveaux) ; CLAUDE.md §6.2.
   - Risques : **PDF du contrat et migration** (plan à valider avant de coder).
 
-- [ ] PR F — Bòrd et chiffres (lot F, BRD-10 et suites des PR C et D)
+- [x] PR F — Bòrd et chiffres (lot F, BRD-10 et suites des PR C et D)
   - Sujet 18 — Tiroirs de détail sous les cartes du Bòrd (BRD-10)
     - Objectif : chaque carte (Contrats, Budget, Social, Régie) garde son grand chiffre et reçoit un tiroir `<details>` natif (clavier) qui rend le détail d'avant la refonte du 29/11 (commit `1719df1`, voir `git show 1719df1^:templates/tenants/_bord_results.html`) : Contrats = options, annulées, dates confirmées à compléter ; Budget = prévisionnel, signé, facturé (ou encaissé et à encaisser en trésorerie), options si confirmées, frais, reste prévu, reste réel, reste à encaisser, dont en retard ; Social et Régie = ce que les données donnent déjà, sans nouveau calcul. Les encadrés ne doivent pas grandir tant que le tiroir est fermé.
     - Fichiers : `templates/tenants/_bord_results.html`, éventuellement `css/source.css`, contexte de `apps/tenants/views.py` (`BordView`) si une valeur manque, `apps/tenants/tests/test_bord.py`.
@@ -194,12 +194,15 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-02 — Les corrections restantes sont regroupées en trois lots (E, F, G), une PR par lot et un commit par sujet, pour éviter les petites PR.
 - 2026-12-02 — Frais supplémentaires (PR E) : sans description, le contrat écrit « À préciser (montant) » ; sans montant (vide ou 0), « description (montant à préciser) » ; l'accord de l'organisateur n'est pas imprimé, il reste un avertissement à l'écran.
 - 2026-12-02 — IBAN modifié (PR E) : un brouillon généré était déjà « à actualiser » (empreinte des données) ; un contrat envoyé est signalé par RAD-11, qui compare l'IBAN et le BIC avec ceux copiés dans la version ; rien pour un contrat signé ni pour une version écrite avant la PR 7. Sans migration.
+- 2026-12-02 — Technicien (PR F) : le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date ; seule la Navette (et la fiche de la personne) parle en heures.
+- 2026-12-02 — Tiroirs du Bòrd (PR F) : Social montre les dépenses à valider et à rembourser de toutes les dates (dit dans le tiroir) ; Régie ne montre pas le nombre de prochaines dates (la liste est limitée à 5) ; « dates confirmées à compléter » reste une pastille hors du tiroir.
 
 ## Points en suspens
 ### À reprendre en début de lot
-- PR F, sujet 21 : confirmer que le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date.
+- Aucun.
 
 ### À confirmer à la recette
+- PR F : un tiroir ouvert agrandit toute la rangée des quatre cartes (hauteurs alignées) ; fermé, rien ne bouge.
 - PR E : un contrat envoyé dont l'IBAN a changé ne montre « à actualiser » que par Radar (RAD-11), pas sur la page du contrat.
 - BRD-08 (ligne « Total ») : corrigé par la PR 2, à faire confirmer.
 - PR A : placement du filtre « Dépenses faites par » sous le bouton « Filtres ».
@@ -239,3 +242,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR D codée (sujet 13, 3104 tests, ruff propre), « Annuler la date » et Budget vérifiés dans Chromium à 1440 et 375 px, « Ma trésorerie » à 1440 px.
 - 2026-12-02 — Réponses aux points en suspens notées ; lots E, F et G planifiés (à démarrer par `/demarrer-pr retours-recette-2`).
 - 2026-12-02 — PR E codée (sujets 15 à 17), tests de documents, radar, tenants et core verts, ruff propre ; rendu non vérifié dans Chromium (PDF relu au lot G).
+- 2026-12-02 — PR F codée (sujets 18 à 21), tests de tenants, finance et gigs verts (1145), ruff propre ; cartes du Bòrd vérifiées dans Chromium à 1440 et 375 px (tiroirs fermés et ouverts), fiche d'une personne à 1440 et 375 px.
