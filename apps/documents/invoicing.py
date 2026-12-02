@@ -489,6 +489,8 @@ def build_issuer_snapshot(tenant):
         "rcs": tenant.rcs,
         "vat_on_debits": tenant.vat_on_debits,
         "mediator": tenant.mediator,
+        "quote_note": tenant.quote_note,
+        "invoice_note": tenant.invoice_note,
         "representative_name": tenant.representative_name,
         "representative_role": tenant.representative_role,
         # The stored file of the logo: the live one for a draft, a private copy once issued.
@@ -715,6 +717,11 @@ def legal_mentions(issuer, is_invoice, is_credit_note, customer=None):
     return mentions
 
 
+def document_note(issuer, is_invoice):
+    """The free note of the structure for this kind of document (old snapshots have none)."""
+    return issuer.get("invoice_note" if is_invoice else "quote_note", "")
+
+
 def build_pdf_context(document):
     """What the PDF template shows: the frozen data of an issued document, live data of a draft."""
     is_invoice = isinstance(document, Invoice)
@@ -751,6 +758,7 @@ def build_pdf_context(document):
         "total_vat": total_vat,
         "total_incl_tax": total_incl_tax,
         "mentions": legal_mentions(issuer, is_invoice, is_credit_note, customer),
+        "free_note": document_note(issuer, is_invoice),
         "history": history_for_display(getattr(document, "history_snapshot", None)),
     }
 

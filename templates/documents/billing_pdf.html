@@ -140,6 +140,7 @@
     <div class="mentions">
       <p>Catégorie d'opération : prestation de services.</p>
       {% for mention in mentions %}<p>{{ mention }}</p>{% endfor %}
+      {% if free_note %}<p>{{ free_note|linebreaksbr }}</p>{% endif %}
       {% if not is_credit_note and issuer.iban %}
         <p>
           {% if is_invoice %}Règlement par virement{% else %}Coordonnées bancaires pour le règlement{% endif %} :

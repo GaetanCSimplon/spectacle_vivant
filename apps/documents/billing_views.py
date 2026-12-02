@@ -115,6 +115,7 @@ class DocumentMixin(TenantScopedMixin):
         else:
             context["issuer"] = document.issuer_snapshot
             context["customer"] = document.customer_snapshot
+        context["free_note"] = invoicing.document_note(context["issuer"], is_invoice)
         if not is_invoice and not document.is_draft:
             context["accept_form"] = QuoteAcceptForm(initial={"accepted_on": timezone.localdate()})
             context["scan_form"] = SignedPdfForm()

@@ -378,6 +378,12 @@ def contract_clauses_rows(tenant):
     return header, rows
 
 
+def document_notes_rows(tenant):
+    header = ["Document", "Mention"]
+    rows = [["Devis", text(tenant.quote_note)], ["Factures et avoirs", text(tenant.invoice_note)]]
+    return header, rows
+
+
 def _finance(builder):
     return lambda tenant: builder(tenant, FIRST_DAY, LAST_DAY)
 
@@ -393,6 +399,7 @@ TABLES = {
     "equipe": team_rows,
     "modeles-de-messages": message_templates_rows,
     "clauses-du-contrat": contract_clauses_rows,
+    "mentions-des-documents": document_notes_rows,
     "factures-et-avoirs": _finance(finance_exports.invoices_rows),
     "recettes": _finance(finance_exports.payments_rows),
     "depenses": _finance(finance_exports.expenses_rows),

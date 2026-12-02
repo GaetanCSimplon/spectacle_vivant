@@ -22,7 +22,7 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
   - Tests : aucune clause = PDF inchangé ; deux clauses = numérotées à la suite ; deux variantes ; modifier une clause après signature ne change pas le PDF signé ; contrat de B sans clauses de A.
   - Documents à relire : spécification 03 (§1, §21), CLAUDE.md §6.2.
   - Risques : PDF (plan à valider) ; coupure de page d'une clause longue, à vérifier dans le navigateur et dans le PDF.
-- [ ] PR 3 — Mentions libres des devis et des factures
+- [x] PR 3 — Mentions libres des devis et des factures
   - Objectif : dans l'onglet « Documents », deux champs « Mention des devis » et « Mention des factures » (factures d'acompte, de solde et avoirs). La mention est copiée dans le document figé (`issuer_snapshot`) à l'émission, imprimée en bas du PDF sous les mentions légales et affichée à l'écran.
   - Fichiers : `apps/tenants/models.py` (`quote_note`, `invoice_note`), migration `tenants`, `apps/tenants/forms.py` et `views.py` (`message-templates`), `templates/tenants/message_templates.html`, `apps/documents/invoicing.py` (`build_issuer_snapshot`), `templates/documents/billing_pdf.html`, `templates/documents/document_detail.html`, `apps/tenants/data_export.py`, tests.
   - Tests : devis émis = mention des devis ; facture et avoir = mention des factures ; modifier la mention après émission ne change ni le document ni son PDF ; brouillon = mention du moment ; mention vide = rien d'affiché ; propriétaire seul ; isolation A/B.
@@ -39,15 +39,19 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 - 2026-12-02 — Avertissement affiché : « Ces clauses s'ajoutent au contrat, elles ne peuvent pas remplacer ses articles obligatoires. Faites-les relire si elles engagent votre responsabilité. »
 - 2026-12-02 — PR 1 : une fiche par clause (enregistrer / supprimer) plutôt qu'un formset : le tenant est posé côté serveur et une clause d'une autre structure donne 404.
 - 2026-12-02 — La nouvelle exigence est F-95 (F-93 et F-94 étaient déjà pris) ; décision D11 ajoutée à la spécification 03.
+- 2026-12-02 — PR 3 : les deux mentions sont figées ensemble dans `issuer_snapshot` ; le document choisit la sienne à l'affichage (`invoicing.document_note`). Les documents émis avant la PR n'ont pas la clé et n'impriment rien.
+- 2026-12-02 — PR 3 : saisie sur la page « Documents » existante (formulaire `kind=notes`), 500 caractères au maximum par mention.
 
 ## Points en suspens
 - Relecture professionnelle (juriste, comptable) : les clauses libres ne sont pas couvertes par la validation prévue en §21 de la spécification 03.
 - À signaler : CLAUDE.md §11 à compléter par l'utilisateur (nouvel onglet et modèle `ContractClause`).
 - Rendu de l'onglet « Contrat » non vérifié dans un navigateur.
 - Rendu visuel du PDF avec clauses (clause longue, coupure de page) vérifié seulement par extraction de texte : à regarder à l’œil.
+- Rendu de la carte « Mentions » et du PDF avec mention non vérifié dans un navigateur.
 - Réordonner les clauses, les retirer pour un seul contrat, mise en forme riche : écartés pour l'instant.
 
 ## Journal
 - 2026-12-02 — Plan validé.
 - 2026-12-02 — PR 1 terminée : modèle `ContractClause`, onglet « Contrat », export des données, 9 tests.
 - 2026-12-02 — PR 2 terminée : clauses imprimées en articles 11 et suivants avant les signatures (6 tests ; clause de 5 000 caractères vérifiée sur 3 pages dans un vrai PDF).
+- 2026-12-02 — PR 3 terminée : mentions des devis et des factures (`quote_note`, `invoice_note`), figées dans `issuer_snapshot`, imprimées sous les mentions légales, saisies dans l'onglet « Documents », ajoutées à l'export (4 + 4 tests). Rendu PDF à regarder à l'œil.

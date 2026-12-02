@@ -40,6 +40,7 @@ from .forms import (
     BordFilterForm,
     ContractClauseForm,
     DeleteTenantForm,
+    DocumentNotesForm,
     MessageTemplateForm,
     OnboardingForm,
     PersonForm,
@@ -508,7 +509,7 @@ class MessageTemplatesView(OwnerRequiredMixin, TemplateView):
 
     template_name = "tenants/message_templates.html"
 
-    def get_context_data(self, bound=None, **kwargs):
+    def get_context_data(self, bound=None, notes=None, **kwargs):
         context = super().get_context_data(**kwargs)
         sections = message_templates.sections(self.request.tenant)
         for section in sections:
@@ -520,11 +521,22 @@ class MessageTemplatesView(OwnerRequiredMixin, TemplateView):
                 section["form"]["subject"].value() or "", section["form"]["body"].value() or ""
             )
             section["preview"] = {"subject": subject, "body": body}
-        context.update(sections=sections, is_owner=True)
+        context.update(
+            sections=sections,
+            is_owner=True,
+            notes_form=notes or DocumentNotesForm(instance=self.request.tenant),
+        )
         return context
 
     def post(self, request, *args, **kwargs):
         kind = request.POST.get("kind")
+        if kind == "notes":
+            form = DocumentNotesForm(request.POST, instance=request.tenant)
+            if not form.is_valid():
+                return self.render_to_response(self.get_context_data(notes=form))
+            form.save()
+            messages.success(request, _("Vos mentions sont enregistrées."))
+            return redirect("tenants:message-templates")
         if kind not in MessageTemplate.Kind.values:
             raise Http404
         tenant = request.tenant
