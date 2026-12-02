@@ -563,7 +563,7 @@ Source : `docs/marque/sources-associe/bord-pro-retours-recette-1.md`. Ordre des 
 
 ## Retours de la recette n°2 (2026-12-01)
 
-Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, puis les sujets 8 à 14 regroupés en PR A à D).
+Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, puis les sujets 8 à 14 regroupés en PR A à D, et les sujets 15 à 24 en PR E à G).
 
 - [x] PR 1 (GEN-01) : après la déconnexion, « Précédent » ne réaffiche plus de page privée (`Cache-Control: no-store` pour les utilisateurs connectés, plus de copie des pages par HTMX).
 - [x] PR 2 (BRD-07, BRD-08 probable, sans migration) : une date annulée n'a plus de prévu, de signé ni de « à recevoir » (Bòrd, accueil, page de la date, Paiements) ; l'argent reçu ou dépensé reste compté ; sans mouvement d'argent elle sort des « Opérations récentes » ; une facture restée impayée donne un rappel « à annuler par un avoir ».
@@ -579,6 +579,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 - [x] PR C, sujet 11 (SOC-04, migration `gigs/0017`, une colonne ajoutée) : « Emploi » au choix sur chaque personne d'une date (artiste : cachets × 12 ; technicien : heures saisies ; sinon selon la fiche), repris par la Navette sociale (écran, CSV, PDF).
 - [x] PR C, sujet 12 (FAC-03, sans migration) : « Numéro de la première facture de l'année » dans « Ma structure », modifiable tant qu'aucune facture n'est émise cette année-là.
 - [x] PR D, sujet 13 (migration `finance/0005`, une contrainte remplacée) : à l'annulation d'une date encaissée, l'avoir est proposé ; remboursement à l'organisateur saisi sur l'avoir (montant encaissé négatif).
+- [x] PR E, sujets 15 à 17 (CTR-13, migration `tenants/0022`, texte d'aide seulement) : frais supplémentaires incomplets en avertissement (« À préciser » ou « montant à préciser » dans le contrat) ; Radar (RAD-11) signale un contrat envoyé dont l'IBAN ou le BIC de la structure a changé, sauf s'il est signé ; aide du champ BIC corrigée. FAC-07 : rien à coder.
 
 ## Radar (copilote « Ce qui coince »)
 

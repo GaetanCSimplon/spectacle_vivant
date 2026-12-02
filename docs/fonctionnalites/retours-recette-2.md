@@ -114,7 +114,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
     - Risques : **modèle, migration et argent** (plan à valider) ; la PR la plus délicate ; nouvelle fonctionnalité à inscrire au cahier des charges.
 
 
-- [ ] PR E — Contrat et facture (lot E, CTR-13, suites des PR 7 et FAC-07)
+- [x] PR E — Contrat et facture (lot E, CTR-13, suites des PR 7 et FAC-07)
   - Sujet 15 — Frais supplémentaires en avertissement (CTR-13)
     - Objectif : `FRAIS_SANS_DESCRIPTION`, `FRAIS_SANS_MONTANT` et `FRAIS_NON_ACCEPTES` passent de blocage à avertissement ; le contrat affiche « À préciser » pour ce qui manque.
     - Fichiers : `apps/documents/checks.py` (vers la ligne 556, fonction des contrôles financiers), `templates/documents/contracts/contract.html`, `apps/radar/rules.py` si RAD-10 les compte, note dans `docs/metier/sources-associees/03_specification_DEV_contrats_cession.md`, tests de `apps/documents/tests/`.
@@ -192,12 +192,15 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-02 — Points de relecture professionnelle (licence, avoir avant remboursement, numérotation, plein air) et décisions de produit (signataire d'un particulier, « Contrat signé » coché à la main, date facturée sans devis) : laissés tels quels.
 - 2026-12-02 — Pastille « à confirmer » (PR 6) : pas faite, aucune gêne signalée.
 - 2026-12-02 — Les corrections restantes sont regroupées en trois lots (E, F, G), une PR par lot et un commit par sujet, pour éviter les petites PR.
+- 2026-12-02 — Frais supplémentaires (PR E) : sans description, le contrat écrit « À préciser (montant) » ; sans montant (vide ou 0), « description (montant à préciser) » ; l'accord de l'organisateur n'est pas imprimé, il reste un avertissement à l'écran.
+- 2026-12-02 — IBAN modifié (PR E) : un brouillon généré était déjà « à actualiser » (empreinte des données) ; un contrat envoyé est signalé par RAD-11, qui compare l'IBAN et le BIC avec ceux copiés dans la version ; rien pour un contrat signé ni pour une version écrite avant la PR 7. Sans migration.
 
 ## Points en suspens
 ### À reprendre en début de lot
 - PR F, sujet 21 : confirmer que le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date.
 
 ### À confirmer à la recette
+- PR E : un contrat envoyé dont l'IBAN a changé ne montre « à actualiser » que par Radar (RAD-11), pas sur la page du contrat.
 - BRD-08 (ligne « Total ») : corrigé par la PR 2, à faire confirmer.
 - PR A : placement du filtre « Dépenses faites par » sous le bouton « Filtres ».
 - PR A : « Reste prévu » (détail de l'accueil) n'a plus « Reste réel » en vis-à-vis ; la liste des dates garde « Ce que rapportent ces dates ».
@@ -235,3 +238,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR C codée (sujets 11 et 12), bloc Équipe et « Devis et factures » vérifiés dans Chromium à 1440 px.
 - 2026-12-01 — PR D codée (sujet 13, 3104 tests, ruff propre), « Annuler la date » et Budget vérifiés dans Chromium à 1440 et 375 px, « Ma trésorerie » à 1440 px.
 - 2026-12-02 — Réponses aux points en suspens notées ; lots E, F et G planifiés (à démarrer par `/demarrer-pr retours-recette-2`).
+- 2026-12-02 — PR E codée (sujets 15 à 17), tests de documents, radar, tenants et core verts, ruff propre ; rendu non vérifié dans Chromium (PDF relu au lot G).
