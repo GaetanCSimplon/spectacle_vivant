@@ -148,7 +148,7 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
   - Documents à relire : `docs/produit/indicateurs-bord.md`, `docs/produit/specification-onglet-bord.md`, DESIGN.md, charte ; `docs/fonctionnalites/navette-sociale.md`.
   - Risques : calculs d'argent (réutiliser les fonctions existantes, aucun nouveau calcul) ; données privées de l'équipe (propriétaire seulement). Aucune migration attendue.
 
-- [ ] PR G — Vérifications et guide de test (lot G, aucun code applicatif)
+- [x] PR G — Vérifications et guide de test (lot G, aucun code applicatif)
   - Sujet 22 — Guide de test de la recette n°2 à jour : ORG-10 (« À vérifier » ne bloque plus), STR-11 (plus de catégories de licence), et les comportements changés par les PR 1 à 7 et A à F. Fichier : `docs/produit/recette-2-guide-de-test.md`.
   - Sujet 23 — Contrôles à 375 px dans Chromium : page d'une date, « Ma structure », écran de la Navette (méthode : `docs/technique/verification-visuelle.md`).
   - Sujet 24 — PDF relus à l'œil : contrat avec « À préciser » (contacts, licence, frais), contrat avec IBAN, PDF de la Navette. Il faut un outil PDF → image (`pdftoppm` absent : essayer `poppler-utils` ou `pypdfium2` hors de `requirements/`) ; si impossible, le signaler.
@@ -197,6 +197,8 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-02 — Technicien (PR F) : le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date ; seule la Navette (et la fiche de la personne) parle en heures.
 - 2026-12-02 — Tiroirs du Bòrd (PR F) : Social montre les dépenses à valider et à rembourser de toutes les dates (dit dans le tiroir) ; Régie ne montre pas le nombre de prochaines dates (la liste est limitée à 5) ; « dates confirmées à compléter » reste une pastille hors du tiroir.
 
+- 2026-12-02 — Vérifications (PR G) : à 375 px, aucun débordement ni erreur JS ; PDF relus avec `pypdfium2` installé hors dépôt. Seule remarque : dans le bloc Social de la page d'une date, le tableau d'équipe défile à l'horizontale (colonnes cachet et heures hors écran), écran conçu pour l'ordinateur, laissé tel quel.
+
 ## Points en suspens
 ### À reprendre en début de lot
 - Aucun.
@@ -243,3 +245,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-02 — Réponses aux points en suspens notées ; lots E, F et G planifiés (à démarrer par `/demarrer-pr retours-recette-2`).
 - 2026-12-02 — PR E codée (sujets 15 à 17), tests de documents, radar, tenants et core verts, ruff propre ; rendu non vérifié dans Chromium (PDF relu au lot G).
 - 2026-12-02 — PR F codée (sujets 18 à 21), tests de tenants, finance et gigs verts (1145), ruff propre ; cartes du Bòrd vérifiées dans Chromium à 1440 et 375 px (tiroirs fermés et ouverts), fiche d'une personne à 1440 et 375 px.
+- 2026-12-02 — PR G faite (sujets 22 à 24, documentation seulement) : guide de test mis à jour, contrôles à 375 px et PDF relus ; dernière PR de la fonctionnalité.
