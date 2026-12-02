@@ -7,6 +7,7 @@ from django.urls import reverse
 
 from apps.documents import invoicing
 from apps.documents.models import Invoice
+from apps.gigs.models import Gig
 from apps.tenants.factories import MembershipFactory
 
 from .. import exports, services
@@ -169,6 +170,19 @@ def test_invoices_export(client, tenant):
     assert (row["Total HT"], row["TVA"], row["Total TTC"]) == ("300,00", "0,00", "300,00")
     assert (row["Encaissé"], row["Reste à payer"]) == ("100,00", "200,00")
     assert draft.number == ""
+
+
+def test_an_invoice_of_a_cancelled_date_has_nothing_left_to_pay(client, tenant):
+    gig = make_gig(tenant=tenant, price="1000.00")
+    invoice = issued_invoice(gig, Invoice.Kind.DEPOSIT)
+    _issue_on(invoice, datetime.date(2026, 5, 4))
+    services.record_payment(invoice, "100.00", datetime.date(2026, 5, 10), CASH)
+    Gig.objects.filter(pk=gig.pk).update(status=Gig.Status.CANCELLED)
+
+    rows = _table(_download(client, "factures"))
+
+    row = dict(zip(rows[0], rows[1], strict=True))
+    assert (row["Total TTC"], row["Encaissé"], row["Reste à payer"]) == ("300,00", "100,00", "0,00")
 
 
 def test_credit_notes_are_exported_as_negative_amounts(client, tenant):
