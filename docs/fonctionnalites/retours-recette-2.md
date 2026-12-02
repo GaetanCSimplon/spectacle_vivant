@@ -245,3 +245,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-02 — Réponses aux points en suspens notées ; lots E, F et G planifiés (à démarrer par `/demarrer-pr retours-recette-2`).
 - 2026-12-02 — PR E codée (sujets 15 à 17), tests de documents, radar, tenants et core verts, ruff propre ; rendu non vérifié dans Chromium (PDF relu au lot G).
 - 2026-12-02 — PR F codée (sujets 18 à 21), tests de tenants, finance et gigs verts (1145), ruff propre ; cartes du Bòrd vérifiées dans Chromium à 1440 et 375 px (tiroirs fermés et ouverts), fiche d'une personne à 1440 et 375 px.
+- 2026-12-02 — PR G faite (sujets 22 à 24, documentation seulement) : guide de test mis à jour, contrôles à 375 px et PDF relus ; dernière PR de la fonctionnalité.
