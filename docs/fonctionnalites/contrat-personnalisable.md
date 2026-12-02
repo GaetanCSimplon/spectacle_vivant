@@ -16,7 +16,7 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
   - Tests : création, modification, suppression ; titre ou texte vide refusé ; 11e clause refusée ; membre non propriétaire = 403 ; isolation (B ne voit pas les clauses de A, 404 sur une modification) ; `test_tenant_coverage` ; présence dans l'export des données.
   - Documents à relire : CLAUDE.md §6.1, DESIGN.md, spécification 03 §0.
   - Risques : migration (nouvelle table) ; isolation du formset.
-- [ ] PR 2 — Clauses dans le PDF du contrat
+- [x] PR 2 — Clauses dans le PDF du contrat
   - Objectif : les clauses s'impriment en articles numérotés à la suite des articles obligatoires, dans les deux variantes, en prévisualisation et en génération. Un brouillon les reprend à sa prochaine génération ; un contrat signé garde son PDF figé. Aucun nouveau champ (le PDF enregistré de chaque version suffit).
   - Fichiers : `apps/documents/services.py` (`build_contract_context`), `templates/documents/contracts/contract.html`, tests.
   - Tests : aucune clause = PDF inchangé ; deux clauses = numérotées à la suite ; deux variantes ; modifier une clause après signature ne change pas le PDF signé ; contrat de B sans clauses de A.
@@ -44,8 +44,10 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 - Relecture professionnelle (juriste, comptable) : les clauses libres ne sont pas couvertes par la validation prévue en §21 de la spécification 03.
 - À signaler : CLAUDE.md §11 à compléter par l'utilisateur (nouvel onglet et modèle `ContractClause`).
 - Rendu de l'onglet « Contrat » non vérifié dans un navigateur.
+- Rendu visuel du PDF avec clauses (clause longue, coupure de page) vérifié seulement par extraction de texte : à regarder à l’œil.
 - Réordonner les clauses, les retirer pour un seul contrat, mise en forme riche : écartés pour l'instant.
 
 ## Journal
 - 2026-12-02 — Plan validé.
 - 2026-12-02 — PR 1 terminée : modèle `ContractClause`, onglet « Contrat », export des données, 9 tests.
+- 2026-12-02 — PR 2 terminée : clauses imprimées en articles 11 et suivants avant les signatures (6 tests ; clause de 5 000 caractères vérifiée sur 3 pages dans un vrai PDF).

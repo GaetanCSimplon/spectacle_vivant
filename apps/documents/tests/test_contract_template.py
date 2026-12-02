@@ -2,7 +2,7 @@ import pytest
 from django.template.loader import render_to_string
 from django.urls import reverse
 
-from apps.documents.factories import make_contract_ready
+from apps.documents.factories import ContractClauseFactory, make_contract_ready
 from apps.gigs.factories import GigFactory
 from apps.gigs.models import Gig
 from apps.tenants.factories import MembershipFactory
@@ -175,3 +175,60 @@ def test_there_is_no_model_selector_any_more(client):
     html = client.get(reverse("documents:contract-history", args=[gig.pk])).content.decode()
 
     assert 'name="template"' not in html
+
+
+# --- Clauses libres de la structure (F-95) ---
+
+
+def test_without_clause_the_contract_has_no_article_11():
+    assert "Article 11" not in _html(GigFactory())
+
+
+def test_clauses_follow_the_mandatory_articles_in_order():
+    gig = GigFactory()
+    ContractClauseFactory(tenant=gig.tenant, title="Loges", text="Deux loges.", position=0)
+    ContractClauseFactory(tenant=gig.tenant, title="Parking", text="Un parking.", position=1)
+
+    html = _html(gig)
+
+    assert html.index("Article 10") < html.index("Article 11 — Loges")
+    assert html.index("Article 11 — Loges") < html.index("Article 12 — Parking")
+    assert html.index("Article 12 — Parking") < html.index("Signatures")
+
+
+@pytest.mark.parametrize("regime", [Tenant.VatRegime.FRANCHISE, Tenant.VatRegime.TAXABLE])
+def test_clauses_are_printed_in_both_variants(regime):
+    gig = _gig_with_regime(regime)
+    ContractClauseFactory(tenant=gig.tenant, title="Loges", text="Deux loges.")
+
+    assert "Article 11 — Loges" in _html(gig)
+
+
+def test_a_clause_is_escaped_and_keeps_its_line_breaks():
+    gig = GigFactory()
+    ContractClauseFactory(tenant=gig.tenant, text="<b>gras</b>\nligne 2")
+
+    html = _html(gig)
+
+    assert "&lt;b&gt;gras&lt;/b&gt;<br>ligne 2" in html
+
+
+def test_the_contract_of_another_structure_has_no_clause_of_mine():
+    ContractClauseFactory(title="Clause de A")
+
+    assert "Clause de A" not in _html(GigFactory())
+
+
+def test_editing_a_clause_after_signing_does_not_change_the_signed_pdf():
+    gig = GigFactory()
+    clause = ContractClauseFactory(tenant=gig.tenant, title="Avant")
+    contract = generate_contract_pdf(gig)
+    Contract.objects.filter(pk=contract.pk).update(status=Contract.Status.SIGNED)
+    stored = contract.latest_version.pdf_file.read()
+
+    clause.title = "Après"
+    clause.save()
+    contract = generate_contract_pdf(gig)
+
+    assert contract.versions.count() == 1
+    assert contract.latest_version.pdf_file.read() == stored

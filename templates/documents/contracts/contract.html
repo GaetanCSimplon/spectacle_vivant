@@ -159,6 +159,13 @@
       <p>Le contrat est soumis au droit français. Les parties recherchent une solution amiable à tout différend, sans que cette démarche fasse obstacle aux mesures urgentes ou conservatoires. À défaut d’accord, le litige relève de la juridiction compétente selon les règles de droit commun.</p>
     </section>
 
+    {% for clause in clauses %}
+    <section>
+      <h2>Article {{ forloop.counter|add:10 }} — {{ clause.title }}</h2>
+      <p>{{ clause.text|linebreaksbr }}</p>
+    </section>
+    {% endfor %}
+
     <section style="break-inside: avoid;">
       <h2>Signatures</h2>
       <p>Fait à {{ gig.signing_place|default:"……" }}, le ……………………….</p>
