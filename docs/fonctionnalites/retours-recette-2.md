@@ -113,6 +113,47 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
     - Documents à relire : cahier des charges F-36, F-53, F-54, F-57.
     - Risques : **modèle, migration et argent** (plan à valider) ; la PR la plus délicate ; nouvelle fonctionnalité à inscrire au cahier des charges.
 
+
+- [ ] PR E — Contrat et facture (lot E, CTR-13, suites des PR 7 et FAC-07)
+  - Sujet 15 — Frais supplémentaires en avertissement (CTR-13)
+    - Objectif : `FRAIS_SANS_DESCRIPTION`, `FRAIS_SANS_MONTANT` et `FRAIS_NON_ACCEPTES` passent de blocage à avertissement ; le contrat affiche « À préciser » pour ce qui manque.
+    - Fichiers : `apps/documents/checks.py` (vers la ligne 556, fonction des contrôles financiers), `templates/documents/contracts/contract.html`, `apps/radar/rules.py` si RAD-10 les compte, note dans `docs/metier/sources-associees/03_specification_DEV_contrats_cession.md`, tests de `apps/documents/tests/`.
+    - Tests : chaque champ vide n'empêche plus la génération et affiche « À préciser » ; un contrôle resté bloquant (SIRET) bloque toujours.
+  - Sujet 16 — IBAN modifié après la génération : contrat « à actualiser »
+    - Objectif : comme pour un changement de prix, un contrat généré dont l'IBAN ou le BIC de la structure a changé est signalé « à actualiser ». Un contrat signé reste figé (aucun signal).
+    - Fichiers : l'empreinte des données du contrat dans `apps/documents/` (chercher où le prix entre dans le signal « à actualiser »), tests.
+    - Tests : IBAN changé = « à actualiser » ; contrat signé = rien ; IBAN inchangé = rien.
+  - Sujet 17 — Aide du champ BIC
+    - Objectif : remplacer « Affiché avec l'IBAN sur les contrats qui le demandent » par un texte juste (par exemple « Affiché avec l'IBAN sur vos contrats et vos factures »).
+    - Fichiers : `apps/tenants/models.py`, migration `tenants` (texte d'aide seulement, aucune donnée touchée).
+  - FAC-07 : rien à coder. Les conditions d'émission d'une facture (`invoicing.missing_issue_requirements` : adresse et SIRET de la structure, n° et taux de TVA si assujettie, adresse de facturation de l'organisateur) sont des mentions obligatoires et restent bloquantes.
+  - Documents à relire : spécification du contrat (tableau des niveaux) ; CLAUDE.md §6.2.
+  - Risques : **PDF du contrat et migration** (plan à valider avant de coder).
+
+- [ ] PR F — Bòrd et chiffres (lot F, BRD-10 et suites des PR C et D)
+  - Sujet 18 — Tiroirs de détail sous les cartes du Bòrd (BRD-10)
+    - Objectif : chaque carte (Contrats, Budget, Social, Régie) garde son grand chiffre et reçoit un tiroir `<details>` natif (clavier) qui rend le détail d'avant la refonte du 29/11 (commit `1719df1`, voir `git show 1719df1^:templates/tenants/_bord_results.html`) : Contrats = options, annulées, dates confirmées à compléter ; Budget = prévisionnel, signé, facturé (ou encaissé et à encaisser en trésorerie), options si confirmées, frais, reste prévu, reste réel, reste à encaisser, dont en retard ; Social et Régie = ce que les données donnent déjà, sans nouveau calcul. Les encadrés ne doivent pas grandir tant que le tiroir est fermé.
+    - Fichiers : `templates/tenants/_bord_results.html`, éventuellement `css/source.css`, contexte de `apps/tenants/views.py` (`BordView`) si une valeur manque, `apps/tenants/tests/test_bord.py`.
+    - Tests : chaque tiroir contient ses montants ; valeurs identiques à celles du tableau « Mon chiffre d'affaires » ; rendu vérifié dans Chromium à 1440 et 375 px.
+  - Sujet 19 — Rappel « à annuler par un avoir » sur une date annulée
+    - Objectif : le rappel de l'accueil ne s'affiche plus pour une facture qui a déjà un avoir émis (cas de l'acompte payé en partie puis crédité).
+    - Fichiers : `apps/finance/dashboard.py` (`alerts`, boucle sur `_unpaid_invoices`), tests de `apps/finance/tests/test_cancelled_gig.py`.
+  - Sujet 20 — Export CSV des factures d'une date annulée
+    - Objectif : « Reste à payer » = 0 pour une facture d'une date annulée, comme à l'écran.
+    - Fichiers : `apps/finance/exports.py` (`invoices_rows`), `apps/finance/tests/test_exports.py`.
+  - Sujet 21 — Fiche d'une personne : dates en « Technicien »
+    - Objectif : dans l'historique des dates de la fiche, une date où la personne est en « Technicien » montre ses heures, pas ses cachets.
+    - Fichiers : vue et gabarit de la fiche d'une personne dans `apps/tenants/` et `templates/tenants/`, tests.
+    - **Question à poser en début de PR** : le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date (proposition : oui, c'est ce qu'on lui verse ; seule la Navette compte en heures).
+  - Documents à relire : `docs/produit/indicateurs-bord.md`, `docs/produit/specification-onglet-bord.md`, DESIGN.md, charte ; `docs/fonctionnalites/navette-sociale.md`.
+  - Risques : calculs d'argent (réutiliser les fonctions existantes, aucun nouveau calcul) ; données privées de l'équipe (propriétaire seulement). Aucune migration attendue.
+
+- [ ] PR G — Vérifications et guide de test (lot G, aucun code applicatif)
+  - Sujet 22 — Guide de test de la recette n°2 à jour : ORG-10 (« À vérifier » ne bloque plus), STR-11 (plus de catégories de licence), et les comportements changés par les PR 1 à 7 et A à F. Fichier : `docs/produit/recette-2-guide-de-test.md`.
+  - Sujet 23 — Contrôles à 375 px dans Chromium : page d'une date, « Ma structure », écran de la Navette (méthode : `docs/technique/verification-visuelle.md`).
+  - Sujet 24 — PDF relus à l'œil : contrat avec « À préciser » (contacts, licence, frais), contrat avec IBAN, PDF de la Navette. Il faut un outil PDF → image (`pdftoppm` absent : essayer `poppler-utils` ou `pypdfium2` hors de `requirements/`) ; si impossible, le signaler.
+  - Risques : aucun ; corriger dans ce lot seulement les défauts d'affichage trouvés, sinon les noter.
+
 ## Décisions prises
 - 2026-12-01 — Ménage du dépôt : 146 branches fusionnées supprimées sur GitHub et en local, suppression automatique des branches après fusion activée. `feature/nav-fil-ariane` est gardée en local (commit `f97702e`, jamais poussé).
 - 2026-12-01 — Date annulée : le prévu, le signé et le « à recevoir » sont retirés. L'encaissé et les dépenses réelles restent comptés jusqu'au remboursement. Une date annulée sans mouvement d'argent sort des « Opérations récentes ».
@@ -146,45 +187,39 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — Numéro de départ (PR C) : sans migration, on règle le compteur `DocumentSequence` de l'année sous le même verrou que l'émission ; format `F-AAAA-NNNN` inchangé.
 - 2026-12-01 — Remboursement (PR D) : pas de nouveau modèle, un paiement négatif rattaché à l'avoir ; l'avoir est donc obligatoire avant de rembourser. Un paiement déjà remboursé ne peut être ni supprimé ni baissé en dessous du remboursé. Une erreur de remboursement se supprime puis se ressaisit.
 
-## Points en suspens
-- GEN-01 (PR 1) : vérifié dans Chromium seulement (fuite par `localStorage` reproduite puis corrigée ; l'affichage au retour arrière n'a pas été reproduit sans correctif). À retester dans le navigateur de la recette et dans Safari.
-- BRD-08 (Ligne « Total », défaut sans note) : corrigé par la PR 2 (dates annulées et options comptées dans le Total), à faire confirmer à la recette.
-- BRD-10 « Récap léger, + de données » : quelles données, sur quel écran ?
-- Date annulée avec un acompte conservé : le rappel « à annuler par un avoir » reste tant que la facture n'est pas soldée (à revoir avec la PR 13).
-- Export CSV des factures : le « Reste à payer » d'une date annulée n'est pas remis à zéro (reflet des factures telles qu'émises).
-- CTR-18 « liaison régie ne fonctionne pas » : qu'est-ce qui a été saisi, où, et qu'est-ce qui n'est pas apparu ?
-- RAD-50 et RAD-51 (gênes sans note) : qu'est-ce qui a gêné ?
-- FAC-07 « ne doit pas être bloquant » : qu'est-ce qui a bloqué ?
-- CTR-13 « frais supplémentaires » : faut-il aussi assouplir leurs contrôles ?
-- CTR-22 non compris : à retester (on modifie le prix après la génération, le contrat est signalé « à actualiser »).
-- N° de licence : format réel (l'associé montre X-XXXX) et éventuel contrôle de format.
-- Envoi automatique de la facture d'acompte à l'organisateur (CTR-23) : plus tard, avec l'envoi du dossier par e-mail.
-- PR 3 : un contrat qui avait un nom de signataire sans qualité reste bloqué tant que la qualité manque, même si ce nom est celui du représentant.
-- PR 3 : dans le guide de test, CTR-21 désigne « Organisateur particulier », pas le signataire de la structure : vérifier dans les résultats de la recette ce que ce retour demandait.
-- PR 4 : un organisateur particulier doit toujours remplir un nom et une « qualité » de signataire, étrange pour une personne seule.
-- PR 4 : l'ancien bloc s'appelait « Signataire du contrat » : si on y avait saisi une autre personne que le représentant légal, elle apparaît maintenant comme représentant légal (le contrat ne change pas, la fiche est à corriger à la main).
-- PR 5 : mise en page du PDF avec « À préciser » non contrôlée à l'œil (`pdftoppm` absent), seul le texte a été relu.
-- PR 5 : un contrat en plein air peut être généré sans repli ni procédure d'intempéries, avec le seul avertissement de la page du contrat.
-- PR 6 : le compte « à compléter » inclut les confirmations (par exemple une date passée) ; ajouter une pastille « à confirmer » si cela gêne à la recette.
-- PR 7 : mise en page du PDF avec l'IBAN non contrôlée à l'œil.
-- PR 7 : après un changement d'IBAN, un contrat déjà généré garde l'ancien sans alerte ; à régénérer à la main (alerte possible plus tard).
-- PR 7 : l'aide du champ BIC (« Affiché avec l'IBAN sur les contrats qui le demandent ») est inexacte ; la corriger demande une migration, à joindre à une prochaine migration de `tenants`.
-- PR A : le guide de test de la recette n°2 est dépassé sur ORG-10 (« À vérifier » ne bloque plus) et STR-11 (plus de catégories).
-- PR A : l'assouplissement sur la licence (spécification §12) est à faire valider à la relecture professionnelle du contrat.
-- PR A : sans numéro de licence, une date de validité dépassée ne bloque pas (seul l'avertissement « numéro à renseigner » s'affiche).
-- PR A : « Reste prévu » (détail de l'accueil) n'a plus « Reste réel » en vis-à-vis ; la liste des dates garde « Ce que rapportent ces dates ».
-- PR A : placement du filtre « Dépenses faites par » sous le bouton « Filtres » à confirmer à la recette.
-- PR A : mise en page du PDF avec « À préciser » sur la licence non contrôlée à l'œil.
-- PR B : un « Contrat signé » coché à la main s'affiche comme signé sur la tuile de la date et dans « Mes dates » ; le contrat, le Bòrd et le « Suivi de la date » ne changent pas. À confirmer à la recette.
-- PR B : une date facturée sans devis reste à 2/4 en Budget et « À faire » propose « Émettre le devis » tant que les deux étapes ne sont pas cochées.
-- PR B : d'anciennes coches manuelles (contrat, devis, feuille de route) réapparaissent en « fait à la main » ; une coche masquée par les données réapparaît si les données reviennent en arrière.
-- PR B : page d'une date non contrôlée à 375 px.
+- 2026-12-02 — Réponses aux points en suspens : CTR-18 fonctionne après nouvel essai ; RAD-50 et RAD-51, CTR-21, CTR-22, n° de licence et GEN-01 : rien à faire ; CTR-13 : oui, les frais supplémentaires deviennent des avertissements ; FAC-07 : pas d'exemple, rien à coder tant qu'aucun cas n'est remonté.
+- 2026-12-02 — BRD-10 : retrouver le détail chiffré d'avant la refonte dans des tiroirs repliables sous chaque carte du Bòrd, sans grossir les encadrés.
+- 2026-12-02 — Points de relecture professionnelle (licence, avoir avant remboursement, numérotation, plein air) et décisions de produit (signataire d'un particulier, « Contrat signé » coché à la main, date facturée sans devis) : laissés tels quels.
+- 2026-12-02 — Pastille « à confirmer » (PR 6) : pas faite, aucune gêne signalée.
+- 2026-12-02 — Les corrections restantes sont regroupées en trois lots (E, F, G), une PR par lot et un commit par sujet, pour éviter les petites PR.
 
-- PR C : la fiche d'une personne (historique des dates) affiche encore les cachets d'une date passée en « Technicien » ; le coût des cachets reste aussi compté dans les dépenses de la date.
-- PR C : continuité de la numérotation avec les factures faites hors de Bòrd Pro à faire confirmer à la relecture professionnelle.
-- PR C : page d'une date et « Ma structure » non contrôlées à 375 px ; écran et PDF de la Navette non relus à l'œil.
-- PR D : remboursement exigeant un avoir à faire confirmer à la relecture professionnelle.
-- PR D : la migration `finance/0005` ne peut plus être annulée une fois un remboursement saisi (l'ancienne contrainte refuse les montants négatifs).
+## Points en suspens
+### À reprendre en début de lot
+- PR F, sujet 21 : confirmer que le cachet d'une personne en « Technicien » reste compté dans les dépenses de la date.
+
+### À confirmer à la recette
+- BRD-08 (ligne « Total ») : corrigé par la PR 2, à faire confirmer.
+- PR A : placement du filtre « Dépenses faites par » sous le bouton « Filtres ».
+- PR A : « Reste prévu » (détail de l'accueil) n'a plus « Reste réel » en vis-à-vis ; la liste des dates garde « Ce que rapportent ces dates ».
+- PR B : un « Contrat signé » coché à la main s'affiche comme signé sur la tuile et dans « Mes dates » (le contrat, le Bòrd et le « Suivi de la date » ne changent pas).
+- PR B : une date facturée sans devis reste à 2/4 en Budget ; d'anciennes coches manuelles réapparaissent en « fait à la main ».
+- PR 6 : le compte « à compléter » inclut les confirmations (pastille « à confirmer » si cela gêne).
+
+### À la relecture professionnelle
+- Assouplissement de la licence (spécification §12) ; sans numéro, une validité dépassée ne bloque pas.
+- Remboursement à l'organisateur seulement après un avoir (PR D).
+- Continuité de la numérotation avec les factures faites hors de Bòrd Pro (PR C).
+- Contrat en plein air générable sans repli ni procédure d'intempéries (PR 5).
+
+### Connus, laissés tels quels
+- PR 3 : un contrat avec un nom de signataire sans qualité reste bloqué tant que la qualité manque.
+- PR 4 : un organisateur particulier remplit un nom et une « qualité » de signataire.
+- PR 4 : une autre personne saisie dans l'ancien bloc « Signataire du contrat » apparaît comme représentant légal (fiche à corriger à la main).
+- PR D : la migration `finance/0005` ne peut plus être annulée une fois un remboursement saisi.
+
+### Plus tard
+- Envoi automatique de la facture d'acompte à l'organisateur (CTR-23), avec l'envoi du dossier par e-mail.
+- FAC-07 : à rouvrir si un blocage d'émission de facture est retrouvé avec un exemple.
 
 ## Journal
 - 2026-12-01 — Plan validé.
@@ -199,3 +234,4 @@ Corriger les défauts relevés pendant la recette n°2 de la production (`v2026-
 - 2026-12-01 — PR B codée (sujets 9 et 10), les quatre volets vérifiés dans Chromium à 1440 px.
 - 2026-12-01 — PR C codée (sujets 11 et 12), bloc Équipe et « Devis et factures » vérifiés dans Chromium à 1440 px.
 - 2026-12-01 — PR D codée (sujet 13, 3104 tests, ruff propre), « Annuler la date » et Budget vérifiés dans Chromium à 1440 et 375 px, « Ma trésorerie » à 1440 px.
+- 2026-12-02 — Réponses aux points en suspens notées ; lots E, F et G planifiés (à démarrer par `/demarrer-pr retours-recette-2`).
