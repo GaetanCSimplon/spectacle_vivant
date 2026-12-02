@@ -206,7 +206,7 @@ def rad_10_contract_gaps(gig, today=None):
 
 
 def rad_11_contract_differs(gig):
-    """A contract already sent or signed whose price, date or venue is no longer the date's."""
+    """A contract already sent or signed whose price, date, venue or bank details changed since."""
     contract = getattr(gig, "contract", None)
     version = contract.latest_version if contract else None
     if not version or not version.key_facts:
@@ -225,6 +225,15 @@ def rad_11_contract_differs(gig):
         changed.append(_("le jour du concert"))
     if now["venue_id"] != then.get("venue_id"):
         changed.append(_("le lieu (contrat : %(then)s)") % {"then": then.get("venue")})
+    # A signed contract keeps its bank details; versions written before the IBAN have none.
+    written = version.parties_snapshot.get("producer", {})
+    tenant = gig.tenant
+    if (
+        contract.status != contract.Status.SIGNED
+        and "iban" in written
+        and (written["iban"], written.get("bic", "")) != (tenant.iban, tenant.bic)
+    ):
+        changed.append(_("les coordonnées bancaires de votre structure"))
     if not changed:
         return None
     message = _("%(gig)s : le contrat n'est plus à jour, %(what)s a changé depuis sa version.") % {

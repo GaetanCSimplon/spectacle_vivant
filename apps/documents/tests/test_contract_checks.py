@@ -375,6 +375,19 @@ def test_a_version_becomes_to_update_when_the_data_changes_unless_it_was_sent(cl
     assert "À actualiser" not in client.get(history).content.decode()
 
 
+def test_a_generated_draft_becomes_to_update_when_the_iban_changes(client):
+    gig = _ready_gig()
+    _login(client, gig)
+    client.post(reverse("documents:contract-generate", args=[gig.pk]))
+    history = reverse("documents:contract-history", args=[gig.pk])
+    assert "À actualiser" not in client.get(history).content.decode()
+
+    gig.tenant.iban = "FR1420041010050500013M02606"
+    gig.tenant.save()
+
+    assert "À actualiser" in client.get(history).content.decode()
+
+
 def test_old_versions_without_a_fingerprint_are_never_marked(client):
     gig = _ready_gig()
     _login(client, gig)
