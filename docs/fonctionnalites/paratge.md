@@ -12,7 +12,7 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - CLAUDE.md §6.2, DESIGN.md, docs/technique/verification-visuelle.md
 
 ## Découpage en PR
-- [ ] PR 1 — La formule unique et les repères de la structure
+- [x] PR 1 — La formule unique et les repères de la structure
   - Objectif : la seule fonction de calcul de Paratge (solde prévisionnel, prix plancher, prix conseillé, cachet maximum, dates pour amortir, feu), pure, en `Decimal` ; réglage des repères (taux de charges existant, provision imprévus 5 %, marge de sécurité 10 %) sur « Ma structure › Paratge ». Pas de champ commission (0 %, masquée) : paramètre de la fonction seulement.
   - Fichiers : apps/finance/services.py ; apps/tenants/models.py (+ migration) ; apps/tenants/views.py, forms.py ; templates/tenants/paratge.html.
   - Tests : les 5 cas du §4.3 au centime ; « — » si 1 − k − r (− m) ≤ 0 ; « jamais à ce prix » ; 0 date prévue ; 403 pour un membre ; valeurs hors bornes refusées.
@@ -55,11 +55,17 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — Option 3b : les frais de la date sont copiés du spectacle à la création et modifiables sur la date ; les cachets viennent de l'équipe de la date quand elle existe.
 - 2026-12-07 — Trois montants distincts conservés : « reste prévu », « reste réel » (Bòrd, inchangés) et « solde prévisionnel » (Paratge, estimation) ; chacun calculé par une seule fonction de apps/finance/services.py.
 - 2026-12-07 — §12 de la spécification validé : ligne « administratif / paie » reprise ; commission à 0 % et masquée ; « 507 h » non reprises.
+- 2026-12-07 — PR 1 : le taux de charges (`employer_cost_rate`) quitte « Fiche › Social » et se règle seulement dans « Ma structure › Paratge » ; il sert toujours à l'écran Social.
+- 2026-12-07 — PR 1 : les trois repères se saisissent en pourcentages entiers et sont stockés en fractions.
+- 2026-12-07 — PR 1 : le feu compare les montants arrondis au centime (ceux affichés) ; avec 0 artiste le cachet maximum vaut « — » ; sans prix conseillé calculable, « Perte » si le solde est négatif, sinon « Juste ».
 
 ## Points en suspens
 - Renuméroter les règles Radar RAD-40 à 42 du code (SIREN, licence, médiateur) avant Paratge R1, qui utilise ces numéros.
 - Offre qui contiendra Paratge (spécification : « Collectif » ; formules annoncées : Découverte, Pilotage, Tournée Connectée) : à trancher au chantier des formules.
 - Point D6 de la spécification : certaines aides à la diffusion peuvent devoir être rendues si une date est annulée (hypothèse, non traitée en V0).
+- PR 4 : `paratge()` attend des nombres et non des vides ; décider quoi passer (ou ne rien afficher) quand le prix, le cachet ou les frais manquent.
+- À la livraison : migration additive `tenants/0024_paratge_rates`.
 
 ## Journal
 - 2026-12-07 — Plan validé.
+- 2026-12-07 — PR 1 faite (branche `feature/paratge-formule`) : formule unique et repères de la structure.

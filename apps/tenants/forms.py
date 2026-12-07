@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from django import forms
 from django.db import transaction
@@ -157,7 +158,6 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
             _("Devis et factures"),
             ["quote_validity_days", "payment_term_days", "first_invoice_number", "mediator"],
         ),
-        (_("Social"), ["employer_cost_rate"]),
         (
             _("Représentant et tribunal"),
             [
@@ -219,16 +219,13 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
     )
 
     # A delay left empty keeps its current value: it is never stored empty.
-    DELAY_FIELDS = ("quote_validity_days", "payment_term_days", "employer_cost_rate")
+    DELAY_FIELDS = ("quote_validity_days", "payment_term_days")
 
     def clean_quote_validity_days(self):
         return self._delay("quote_validity_days")
 
     def clean_payment_term_days(self):
         return self._delay("payment_term_days")
-
-    def clean_employer_cost_rate(self):
-        return self._delay("employer_cost_rate")
 
     def _delay(self, name):
         value = self.cleaned_data.get(name)
@@ -263,7 +260,6 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
             "share_capital",
             "rcs",
             "vat_on_debits",
-            "employer_cost_rate",
             "quote_validity_days",
             "payment_term_days",
             "mediator",
@@ -375,6 +371,46 @@ class TenantProfileForm(ChoiceOrOtherMixin, SectionedFormMixin, AddressModelForm
         # The documents print this one: "First Last".
         self.instance.representative_name = f"{first} {last}".strip()
         return cleaned
+
+
+def _percent_field(label, help_text):
+    return forms.IntegerField(label=label, help_text=help_text, min_value=0, max_value=100)
+
+
+class ParatgeSettingsForm(forms.ModelForm):
+    """The reference rates of Paratge, typed in percent and stored as fractions."""
+
+    RATES = {
+        "charges_percent": "employer_cost_rate",
+        "contingency_percent": "contingency_rate",
+        "safety_percent": "safety_rate",
+    }
+
+    charges_percent = _percent_field(
+        _("Charges patronales (%)"),
+        _("Ajoutées au cachet brut. Sert aussi au coût employeur de l'écran Social."),
+    )
+    contingency_percent = _percent_field(
+        _("Provision pour imprévus (%)"), _("Part du prix de cession mise de côté.")
+    )
+    safety_percent = _percent_field(
+        _("Marge de sécurité (%)"), _("Ajoutée au prix plancher pour obtenir le prix conseillé.")
+    )
+
+    class Meta:
+        model = Tenant
+        fields = []
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, attribute in self.RATES.items():
+            self.initial[name] = int(getattr(self.instance, attribute) * 100)
+
+    def save(self):
+        for name, attribute in self.RATES.items():
+            setattr(self.instance, attribute, Decimal(self.cleaned_data[name]) / 100)
+        self.instance.save(update_fields=list(self.RATES.values()))
+        return self.instance
 
 
 class DeleteTenantForm(forms.Form):

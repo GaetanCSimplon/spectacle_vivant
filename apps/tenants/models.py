@@ -111,6 +111,20 @@ class Tenant(AddressMixin, models.Model):
             "Ordre de grandeur, pas un calcul de charges. 0,45 = 45 %."
         ),
     )
+    contingency_rate = models.DecimalField(
+        _("provision pour imprévus"),
+        max_digits=3,
+        decimal_places=2,
+        default=Decimal("0.05"),
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("1"))],
+    )
+    safety_rate = models.DecimalField(
+        _("marge de sécurité"),
+        max_digits=3,
+        decimal_places=2,
+        default=Decimal("0.10"),
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("1"))],
+    )
     quote_validity_days = models.PositiveSmallIntegerField(
         _("durée de validité d'un devis (jours)"),
         default=30,

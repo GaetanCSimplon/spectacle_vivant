@@ -5,7 +5,19 @@
 
 {% block structure_content %}
   <h1 class="!mb-3">{% translate "Paratge" %}</h1>
-  <section class="card">
-  <p class="max-w-prose">{% translate "Paratge vous aidera à régler le modèle économique de votre structure : vos repères de prix, vos charges, vos financements. Cette fonction n'est pas encore disponible ; elle fera partie d'une offre à venir." %}</p>
-  </section>
+  <p class="mb-5 max-w-prose text-sm text-gray-600">{% translate "Ces repères serviront à estimer ce que doit valoir une date. Ce sont des ordres de grandeur, pas un calcul de charges : les montants qui en dépendent sont des estimations." %}</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "components/_error_summary.html" %}
+    <fieldset class="card mb-6">
+      <legend class="px-1 font-heading text-lg font-extrabold text-blue-700">{% translate "Vos repères" %}</legend>
+      <div class="form-grid form-grid-3 mt-2">
+        {% for field in form %}{% include "components/_field_p.html" %}{% endfor %}
+      </div>
+    </fieldset>
+    <div class="save-bar">
+      <button type="submit" class="btn btn-primary btn-block">{% translate "Enregistrer" %}</button>
+    </div>
+  </form>
 {% endblock %}
