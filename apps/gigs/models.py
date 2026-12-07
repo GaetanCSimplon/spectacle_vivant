@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.catalog.models import cost_field
 from apps.core.models import TenantOwnedModel
 
 from . import payment_terms
@@ -179,6 +180,16 @@ class Gig(TenantOwnedModel):
         blank=True,
         help_text=_("Par exemple : n° de bon de commande, service payeur."),
     )
+    # Paratge (owner only): the costs of this date, copied from the show when it is created.
+    # Empty = the value of the show. Never printed on a document.
+    COST_FIELDS = ("technical_cost", "travel_cost", "admin_cost", "other_cost")
+    technical_cost = cost_field(
+        _("frais techniques"),
+        help_text=_("Sans les cachets des techniciens déjà saisis dans l'équipe de la date."),
+    )
+    travel_cost = cost_field(_("frais de route"))
+    admin_cost = cost_field(_("administratif / paie"))
+    other_cost = cost_field(_("autres frais"))
     onsite_contact_name = models.CharField(_("contact sur place"), max_length=255, blank=True)
     onsite_contact_phone = models.CharField(
         _("téléphone du contact sur place"), max_length=50, blank=True

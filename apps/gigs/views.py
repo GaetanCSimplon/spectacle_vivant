@@ -30,6 +30,7 @@ from apps.tenants.social import missing_items
 
 from . import checklist, ical, mail, services, todo
 from .forms import (
+    GigCostsForm,
     GigDetailsStepForm,
     GigFilterForm,
     GigPromoterStepForm,
@@ -472,6 +473,15 @@ def cachet_form(member, data=None):
     return MemberCachetForm(data, instance=member, prefix=f"m{member.pk}")
 
 
+def paratge_context(gig, form=None):
+    """The Paratge card of a date: owner only, never for a cancelled date."""
+    return {
+        "gig": gig,
+        "paratge": finance_services.gig_paratge(gig),
+        "costs_form": form or GigCostsForm(instance=gig),
+    }
+
+
 class GigDetailView(TenantScopedMixin, DetailView):
     model = Gig
     template_name = "gigs/gig_detail.html"
@@ -527,6 +537,8 @@ class GigDetailView(TenantScopedMixin, DetailView):
         # "Équipe de la date" (F-88): the cachets are private (owner only).
         context["is_owner"] = is_tenant_owner(self.request.user, self.request.tenant)
         if context["is_owner"]:
+            if self.object.status != Gig.Status.CANCELLED:
+                context |= paratge_context(self.object, kwargs.get("costs_form"))
             # Bound forms are passed back by GigCachetsView when a value is refused.
             bound = kwargs.get("cachet_forms", {})
             context["crew_rows"] = [
@@ -840,3 +852,30 @@ class GigCachetsView(TenantScopedMixin, View):
                 form.save()
         messages.success(request, _("Les cachets sont enregistrés."))
         return redirect(f"{reverse('gigs:detail', args=[gig.pk])}#equipe")
+
+
+class GigCostsView(TenantScopedMixin, View):
+    """POST only, owner only: the costs of a date, from its Paratge card."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        if not is_tenant_owner(request.user, request.tenant):
+            raise PermissionDenied
+        gigs = Gig.objects.filter(tenant=request.tenant).exclude(status=Gig.Status.CANCELLED)
+        gig = get_object_or_404(gigs, pk=pk)
+        form = GigCostsForm(request.POST, instance=gig)
+        saved = form.is_valid()
+        if saved:
+            gig.save(update_fields=Gig.COST_FIELDS)
+        else:
+            gig.refresh_from_db()  # the form wrote its valid values on the instance
+        if wants_fragment(request):
+            context = paratge_context(gig, None if saved else form) | {"saved": saved}
+            return render(request, "gigs/_paratge_card.html", context)
+        if saved:
+            messages.success(request, _("Les frais de la date sont enregistrés."))
+            return redirect(f"{reverse('gigs:detail', args=[gig.pk])}#paratge")
+        page = GigDetailView(object=gig)
+        page.setup(request, pk=pk)
+        return page.render_to_response(page.get_context_data(costs_form=form))

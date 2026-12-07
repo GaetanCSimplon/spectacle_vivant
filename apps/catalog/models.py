@@ -10,7 +10,7 @@ from apps.core.models import TenantOwnedModel
 from . import colors
 
 
-def _cost_field(label):
+def cost_field(label, **kwargs):
     return models.DecimalField(
         label,
         max_digits=8,
@@ -18,6 +18,7 @@ def _cost_field(label):
         null=True,
         blank=True,
         validators=[MinValueValidator(0)],
+        **kwargs,
     )
 
 
@@ -72,12 +73,12 @@ class Show(TenantOwnedModel):
     )
     epk_url = models.URLField(_("lien du dossier de presse (EPK)"), blank=True)
     # "Mon modèle" (Paratge, owner only). The paid artists are `artists_count`.
-    artist_fee = _cost_field(_("cachet brut par artiste"))
-    technical_cost = _cost_field(_("frais techniques par date"))
-    travel_cost = _cost_field(_("frais de route par date"))
-    admin_cost = _cost_field(_("administratif / paie par date"))
-    other_cost = _cost_field(_("autres frais par date"))
-    creation_cost = _cost_field(_("coût de création"))
+    artist_fee = cost_field(_("cachet brut par artiste"))
+    technical_cost = cost_field(_("frais techniques par date"))
+    travel_cost = cost_field(_("frais de route par date"))
+    admin_cost = cost_field(_("administratif / paie par date"))
+    other_cost = cost_field(_("autres frais par date"))
+    creation_cost = cost_field(_("coût de création"))
     planned_dates = models.PositiveSmallIntegerField(
         _("dates prévues sur la saison"), null=True, blank=True
     )

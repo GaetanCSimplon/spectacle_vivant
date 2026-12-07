@@ -604,6 +604,7 @@ Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-
 - [x] **Paratge V0, PR 1 — formule et repères** (2026-12-07, migration additive `tenants/0024`) : la fonction unique `paratge()` dans `apps/finance/services.py` (jeu de test §4.3) ; « Ma structure › Paratge » règle les charges patronales (déplacées depuis la Fiche), la provision pour imprévus et la marge de sécurité, en %. Suivi des six PR : `docs/fonctionnalites/paratge.md`.
 - [x] **Paratge V0, PR 2 — « Mon modèle » sur le spectacle** (2026-12-07, migration additive `catalog/0009`) : coûts du spectacle et « date type » au prix indicatif (estimation), réservés au propriétaire, y compris dans l'export des données.
 - [x] **Paratge V0, PR 3 — Financements du spectacle** (2026-12-07, migration additive `catalog/0010`) : financements saisis dans la carte « Mon modèle » (HTMX, la carte se recalcule), seuls les acquis comptent, choix du surplus d'aide à la création ; propriétaire seul, y compris l'export (`financements.csv`).
+- [x] **Paratge V0, PR 4 — Frais de la date et carte Paratge** (2026-12-07, migration additive `gigs/0018`) : quatre frais sur la date, copiés du spectacle à la création (vide = valeur du spectacle) ; carte sur la fiche de la date (solde prévisionnel, prix plancher et conseillé, cachet maximum, feu), cachets de l'équipe comptés seulement s'ils sont tous saisis ; propriétaire seul, y compris l'export des frais ; pas de carte sur une date annulée.
 
 ## Décisions à prendre (à consigner ici)
 
