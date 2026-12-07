@@ -18,14 +18,14 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
   - Tests : les 5 cas du §4.3 au centime ; « — » si 1 − k − r (− m) ≤ 0 ; « jamais à ce prix » ; 0 date prévue ; 403 pour un membre ; valeurs hors bornes refusées.
   - Documents à relire : 03 §2 et §4 ; CLAUDE.md §6.2.
   - Risques : arrondi (au centime seulement à la fin) ; migration `tenants`.
-- [ ] PR 2 — « Mon modèle » sur le spectacle
-  - Objectif : bloc « Mon modèle » dans le formulaire et la fiche du spectacle (cachet brut par artiste, technique, route, administratif / paie, autres frais, coût de création, dates prévues, choix du surplus) ; « date type » calculée au prix indicatif. Le nombre d'artistes payés réutilise `Show.artists_count`.
+- [x] PR 2 — « Mon modèle » sur le spectacle
+  - Objectif : bloc « Mon modèle » dans le formulaire et la fiche du spectacle (cachet brut par artiste, technique, route, administratif / paie, autres frais, coût de création, dates prévues ; choix du surplus reporté en PR 3) ; « date type » calculée au prix indicatif. Le nombre d'artistes payés réutilise `Show.artists_count`.
   - Fichiers : apps/catalog/models.py (+ migration), forms.py, views.py ; templates/catalog/show_form.html, show_detail.html.
   - Tests : enregistrement ; bloc invisible et non modifiable pour un membre ; isolation (404) ; calcul de la date type.
   - Documents à relire : 03 §2 ; DESIGN.md.
   - Risques : migration `catalog` ; disposition du formulaire en blocs (test « aucun champ perdu »).
 - [ ] PR 3 — Les financements du spectacle
-  - Objectif : liste de financements sur la fiche du spectacle (type, montant, état envisagé / demandé / acquis, affectation création / diffusion) ; seuls les acquis comptent, les autres affichés « en attente ».
+  - Objectif : liste de financements sur la fiche du spectacle (type, montant, état envisagé / demandé / acquis, affectation création / diffusion) ; seuls les acquis comptent, les autres affichés « en attente » ; choix du surplus (reporté de la PR 2), proposé seulement s'il y a un surplus.
   - Fichiers : apps/catalog/models.py (`ShowFunding`, TenantOwnedModel, + migration) ; vues HTMX d'ajout, modification, suppression ; fragment de gabarit ; export et suppression de compte.
   - Tests : isolation (404, absent des listes, test de couverture) ; seuls les acquis comptent ; surplus et ses trois choix ; montant négatif refusé ; propriétaire seul.
   - Documents à relire : 03 §3.
@@ -58,8 +58,12 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 1 : le taux de charges (`employer_cost_rate`) quitte « Fiche › Social » et se règle seulement dans « Ma structure › Paratge » ; il sert toujours à l'écran Social.
 - 2026-12-07 — PR 1 : les trois repères se saisissent en pourcentages entiers et sont stockés en fractions.
 - 2026-12-07 — PR 1 : le feu compare les montants arrondis au centime (ceux affichés) ; avec 0 artiste le cachet maximum vaut « — » ; sans prix conseillé calculable, « Perte » si le solde est négatif, sinon « Juste ».
+- 2026-12-07 — PR 2 : le choix du surplus passe en PR 3 (sans financement, il n'aurait aucun effet).
+- 2026-12-07 — PR 2 : la date type exige le cachet brut et au moins 1 artiste, plus les dates prévues si un coût de création est saisi ; un frais vide compte pour 0.
 
 ## Points en suspens
+- PR 3 : brancher les financements dans `show_paratge()` (aujourd'hui à 0) et les ajouter à l'export du propriétaire seul.
+- À la livraison : migration additive `catalog/0009_show_paratge_model`.
 - Renuméroter les règles Radar RAD-40 à 42 du code (SIREN, licence, médiateur) avant Paratge R1, qui utilise ces numéros.
 - Offre qui contiendra Paratge (spécification : « Collectif » ; formules annoncées : Découverte, Pilotage, Tournée Connectée) : à trancher au chantier des formules.
 - Point D6 de la spécification : certaines aides à la diffusion peuvent devoir être rendues si une date est annulée (hypothèse, non traitée en V0).
@@ -69,3 +73,4 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 ## Journal
 - 2026-12-07 — Plan validé.
 - 2026-12-07 — PR 1 faite (branche `feature/paratge-formule`) : formule unique et repères de la structure.
+- 2026-12-07 — PR 2 faite (branche `feature/paratge-mon-modele`) : « Mon modèle » sur le spectacle.

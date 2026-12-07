@@ -602,6 +602,7 @@ Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-
 - [x] **RAD-11** (2026-11-19, migration additive `documents/0018`) : chaque version du contrat mémorise `key_facts` (prix, jour, lieu de la date). Un contrat **envoyé ou signé** dont le prix, le jour ou le lieu ne correspond plus à la date est signalé « Important », avec ce qui a changé et un lien vers la page du contrat ; aussi dans la modale avant la signature. Les versions anciennes (sans `key_facts`) et les brouillons restent muets (un brouillon relève de « version à actualiser »). Reste hors règle : la comparaison avec un devis accepté (un devis n'est pas lié à l'acceptation d'une date).
 - [ ] R0 et suivants : modèle `Alert` et statuts, « Demander ce qui manque » (PI-1), `radar_daily`, règles d'échéances et d'obligations (voir §8 de la spécification). Paratge après Radar.
 - [x] **Paratge V0, PR 1 — formule et repères** (2026-12-07, migration additive `tenants/0024`) : la fonction unique `paratge()` dans `apps/finance/services.py` (jeu de test §4.3) ; « Ma structure › Paratge » règle les charges patronales (déplacées depuis la Fiche), la provision pour imprévus et la marge de sécurité, en %. Suivi des six PR : `docs/fonctionnalites/paratge.md`.
+- [x] **Paratge V0, PR 2 — « Mon modèle » sur le spectacle** (2026-12-07, migration additive `catalog/0009`) : coûts du spectacle et « date type » au prix indicatif (estimation), réservés au propriétaire, y compris dans l'export des données.
 
 ## Décisions à prendre (à consigner ici)
 

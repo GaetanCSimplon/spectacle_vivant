@@ -7,6 +7,17 @@ from apps.tenants.models import Person
 from .models import Show
 from .validators import ObjectNumberMixin
 
+# "Mon modèle": the money of the show, for the owner only.
+MODEL_FIELDS = [
+    "artist_fee",
+    "technical_cost",
+    "travel_cost",
+    "admin_cost",
+    "other_cost",
+    "creation_cost",
+    "planned_dates",
+]
+
 
 class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
     layout = [
@@ -24,6 +35,7 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
                 "soundcheck_to_set_minutes",
             ],
         ),
+        (_("Mon modèle"), MODEL_FIELDS),
         (_("Documents"), ["tech_sheet_text", "tech_sheet_file", "rider_file", "epk_url"]),
         (_("Droits et suivi"), ["sacem_number", "sacem_object_number", "analytic_code"]),
     ]
@@ -74,6 +86,7 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
             "epk_url",
             "sacem_number",
             "sacem_object_number",
+            *MODEL_FIELDS,
         ]
         widgets = {
             "cast": MultiSelectDropdown,
@@ -86,11 +99,18 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
             "cast": _("Les membres de votre équipe. Il manque quelqu'un ? Ajoutez-le plus bas."),
             "artists_count": _("Calculé d'après la distribution dès qu'un membre est choisi."),
             "technicians_count": _("Calculé d'après la distribution dès qu'un membre est choisi."),
+            "artist_fee": _("En euros. Les artistes payés sont le « nombre d'artistes »."),
+            "admin_cost": _("Paies, contrats, prestataire ou logiciel. 0 si fait en interne."),
+            "creation_cost": _("Dépensé avant la première date, réparti sur les dates prévues."),
         }
 
-    def __init__(self, *args, tenant=None, **kwargs):
+    def __init__(self, *args, tenant=None, is_owner=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.tenant = tenant
+        if not is_owner:
+            # Removed, not hidden: nothing posted by a member can reach these fields.
+            for name in MODEL_FIELDS:
+                del self.fields[name]
         # Only the people of this structure can be chosen.
         self.fields["cast"].queryset = Person.objects.filter(tenant=tenant)
 

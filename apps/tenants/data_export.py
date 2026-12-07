@@ -37,7 +37,8 @@ def _yes(value):
     return "oui" if value else "non"
 
 
-def shows_rows(tenant):
+def shows_rows(tenant, include_private=False):
+    """The "Mon modèle" columns are for the owner's export only."""
     header = [
         "Titre",
         "Groupe",
@@ -53,6 +54,18 @@ def shows_rows(tenant):
         "Code analytique",
         "Distribution",
     ]
+    model_columns = [
+        "artist_fee",
+        "technical_cost",
+        "travel_cost",
+        "admin_cost",
+        "other_cost",
+        "creation_cost",
+    ]
+    if include_private:
+        header += [str(Show._meta.get_field(n).verbose_name).capitalize() for n in model_columns]
+        header.append("Dates prévues sur la saison")
+    shows = Show.objects.filter(tenant=tenant).prefetch_related("cast").order_by("title")
     rows = [
         [
             text(s.title),
@@ -69,8 +82,13 @@ def shows_rows(tenant):
             text(s.analytic_code),
             text(s.distribution_text),
         ]
-        for s in Show.objects.filter(tenant=tenant).prefetch_related("cast").order_by("title")
+        for s in shows
     ]
+    if include_private:
+        for row, s in zip(rows, shows, strict=True):
+            values = [getattr(s, n) for n in model_columns]
+            row += ["" if v is None else amount(v) for v in values]
+            row.append(_number(s.planned_dates))
     return header, rows
 
 
@@ -466,13 +484,13 @@ repas, équipe) et le détail des lignes de devis et de facture (consultez les P
 def build_export_zip(tenant, include_private=False):
     """Return an open temporary file holding the ZIP, positioned at the start.
 
-    `include_private` adds the owner-only columns (address and GUSO number of the team).
+    `include_private` adds the owner-only columns (team private data, "Mon modèle" of the shows).
     """
     archive = tempfile.SpooledTemporaryFile(max_size=20 * 1024 * 1024)
     missing = []
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, builder in TABLES.items():
-            if name == "equipe":
+            if name in ("equipe", "spectacles"):
                 header, rows = builder(tenant, include_private=include_private)
             else:
                 header, rows = builder(tenant)

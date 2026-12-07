@@ -339,6 +339,44 @@ def paratge(
     )
 
 
+def show_paratge(show):
+    """The "date type" of a show, at its indicative price: `(result, missing)`.
+
+    `result` is None while `missing` (field labels) is not empty: no figure on unknown data.
+    An empty cost counts for nothing.
+    """
+    needed = ["artist_fee", "artists_count"]
+    if show.creation_cost:
+        needed.append("planned_dates")  # else the whole creation would weigh on one date
+    # 0 is a real fee, but a show without a paid artist or a planned date is not filled in.
+    missing = [
+        show._meta.get_field(name).verbose_name
+        for name in needed
+        if getattr(show, name) is None or (name != "artist_fee" and not getattr(show, name))
+    ]
+    if missing:
+        return None, missing
+    tenant = show.tenant
+    result = paratge(
+        price=show.default_price,
+        artists=show.artists_count,
+        fee=show.artist_fee,
+        charge_rate=tenant.employer_cost_rate,
+        technical=show.technical_cost or ZERO,
+        travel=show.travel_cost or ZERO,
+        admin=show.admin_cost or ZERO,
+        other=show.other_cost or ZERO,
+        creation=show.creation_cost or ZERO,
+        creation_funding=ZERO,  # funding of a show: not entered yet
+        touring_funding=ZERO,
+        carry_surplus=False,
+        planned_dates=show.planned_dates or 0,
+        contingency_rate=tenant.contingency_rate,
+        safety_rate=tenant.safety_rate,
+    )
+    return result, []
+
+
 # --- expenses --------------------------------------------------------------
 
 

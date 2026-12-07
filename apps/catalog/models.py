@@ -1,4 +1,4 @@
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -6,6 +6,17 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.models import TenantOwnedModel
 
 from . import colors
+
+
+def _cost_field(label):
+    return models.DecimalField(
+        label,
+        max_digits=8,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
 
 
 class Show(TenantOwnedModel):
@@ -53,6 +64,16 @@ class Show(TenantOwnedModel):
         validators=[FileExtensionValidator(["pdf"])],
     )
     epk_url = models.URLField(_("lien du dossier de presse (EPK)"), blank=True)
+    # "Mon modèle" (Paratge, owner only). The paid artists are `artists_count`.
+    artist_fee = _cost_field(_("cachet brut par artiste"))
+    technical_cost = _cost_field(_("frais techniques par date"))
+    travel_cost = _cost_field(_("frais de route par date"))
+    admin_cost = _cost_field(_("administratif / paie par date"))
+    other_cost = _cost_field(_("autres frais par date"))
+    creation_cost = _cost_field(_("coût de création"))
+    planned_dates = models.PositiveSmallIntegerField(
+        _("dates prévues sur la saison"), null=True, blank=True
+    )
 
     def __str__(self):
         return self.title
