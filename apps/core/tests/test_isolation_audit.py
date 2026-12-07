@@ -127,6 +127,7 @@ ROUTES = [
     ("gigs:ical", {"pk": "gig"}),
     ("gigs:team-add", {"pk": "gig"}),
     ("gigs:cachets", {"pk": "gig"}),
+    ("gigs:costs", {"pk": "gig"}),
     ("gigs:price", {"pk": "gig"}),
     ("gigs:checklist", {"pk": "gig"}),
     ("gigs:checklist-item", {"pk": "gig"}),

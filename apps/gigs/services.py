@@ -41,6 +41,7 @@ def create_gig_from_wizard_data(tenant, data, user=None):
             option_expires_on=data.get("option_expires_on") or None,
             price=data["price"],
             event_name=data.get("event_name", ""),
+            **{name: getattr(show, name) for name in Gig.COST_FIELDS},
         )
         PriceChange.objects.create(
             tenant=tenant, gig=gig, old_price=None, new_price=gig.price, changed_by=user

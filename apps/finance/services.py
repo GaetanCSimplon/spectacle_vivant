@@ -363,9 +363,63 @@ def show_paratge(show, funding=None):
     `result` is None while `missing` (field labels) is not empty: no figure on unknown data.
     An empty cost counts for nothing.
     """
-    funding = funding or show_funding(show)
+    return _model_paratge(
+        show,
+        funding or show_funding(show),
+        price=show.default_price,
+        artists=show.artists_count,
+        fee=show.artist_fee,
+        costs={name: getattr(show, name) for name in Gig.COST_FIELDS},
+    )
+
+
+@dataclass(frozen=True)
+class GigParatge:
+    result: ParatgeResult | None
+    missing: list
+    from_team: bool  # the stage cost comes from the cachets of the team of the date
+    team_incomplete: bool  # some cachets only: a partial sum would look too good, not used
+
+
+def gig_paratge(gig):
+    """What a date is worth (owner only; the caller leaves cancelled dates out).
+
+    The cachets of the team count only when all are filled in, else the model of the show.
+    A cost left empty on the date is the one of the show.
+    """
+    # Someone typed by hand has no cachet field: they would block the team for ever.
+    amounts = list(
+        GigMember.objects.filter(gig=gig, tenant=gig.tenant)
+        .exclude(person__isnull=True, cachet_amount__isnull=True)
+        .values_list("cachet_amount", flat=True)
+    )
+    from_team = bool(amounts) and None not in amounts
+    show = gig.show
+    if from_team:
+        paid = [amount for amount in amounts if amount]
+        artists, fee = len(paid), sum(paid, ZERO) / max(1, len(paid))
+    else:
+        artists, fee = show.artists_count, show.artist_fee
+    costs = {
+        name: getattr(show if getattr(gig, name) is None else gig, name) for name in Gig.COST_FIELDS
+    }
+    result, missing = _model_paratge(
+        show,
+        show_funding(show),
+        price=gig.price,
+        artists=artists,
+        fee=fee,
+        costs=costs,
+        from_team=from_team,
+    )
+    incomplete = not from_team and any(amount is not None for amount in amounts)
+    return GigParatge(result, missing, from_team, incomplete)
+
+
+def _model_paratge(show, funding, *, price, artists, fee, costs, from_team=False):
+    """`paratge()` on the model of a show and the rates of its structure."""
     carry = show.surplus_choice == Show.SurplusChoice.CARRY
-    needed = ["artist_fee", "artists_count"]
+    needed = [] if from_team else ["artist_fee", "artists_count"]
     # Without the planned dates, a whole creation cost or funding would land on one date.
     if show.creation_cost or funding["touring"] or (carry and funding["surplus"]):
         needed.append("planned_dates")
@@ -379,14 +433,14 @@ def show_paratge(show, funding=None):
         return None, missing
     tenant = show.tenant
     result = paratge(
-        price=show.default_price,
-        artists=show.artists_count,
-        fee=show.artist_fee,
+        price=price,
+        artists=artists,
+        fee=fee,
         charge_rate=tenant.employer_cost_rate,
-        technical=show.technical_cost or ZERO,
-        travel=show.travel_cost or ZERO,
-        admin=show.admin_cost or ZERO,
-        other=show.other_cost or ZERO,
+        technical=costs["technical_cost"] or ZERO,
+        travel=costs["travel_cost"] or ZERO,
+        admin=costs["admin_cost"] or ZERO,
+        other=costs["other_cost"] or ZERO,
         creation=show.creation_cost or ZERO,
         creation_funding=funding["creation"],
         touring_funding=funding["touring"],

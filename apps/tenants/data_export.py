@@ -219,7 +219,7 @@ def contacts_rows(tenant):
     return header, rows
 
 
-def gigs_rows(tenant):
+def gigs_rows(tenant, include_private=False):
     header = [
         "Date",
         "Spectacle",
@@ -261,6 +261,8 @@ def gigs_rows(tenant):
         "Téléphone du contact sur place",
         "Code analytique",
     ]
+    if include_private:
+        header += [str(Gig._meta.get_field(n).verbose_name).capitalize() for n in Gig.COST_FIELDS]
     gigs = (
         Gig.objects.filter(tenant=tenant)
         .select_related("show", "promoter", "venue")
@@ -310,6 +312,10 @@ def gigs_rows(tenant):
         ]
         for g in gigs
     ]
+    if include_private:
+        for row, g in zip(rows, gigs, strict=True):
+            values = [getattr(g, n) for n in Gig.COST_FIELDS]
+            row += ["" if v is None else amount(v) for v in values]
     return header, rows
 
 
@@ -502,7 +508,8 @@ repas, équipe) et le détail des lignes de devis et de facture (consultez les P
 def build_export_zip(tenant, include_private=False):
     """Return an open temporary file holding the ZIP, positioned at the start.
 
-    `include_private` adds the owner-only columns (team private data, "Mon modèle" of the shows).
+    `include_private` adds the owner-only columns (team private data, "Mon modèle" of
+    the shows, costs of the dates).
     """
     archive = tempfile.SpooledTemporaryFile(max_size=20 * 1024 * 1024)
     missing = []
@@ -510,7 +517,7 @@ def build_export_zip(tenant, include_private=False):
         for name, builder in TABLES.items():
             if name == "financements" and not include_private:
                 continue  # Paratge is for the owner only
-            if name in ("equipe", "spectacles"):
+            if name in ("equipe", "spectacles", "dates"):
                 header, rows = builder(tenant, include_private=include_private)
             else:
                 header, rows = builder(tenant)

@@ -1,0 +1,10 @@
+{% load i18n %}
+{% comment %}The verdict and the figures of Paratge. Context: result, creation_cost, per_person (the stage cost comes from the team).{% endcomment %}
+<p class="mb-2"><span class="pill {% if result.verdict == 'healthy' %}pill-good{% elif result.verdict == 'tight' %}pill-warn{% else %}pill-bad{% endif %}">{{ result.verdict.label }}</span></p>
+<dl class="facts">
+  <div><dt>{% translate "Solde prévisionnel (estimation)" %}</dt><dd class="data">{{ result.balance }} €</dd></div>
+  <div><dt>{% translate "Prix plancher (estimation)" %}</dt><dd class="data">{% if result.floor_price is None %}—{% else %}{{ result.floor_price }} €{% endif %}</dd></div>
+  <div><dt>{% translate "Prix conseillé (estimation)" %}</dt><dd class="data">{% if result.advised_price is None %}—{% else %}{{ result.advised_price }} €{% endif %}</dd></div>
+  <div><dt>{% if per_person %}{% translate "Cachet brut maximum par personne payée (estimation)" %}{% else %}{% translate "Cachet brut maximum par artiste (estimation)" %}{% endif %}</dt><dd class="data">{% if result.max_fee is None %}—{% else %}{{ result.max_fee }} €{% endif %}</dd></div>
+  {% if creation_cost %}<div><dt>{% translate "Dates pour amortir la création" %}</dt><dd class="data">{% if result.dates_to_amortise is None %}{% translate "jamais à ce prix" %}{% else %}{{ result.dates_to_amortise }}{% endif %}</dd></div>{% endif %}
+</dl>

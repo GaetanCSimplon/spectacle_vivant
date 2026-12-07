@@ -30,7 +30,7 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
   - Tests : isolation (404, absent des listes, test de couverture) ; seuls les acquis comptent ; surplus et ses trois choix ; montant négatif refusé ; propriétaire seul.
   - Documents à relire : 03 §3.
   - Risques : nouveau modèle (export des données, suppression de compte).
-- [ ] PR 4 — Les frais de la date et la carte Paratge sur la date
+- [x] PR 4 — Les frais de la date et la carte Paratge sur la date
   - Objectif : frais technique, route, administratif, autres sur la date, copiés du spectacle à la création et modifiables ; frais vide = valeur du spectacle (dates anciennes). Plateau = cachets de l'équipe de la date s'il y en a, sinon artistes × cachet du modèle. Carte sur la fiche de la date : solde prévisionnel « estimation », prix plancher, prix conseillé, cachet maximum, feu (texte + couleur).
   - Fichiers : apps/gigs/models.py (+ migration), apps/gigs/services.py (copie à la création) ; apps/finance/services.py (assemblage des données d'une date) ; formulaire et vue des frais ; gabarit de la fiche de la date ; éventuellement seed_demo.
   - Tests : copie à la création ; repli sur le spectacle ; cachets de l'équipe prioritaires ; date annulée ; données incomplètes (rien de faux affiché) ; propriétaire seul ; isolation.
@@ -63,6 +63,9 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 3 : les financements se saisissent dans la carte « Mon modèle » de la fiche (pas de page dédiée), la carte entière est rechargée par HTMX ; une seule vue pour ajouter, modifier, supprimer et choisir le surplus ; suppression en un clic.
 - 2026-12-07 — PR 3 : avec une aide à la diffusion acquise ou un surplus reporté, la date type exige les « dates prévues » ; sans coût de création saisi, toute aide à la création acquise est un surplus.
 - 2026-12-07 — PR 3 : l'affectation « Une tournée » n'est pas proposée avant la R1.
+- 2026-12-07 — PR 4 : les cachets de l'équipe ne comptent que si **tous** sont saisis, sinon le modèle du spectacle (mention « incomplets » sur la carte) ; une personne saisie à la main, sans champ cachet, est ignorée.
+- 2026-12-07 — PR 4 : les cachets des techniciens comptent dans le plateau ; un cachet à 0 € ne compte pas comme personne payée ; le « cachet maximum » est alors « par personne payée ».
+- 2026-12-07 — PR 4 : frais de la date vide = valeur actuelle du spectacle (0 saisi reste 0) ; modifiables même contrat signé (imprimés nulle part) ; pas de carte sur une date annulée ; export des frais pour le propriétaire seul.
 
 ## Points en suspens
 - PR 6 : le levier « financements en attente obtenus » aura besoin du détail par affectation (aujourd'hui `show_funding()` ne donne qu'un total en attente).
@@ -70,7 +73,9 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - Renuméroter les règles Radar RAD-40 à 42 du code (SIREN, licence, médiateur) avant Paratge R1, qui utilise ces numéros.
 - Offre qui contiendra Paratge (spécification : « Collectif » ; formules annoncées : Découverte, Pilotage, Tournée Connectée) : à trancher au chantier des formules.
 - Point D6 de la spécification : certaines aides à la diffusion peuvent devoir être rendues si une date est annulée (hypothèse, non traitée en V0).
-- PR 4 : `paratge()` attend des nombres et non des vides ; décider quoi passer (ou ne rien afficher) quand le prix, le cachet ou les frais manquent.
+- PR 5 : RAD-33 et les autres règles lisent `gig_paratge()` (`missing`, `team_incomplete`) ; le bouton « Voir ce qui débloque » vise l'ancre `#paratge`.
+- La démo (`seed_demo`) ne remplit pas « Mon modèle » : la carte y indique les données manquantes.
+- À la livraison : migration additive `gigs/0018_gig_paratge_costs`.
 - À la livraison : migration additive `tenants/0024_paratge_rates`.
 
 ## Journal
@@ -78,3 +83,4 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 1 faite (branche `feature/paratge-formule`) : formule unique et repères de la structure.
 - 2026-12-07 — PR 2 faite (branche `feature/paratge-mon-modele`) : « Mon modèle » sur le spectacle.
 - 2026-12-07 — PR 3 faite (branche `feature/paratge-financements`) : financements du spectacle et choix du surplus.
+- 2026-12-07 — PR 4 faite (branche `feature/paratge-frais-date`) : frais de la date et carte Paratge.

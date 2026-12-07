@@ -124,6 +124,8 @@
     </section>
   {% endfor %}
 
+  {% if paratge %}{% include "gigs/_paratge_card.html" %}{% endif %}
+
   <div class="grid grid-cols-1 gap-4 wrap-anywhere lg:grid-cols-3 lg:items-start">
     {% include "gigs/_date_documents.html" %}
     {% include "gigs/_date_timeline.html" %}

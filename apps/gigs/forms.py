@@ -1,5 +1,6 @@
 from django import forms
 from django.db.models import Case, IntegerField, When
+from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from apps.addressbook.models import Promoter, Venue
@@ -140,6 +141,23 @@ class GigDetailsStepForm(forms.ModelForm):
                 _("L'option ne peut pas se prolonger après la date du concert."),
             )
         return cleaned
+
+
+class GigCostsForm(forms.ModelForm):
+    """The costs of a date (Paratge, owner only); empty = the value of the show."""
+
+    class Meta:
+        model = Gig
+        fields = Gig.COST_FIELDS
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            default = getattr(self.instance.show, name)
+            if default is not None:
+                field.widget.attrs["placeholder"] = _("Spectacle : %(amount)s") % {
+                    "amount": number_format(default)
+                }
 
 
 class PriceForm(forms.Form):
