@@ -6,7 +6,7 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 
 | # | Chantier | Slug | État | Documents |
 |---|---|---|---|---|
-| 1 | Paratge (agent économique : « Mon modèle », « Et si… ») | `paratge` | **En cours** : V0 planifiée en 6 PR (`docs/fonctionnalites/paratge.md`) | Existants : `docs/marque/sources-associe/RADAR-PARATGE/` (`03-PARATGE-agent.md` fait foi) |
+| 1 | Paratge (agent économique : « Mon modèle », « Et si… ») | `paratge` | **V0 terminée** (6 PR, jusqu'à #478), pas encore livrée ; tournée (R1) en chantier séparé (`docs/fonctionnalites/paratge.md`) | Existants : `docs/marque/sources-associe/RADAR-PARATGE/` (`03-PARATGE-agent.md` fait foi) |
 | 2 | Paiement et abonnement (Stripe) | `abonnements` | À venir | Catalogue Stripe du 11/11/2026 (`stripe-abonnements-bord-pro.md`) à fournir |
 | 3 | Profils utilisateurs : propriétaire, gestionnaire, artiste | `profils-utilisateurs` | À venir | À fournir |
 | 4 | Profils selon l'abonnement : Découverte, Pilotage, Tournée Connectée | `formules` | À venir | Maquette du site vitrine (tarifs) ; à fournir |
@@ -30,3 +30,4 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 
 ## Journal
 - 2026-12-07 — Liste des chantiers donnée par l'utilisateur ; Paratge en premier, les autres un par un ensuite.
+- 2026-12-07 — Paratge V0 terminé et fusionné (#478). Chantier suivant à choisir.
