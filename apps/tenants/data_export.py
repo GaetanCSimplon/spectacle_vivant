@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import PurePosixPath
 
 from apps.addressbook.models import Contact, Promoter, Venue
-from apps.catalog.models import Show
+from apps.catalog.models import Show, ShowFunding
 from apps.documents.models import Contract, ContractClause, ContractVersion, Invoice, Quote
 from apps.finance import exports as finance_exports
 from apps.finance.models import Expense, ExpenseClaim
@@ -64,7 +64,7 @@ def shows_rows(tenant, include_private=False):
     ]
     if include_private:
         header += [str(Show._meta.get_field(n).verbose_name).capitalize() for n in model_columns]
-        header.append("Dates prévues sur la saison")
+        header += ["Dates prévues sur la saison", "Surplus d'aide à la création"]
     shows = Show.objects.filter(tenant=tenant).prefetch_related("cast").order_by("title")
     rows = [
         [
@@ -88,7 +88,23 @@ def shows_rows(tenant, include_private=False):
         for row, s in zip(rows, shows, strict=True):
             values = [getattr(s, n) for n in model_columns]
             row += ["" if v is None else amount(v) for v in values]
-            row.append(_number(s.planned_dates))
+            row += [_number(s.planned_dates), text(s.get_surplus_choice_display())]
+    return header, rows
+
+
+def fundings_rows(tenant):
+    header = ["Spectacle", "Type", "Montant", "État", "Pour financer"]
+    fundings = ShowFunding.objects.filter(tenant=tenant).select_related("show")
+    rows = [
+        [
+            text(f.show.title),
+            text(f.get_kind_display()),
+            amount(f.amount),
+            text(f.get_status_display()),
+            text(f.get_allocation_display()),
+        ]
+        for f in fundings.order_by("show__title", "pk")
+    ]
     return header, rows
 
 
@@ -411,6 +427,7 @@ TABLES = {
     "dates": gigs_rows,
     "checklists-contractualisation": checklists_rows,
     "spectacles": shows_rows,
+    "financements": fundings_rows,
     "organisateurs": promoters_rows,
     "lieux": venues_rows,
     "contacts": contacts_rows,
@@ -471,7 +488,8 @@ Généré le {today}.
 
 Ce dossier contient :
 - les fichiers .csv (à ouvrir avec Excel ou LibreOffice, séparateur « ; », encodage UTF-8) :
-  dates, checklists de contractualisation, spectacles, organisateurs, lieux, contacts, équipe,
+  dates, checklists de contractualisation, spectacles (et leurs financements pour le
+  propriétaire), organisateurs, lieux, contacts, équipe,
   modèles de messages, clauses du contrat, factures et avoirs, recettes, dépenses ;
 - le dossier « fichiers » : vos contrats (toutes les versions et le PDF signé), devis,
   factures, justificatifs de dépenses, ainsi que les fiches techniques et riders.
@@ -490,6 +508,8 @@ def build_export_zip(tenant, include_private=False):
     missing = []
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, builder in TABLES.items():
+            if name == "financements" and not include_private:
+                continue  # Paratge is for the owner only
             if name in ("equipe", "spectacles"):
                 header, rows = builder(tenant, include_private=include_private)
             else:

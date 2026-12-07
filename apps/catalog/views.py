@@ -1,17 +1,21 @@
+from copy import copy
+
 from django.contrib import messages
 from django.db.models import ProtectedError
 from django.http import FileResponse, Http404
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
+from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from apps.accounts.services import is_tenant_owner
-from apps.core.views import SearchListMixin, TenantScopedMixin
-from apps.finance.services import show_paratge
+from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.finance.services import show_funding, show_paratge
+from apps.tenants.views import OwnerRequiredMixin
 
-from .forms import ShowForm
-from .models import Show
+from .forms import ShowForm, ShowFundingForm, SurplusForm
+from .models import Show, ShowFunding
 
 
 class ShowListView(TenantScopedMixin, SearchListMixin, ListView):
@@ -24,20 +28,102 @@ class ShowListView(TenantScopedMixin, SearchListMixin, ListView):
         return super().get_queryset().order_by("title")
 
 
+def _funding_form(show, funding=None, data=None):
+    # Several forms on one card: field ids must differ.
+    key = funding.pk if funding else "new"
+    instance = funding or ShowFunding(tenant=show.tenant, show=show)
+    return ShowFundingForm(data, instance=instance, auto_id=f"id_funding{key}_%s")
+
+
+def model_card_context(show, bound=None):
+    """What the "Mon modèle" card shows (owner only). `bound` is a refused form."""
+    totals = show_funding(show)
+    typical, missing = show_paratge(show, totals)
+    fundings = list(show.fundings.filter(tenant=show.tenant))
+    new_form = _funding_form(show)
+    for funding in fundings:
+        # A copy: validating a refused form must not change the line that is displayed.
+        funding.form = _funding_form(show, copy(funding))
+        if bound is not None and bound.instance.pk == funding.pk:
+            funding.form = bound
+    if bound is not None and bound.instance.pk is None:
+        new_form = bound
+    return {
+        "show": show,
+        "is_owner": True,
+        "typical": typical,
+        "missing": missing,
+        "totals": totals,
+        "fundings": fundings,
+        "new_form": new_form,
+        "surplus_form": SurplusForm(instance=show),
+    }
+
+
+def show_detail_context(show):
+    return {
+        "show": show,
+        "cast": show.cast.all(),
+        "gigs": show.gigs.select_related("show", "promoter", "venue").order_by("-date"),
+    }
+
+
 class ShowDetailView(TenantScopedMixin, DetailView):
     model = Show
     template_name = "catalog/show_detail.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["cast"] = self.object.cast.all()
-        context["gigs"] = self.object.gigs.select_related("show", "promoter", "venue").order_by(
-            "-date"
-        )
+        context |= show_detail_context(self.object)
         if is_tenant_owner(self.request.user, self.request.tenant):
-            context["is_owner"] = True
-            context["typical"], context["missing"] = show_paratge(self.object)
+            context |= model_card_context(self.object)
         return context
+
+
+class ShowFundingView(OwnerRequiredMixin, View):
+    """Add, change or delete a funding, or choose what to do with the surplus (owner only).
+
+    HTMX swaps the whole "Mon modèle" card, so the figures follow; without JavaScript the
+    same POST comes back to the show page. A show or a funding of another tenant is a 404.
+    """
+
+    def post(self, request, pk):
+        show = get_object_or_404(Show.objects.filter(tenant=request.tenant), pk=pk)
+        action = request.POST.get("action")
+        funding = None
+        funding_id = request.POST.get("funding")
+        if funding_id:
+            if not funding_id.isdecimal():
+                raise Http404
+            funding = get_object_or_404(
+                ShowFunding, pk=funding_id, show=show, tenant=request.tenant
+            )
+
+        if action == "delete" and funding:
+            funding.delete()
+            return self._done(request, show, _("Le financement est supprimé."))
+        if action == "surplus":
+            form = SurplusForm(request.POST, instance=show)
+        else:
+            form = _funding_form(show, funding, request.POST)
+        if form.is_valid():
+            form.save()
+            return self._done(request, show, _("Enregistré."))
+
+        if action == "surplus":  # only a forged value gets here: show what is stored
+            show.refresh_from_db()
+            form = None
+        if wants_fragment(request):
+            return render(request, "catalog/_model_card.html", model_card_context(show, form))
+        context = show_detail_context(show) | model_card_context(show, form)
+        return render(request, "catalog/show_detail.html", context)
+
+    def _done(self, request, show, message):
+        if wants_fragment(request):
+            context = model_card_context(show) | {"saved": message}
+            return render(request, "catalog/_model_card.html", context)
+        messages.success(request, message)
+        return redirect("catalog:show-detail", pk=show.pk)
 
 
 class ShowFormMixin:

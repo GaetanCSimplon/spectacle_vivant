@@ -4,9 +4,10 @@ from apps.core.tests.isolation_registry import mark_isolation_tested
 from apps.tenants.factories import TenantFactory
 
 from ..factories import ShowFactory
-from ..models import Show
+from ..models import Show, ShowFunding
 
 mark_isolation_tested(Show)
+mark_isolation_tested(ShowFunding)  # views tested in test_funding.py
 
 pytestmark = pytest.mark.django_db
 

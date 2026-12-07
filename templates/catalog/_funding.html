@@ -1,0 +1,53 @@
+{% load i18n %}
+{% url 'catalog:show-funding' show.pk as funding_url %}
+<div class="mt-4 border-t border-stone-200 pt-3 text-sm">
+  <h3 class="mb-1 font-semibold">{% translate "Financements" %}</h3>
+  {% if fundings %}
+    <p class="mb-2 text-gray-600">{% blocktranslate with acquired=totals.acquired pending=totals.pending %}Acquis : {{ acquired }} € · En attente (non comptés) : {{ pending }} €{% endblocktranslate %}</p>
+    <ul class="mb-2 space-y-1">
+      {% for funding in fundings %}
+        <li>
+          <details{% if funding.form.errors %} open{% endif %}>
+            <summary class="min-h-11 cursor-pointer py-1">
+              {{ funding.get_kind_display }} · <span class="data">{{ funding.amount }} €</span>
+              <span class="block text-gray-600">{{ funding.get_status_display }} · {{ funding.get_allocation_display }}</span>
+            </summary>
+            <form method="post" action="{{ funding_url }}" hx-post="{{ funding_url }}" hx-target="#model-card" hx-swap="outerHTML" class="mt-2 space-y-2">
+              {% csrf_token %}
+              <input type="hidden" name="funding" value="{{ funding.pk }}">
+              {% include "tenants/_clause_fields.html" with form=funding.form %}
+              <div class="flex justify-end gap-2">
+                <button type="submit" name="action" value="delete" class="btn btn-light btn-sm text-red-700" formnovalidate>{% translate "Supprimer" %}</button>
+                <button type="submit" name="action" value="save" class="btn btn-secondary btn-sm">{% translate "Enregistrer" %}</button>
+              </div>
+            </form>
+          </details>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mb-2 text-gray-600">{% translate "Aucun financement saisi. Seuls les financements acquis comptent dans le calcul." %}</p>
+  {% endif %}
+
+  {% if totals.surplus %}
+    <form method="post" action="{{ funding_url }}" hx-post="{{ funding_url }}" hx-target="#model-card" hx-swap="outerHTML" class="mb-3 space-y-2">
+      {% csrf_token %}
+      <p>{% blocktranslate with surplus=totals.surplus %}Vos aides à la création dépassent son coût de {{ surplus }} €.{% endblocktranslate %}</p>
+      {% include "tenants/_clause_fields.html" with form=surplus_form %}
+      <div class="flex justify-end">
+        <button type="submit" name="action" value="surplus" class="btn btn-secondary btn-sm">{% translate "Choisir" %}</button>
+      </div>
+    </form>
+  {% endif %}
+
+  <details{% if new_form.errors %} open{% endif %}>
+    <summary class="btn btn-light btn-sm cursor-pointer">{% translate "Ajouter un financement" %}</summary>
+    <form method="post" action="{{ funding_url }}" hx-post="{{ funding_url }}" hx-target="#model-card" hx-swap="outerHTML" class="mt-2 space-y-2">
+      {% csrf_token %}
+      {% include "tenants/_clause_fields.html" with form=new_form %}
+      <div class="flex justify-end">
+        <button type="submit" name="action" value="save" class="btn btn-secondary btn-sm">{% translate "Ajouter" %}</button>
+      </div>
+    </form>
+  </details>
+</div>

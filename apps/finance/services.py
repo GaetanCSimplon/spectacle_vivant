@@ -12,6 +12,7 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.catalog.models import Show, ShowFunding
 from apps.documents import invoicing
 from apps.documents.models import Invoice
 from apps.gigs.models import Gig, GigMember
@@ -339,15 +340,35 @@ def paratge(
     )
 
 
-def show_paratge(show):
+def show_funding(show):
+    """The funding of a show: what is acquired (by use), what is still waiting, the surplus."""
+    acquired = Q(status=ShowFunding.Status.ACQUIRED)
+    totals = show.fundings.filter(tenant=show.tenant).aggregate(
+        creation=Sum(
+            "amount", filter=acquired & Q(allocation=ShowFunding.Allocation.CREATION), default=ZERO
+        ),
+        touring=Sum(
+            "amount", filter=acquired & Q(allocation=ShowFunding.Allocation.TOURING), default=ZERO
+        ),
+        pending=Sum("amount", filter=~acquired, default=ZERO),
+    )
+    totals["acquired"] = totals["creation"] + totals["touring"]
+    totals["surplus"] = max(ZERO, totals["creation"] - (show.creation_cost or ZERO))
+    return totals
+
+
+def show_paratge(show, funding=None):
     """The "date type" of a show, at its indicative price: `(result, missing)`.
 
     `result` is None while `missing` (field labels) is not empty: no figure on unknown data.
     An empty cost counts for nothing.
     """
+    funding = funding or show_funding(show)
+    carry = show.surplus_choice == Show.SurplusChoice.CARRY
     needed = ["artist_fee", "artists_count"]
-    if show.creation_cost:
-        needed.append("planned_dates")  # else the whole creation would weigh on one date
+    # Without the planned dates, a whole creation cost or funding would land on one date.
+    if show.creation_cost or funding["touring"] or (carry and funding["surplus"]):
+        needed.append("planned_dates")
     # 0 is a real fee, but a show without a paid artist or a planned date is not filled in.
     missing = [
         show._meta.get_field(name).verbose_name
@@ -367,9 +388,9 @@ def show_paratge(show):
         admin=show.admin_cost or ZERO,
         other=show.other_cost or ZERO,
         creation=show.creation_cost or ZERO,
-        creation_funding=ZERO,  # funding of a show: not entered yet
-        touring_funding=ZERO,
-        carry_surplus=False,
+        creation_funding=funding["creation"],
+        touring_funding=funding["touring"],
+        carry_surplus=carry,
         planned_dates=show.planned_dates or 0,
         contingency_rate=tenant.contingency_rate,
         safety_rate=tenant.safety_rate,

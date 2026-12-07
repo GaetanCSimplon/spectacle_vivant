@@ -24,7 +24,7 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
   - Tests : enregistrement ; bloc invisible et non modifiable pour un membre ; isolation (404) ; calcul de la date type.
   - Documents à relire : 03 §2 ; DESIGN.md.
   - Risques : migration `catalog` ; disposition du formulaire en blocs (test « aucun champ perdu »).
-- [ ] PR 3 — Les financements du spectacle
+- [x] PR 3 — Les financements du spectacle
   - Objectif : liste de financements sur la fiche du spectacle (type, montant, état envisagé / demandé / acquis, affectation création / diffusion) ; seuls les acquis comptent, les autres affichés « en attente » ; choix du surplus (reporté de la PR 2), proposé seulement s'il y a un surplus.
   - Fichiers : apps/catalog/models.py (`ShowFunding`, TenantOwnedModel, + migration) ; vues HTMX d'ajout, modification, suppression ; fragment de gabarit ; export et suppression de compte.
   - Tests : isolation (404, absent des listes, test de couverture) ; seuls les acquis comptent ; surplus et ses trois choix ; montant négatif refusé ; propriétaire seul.
@@ -60,10 +60,13 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 1 : le feu compare les montants arrondis au centime (ceux affichés) ; avec 0 artiste le cachet maximum vaut « — » ; sans prix conseillé calculable, « Perte » si le solde est négatif, sinon « Juste ».
 - 2026-12-07 — PR 2 : le choix du surplus passe en PR 3 (sans financement, il n'aurait aucun effet).
 - 2026-12-07 — PR 2 : la date type exige le cachet brut et au moins 1 artiste, plus les dates prévues si un coût de création est saisi ; un frais vide compte pour 0.
+- 2026-12-07 — PR 3 : les financements se saisissent dans la carte « Mon modèle » de la fiche (pas de page dédiée), la carte entière est rechargée par HTMX ; une seule vue pour ajouter, modifier, supprimer et choisir le surplus ; suppression en un clic.
+- 2026-12-07 — PR 3 : avec une aide à la diffusion acquise ou un surplus reporté, la date type exige les « dates prévues » ; sans coût de création saisi, toute aide à la création acquise est un surplus.
+- 2026-12-07 — PR 3 : l'affectation « Une tournée » n'est pas proposée avant la R1.
 
 ## Points en suspens
-- PR 3 : brancher les financements dans `show_paratge()` (aujourd'hui à 0) et les ajouter à l'export du propriétaire seul.
-- À la livraison : migration additive `catalog/0009_show_paratge_model`.
+- PR 6 : le levier « financements en attente obtenus » aura besoin du détail par affectation (aujourd'hui `show_funding()` ne donne qu'un total en attente).
+- À la livraison : migrations additives `catalog/0009_show_paratge_model` et `catalog/0010_show_funding`.
 - Renuméroter les règles Radar RAD-40 à 42 du code (SIREN, licence, médiateur) avant Paratge R1, qui utilise ces numéros.
 - Offre qui contiendra Paratge (spécification : « Collectif » ; formules annoncées : Découverte, Pilotage, Tournée Connectée) : à trancher au chantier des formules.
 - Point D6 de la spécification : certaines aides à la diffusion peuvent devoir être rendues si une date est annulée (hypothèse, non traitée en V0).
@@ -74,3 +77,4 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — Plan validé.
 - 2026-12-07 — PR 1 faite (branche `feature/paratge-formule`) : formule unique et repères de la structure.
 - 2026-12-07 — PR 2 faite (branche `feature/paratge-mon-modele`) : « Mon modèle » sur le spectacle.
+- 2026-12-07 — PR 3 faite (branche `feature/paratge-financements`) : financements du spectacle et choix du surplus.
