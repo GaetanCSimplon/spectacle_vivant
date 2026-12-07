@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.forms import MultiSelectDropdown, SectionedFormMixin
 from apps.tenants.models import Person
 
-from .models import Show
+from .models import Show, ShowFunding
 from .validators import ObjectNumberMixin
 
 # "Mon modèle": the money of the show, for the owner only.
@@ -164,3 +164,15 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
             show.technicians_count = sum(1 for person in cast if person.is_technician)
             show.save(update_fields=["artists_count", "technicians_count"])
         return show
+
+
+class ShowFundingForm(forms.ModelForm):
+    class Meta:
+        model = ShowFunding
+        fields = ["kind", "amount", "status", "allocation"]
+
+
+class SurplusForm(forms.ModelForm):
+    class Meta:
+        model = Show
+        fields = ["surplus_choice"]

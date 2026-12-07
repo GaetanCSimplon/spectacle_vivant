@@ -603,6 +603,7 @@ Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-
 - [ ] R0 et suivants : modèle `Alert` et statuts, « Demander ce qui manque » (PI-1), `radar_daily`, règles d'échéances et d'obligations (voir §8 de la spécification). Paratge après Radar.
 - [x] **Paratge V0, PR 1 — formule et repères** (2026-12-07, migration additive `tenants/0024`) : la fonction unique `paratge()` dans `apps/finance/services.py` (jeu de test §4.3) ; « Ma structure › Paratge » règle les charges patronales (déplacées depuis la Fiche), la provision pour imprévus et la marge de sécurité, en %. Suivi des six PR : `docs/fonctionnalites/paratge.md`.
 - [x] **Paratge V0, PR 2 — « Mon modèle » sur le spectacle** (2026-12-07, migration additive `catalog/0009`) : coûts du spectacle et « date type » au prix indicatif (estimation), réservés au propriétaire, y compris dans l'export des données.
+- [x] **Paratge V0, PR 3 — Financements du spectacle** (2026-12-07, migration additive `catalog/0010`) : financements saisis dans la carte « Mon modèle » (HTMX, la carte se recalcule), seuls les acquis comptent, choix du surplus d'aide à la création ; propriétaire seul, y compris l'export (`financements.csv`).
 
 ## Décisions à prendre (à consigner ici)
 

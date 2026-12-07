@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -21,6 +23,11 @@ def _cost_field(label):
 
 class Show(TenantOwnedModel):
     """A show (Spectacle) the artist sells."""
+
+    class SurplusChoice(models.TextChoices):
+        CARRY = "carry", _("Reporter sur les dates")
+        KEEP = "keep", _("Garder de côté")
+        LATER = "later", _("Décider plus tard")
 
     title = models.CharField(_("titre"), max_length=255)
     # A key of `colors.PALETTE` ("" = no colour): tells the shows apart in the lists.
@@ -74,6 +81,13 @@ class Show(TenantOwnedModel):
     planned_dates = models.PositiveSmallIntegerField(
         _("dates prévues sur la saison"), null=True, blank=True
     )
+    # What to do with creation funding beyond the creation cost: counts only when carried.
+    surplus_choice = models.CharField(
+        _("que faire du surplus ?"),
+        max_length=10,
+        choices=SurplusChoice.choices,
+        default=SurplusChoice.LATER,
+    )
 
     def __str__(self):
         return self.title
@@ -96,3 +110,43 @@ class Show(TenantOwnedModel):
 
     def get_absolute_url(self):
         return reverse("catalog:show-detail", args=[self.pk])
+
+
+class ShowFunding(TenantOwnedModel):
+    """One funding of a show (Paratge, owner only). Only the acquired ones are counted."""
+
+    class Kind(models.TextChoices):
+        CREATION_AID = "creation_aid", _("Aide à la création")
+        TOURING_AID = "touring_aid", _("Aide à la tournée / diffusion")
+        PATRONAGE = "patronage", _("Mécénat")
+        COPRODUCTION = "coproduction", _("Apport en coproduction")
+        OWN_FUNDS = "own_funds", _("Fonds propres de la structure")
+        OTHER = "other", _("Autre")
+
+    class Status(models.TextChoices):
+        PLANNED = "planned", _("Envisagé")
+        REQUESTED = "requested", _("Demandé")
+        ACQUIRED = "acquired", _("Acquis (notifié par écrit)")
+
+    class Allocation(models.TextChoices):
+        CREATION = "creation", _("La création")
+        TOURING = "touring", _("La diffusion")
+
+    show = models.ForeignKey(Show, on_delete=models.CASCADE, related_name="fundings")
+    kind = models.CharField(_("type"), max_length=20, choices=Kind.choices)
+    amount = models.DecimalField(
+        _("montant (€)"),
+        max_digits=9,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    status = models.CharField(
+        _("état"), max_length=10, choices=Status.choices, default=Status.PLANNED
+    )
+    allocation = models.CharField(_("pour financer"), max_length=10, choices=Allocation.choices)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} — {self.amount} €"

@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}"Mon modèle" of a show (owner only), swapped as a whole by HTMX so the figures follow the funding.{% endcomment %}
+<section id="model-card" class="card" aria-labelledby="model-title">
+  <h2 id="model-title" class="mb-2 !text-xl">{% translate "Mon modèle" %}</h2>
+  {% if typical %}
+    <p class="mb-2 text-sm text-gray-600">{% blocktranslate with price=show.default_price %}Date type à {{ price }} € HT. Estimation à partir de vos repères.{% endblocktranslate %}</p>
+    <p class="mb-2"><span class="pill {% if typical.verdict == 'healthy' %}pill-good{% elif typical.verdict == 'tight' %}pill-warn{% else %}pill-bad{% endif %}">{{ typical.verdict.label }}</span></p>
+    <dl class="facts">
+      <div><dt>{% translate "Solde prévisionnel (estimation)" %}</dt><dd class="data">{{ typical.balance }} €</dd></div>
+      <div><dt>{% translate "Prix plancher (estimation)" %}</dt><dd class="data">{% if typical.floor_price is None %}—{% else %}{{ typical.floor_price }} €{% endif %}</dd></div>
+      <div><dt>{% translate "Prix conseillé (estimation)" %}</dt><dd class="data">{% if typical.advised_price is None %}—{% else %}{{ typical.advised_price }} €{% endif %}</dd></div>
+      <div><dt>{% translate "Cachet brut maximum par artiste (estimation)" %}</dt><dd class="data">{% if typical.max_fee is None %}—{% else %}{{ typical.max_fee }} €{% endif %}</dd></div>
+      {% if show.creation_cost %}<div><dt>{% translate "Dates pour amortir la création" %}</dt><dd class="data">{% if typical.dates_to_amortise is None %}{% translate "jamais à ce prix" %}{% else %}{{ typical.dates_to_amortise }}{% endif %}</dd></div>{% endif %}
+    </dl>
+  {% else %}
+    <p class="text-sm">{% translate "Pour estimer une date type, il manque :" %} {{ missing|join:", " }}.</p>
+  {% endif %}
+  {% if saved %}<p role="status" class="mt-2 text-sm text-green-700">{{ saved }}</p>{% endif %}
+  {% include "catalog/_funding.html" %}
+  <p class="mt-3 flex flex-wrap gap-2">
+    <a href="{% url 'catalog:show-update' show.pk %}" class="btn btn-light btn-sm">{% translate "Modifier le modèle" %}</a>
+    <a href="{% url 'tenants:paratge' %}" class="btn btn-light btn-sm">{% translate "Mes repères" %}</a>
+  </p>
+</section>

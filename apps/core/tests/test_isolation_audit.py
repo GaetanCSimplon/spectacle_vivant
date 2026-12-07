@@ -120,6 +120,7 @@ ROUTES = [
     ("catalog:show-detail", {"pk": "show"}),
     ("catalog:show-update", {"pk": "show"}),
     ("catalog:show-delete", {"pk": "show"}),
+    ("catalog:show-funding", {"pk": "show"}),
     ("catalog:show-file", {"pk": "show", "kind": "=rider"}),
     ("catalog:show-file", {"pk": "show", "kind": "=fiche-technique"}),
     ("gigs:detail", {"pk": "gig"}),
