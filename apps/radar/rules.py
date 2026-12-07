@@ -10,15 +10,18 @@ import datetime
 from dataclasses import dataclass
 from decimal import Decimal
 
-from django.db.models import Sum
+from django.db.models import Sum, prefetch_related_objects
 from django.urls import reverse
+from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from apps.catalog.models import Show
 from apps.documents import checks
 from apps.documents.models import Invoice, Quote
 from apps.documents.services import contract_key_facts
 from apps.finance.models import Expense
+from apps.finance.services import Verdict, gig_paratge, show_funding
 from apps.gigs.models import Gig
 from apps.tenants import social
 from apps.tenants.models import SocialMonthFollow
@@ -51,6 +54,11 @@ class Finding:
     message: str
     fix_url: str
     gig: Gig | None = None
+
+    @property
+    def action_label(self):
+        """The button of the alert: an economic verdict leads to Paratge, nothing to "correct"."""
+        return _("Voir ce qui débloque") if self.code in ("RAD-30", "RAD-31") else _("Corriger")
 
     @property
     def short_message(self):
@@ -113,6 +121,28 @@ EXPLANATIONS = {
     "RAD-29": Explanation(
         _("Les dépenses saisies pour cette date dépassent déjà ce qu'elle rapporte."),
         _("Il vérifierait chaque dépense, puis discuterait du prix ou des frais pris en charge."),
+    ),
+    "RAD-30": Explanation(
+        _("Au prix actuel, cette date coûterait plus qu'elle ne rapporte (estimation)."),
+        _("Il reverrait le prix, l'équipe ou les frais avant de s'engager."),
+    ),
+    "RAD-31": Explanation(
+        _(
+            "La date tient, mais sans la marge de sécurité de vos repères : un imprévu la ferait "
+            "passer à perte (estimation)."
+        ),
+        _("Il viserait le prix conseillé, ou surveillerait les frais de près."),
+    ),
+    "RAD-33": Explanation(
+        _("Un calcul sur des données incomplètes serait faux."),
+        _("Il compléterait « Mon modèle » du spectacle et les cachets de l'équipe."),
+    ),
+    "RAD-37": Explanation(
+        _(
+            "Les aides à la création acquises dépassent le coût de création : tant que rien n'est "
+            "décidé, ce surplus n'est pas compté."
+        ),
+        _("Il vérifierait les conditions de l'aide, puis choisirait quoi faire du surplus."),
     ),
     "RAD-35": Explanation(
         _("Sans prix de cession, ni le contrat, ni le devis, ni le bilan ne sont fiables."),
@@ -407,6 +437,63 @@ def rad_65_social_month(tenant, today):
     return Finding("RAD-65", FIX, message, url)
 
 
+# What `gig_paratge` reads, loaded once for a whole list of dates.
+PARATGE_READS = ("members", "show__fundings", "show__tenant")
+
+
+def paratge_findings(gig):
+    """RAD-30, 31 and 33: what Paratge says of a date (owner only, never computed here)."""
+    if gig.status == Gig.Status.CANCELLED or gig.is_free or gig.price <= 0:
+        return []  # no price: RAD-35 already says it
+    data = gig_paratge(gig)
+    url = _gig_url(gig) + "#paratge"
+    found = []
+    if data.missing:
+        message = _("%(gig)s : solde non calculé, il manque sur le spectacle : %(missing)s.") % {
+            "gig": _label(gig),
+            "missing": ", ".join(str(m) for m in data.missing),
+        }
+        found.append(Finding("RAD-33", FIX, message, url, gig))
+    elif data.team_incomplete:
+        message = _(
+            "%(gig)s : cachets de l'équipe incomplets, le solde reprend le modèle du spectacle."
+        ) % {"gig": _label(gig)}
+        found.append(Finding("RAD-33", FIX, message, url, gig))
+    result = data.result
+    if result and result.verdict == Verdict.LOSS:
+        message = _("%(gig)s : à perte, solde prévisionnel de %(balance)s € (estimation).") % {
+            "gig": _label(gig),
+            "balance": number_format(result.balance, 2),
+        }
+        found.append(Finding("RAD-30", FIX, message, url, gig))
+    elif result and result.verdict == Verdict.TIGHT:
+        if result.advised_price is None:
+            message = _("%(gig)s : date juste, aucun prix conseillé avec vos repères.") % {
+                "gig": _label(gig)
+            }
+        else:
+            message = _(
+                "%(gig)s : date juste, sous le prix conseillé de %(price)s € HT (estimation)."
+            ) % {"gig": _label(gig), "price": number_format(result.advised_price, 2)}
+        found.append(Finding("RAD-31", KNOW, message, url, gig))
+    return found
+
+
+def rad_37_creation_surplus(show):
+    """Creation funding beyond the creation cost, and nothing decided yet (owner only)."""
+    if show.surplus_choice != Show.SurplusChoice.LATER:
+        return None
+    surplus = show_funding(show)["surplus"]
+    if not surplus:
+        return None
+    message = _(
+        "%(show)s : les aides à la création dépassent le coût de %(surplus)s €. Que faire de ce "
+        "surplus ?"
+    ) % {"show": show.title, "surplus": number_format(surplus, 2)}
+    url = show.get_absolute_url() + "#model-card"
+    return Finding("RAD-37", KNOW, message, url)
+
+
 def tenant_findings(tenant, today=None):
     """The rules about the structure itself."""
     today = today or datetime.date.today()
@@ -419,8 +506,8 @@ def tenant_findings(tenant, today=None):
     return [f for f in found if f]
 
 
-def gig_findings(gig, today, expenses_total=Decimal("0")):
-    """The rules about one date."""
+def gig_findings(gig, today, expenses_total=Decimal("0"), owner=False):
+    """The rules about one date. `owner`: also the economic ones, private."""
     found = [
         rad_10_contract_gaps(gig, today),
         rad_11_contract_differs(gig),
@@ -431,11 +518,12 @@ def gig_findings(gig, today, expenses_total=Decimal("0")):
         rad_40_no_siren(gig, today),
         rad_42_no_mediator(gig),
         rad_29_expenses_above_price(gig, expenses_total),
+        *(paratge_findings(gig) if owner else []),
     ]
     return [f for f in found if f]
 
 
-def all_findings(tenant, today=None):
+def all_findings(tenant, today=None, owner=False):
     """Everything that sticks for a structure: its own information, then its coming dates
     (cancelled dates and past dates are left alone). Most serious first, then nearest date."""
     today = today or datetime.date.today()
@@ -448,20 +536,26 @@ def all_findings(tenant, today=None):
         .order_by("date")
     )
     found = tenant_findings(tenant, today)
+    if owner:
+        shows = Show.objects.filter(tenant=tenant, fundings__isnull=False).distinct()
+        shows = shows.select_related("tenant").prefetch_related("fundings")
+        found += [f for f in map(rad_37_creation_surplus, shows) if f]
+    if owner:
+        prefetch_related_objects(gigs, *PARATGE_READS)
     for gig in gigs:
-        found.extend(gig_findings(gig, today, gig.expenses_total or Decimal("0")))
+        found.extend(gig_findings(gig, today, gig.expenses_total or Decimal("0"), owner))
     # sorted() is stable: dates stay in order inside one severity.
     return sorted(found, key=lambda f: ORDER[f.severity])
 
 
-def for_gig(gig, today=None):
+def for_gig(gig, today=None, owner=False):
     """What Radar sees on one date (the fiche of a date)."""
     today = today or datetime.date.today()
     total = gig.expenses.aggregate(total=Sum("amount"))["total"] or Decimal("0")
-    return sorted(gig_findings(gig, today, total), key=lambda f: ORDER[f.severity])
+    return sorted(gig_findings(gig, today, total, owner), key=lambda f: ORDER[f.severity])
 
 
-def attach_findings(gigs, today=None):
+def attach_findings(gigs, today=None, owner=False):
     """Set `gig.radar` (list of findings) on every date of a list, with one query for the
     expenses (the cards of "Mes dates")."""
     today = today or datetime.date.today()
@@ -472,8 +566,10 @@ def attach_findings(gigs, today=None):
         .annotate(total=Sum("amount"))
         .values_list("gig_id", "total")
     )
+    if owner:
+        prefetch_related_objects(gigs, *PARATGE_READS)
     for gig in gigs:
-        found = gig_findings(gig, today, totals.get(gig.pk) or Decimal("0"))
+        found = gig_findings(gig, today, totals.get(gig.pk) or Decimal("0"), owner)
         gig.radar = sorted(found, key=lambda f: ORDER[f.severity])
     return gigs
 
@@ -482,19 +578,20 @@ def attach_findings(gigs, today=None):
 # with Paratge later): the rules of the structure and of the date that bear on it.
 ACTIONS = {
     "contract_send": {"RAD-01", "RAD-10"},
-    "contract_sign": {"RAD-01", "RAD-10", "RAD-11", "RAD-29"},
+    "contract_sign": {"RAD-01", "RAD-10", "RAD-11", "RAD-29", "RAD-30"},
     "quote_issue": {"RAD-01", "RAD-41", "RAD-42"},
     "invoice_issue": {"RAD-01", "RAD-02", "RAD-40", "RAD-41", "RAD-42", "RAD-43", "RAD-44"},
     "roadmap_share": {"RAD-20", "RAD-22", "RAD-26"},
 }
 
 
-def for_action(action, gig, today=None, document=None):
+def for_action(action, gig, today=None, document=None, owner=False):
     """The alerts to show before `action` on `gig`, most serious first. Never blocks: the user
     can always go on. `document`: the draft about to be issued (read by RAD-43)."""
     today = today or datetime.date.today()
     codes = ACTIONS[action]
-    found = [f for f in tenant_findings(gig.tenant) + for_gig(gig, today) if f.code in codes]
+    findings = tenant_findings(gig.tenant) + for_gig(gig, today, owner)
+    found = [f for f in findings if f.code in codes]
     if action == "invoice_issue":
         found += [
             f

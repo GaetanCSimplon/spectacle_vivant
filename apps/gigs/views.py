@@ -339,7 +339,8 @@ class GigListView(TenantScopedMixin, ListView):
             .filter(date__gte=timezone.localdate())
             .select_related("show", "promoter", "venue", "tenant", "contract")
             .prefetch_related("confirmations")
-            .order_by("date")
+            .order_by("date"),
+            owner=is_tenant_owner(self.request.user, self.request.tenant),
         )
         self.attention_ids = {gig.pk for gig in self.upcoming if gig.radar}
         self.status = form.cleaned_data.get("status", "")
@@ -491,12 +492,11 @@ class GigDetailView(TenantScopedMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["balance"] = finance_services.gig_balance(
-            self.object, with_fees=is_tenant_owner(self.request.user, self.request.tenant)
-        )
+        owner = is_tenant_owner(self.request.user, self.request.tenant)
+        context["balance"] = finance_services.gig_balance(self.object, with_fees=owner)
         context["progress"] = services.date_progress(self.object)
         context["overall_percent"] = services.overall_progress(context["progress"])
-        context["tasks"] = todo.gig_todo(self.object, context["progress"])
+        context["tasks"] = todo.gig_todo(self.object, context["progress"], owner=owner)
         boxes = {
             item["key"]: item
             for section in checklist.checklist_sections(self.object)
@@ -535,7 +535,7 @@ class GigDetailView(TenantScopedMixin, DetailView):
         context["team_total"] = Person.objects.filter(tenant=self.request.tenant).count()
         context["team_on_gig"] = sum(1 for member in context["crew"] if member.person_id)
         # "Équipe de la date" (F-88): the cachets are private (owner only).
-        context["is_owner"] = is_tenant_owner(self.request.user, self.request.tenant)
+        context["is_owner"] = owner
         if context["is_owner"]:
             if self.object.status != Gig.Status.CANCELLED:
                 context |= paratge_context(self.object, kwargs.get("costs_form"))

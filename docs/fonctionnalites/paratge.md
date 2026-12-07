@@ -36,8 +36,8 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
   - Tests : copie à la création ; repli sur le spectacle ; cachets de l'équipe prioritaires ; date annulée ; données incomplètes (rien de faux affiché) ; propriétaire seul ; isolation.
   - Documents à relire : 03 §2 et §4 ; docs/technique/verification-visuelle.md.
   - Risques : migration `gigs` ; ne pas confondre avec « reste prévu » et « reste réel » (inchangés).
-- [ ] PR 5 — Les constats Paratge dans Radar
-  - Objectif : règles RAD-30 (feu Perte, important), RAD-31 (feu Juste), RAD-33 (cachets ou taux manquants), RAD-37 (surplus d'aide à la création, sur le spectacle), lisant la formule ; bouton « Voir ce qui débloque » vers la carte de la date ; RAD-30 visible dans la modale existante de signature.
+- [x] PR 5 — Les constats Paratge dans Radar
+  - Objectif : règles RAD-30 (feu Perte, à corriger), RAD-31 (feu Juste), RAD-33 (cachets ou taux manquants), RAD-37 (surplus d'aide à la création, sur le spectacle), lisant la formule ; bouton « Voir ce qui débloque » vers la carte de la date ; RAD-30 visible dans la modale existante de signature.
   - Fichiers : apps/radar/rules.py, views.py ; gabarits Radar.
   - Tests : chaque règle déclenchée et non déclenchée ; aucun constat économique pour un membre ; rien ne bloque.
   - Documents à relire : 03 §8 et §9 ; 02 §9.
@@ -66,6 +66,9 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 4 : les cachets de l'équipe ne comptent que si **tous** sont saisis, sinon le modèle du spectacle (mention « incomplets » sur la carte) ; une personne saisie à la main, sans champ cachet, est ignorée.
 - 2026-12-07 — PR 4 : les cachets des techniciens comptent dans le plateau ; un cachet à 0 € ne compte pas comme personne payée ; le « cachet maximum » est alors « par personne payée ».
 - 2026-12-07 — PR 4 : frais de la date vide = valeur actuelle du spectacle (0 saisi reste 0) ; modifiables même contrat signé (imprimés nulle part) ; pas de carte sur une date annulée ; export des frais pour le propriétaire seul.
+- 2026-12-07 — PR 5 : RAD-30 est « À corriger » (spécification 03 §8, « C ») et non « Important » ; RAD-33 : une alerte par date ; les dates annulées, gratuites ou sans prix n'ont aucun constat économique.
+- 2026-12-07 — PR 5 : RAD-37 apparaît sur « Ce qui coince » et le bouton Radar ; la fiche du spectacle montre déjà le surplus.
+- 2026-12-07 — PR 5 : les fonctions de Radar prennent `owner=False` par défaut (un oubli masque un constat au lieu de le montrer à un membre) ; les listes de dates chargent en une fois l'équipe et les financements lus par Paratge (`PARATGE_READS`).
 
 ## Points en suspens
 - PR 6 : le levier « financements en attente obtenus » aura besoin du détail par affectation (aujourd'hui `show_funding()` ne donne qu'un total en attente).
@@ -73,10 +76,13 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - Renuméroter les règles Radar RAD-40 à 42 du code (SIREN, licence, médiateur) avant Paratge R1, qui utilise ces numéros.
 - Offre qui contiendra Paratge (spécification : « Collectif » ; formules annoncées : Découverte, Pilotage, Tournée Connectée) : à trancher au chantier des formules.
 - Point D6 de la spécification : certaines aides à la diffusion peuvent devoir être rendues si une date est annulée (hypothèse, non traitée en V0).
-- PR 5 : RAD-33 et les autres règles lisent `gig_paratge()` (`missing`, `team_incomplete`) ; le bouton « Voir ce qui débloque » vise l'ancre `#paratge`.
+- La spécification (03 §9) veut que la carte Paratge reprenne les alertes de complétude de la date (RAD-35…) : prévu dans aucune PR.
+- « Voir ce qui débloque » ouvre la carte sans leviers tant que la PR 6 n'est pas faite.
 - La démo (`seed_demo`) ne remplit pas « Mon modèle » : la carte y indique les données manquantes.
 - À la livraison : migration additive `gigs/0018_gig_paratge_costs`.
 - À la livraison : migration additive `tenants/0024_paratge_rates`.
+- RAD-29 et RAD-43 écrivent encore les montants avec un point (« 50.00 € ») au lieu d'une virgule.
+- Carte Paratge en bas de la fiche de la date : revoir sa place avec la PR 6.
 
 ## Journal
 - 2026-12-07 — Plan validé.
@@ -84,3 +90,4 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 2 faite (branche `feature/paratge-mon-modele`) : « Mon modèle » sur le spectacle.
 - 2026-12-07 — PR 3 faite (branche `feature/paratge-financements`) : financements du spectacle et choix du surplus.
 - 2026-12-07 — PR 4 faite (branche `feature/paratge-frais-date`) : frais de la date et carte Paratge.
+- 2026-12-07 — PR 5 faite (branche `feature/paratge-radar`) : constats Paratge dans Radar.

@@ -29,7 +29,7 @@ action button. Needs: gig, tasks.{% endcomment %}
               <button type="submit" class="btn btn-sm {% if forloop.first %}btn-primary{% else %}btn-secondary{% endif %}">{% translate "Confirmer" %}<span class="sr-only"> : {{ task.title }}</span></button>
             </form>
           {% else %}
-            <a href="{{ task.url }}" class="btn btn-sm {% if forloop.first %}btn-primary{% else %}btn-secondary{% endif %}">{% if task.severity and not task.detail %}{% translate "Corriger" %}{% else %}{% translate "Ouvrir" %}{% endif %}<span class="sr-only"> : {{ task.title }}</span></a>
+            <a href="{{ task.url }}" class="btn btn-sm {% if forloop.first %}btn-primary{% else %}btn-secondary{% endif %}">{% if task.action_label %}{{ task.action_label }}{% else %}{% translate "Ouvrir" %}{% endif %}<span class="sr-only"> : {{ task.title }}</span></a>
           {% endif %}
         </li>
       {% endfor %}

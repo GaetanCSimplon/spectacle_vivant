@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from django.views import View
 
+from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
 from apps.core.views import TenantScopedMixin, wants_fragment
 from apps.gigs import mail as gig_mail
@@ -135,7 +136,11 @@ class ContractSignView(TenantScopedMixin, View):
             "gig": self.gig,
             "contract": self.contract,
             "form": form,
-            "alerts": radar_rules.for_action("contract_sign", self.gig),
+            "alerts": radar_rules.for_action(
+                "contract_sign",
+                self.gig,
+                owner=is_tenant_owner(self.request.user, self.request.tenant),
+            ),
         }
         # Radar's modal, when the link was followed by htmx; the page otherwise.
         template = (

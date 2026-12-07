@@ -46,7 +46,8 @@ def _steps(tasks):
 def test_every_rule_of_a_date_has_its_volet():
     names = re.findall(r"rad_(\d+)_", inspect.getsource(rules.gig_findings))
 
-    assert {f"RAD-{n}" for n in names} == set(VOLET_OF_RULE)
+    paratge = {"RAD-30", "RAD-31", "RAD-33"}  # one function, `paratge_findings`
+    assert {f"RAD-{n}" for n in names} | paratge == set(VOLET_OF_RULE)
 
 
 def test_an_empty_confirmed_date_offers_one_step_per_volet_the_blocking_contract_first():
