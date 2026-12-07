@@ -35,6 +35,7 @@ from .forms import (
     GigFilterForm,
     GigPromoterStepForm,
     GigShowStepForm,
+    GigSimulationForm,
     GigVenueStepForm,
     MemberCachetForm,
     PriceForm,
@@ -474,13 +475,32 @@ def cachet_form(member, data=None):
     return MemberCachetForm(data, instance=member, prefix=f"m{member.pk}")
 
 
-def paratge_context(gig, form=None):
-    """The Paratge card of a date: owner only, never for a cancelled date."""
-    return {
+def paratge_context(gig, form=None, query=None):
+    """The Paratge card of a date: owner only, never for a cancelled date.
+
+    `query` holds the levers of "Et si…" once the artist asked for a simulation.
+    """
+    estimate = finance_services.gig_paratge(gig)
+    context = {
         "gig": gig,
-        "paratge": finance_services.gig_paratge(gig),
+        "paratge": estimate,
         "costs_form": form or GigCostsForm(instance=gig),
     }
+    if not estimate.result:  # no lever fills in missing data
+        return context
+    members = []
+    if estimate.from_team:
+        members = [m for m in gig.members.all() if m.tenant_id == gig.tenant_id and m.cachet_amount]
+    sim_form = GigSimulationForm(
+        query,
+        members=members,
+        costs=finance_services.date_costs(gig),
+        pending=finance_services.show_funding(gig.show)["pending"],
+    )
+    context["sim_form"] = sim_form
+    if sim_form.is_bound and sim_form.is_valid():
+        context["simulation"] = finance_services.gig_paratge(gig, **sim_form.levers())
+    return context
 
 
 class GigDetailView(TenantScopedMixin, DetailView):
@@ -538,7 +558,9 @@ class GigDetailView(TenantScopedMixin, DetailView):
         context["is_owner"] = owner
         if context["is_owner"]:
             if self.object.status != Gig.Status.CANCELLED:
-                context |= paratge_context(self.object, kwargs.get("costs_form"))
+                context |= paratge_context(
+                    self.object, kwargs.get("costs_form"), kwargs.get("sim_query")
+                )
             # Bound forms are passed back by GigCachetsView when a value is refused.
             bound = kwargs.get("cachet_forms", {})
             context["crew_rows"] = [
@@ -879,3 +901,21 @@ class GigCostsView(TenantScopedMixin, View):
         page = GigDetailView(object=gig)
         page.setup(request, pk=pk)
         return page.render_to_response(page.get_context_data(costs_form=form))
+
+
+class GigSimulationView(TenantScopedMixin, View):
+    """ "Et si…" (owner only): GET only, it computes and writes nothing."""
+
+    http_method_names = ["get"]
+
+    def get(self, request, pk):
+        if not is_tenant_owner(request.user, request.tenant):
+            raise PermissionDenied
+        gigs = Gig.objects.filter(tenant=request.tenant).exclude(status=Gig.Status.CANCELLED)
+        gig = get_object_or_404(gigs.select_related("show", "promoter", "venue"), pk=pk)
+        if wants_fragment(request):
+            context = paratge_context(gig, query=request.GET)
+            return render(request, "gigs/_paratge_simulation.html", context)
+        page = GigDetailView(object=gig)
+        page.setup(request, pk=pk)
+        return page.render_to_response(page.get_context_data(sim_query=request.GET))

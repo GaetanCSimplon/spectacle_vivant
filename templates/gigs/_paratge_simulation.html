@@ -1,0 +1,10 @@
+{% load i18n %}
+{% comment %}Result of "Et si…". Context: gig, sim_form, simulation.{% endcomment %}
+{% if sim_form.errors %}
+  <p class="text-red-700">{% translate "Simulation impossible :" %} {% for field, errors in sim_form.errors.items %}{{ errors|join:" " }} {% endfor %}</p>
+{% elif simulation.result %}
+  <h3 class="mb-1 font-semibold">{% translate "Simulation (rien n'est enregistré)" %}</h3>
+  {% include "finance/_paratge_figures.html" with result=simulation.result creation_cost=gig.show.creation_cost per_person=simulation.from_team %}
+{% elif simulation %}
+  <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ simulation.missing|join:", " }}.</p>
+{% endif %}
