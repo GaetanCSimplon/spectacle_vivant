@@ -1,15 +1,17 @@
 # État du projet — Bòrd Pro
 
-**Mis à jour le 2026-11-19 (Navette sociale, ajustements avant production et CI allégée livrés : `v2026-11-19`, aucune PR ouverte).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
+**Mis à jour le 2026-12-07 (recette n°2, contrat personnalisable et aperçu du contrat fusionnés dans `main`, pas encore livrés).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
 
 **Règle de tenue** : je mets cette page à jour à chaque PR fusionnée qui change une ligne ci-dessous (la date en tête fait foi).
 
 ## Où on en est en une phrase
-Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couverts par du code (2635 tests) et la refonte graphique V06 est terminée. L'application tourne sur Scalingo avec ses vrais services (e-mails Brevo, bucket Scaleway, adresse `app.bordpro.fr`). Il reste Sentry, les sauvegardes, de la validation par des professionnels et la recette, avant d'ouvrir à des testeurs.
+Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couverts par du code et des tests, et l'interface a été refondue. L'application tourne sur Scalingo avec ses vrais services (e-mails Brevo, bucket Scaleway, Sentry, sauvegardes, adresse `app.bordpro.fr`). Il reste à livrer le travail de début décembre, à faire valider les textes par des professionnels et à passer la recette, avant d'ouvrir à des testeurs.
 
 ## 1. En cours
 | Sujet | État | Qui agit |
 |---|---|---|
+| **Contrat personnalisable** (F-95, `docs/fonctionnalites/contrat-personnalisable.md`) | PR 1 à 3 fusionnées (#468 à #470) : clauses libres de la structure dans le PDF du contrat, mentions libres des devis et factures. Aperçu du contrat et icônes « Social » et « Contacts » (#471). **Pas encore livré.** Reste : regarder à l'œil la carte « Mentions », les PDF avec mention ou clause longue ; relecture juridique des clauses libres | Utilisateur, juriste |
+| **Retours de la recette n°2** (`docs/fonctionnalites/retours-recette-2.md`) | Faits et fusionnés (jusqu'à #467). **Pas encore livrés.** Reste : les points « à confirmer à la recette » du fichier de suivi | Associé |
 | **Radar** (copilote « Ce qui coince ») | V0 faite et fusionnée (#363 à #376, sans migration) : 8 règles (RAD-01, 02, 10, 20, 22, 26, 29, 35), page « Ce qui coince », pastilles sur les dates, **bouton Radar avec pastille sur toutes les pages et modale** (envoi et signature du contrat, émission devis et facture, partage de la feuille de route). **Livré** : règles et pages (`v2026-11-13b`), modales (`v2026-11-16`). Reste : RAD-11 (plan de migration à valider), confirmation d'une date, puis R0 et Paratge. Détail et reprise : `feuille-de-route.md`, section « Radar » | Utilisateur (choix de la suite) ; Claude |
 | **Contrat de cession unique** (spécification du 13/11) | PR A à G faites et livrées (#387 à #392 dans `v2026-11-17`, PR G dans `v2026-11-17b`) : un contrat à deux variantes de l'article 5 (avec ou sans TVA, selon le régime de la structure), contrôles de génération, PDF unique contrat + fiche technique + fiche d'accueil. Reste : recette de l'associé (page « Recette n°2 »), relecture juridique (`docs/metier/points-pour-le-juriste-contrat.md`), envoi par e-mail (V2). | Associé, juriste |
 | Gestion sociale (informations d'équipe) | Faite (fiche, distribution, dépenses à rembourser) | — |
@@ -31,7 +33,7 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 
 
 ## 2. Déploiement (Scalingo, app `bordpro`)
-Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-11-16`** (2026-11-16, commit `54d9320`, aucune migration ; Radar : bouton et modales), après `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). Aucune migration en attente (`roadmaps/0006` à `0008` s'appliquent au déploiement de `v2026-11-06b`).
+Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-11-30`** (refonte de l'interface et mentions légales), après `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **À livrer : `main` après #471, avec 6 migrations** : `addressbook/0021`, `documents/0019`, `finance/0005` (remboursements ; ne peut plus être annulée une fois un remboursement saisi), `gigs/0017`, `tenants/0022` et `0023`. Sauvegarde manuelle de la base avant.
 Guide pas à pas pour toutes les étapes ci-dessous : `docs/technique/guide-mise-en-ligne.md`. Ce que la mise en place a appris : `docs/technique/services-production.md`.
 
 Adresse de l'application : **`https://app.bordpro.fr`** (début novembre 2026). `bordpro.fr` reste libre pour le futur site vitrine. L'ancienne adresse `bordpro.osc-fr1.scalingo.io` répond encore.
@@ -63,7 +65,7 @@ Dans cet ordre :
 Rappels de l'Accueil regroupés à partir de trois du même genre (2026-10-29).
 
 ## 4. Hors code, mais conditionne le lancement
-- Relecture professionnelle (comptable, juriste) des 4 modèles de contrat et des factures : **le point le plus sensible**.
+- Relecture professionnelle (comptable, juriste) du contrat de cession (dont les clauses libres) et des factures : **le point le plus sensible**.
 - Structure juridique, CGU, registre RGPD.
 - Recette réelle sur la production, puis 3 testeurs sans aide.
 - Textes définitifs du site vitrine (associé), puis `SITE_INDEXABLE=True`. Maquette reçue le 2026-11-05 (`docs/marque/sources-associe/maquette-site-vitrine.html`) : design retenu, textes limités à ce qui existe ; page Tarifs plus tard (trois formules).

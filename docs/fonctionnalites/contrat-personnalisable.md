@@ -44,8 +44,8 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 
 ## Points en suspens
 - Relecture professionnelle (juriste, comptable) : les clauses libres ne sont pas couvertes par la validation prévue en §21 de la spécification 03.
-- À signaler : CLAUDE.md §11 à compléter par l'utilisateur (nouvel onglet et modèle `ContractClause`).
-- Rendu de l'onglet « Contrat » non vérifié dans un navigateur.
+- À signaler : CLAUDE.md §11 à compléter par l'utilisateur (onglet « Contrat », aperçu, modèle `ContractClause`).
+- Aperçu du contrat : vérifié à l'œil sans TVA seulement ; menu mobile non vérifié.
 - Rendu visuel du PDF avec clauses (clause longue, coupure de page) vérifié seulement par extraction de texte : à regarder à l’œil.
 - Rendu de la carte « Mentions » et du PDF avec mention non vérifié dans un navigateur.
 - Réordonner les clauses, les retirer pour un seul contrat, mise en forme riche : écartés pour l'instant.
@@ -56,3 +56,4 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 - 2026-12-02 — PR 2 terminée : clauses imprimées en articles 11 et suivants avant les signatures (6 tests ; clause de 5 000 caractères vérifiée sur 3 pages dans un vrai PDF).
 - 2026-12-02 — PR 3 terminée : mentions des devis et des factures (`quote_note`, `invoice_note`), figées dans `issuer_snapshot`, imprimées sous les mentions légales, saisies dans l'onglet « Documents », ajoutées à l'export (4 + 4 tests). Rendu PDF à regarder à l'œil.
 - 2026-12-07 — Ajout hors découpage : bouton « Aperçu du contrat » (PDF avec les données et clauses de la structure, organisateur et date fictifs, sans annexes, rien d’enregistré) ; icônes « Social » (deux silhouettes) et « Contacts » (carnet).
+- 2026-12-07 — Aperçu et icônes fusionnés (#471) ; onglet « Contrat » vérifié dans Chromium à 1440 px.
