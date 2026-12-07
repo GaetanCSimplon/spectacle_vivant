@@ -1,0 +1,32 @@
+# Suivi : chantiers restants avant la v1
+
+Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque chantier aura son propre fichier de suivi (`docs/fonctionnalites/<slug>.md`), créé par `/planifier-fonctionnalite <slug>` une fois ses documents fournis.
+
+## Chantiers
+
+| # | Chantier | Slug | État | Documents |
+|---|---|---|---|---|
+| 1 | Paratge (agent économique : « Mon modèle », « Et si… ») | `paratge` | **En cours** : V0 planifiée en 6 PR (`docs/fonctionnalites/paratge.md`) | Existants : `docs/marque/sources-associe/RADAR-PARATGE/` (`03-PARATGE-agent.md` fait foi) |
+| 2 | Paiement et abonnement (Stripe) | `abonnements` | À venir | Catalogue Stripe du 11/11/2026 (`stripe-abonnements-bord-pro.md`) à fournir |
+| 3 | Profils utilisateurs : propriétaire, gestionnaire, artiste | `profils-utilisateurs` | À venir | À fournir |
+| 4 | Profils selon l'abonnement : Découverte, Pilotage, Tournée Connectée | `formules` | À venir | Maquette du site vitrine (tarifs) ; à fournir |
+| 5 | Refonte du site vitrine (`bordpro.fr`) | `site-vitrine` | À venir | `docs/marque/sources-associe/maquette-site-vitrine.html` ; à fournir |
+| 6 | Application artiste | `application-artiste` | À venir | À fournir |
+| 7 | Dernières retouches et tests utilisateurs | `tests-utilisateurs` | À venir | — |
+
+## Méthode
+
+1. L'utilisateur fournit les documents du chantier en cours (Paratge : ajoutés à `docs/marque/sources-associe/RADAR-PARATGE/`, à côté des existants).
+2. `/planifier-fonctionnalite <slug>` : lecture, questions, découpage en PR, fichier de suivi du chantier.
+3. Une PR à la fois (`/demarrer-pr`, `/terminer-pr`).
+4. Chantier terminé : état mis à jour ici, puis chantier suivant.
+
+## Points en suspens
+- Ordre après Paratge : proposition de Claude (2026-12-07) de faire les profils (3) et les formules (4) avant Stripe (2), l'application artiste juste après les profils, et le site vitrine après les formules. À décider avant le chantier n°2.
+- Formules : la spécification Paratge cite « Pilotage » et « Collectif » ; les formules annoncées sont Découverte, Pilotage et Tournée Connectée. Laquelle contient Paratge ? Q9 (modèle économique) à clore.
+- Application artiste : enrichir l'espace équipe par lien secret (éventuellement installable, PWA) ; une application native est hors périmètre (`CLAUDE.md` §10). Compte personnel ou non (décision du 2026-10-28 : sans compte) ?
+- Facture électronique (échéance 09/2027) : dans la v1 ou non ?
+- Tests utilisateurs : en commencer dès maintenant plutôt qu'à la fin.
+
+## Journal
+- 2026-12-07 — Liste des chantiers donnée par l'utilisateur ; Paratge en premier, les autres un par un ensuite.

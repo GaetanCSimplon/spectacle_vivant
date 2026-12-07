@@ -44,6 +44,7 @@ from .forms import (
     DocumentNotesForm,
     MessageTemplateForm,
     OnboardingForm,
+    ParatgeSettingsForm,
     PersonForm,
     TenantProfileForm,
 )
@@ -180,10 +181,20 @@ class AccountView(OwnerRequiredMixin, TemplateView):
     template_name = "tenants/account.html"
 
 
-class ParatgeView(OwnerRequiredMixin, TemplateView):
-    """ "Ma structure" › Paratge: only explains what is coming (NAV-D5), owner only."""
+class ParatgeView(OwnerRequiredMixin, UpdateView):
+    """ "Ma structure" › Paratge: the reference rates of the structure (owner only)."""
 
+    form_class = ParatgeSettingsForm
     template_name = "tenants/paratge.html"
+    success_url = reverse_lazy("tenants:paratge")
+
+    def get_object(self, queryset=None):
+        return self.request.tenant
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, _("Vos repères sont enregistrés."))
+        return response
 
 
 class DataExportView(TenantScopedMixin, TemplateView):

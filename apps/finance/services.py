@@ -5,8 +5,9 @@ Expected, invoiced and received amounts are three different figures and stay sep
 
 from dataclasses import dataclass
 from decimal import Decimal
+from math import ceil
 
-from django.db import transaction
+from django.db import models, transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -246,6 +247,96 @@ def estimated_employer_cost(gross, rate):
     if gross is None:
         return None
     return invoicing.money(Decimal(gross) * (1 + Decimal(rate)))
+
+
+# --- Paratge: what a gig is worth -------------------------------------------
+
+
+class Verdict(models.TextChoices):
+    HEALTHY = "healthy", _("Saine")
+    TIGHT = "tight", _("Juste")
+    LOSS = "loss", _("Perte")
+
+
+@dataclass(frozen=True)
+class ParatgeResult:
+    """Every amount is an estimation, to the cent. None reads "—" on screen."""
+
+    amortisation: Decimal  # share of the creation cost carried by this date
+    support: Decimal  # share of the acquired funding that helps this date
+    surplus: Decimal  # creation funding beyond the creation cost
+    balance: Decimal  # "solde prévisionnel"
+    floor_price: Decimal | None
+    advised_price: Decimal | None
+    max_fee: Decimal | None  # gross pay per artist
+    dates_to_amortise: int | None  # None: never at this price
+    verdict: Verdict
+
+
+def paratge(
+    *,
+    price,
+    artists,
+    fee,
+    charge_rate,
+    technical,
+    travel,
+    admin,
+    other,
+    creation,
+    creation_funding,
+    touring_funding,
+    carry_surplus,
+    planned_dates,
+    contingency_rate,
+    safety_rate,
+    commission_rate=ZERO,
+):
+    """The only formulas of Paratge (spec 03 §4.2): every screen reads them, none copies them.
+
+    Amounts are Decimal, rates are fractions (0.45 = 45 %), the funding is the acquired one only.
+    Nothing is rounded before the end.
+    """
+    expenses = technical + travel + admin + other
+    costs = artists * fee * (1 + charge_rate) + expenses
+    to_amortise = max(ZERO, creation - creation_funding)
+    surplus = max(ZERO, creation_funding - creation)
+    dates = max(1, planned_dates)
+    amortisation = to_amortise / dates
+    support = (touring_funding + (surplus if carry_surplus else ZERO)) / dates
+    direct = max(ZERO, costs + amortisation - support)
+    kept = 1 - commission_rate - contingency_rate  # share of the price left to pay the costs
+    before_creation = price * kept - costs
+    balance = invoicing.money(before_creation - amortisation + support)
+    floor_price = invoicing.money(direct / kept) if kept > 0 else None
+    advised = kept - safety_rate
+    advised_price = invoicing.money(direct / advised) if advised > 0 else None
+    max_fee = None
+    if artists:
+        left = price * kept - expenses - amortisation + support
+        max_fee = invoicing.money(max(ZERO, left / (artists * (1 + charge_rate))))
+    if not to_amortise:
+        dates_to_amortise = 0
+    else:
+        dates_to_amortise = ceil(to_amortise / before_creation) if before_creation > 0 else None
+    # The verdict compares the rounded amounts: the ones the artist reads.
+    if balance < 0:
+        verdict = Verdict.LOSS
+    elif advised_price is None or price < advised_price:
+        verdict = Verdict.TIGHT
+    else:
+        verdict = Verdict.HEALTHY
+    return ParatgeResult(
+        amortisation=invoicing.money(amortisation),
+        support=invoicing.money(support),
+        surplus=invoicing.money(surplus),
+        balance=balance,
+        floor_price=floor_price,
+        advised_price=advised_price,
+        max_fee=max_fee,
+        dates_to_amortise=dates_to_amortise,
+        verdict=verdict,
+    )
 
 
 # --- expenses --------------------------------------------------------------

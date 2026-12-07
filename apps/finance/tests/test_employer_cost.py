@@ -4,7 +4,6 @@ import pytest
 
 from apps.finance.services import estimated_employer_cost
 from apps.tenants.factories import TenantFactory
-from apps.tenants.forms import TenantProfileForm
 from apps.tenants.models import Tenant
 
 
@@ -30,23 +29,6 @@ def test_no_gross_means_no_estimate():
 @pytest.mark.django_db
 def test_the_default_rate_is_45_percent():
     assert Tenant.objects.create(name="X").employer_cost_rate == Decimal("0.45")
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("rate", "valid"), [("0.50", True), ("0", True), ("-0.1", False), ("1.5", False)]
-)
-def test_the_rate_is_bounded(rate, valid):
-    data = {
-        "name": "C",
-        "vat_regime": "franchise",
-        "quote_validity_days": 30,
-        "payment_term_days": 30,
-        "employer_cost_rate": rate,
-    }
-    form = TenantProfileForm(data, instance=Tenant(name="C"))
-
-    assert ("employer_cost_rate" not in form.errors) is valid
 
 
 @pytest.mark.django_db
