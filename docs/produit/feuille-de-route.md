@@ -605,6 +605,7 @@ Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-
 - [x] **Paratge V0, PR 2 — « Mon modèle » sur le spectacle** (2026-12-07, migration additive `catalog/0009`) : coûts du spectacle et « date type » au prix indicatif (estimation), réservés au propriétaire, y compris dans l'export des données.
 - [x] **Paratge V0, PR 3 — Financements du spectacle** (2026-12-07, migration additive `catalog/0010`) : financements saisis dans la carte « Mon modèle » (HTMX, la carte se recalcule), seuls les acquis comptent, choix du surplus d'aide à la création ; propriétaire seul, y compris l'export (`financements.csv`).
 - [x] **Paratge V0, PR 4 — Frais de la date et carte Paratge** (2026-12-07, migration additive `gigs/0018`) : quatre frais sur la date, copiés du spectacle à la création (vide = valeur du spectacle) ; carte sur la fiche de la date (solde prévisionnel, prix plancher et conseillé, cachet maximum, feu), cachets de l'équipe comptés seulement s'ils sont tous saisis ; propriétaire seul, y compris l'export des frais ; pas de carte sur une date annulée.
+- [x] **Paratge V0, PR 5 — Constats Paratge dans Radar** (2026-12-07, sans migration) : RAD-30 « à perte » et RAD-33 données manquantes (« à corriger »), RAD-31 date juste et RAD-37 surplus d'aide à la création (« à savoir »), réservés au propriétaire ; bouton « Voir ce qui débloque » vers la carte de la date ; RAD-30 dans la modale de signature. Dates annulées, gratuites ou sans prix ignorées.
 
 ## Décisions à prendre (à consigner ici)
 

@@ -342,16 +342,17 @@ def paratge(
 
 def show_funding(show):
     """The funding of a show: what is acquired (by use), what is still waiting, the surplus."""
-    acquired = Q(status=ShowFunding.Status.ACQUIRED)
-    totals = show.fundings.filter(tenant=show.tenant).aggregate(
-        creation=Sum(
-            "amount", filter=acquired & Q(allocation=ShowFunding.Allocation.CREATION), default=ZERO
-        ),
-        touring=Sum(
-            "amount", filter=acquired & Q(allocation=ShowFunding.Allocation.TOURING), default=ZERO
-        ),
-        pending=Sum("amount", filter=~acquired, default=ZERO),
-    )
+    totals = {"creation": ZERO, "touring": ZERO, "pending": ZERO}
+    # Summed here, not in the database: a list of dates prefetches the fundings once.
+    for funding in show.fundings.all():
+        if funding.tenant_id != show.tenant_id:
+            continue
+        if funding.status != ShowFunding.Status.ACQUIRED:
+            totals["pending"] += funding.amount
+        elif funding.allocation == ShowFunding.Allocation.CREATION:
+            totals["creation"] += funding.amount
+        else:
+            totals["touring"] += funding.amount
     totals["acquired"] = totals["creation"] + totals["touring"]
     totals["surplus"] = max(ZERO, totals["creation"] - (show.creation_cost or ZERO))
     return totals
@@ -388,11 +389,13 @@ def gig_paratge(gig):
     A cost left empty on the date is the one of the show.
     """
     # Someone typed by hand has no cachet field: they would block the team for ever.
-    amounts = list(
-        GigMember.objects.filter(gig=gig, tenant=gig.tenant)
-        .exclude(person__isnull=True, cachet_amount__isnull=True)
-        .values_list("cachet_amount", flat=True)
-    )
+    # `members.all()`: a list of dates prefetches them once.
+    amounts = [
+        member.cachet_amount
+        for member in gig.members.all()
+        if member.tenant_id == gig.tenant_id
+        and (member.person_id is not None or member.cachet_amount is not None)
+    ]
     from_team = bool(amounts) and None not in amounts
     show = gig.show
     if from_team:

@@ -21,6 +21,9 @@ VOLET_OF_RULE = {
     "RAD-11": "C",
     "RAD-35": "C",
     "RAD-29": "B",
+    "RAD-30": "B",
+    "RAD-31": "B",
+    "RAD-33": "B",
     "RAD-40": "B",
     "RAD-42": "B",
     "RAD-20": "R",
@@ -37,13 +40,14 @@ class Task:
     detail: str = ""
     severity: str = ""  # a Radar severity, empty for a plain step
     post: bool = False  # the url takes a POST (a button), not a link
+    action_label: str = ""  # of a Radar alert, for its button
 
     @property
     def severity_label(self):
         return rules.SEVERITIES.get(self.severity, "")
 
 
-def gig_todo(gig, progress=None, today=None):
+def gig_todo(gig, progress=None, today=None, owner=False):
     """What is left to do on `gig`, in the order to do it.
 
     The date's confirmation first, then what is important (the blocking contract), then volet by
@@ -54,7 +58,7 @@ def gig_todo(gig, progress=None, today=None):
     if gig.status == Gig.Status.CANCELLED:
         return []
     past = gig.date < today
-    findings = [] if past else rules.for_gig(gig, today)
+    findings = [] if past else rules.for_gig(gig, today, owner)
     gaps = next((f for f in findings if f.code == "RAD-10"), None)
 
     steps = []
@@ -75,7 +79,14 @@ def gig_todo(gig, progress=None, today=None):
             steps.append(task)
 
     alerts = [
-        Task(VOLET_OF_RULE[f.code], f.message, f.fix_url, severity=f.severity) for f in findings
+        Task(
+            VOLET_OF_RULE[f.code],
+            f.message,
+            f.fix_url,
+            severity=f.severity,
+            action_label=f.action_label,
+        )
+        for f in findings
     ]
     # sorted() is stable: inside one volet, the alerts stay before the step.
     tasks = sorted(

@@ -119,6 +119,8 @@ def test_the_attention_chip_keeps_the_upcoming_dates_radar_has_something_to_say_
         date=soon,
         venue__city="Sète",
         promoter__siret="12345678901234",
+        show__artists_count=1,  # a healthy date for Paratge too
+        show__artist_fee=0,
     )
     GigFactory(tenant=tenant, date=TODAY - datetime.timedelta(days=30), price="0.00")  # past
 

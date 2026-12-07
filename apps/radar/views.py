@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 from django.views.generic import TemplateView
 
+from apps.accounts.services import is_tenant_owner
 from apps.core.views import TenantScopedMixin
 from apps.gigs.models import Gig
 
@@ -14,7 +15,8 @@ class RadarView(TenantScopedMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        findings = rules.all_findings(self.request.tenant)
+        owner = is_tenant_owner(self.request.user, self.request.tenant)
+        findings = rules.all_findings(self.request.tenant, owner=owner)
         context["findings"] = findings
         context["counts"] = {
             key: sum(1 for f in findings if f.severity == key) for key in rules.SEVERITIES
@@ -29,15 +31,16 @@ class RadarFragmentMixin(TenantScopedMixin):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         gig_id = self.request.GET.get("gig", "")
+        owner = is_tenant_owner(self.request.user, self.request.tenant)
         if gig_id.isdigit():
             gig = get_object_or_404(Gig, pk=gig_id, tenant=self.request.tenant)
             findings = sorted(
-                rules.tenant_findings(self.request.tenant) + rules.for_gig(gig),
+                rules.tenant_findings(self.request.tenant) + rules.for_gig(gig, owner=owner),
                 key=lambda f: rules.ORDER[f.severity],
             )
             context["gig"] = gig
         else:
-            findings = rules.all_findings(self.request.tenant)
+            findings = rules.all_findings(self.request.tenant, owner=owner)
         context["findings"] = findings
         context["counts"] = {
             key: sum(1 for f in findings if f.severity == key) for key in rules.SEVERITIES

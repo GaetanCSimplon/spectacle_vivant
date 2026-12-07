@@ -27,7 +27,7 @@
             <li class="px-4 py-3">
               <div class="flex flex-wrap items-center gap-3">
                 <p class="!m-0 w-full text-sm text-stone-800 sm:w-auto sm:min-w-0 sm:flex-1">{{ finding.message }}</p>
-                <a href="{{ finding.fix_url }}" class="btn btn-sm ml-auto shrink-0 {% if forloop.first and forloop.parentloop.first %}btn-primary{% else %}btn-secondary{% endif %}">{% translate "Corriger" %}</a>
+                <a href="{{ finding.fix_url }}" class="btn btn-sm ml-auto shrink-0 {% if forloop.first and forloop.parentloop.first %}btn-primary{% else %}btn-secondary{% endif %}">{{ finding.action_label }}</a>
               </div>
               <details class="mt-1 text-sm text-stone-700">
                 <summary class="flex min-h-11 cursor-pointer items-center font-semibold text-blue-700">{% translate "Pourquoi cette alerte ?" %}</summary>
