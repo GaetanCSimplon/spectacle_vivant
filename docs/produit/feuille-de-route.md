@@ -653,6 +653,7 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 - [x] PR 1 — Onglet « Contrat » et clauses de la structure (F-95)
 - [x] PR 2 — Clauses dans le PDF du contrat
 - [x] PR 3 — Mentions libres des devis et des factures
+- [x] Ajout — Aperçu du contrat depuis l’onglet « Contrat » ; icônes « Social » et « Contacts » (2026-12-07)
 
 ## Refonte de la navigation (suivi : `docs/fonctionnalites/bord-pro-navigation.md`)
 - [x] **PR 0 — Confirmations des actions** (2026-11-23, sans migration) : chaque action qui crée, modifie, supprime ou change un statut affiche un message de succès, y compris l'espace équipe par lien secret et les réponses HTMX (le composant `templates/components/_messages.html` est inclus dans les pages et dans les fragments). Relevé des actions dans le fichier de suivi.

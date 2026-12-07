@@ -8,6 +8,8 @@ from django.utils import timezone
 from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
+from apps.addressbook.models import Promoter, Venue
+from apps.catalog.models import Show
 from apps.core.services import render_pdf
 from apps.gigs import hospitality
 from apps.gigs import services as gig_services
@@ -295,6 +297,46 @@ def render_contract_pdf(gig, contract=None, draft_anomalies=None, snapshots=None
         gig, contract, draft_anomalies, snapshots, version, annexes=descriptions
     )
     return annex_files.assemble(render_pdf(CONTRACT_TEMPLATE, context), pdfs), descriptions
+
+
+def render_sample_contract_pdf(tenant):
+    """The structure's contract around a made-up date, for "Ma structure" (F-95).
+
+    Nothing is saved and no reference is used up. No annexes: they belong to a real date.
+    """
+    gig = Gig(
+        tenant=tenant,
+        show=Show(
+            tenant=tenant,
+            title="Spectacle d'exemple",
+            group_name="Groupe d'exemple",
+            duration_minutes=75,
+        ),
+        promoter=Promoter(
+            tenant=tenant,
+            name="Organisateur d'exemple",
+            legal_form="Association loi 1901",
+            billing_address="1 rue de l'Exemple",
+            postal_code="31000",
+            city="Toulouse",
+            representative_name="Camille Exemple",
+            representative_role="Présidence",
+        ),
+        venue=Venue(
+            tenant=tenant,
+            name="Salle d'exemple",
+            address="2 place de l'Exemple",
+            postal_code="31000",
+            city="Toulouse",
+        ),
+        date=timezone.localdate() + datetime.timedelta(days=60),
+        price=Decimal("1000.00"),
+        deposit_percent=30,
+        ticket_price=Decimal("10.00"),
+    )
+    context = build_contract_context(gig)
+    context.update(reference="Aperçu", sample_preview=True)
+    return render_pdf(CONTRACT_TEMPLATE, context)
 
 
 def next_contract_reference(tenant):

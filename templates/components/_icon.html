@@ -1,5 +1,5 @@
 {% comment %}Outline icons of the app: 24 px grid, 1.75 px stroke, round ends, `currentColor`.
-{% include "components/_icon.html" with name="pencil" size=16 %} (names: pencil, check, settings, pin, building, euro, route, calendar, clock, file, home, chart, star, users).
+{% include "components/_icon.html" with name="pencil" size=16 %} (names: pencil, check, settings, pin, building, euro, route, calendar, clock, file, home, chart, star, users, book).
 Decorative: the label is always in the text next to it or in an sr-only span.{% endcomment %}
 <svg aria-hidden="true" width="{{ size|default:20 }}" height="{{ size|default:20 }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
   {% if name == "pencil" %}<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
@@ -16,6 +16,7 @@ Decorative: the label is always in the text next to it or in an sr-only span.{% 
   {% elif name == "chart" %}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
   {% elif name == "alert" %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
   {% elif name == "star" %}<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+  {% elif name == "book" %}<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M2.5 8h5M2.5 16h5"/><circle cx="13" cy="10" r="2.5"/><path d="M9 17c.5-2 2-3 4-3s3.5 1 4 3"/>
   {% elif name == "users" %}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.8.8 3 2.6 3 5.6"/>
   {% endif %}
 </svg>

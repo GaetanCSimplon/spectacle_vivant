@@ -6,7 +6,12 @@
 {% block breadcrumb %}{% include "components/_crumbs.html" with l1=_("Ma structure") u1=structure_url current=_("Contrat") %}{% endblock %}
 
 {% block structure_content %}
-  <h1 class="!mb-2">{% translate "Clauses du contrat" %}</h1>
+  <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="!mb-0">{% translate "Clauses du contrat" %}</h1>
+    <a href="{% url 'tenants:contract-preview' %}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+      {% translate "Aperçu du contrat" %}<span class="sr-only"> {% translate "(nouvel onglet)" %}</span>
+    </a>
+  </div>
   <p class="mb-2 text-sm text-gray-600">
     {% translate "Ces clauses s'ajoutent au contrat, elles ne peuvent pas remplacer ses articles obligatoires. Faites-les relire si elles engagent votre responsabilité." %}
   </p>

@@ -1,14 +1,21 @@
 """Free clauses of the contract (F-95): CRUD, limit, owner only, isolation, data export."""
 
+from io import BytesIO
+
 import pytest
 from django.urls import reverse
+from pypdf import PdfReader
 
 from apps.accounts.models import Membership
+from apps.addressbook.models import Promoter, Venue
+from apps.catalog.models import Show
 from apps.core.tests.isolation_registry import mark_isolation_tested
 from apps.documents.factories import ContractClauseFactory
-from apps.documents.models import ContractClause
+from apps.documents.models import Contract, ContractClause, ContractSequence
+from apps.gigs.models import Gig
 from apps.tenants.data_export import contract_clauses_rows
 from apps.tenants.factories import MembershipFactory
+from apps.tenants.models import Tenant
 
 mark_isolation_tested(ContractClause)
 
@@ -113,3 +120,33 @@ def test_the_clauses_are_in_the_data_export():
     _, rows = contract_clauses_rows(clause.tenant)
 
     assert rows == [[clause.title, clause.text]]
+
+
+PREVIEW_URL = reverse("tenants:contract-preview")
+
+
+@pytest.mark.parametrize("regime", ["", *Tenant.VatRegime.values])
+def test_preview_shows_own_clauses_only_and_saves_nothing(client, regime):
+    tenant = _login(client)
+    tenant.vat_regime = regime
+    tenant.save()
+    ContractClauseFactory(tenant=tenant, title="Ma clause")
+    ContractClauseFactory(title="Clause voisine")
+
+    response = client.get(PREVIEW_URL)
+
+    assert response["Content-Type"] == "application/pdf"
+    pages = PdfReader(BytesIO(response.content)).pages
+    text = " ".join(" ".join(page.extract_text() for page in pages).split())
+    assert "APERÇU" in text and "Ma clause" in text
+    assert "Clause voisine" not in text
+    saved = (Gig, Promoter, Venue, Show, Contract, ContractSequence)
+    assert not any(model.objects.exists() for model in saved)
+
+
+def test_preview_is_for_the_owner_and_linked_from_the_tab(client):
+    _login(client, role=Membership.Role.MEMBER)
+    assert client.get(PREVIEW_URL).status_code == 403
+
+    _login(client)
+    assert PREVIEW_URL in client.get(URL).content.decode()
