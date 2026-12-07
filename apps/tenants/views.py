@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Max, ProtectedError, Q, Sum
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -29,6 +29,7 @@ from apps.addressbook import info_views
 from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
 from apps.documents.invoicing import InvoicingError
 from apps.documents.models import ContractClause, Invoice
+from apps.documents.services import render_sample_contract_pdf
 from apps.finance import bord
 from apps.finance.models import Expense
 from apps.gigs import services as gig_services
@@ -554,6 +555,15 @@ class MessageTemplatesView(OwnerRequiredMixin, TemplateView):
         )
         messages.success(request, _("Votre texte est enregistré."))
         return redirect("tenants:message-templates")
+
+
+class ContractSamplePreviewView(OwnerRequiredMixin, View):
+    """The contract template with the structure's data and clauses, around a made-up date."""
+
+    def get(self, request):
+        return HttpResponse(
+            render_sample_contract_pdf(request.tenant), content_type="application/pdf"
+        )
 
 
 class ContractClausesView(OwnerRequiredMixin, TemplateView):

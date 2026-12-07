@@ -55,3 +55,4 @@ Le contrat de cession reste un modèle unique (deux variantes de TVA). La struct
 - 2026-12-02 — PR 1 terminée : modèle `ContractClause`, onglet « Contrat », export des données, 9 tests.
 - 2026-12-02 — PR 2 terminée : clauses imprimées en articles 11 et suivants avant les signatures (6 tests ; clause de 5 000 caractères vérifiée sur 3 pages dans un vrai PDF).
 - 2026-12-02 — PR 3 terminée : mentions des devis et des factures (`quote_note`, `invoice_note`), figées dans `issuer_snapshot`, imprimées sous les mentions légales, saisies dans l'onglet « Documents », ajoutées à l'export (4 + 4 tests). Rendu PDF à regarder à l'œil.
+- 2026-12-07 — Ajout hors découpage : bouton « Aperçu du contrat » (PDF avec les données et clauses de la structure, organisateur et date fictifs, sans annexes, rien d’enregistré) ; icônes « Social » (deux silhouettes) et « Contacts » (carnet).

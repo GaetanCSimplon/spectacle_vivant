@@ -20,6 +20,11 @@ urlpatterns = [
         name="message-templates",
     ),
     path("structure/contrat/", views.ContractClausesView.as_view(), name="contract-clauses"),
+    path(
+        "structure/contrat/apercu/",
+        views.ContractSamplePreviewView.as_view(),
+        name="contract-preview",
+    ),
     path("structure/compte/supprimer/", views.DeleteTenantView.as_view(), name="delete"),
     path(
         "structure/compte/annuler-suppression/",

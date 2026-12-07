@@ -121,6 +121,12 @@
     </style>
   </head>
   <body>
+    {% if sample_preview %}
+      <div class="draft-banner">
+        <strong>APERÇU — EXEMPLE, NON DESTINÉ À LA SIGNATURE</strong><br>
+        L’organisateur, le spectacle, le lieu, la date et le prix sont fictifs.
+      </div>
+    {% endif %}
     {% if draft_anomalies %}
       <div class="draft-banner">
         <strong>BROUILLON — INFORMATIONS INCOMPLÈTES — NON DESTINÉ À LA SIGNATURE</strong>
