@@ -6,7 +6,9 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from apps.accounts.services import is_tenant_owner
 from apps.core.views import SearchListMixin, TenantScopedMixin
+from apps.finance.services import show_paratge
 
 from .forms import ShowForm
 from .models import Show
@@ -32,6 +34,9 @@ class ShowDetailView(TenantScopedMixin, DetailView):
         context["gigs"] = self.object.gigs.select_related("show", "promoter", "venue").order_by(
             "-date"
         )
+        if is_tenant_owner(self.request.user, self.request.tenant):
+            context["is_owner"] = True
+            context["typical"], context["missing"] = show_paratge(self.object)
         return context
 
 
@@ -41,6 +46,7 @@ class ShowFormMixin:
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["tenant"] = self.request.tenant
+        kwargs["is_owner"] = is_tenant_owner(self.request.user, self.request.tenant)
         return kwargs
 
 
