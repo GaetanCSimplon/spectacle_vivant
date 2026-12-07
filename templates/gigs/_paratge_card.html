@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}Paratge on the page of a date (owner only), swapped as a whole by HTMX. Context: gig, paratge, costs_form, saved.{% endcomment %}
+{% comment %}Paratge on the page of a date (owner only), swapped as a whole by HTMX. Context: gig, paratge, costs_form, saved, sim_form, simulation.{% endcomment %}
 <section id="paratge" class="card scroll-mt-4 text-sm" aria-labelledby="paratge-title">
   <h2 id="paratge-title" class="mb-2 !text-xl">{% translate "Paratge" %}</h2>
   {% if paratge.result %}
@@ -11,6 +11,26 @@
     {% include "finance/_paratge_figures.html" with result=paratge.result creation_cost=gig.show.creation_cost per_person=paratge.from_team %}
   {% else %}
     <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>
+  {% endif %}
+  {% if sim_form %}
+    <details class="fold mt-3"{% if sim_form.is_bound or paratge.result and paratge.result.verdict != 'healthy' %} open{% endif %}>
+      <summary class="font-semibold">{% translate "Et si…" %}</summary>
+      <div class="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+      {# Only the result is swapped: the focus stays on the box just ticked. #}
+      <form method="get" action="{% url 'gigs:simulation' gig.pk %}#paratge" hx-get="{% url 'gigs:simulation' gig.pk %}" hx-trigger="change, input changed delay:500ms from:#sim_price, submit" hx-target="#paratge-simulation" hx-swap="innerHTML" hx-sync="this:replace" class="space-y-2">
+        <p class="text-gray-600">{% translate "Essayez ce qui peut débloquer la date. Rien n'est enregistré." %}</p>
+        {% for field in sim_form %}
+          {% if field.widget_type == "checkbox" %}
+            <label class="flex items-start gap-2">{{ field }} <span>{{ field.label }}</span></label>
+          {% else %}
+            <div>{{ field.as_field_group }}</div>
+          {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-secondary btn-sm">{% translate "Calculer" %}</button>
+      </form>
+      <div id="paratge-simulation" aria-live="polite">{% include "gigs/_paratge_simulation.html" %}</div>
+      </div>
+    </details>
   {% endif %}
   {% if saved %}<p role="status" class="mt-2 text-green-700">{% translate "Frais enregistrés" %}</p>{% endif %}
   <details class="fold mt-3"{% if costs_form.errors %} open{% endif %}>

@@ -342,20 +342,23 @@ def paratge(
 
 def show_funding(show):
     """The funding of a show: what is acquired (by use), what is still waiting, the surplus."""
-    totals = {"creation": ZERO, "touring": ZERO, "pending": ZERO}
+    totals = {"creation": ZERO, "touring": ZERO, "pending_creation": ZERO, "pending_touring": ZERO}
     # Summed here, not in the database: a list of dates prefetches the fundings once.
     for funding in show.fundings.all():
         if funding.tenant_id != show.tenant_id:
             continue
+        use = "creation" if funding.allocation == ShowFunding.Allocation.CREATION else "touring"
         if funding.status != ShowFunding.Status.ACQUIRED:
-            totals["pending"] += funding.amount
-        elif funding.allocation == ShowFunding.Allocation.CREATION:
-            totals["creation"] += funding.amount
-        else:
-            totals["touring"] += funding.amount
+            use = f"pending_{use}"
+        totals[use] += funding.amount
+    totals["pending"] = totals["pending_creation"] + totals["pending_touring"]
     totals["acquired"] = totals["creation"] + totals["touring"]
-    totals["surplus"] = max(ZERO, totals["creation"] - (show.creation_cost or ZERO))
+    totals["surplus"] = _surplus(show, totals["creation"])
     return totals
+
+
+def _surplus(show, creation_funding):
+    return max(ZERO, creation_funding - (show.creation_cost or ZERO))
 
 
 def show_paratge(show, funding=None):
@@ -382,41 +385,56 @@ class GigParatge:
     team_incomplete: bool  # some cachets only: a partial sum would look too good, not used
 
 
-def gig_paratge(gig):
+def gig_paratge(gig, *, price=None, without=(), free_costs=(), pending_obtained=False):
     """What a date is worth (owner only; the caller leaves cancelled dates out).
 
     The cachets of the team count only when all are filled in, else the model of the show.
     A cost left empty on the date is the one of the show.
+
+    The keyword arguments are the levers of "Et si…" (spec 03 §5), nothing is saved:
+    another price, members left out (ids), costs paid by the organiser, pending funding obtained.
     """
     # Someone typed by hand has no cachet field: they would block the team for ever.
     # `members.all()`: a list of dates prefetches them once.
-    amounts = [
-        member.cachet_amount
+    team = [
+        member
         for member in gig.members.all()
         if member.tenant_id == gig.tenant_id
         and (member.person_id is not None or member.cachet_amount is not None)
     ]
+    amounts = [member.cachet_amount for member in team]
     from_team = bool(amounts) and None not in amounts
     show = gig.show
     if from_team:
-        paid = [amount for amount in amounts if amount]
+        # Decided on the whole team: leaving everyone out does not bring the model back.
+        paid = [m.cachet_amount for m in team if m.cachet_amount and m.pk not in without]
         artists, fee = len(paid), sum(paid, ZERO) / max(1, len(paid))
     else:
         artists, fee = show.artists_count, show.artist_fee
-    costs = {
-        name: getattr(show if getattr(gig, name) is None else gig, name) for name in Gig.COST_FIELDS
-    }
+    funding = show_funding(show)
+    if pending_obtained:
+        for use in ("creation", "touring"):
+            funding[use] += funding[f"pending_{use}"]
+        funding["surplus"] = _surplus(show, funding["creation"])
     result, missing = _model_paratge(
         show,
-        show_funding(show),
-        price=gig.price,
+        funding,
+        price=gig.price if price is None else price,
         artists=artists,
         fee=fee,
-        costs=costs,
+        costs={n: ZERO if n in free_costs else v for n, v in date_costs(gig).items()},
         from_team=from_team,
     )
     incomplete = not from_team and any(amount is not None for amount in amounts)
     return GigParatge(result, missing, from_team, incomplete)
+
+
+def date_costs(gig):
+    """The costs of a date: its own, else the ones of the show; None when neither is filled."""
+    return {
+        name: getattr(gig.show if getattr(gig, name) is None else gig, name)
+        for name in Gig.COST_FIELDS
+    }
 
 
 def _model_paratge(show, funding, *, price, artists, fee, costs, from_team=False):

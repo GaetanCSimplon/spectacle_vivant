@@ -262,3 +262,56 @@ class MemberCachetForm(forms.ModelForm):
             "cachet_amount": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
             "hours": forms.NumberInput(attrs={"min": 0, "max": 999, "step": "0.25"}),
         }
+
+
+class GigSimulationForm(forms.Form):
+    """The levers of "Et si…" on a date: read from the query string, never saved.
+
+    Only the levers that can change something are offered.
+    """
+
+    COVERABLE = {
+        "travel_cost": _("L'organisateur prend en charge le transport (frais de route : %s €)"),
+        "other_cost": _(
+            "L'organisateur prend en charge l'hébergement et les repas (autres frais : %s €)"
+        ),
+    }
+
+    price = forms.DecimalField(
+        label=_("Autre prix (€ HT)"),
+        required=False,
+        min_value=0,
+        max_digits=10,
+        decimal_places=2,
+    )
+
+    def __init__(self, *args, members, costs, pending, **kwargs):
+        super().__init__(*args, auto_id="sim_%s", **kwargs)
+        if members:
+            self.fields["without"] = forms.TypedMultipleChoiceField(
+                label=_("Sans ces personnes"),
+                required=False,
+                coerce=int,
+                widget=forms.CheckboxSelectMultiple,
+                choices=[(m.pk, f"{m.name} ({number_format(m.cachet_amount)} €)") for m in members],
+            )
+        for name, label in self.COVERABLE.items():
+            if costs[name]:
+                self.fields[f"free_{name}"] = forms.BooleanField(
+                    label=label % number_format(costs[name]), required=False
+                )
+        if pending:
+            self.fields["pending"] = forms.BooleanField(
+                label=_("Les financements en attente sont obtenus (%s €)") % number_format(pending),
+                required=False,
+            )
+
+    def levers(self):
+        """The arguments of `gig_paratge` (call after `is_valid`)."""
+        data = self.cleaned_data
+        return {
+            "price": data["price"],
+            "without": data.get("without", ()),
+            "free_costs": [n for n in self.COVERABLE if data.get(f"free_{n}")],
+            "pending_obtained": data.get("pending", False),
+        }

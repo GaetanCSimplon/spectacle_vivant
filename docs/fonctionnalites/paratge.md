@@ -42,7 +42,7 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
   - Tests : chaque règle déclenchée et non déclenchée ; aucun constat économique pour un membre ; rien ne bloque.
   - Documents à relire : 03 §8 et §9 ; 02 §9.
   - Risques : numéros RAD-40 à 42 déjà pris dans le code (sans effet sur la V0).
-- [ ] PR 6 — « Et si… » sur la date
+- [x] PR 6 — « Et si… » sur la date
   - Objectif : leviers cochables sur la carte de la date (autre prix, retirer un membre, frais pris en charge par l'organisateur, financements en attente obtenus) ; recalcul HTMX ; rien n'est enregistré.
   - Fichiers : vue renvoyant un fragment ; templates/…/_paratge_card.html ; un peu d'Alpine si besoin.
   - Tests : effet de chaque levier ; aucune écriture en base ; propriétaire seul ; isolation ; prix négatif ou membre d'une autre date refusés.
@@ -69,20 +69,20 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 5 : RAD-30 est « À corriger » (spécification 03 §8, « C ») et non « Important » ; RAD-33 : une alerte par date ; les dates annulées, gratuites ou sans prix n'ont aucun constat économique.
 - 2026-12-07 — PR 5 : RAD-37 apparaît sur « Ce qui coince » et le bouton Radar ; la fiche du spectacle montre déjà le surplus.
 - 2026-12-07 — PR 5 : les fonctions de Radar prennent `owner=False` par défaut (un oubli masque un constat au lieu de le montrer à un membre) ; les listes de dates chargent en une fois l'équipe et les financements lus par Paratge (`PARATGE_READS`).
+- 2026-12-07 — PR 6 : « hébergement et repas pris en charge » agit sur « autres frais » (pas de frais séparés sur la date) ; « option confirmée » renvoyée à la R1 (sans effet sur le solde d'une date) ; la carte Paratge reste en bas de la fiche.
+- 2026-12-07 — PR 6 : « Et si… » est une requête GET qui n'écrit rien ; seuls les leviers qui peuvent changer le résultat sont proposés ; retirer des personnes n'est possible que si les cachets de l'équipe sont complets ; pas de volet s'il manque des données.
 
 ## Points en suspens
-- PR 6 : le levier « financements en attente obtenus » aura besoin du détail par affectation (aujourd'hui `show_funding()` ne donne qu'un total en attente).
 - À la livraison : migrations additives `catalog/0009_show_paratge_model` et `catalog/0010_show_funding`.
 - Renuméroter les règles Radar RAD-40 à 42 du code (SIREN, licence, médiateur) avant Paratge R1, qui utilise ces numéros.
 - Offre qui contiendra Paratge (spécification : « Collectif » ; formules annoncées : Découverte, Pilotage, Tournée Connectée) : à trancher au chantier des formules.
 - Point D6 de la spécification : certaines aides à la diffusion peuvent devoir être rendues si une date est annulée (hypothèse, non traitée en V0).
 - La spécification (03 §9) veut que la carte Paratge reprenne les alertes de complétude de la date (RAD-35…) : prévu dans aucune PR.
-- « Voir ce qui débloque » ouvre la carte sans leviers tant que la PR 6 n'est pas faite.
 - La démo (`seed_demo`) ne remplit pas « Mon modèle » : la carte y indique les données manquantes.
 - À la livraison : migration additive `gigs/0018_gig_paratge_costs`.
 - À la livraison : migration additive `tenants/0024_paratge_rates`.
 - RAD-29 et RAD-43 écrivent encore les montants avec un point (« 50.00 € ») au lieu d'une virgule.
-- Carte Paratge en bas de la fiche de la date : revoir sa place avec la PR 6.
+- « Et si… » : lecteur d'écran, clavier et parcours sans JavaScript à vérifier à la main.
 
 ## Journal
 - 2026-12-07 — Plan validé.
@@ -91,3 +91,4 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — PR 3 faite (branche `feature/paratge-financements`) : financements du spectacle et choix du surplus.
 - 2026-12-07 — PR 4 faite (branche `feature/paratge-frais-date`) : frais de la date et carte Paratge.
 - 2026-12-07 — PR 5 faite (branche `feature/paratge-radar`) : constats Paratge dans Radar.
+- 2026-12-07 — PR 6 faite (branche `feature/paratge-et-si`) : « Et si… » sur la date. Paratge V0 est complet.

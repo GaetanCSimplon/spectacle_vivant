@@ -28,6 +28,7 @@ urlpatterns = [
         name="cachets",
     ),
     path("<int:pk>/frais/", views.GigCostsView.as_view(), name="costs"),
+    path("<int:pk>/et-si/", views.GigSimulationView.as_view(), name="simulation"),
     path("<int:pk>/prix/", views.GigPriceView.as_view(), name="price"),
     path("<int:pk>/echeances/", views.GigTermsView.as_view(), name="terms"),
     path("<int:pk>/confirmer/", views.GigConfirmView.as_view(), name="confirm"),
