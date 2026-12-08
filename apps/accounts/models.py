@@ -4,6 +4,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.models import TenantOwnedModel
+
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -41,6 +43,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(_("staff"), default=False)
     is_active = models.BooleanField(_("actif"), default=True)
     date_joined = models.DateTimeField(_("date d'inscription"), default=timezone.now)
+    # Set when an owner removes this manager: they must not be offered to create a structure.
+    access_removed = models.BooleanField(_("accès retiré"), default=False)
 
     objects = UserManager()
 
@@ -94,3 +98,29 @@ class SignupInvitation(models.Model):
     def save(self, *args, **kwargs):
         self.email = self.email.strip().lower()
         super().save(*args, **kwargs)
+
+
+class AccessInvitation(TenantOwnedModel):
+    """A secret link, sent by e-mail, that makes its recipient a manager of the structure.
+
+    Valid for a week, used once, cancellable. The link is only ever in the e-mail: opening it
+    proves the address, so the account it creates needs no confirmation.
+    """
+
+    email = models.EmailField(_("adresse e-mail"))
+    token = models.CharField(max_length=64, unique=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Invitation — {self.email}"
+
+    @property
+    def is_usable(self):
+        return not self.accepted_at and not self.revoked_at and self.expires_at > timezone.now()

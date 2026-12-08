@@ -18,6 +18,8 @@
     <a href="{{ url }}"{% if view == 'tenants:paratge' %} aria-current="true"{% endif %}>{% translate "Paratge" %}</a>
     {% url 'tenants:message-templates' as url %}
     <a href="{{ url }}"{% if view == 'tenants:message-templates' %} aria-current="true"{% endif %}>{% translate "Documents" %}</a>
+    {% url 'tenants:access' as url %}
+    <a href="{{ url }}"{% if view|slice:':14' == 'tenants:access' %} aria-current="true"{% endif %}>{% translate "Accès" %}</a>
     {% url 'tenants:account' as url %}
     <a href="{{ url }}"{% if view == 'tenants:account' or view == 'tenants:data-export' or view == 'tenants:delete' %} aria-current="true"{% endif %}>{% translate "Compte et offre" %}</a>
   {% endif %}

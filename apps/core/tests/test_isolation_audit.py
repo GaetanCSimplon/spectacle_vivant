@@ -20,6 +20,7 @@ from django.urls import URLPattern, URLResolver, get_resolver, reverse
 from django.views.generic import RedirectView
 from weasyprint import HTML
 
+from apps.accounts import services as account_services
 from apps.accounts.models import Membership
 from apps.addressbook.factories import ContactFactory, VenueFactory
 from apps.addressbook.views import DirectoryRedirectView
@@ -80,6 +81,7 @@ PUBLIC = {
     "contract-share-public",  # the secret link is the access right (gigs/test_mail.py)
     "tour-form-public",  # the secret link is the access right (roadmaps/test_tour_form.py)
     "tour-form-thanks",
+    "access-invitation",  # the secret link is the access right (accounts/test_access.py)
     "team-space-document",  # the personal link is the access right (roadmaps/test_documents.py)
     "team-space-contract",  # same (roadmaps/test_shared_contract.py)
 }
@@ -87,6 +89,8 @@ PUBLIC = {
 # Routes that take an identifier: name -> {url parameter: key of A's dataset, or "=literal"}.
 # `gig` is the gig of A; the audit also replays each route with B's own gig_id.
 ROUTES = [
+    ("tenants:access-revoke", {"pk": "access_invitation"}),
+    ("tenants:access-remove", {"pk": "manager"}),
     ("tenants:person-detail", {"pk": "person"}),
     ("tenants:bord-status", {"pk": "gig"}),
     ("tenants:person-update", {"pk": "person"}),
@@ -279,7 +283,13 @@ def _build_tenant_a():
     member = GigMemberFactory(
         gig=gig, person=person, name=person.full_name, cachet_count=2, cachet_amount="456.78"
     )
+    manager = MembershipFactory(tenant=tenant, role=Membership.Role.MEMBER)
+    access_invitation = account_services.create_access_invitation(
+        tenant, manager.user, "invite@example.com"
+    )
     return {
+        "access_invitation": access_invitation,
+        "manager": manager,
         "tenant": tenant,
         "show": gig.show,
         "promoter": gig.promoter,
@@ -421,9 +431,7 @@ def test_tenant_b_gets_a_404_on_every_object_of_tenant_a(client, world, name, sp
 
 def test_a_user_of_tenant_a_reaches_the_same_urls(client, world):
     """Control: the audit is not a vacuum, the URLs do work for their owner."""
-    owner = world["a"]["tenant"].memberships.first() or MembershipFactory(
-        tenant=world["a"]["tenant"]
-    )
+    owner = MembershipFactory(tenant=world["a"]["tenant"])
     client.force_login(owner.user)
     dataset = world["a"]
 

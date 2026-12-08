@@ -1,9 +1,11 @@
 from allauth.account.forms import SignupForm
+from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from .models import SignupInvitation
+from .services import has_structure
 
 
 class InvitedSignupForm(SignupForm):
@@ -26,3 +28,13 @@ class InvitedSignupForm(SignupForm):
                 )
             )
         return super().clean_email()
+
+
+class AccessInvitationForm(forms.Form):
+    email = forms.EmailField(label=_("Adresse e-mail"))
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if has_structure(email):
+            raise ValidationError(_("Cette adresse est déjà rattachée à une structure."))
+        return email

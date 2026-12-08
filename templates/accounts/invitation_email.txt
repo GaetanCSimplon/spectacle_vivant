@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+{{ tenant.name }} vous invite à gérer ses dates de concert sur Bòrd Pro.
+
+Pour accepter, ouvrez ce lien :
+{{ url }}
+
+Il est valable {{ days }} jours et ne sert qu'une fois. Ne le transmettez à personne.
+Si vous n'attendiez pas cette invitation, ignorez ce message.
+{% endautoescape %}

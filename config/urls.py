@@ -21,6 +21,7 @@ from django.contrib.sitemaps.views import sitemap as sitemap_view
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from apps.accounts import views as account_views
 from apps.addressbook import info_public_views
 from apps.addressbook import public_views as addressbook_public_views
 from apps.core.lookup_views import CommuneSearchView, CompanySearchView
@@ -59,6 +60,11 @@ urlpatterns = [
     path("favicon.ico", favicon, name="favicon"),
     path("apple-touch-icon.png", apple_touch_icon, name="apple-touch-icon"),
     path("bienvenue/", OnboardingView.as_view(), name="tenants-onboarding"),
+    path(
+        "invitation/<str:token>/",
+        account_views.AccessInvitationView.as_view(),
+        name="access-invitation",
+    ),
     path("infos/", include("apps.core.urls")),
     path("recherche/entreprises/", CompanySearchView.as_view(), name="lookup-companies"),
     path("recherche/communes/", CommuneSearchView.as_view(), name="lookup-communes"),

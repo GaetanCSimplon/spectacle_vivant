@@ -688,4 +688,4 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 ## Profils utilisateurs (suivi : `docs/fonctionnalites/profils-utilisateurs.md`)
 
 - [x] **PR 1 — Le gestionnaire et ses limites** (2026-12-08, migration de libellé `accounts/0003`, branche `feature/profils-utilisateurs-gestionnaire`).
-- [ ] **PR 2 — Gérer les accès** : inviter, voir, retirer.
+- [x] **PR 2 — Gérer les accès** : inviter, voir, retirer (2026-12-08, migration `accounts/0004`, branche `feature/profils-utilisateurs-acces`).

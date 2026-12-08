@@ -1,0 +1,49 @@
+{% extends "tenants/structure_base.html" %}
+{% load i18n %}
+
+{% block title %}Accès — Bòrd Pro{% endblock %}
+
+{% block structure_content %}
+  <h1 class="!mb-1">{% translate "Accès" %}</h1>
+  <p class="mb-6 text-sm text-gray-600">{% translate "Un gestionnaire vous assiste sur vos dates. Il ne peut pas supprimer une date, une fiche ou un spectacle, émettre une facture, ni marquer un contrat signé." %}</p>
+
+  <section class="card mb-5 max-w-3xl">
+    <h2 class="mb-3 !text-xl">{% translate "Personnes qui ont accès" %}</h2>
+    <ul class="divide-y text-sm">
+      {% for membership in memberships %}
+        <li class="flex items-center justify-between gap-3 py-2">
+          <span>{{ membership.user.email }} — <strong>{{ membership.get_role_display }}</strong></span>
+          {% if membership.role == "member" %}
+            <a href="{% url 'tenants:access-remove' membership.pk %}" class="btn btn-light btn-sm text-red-700">{% translate "Retirer" %}</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if invitations %}
+    <section class="card mb-5 max-w-3xl">
+      <h2 class="mb-3 !text-xl">{% translate "Invitations en attente" %}</h2>
+      <ul class="divide-y text-sm">
+        {% for invitation in invitations %}
+          <li class="flex items-center justify-between gap-3 py-2">
+            <span>{{ invitation.email }} — {% blocktranslate with date=invitation.expires_at|date:"d/m/Y" %}valable jusqu'au {{ date }}{% endblocktranslate %}</span>
+            <form method="post" action="{% url 'tenants:access-revoke' invitation.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-light btn-sm">{% translate "Annuler l'invitation" %}</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="card max-w-3xl">
+    <h2 class="mb-3 !text-xl">{% translate "Inviter un gestionnaire" %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">{% translate "Envoyer l'invitation" %}</button>
+    </form>
+  </section>
+{% endblock %}
