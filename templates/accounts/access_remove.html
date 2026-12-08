@@ -1,0 +1,18 @@
+{% extends "tenants/structure_base.html" %}
+{% load i18n %}
+
+{% block title %}Retirer un accès — Bòrd Pro{% endblock %}
+
+{% block structure_content %}
+  <div class="card max-w-3xl !p-6">
+  <h1 class="mb-4">{% translate "Retirer cet accès ?" %}</h1>
+  <p class="mb-6">
+    {% blocktranslate with email=membership.user.email %}{{ email }} n'aura plus accès à votre structure. Les données saisies restent. Les liens secrets déjà copiés (feuilles de route, espaces équipe) continuent de fonctionner.{% endblocktranslate %}
+  </p>
+  <form method="post" class="confirm-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-block">{% translate "Retirer l'accès" %}</button>
+    <a href="{% url 'tenants:access' %}" class="btn btn-light">{% translate "Annuler" %}</a>
+  </form>
+  </div>
+{% endblock %}

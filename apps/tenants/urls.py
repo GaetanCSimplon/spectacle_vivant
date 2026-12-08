@@ -1,6 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
+from apps.accounts import views as account_views
 from apps.addressbook import info_views
 from apps.core.views import PrefixRedirectView
 
@@ -13,6 +14,17 @@ urlpatterns = [
     path("bord/dates/<int:pk>/statut/", views.BordStatusView.as_view(), name="bord-status"),
     path("structure/", views.TenantSettingsView.as_view(), name="settings"),
     path("structure/compte/", views.AccountView.as_view(), name="account"),
+    path("structure/acces/", account_views.AccessView.as_view(), name="access"),
+    path(
+        "structure/acces/<int:pk>/annuler/",
+        account_views.InvitationRevokeView.as_view(),
+        name="access-revoke",
+    ),
+    path(
+        "structure/acces/<int:pk>/retirer/",
+        account_views.ManagerRemoveView.as_view(),
+        name="access-remove",
+    ),
     path("structure/paratge/", views.ParatgeView.as_view(), name="paratge"),
     path(
         "structure/documents/",

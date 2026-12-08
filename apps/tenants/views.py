@@ -76,6 +76,9 @@ class OnboardingView(LoginRequiredMixin, FormView):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated and request.tenant is not None:
             return redirect("home")
+        if request.user.is_authenticated and request.user.access_removed:
+            status = 200 if request.method == "GET" else 403
+            return render(request, "tenants/no_access.html", status=status)
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):

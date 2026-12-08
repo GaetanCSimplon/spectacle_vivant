@@ -58,6 +58,7 @@ class OnboardingRequiredMiddleware:
         "/accounts/",
         "/infos/",  # legal pages: public
         "/feuille-de-route/",  # public roadmap link: it needs no account nor tenant
+        "/invitation/",  # joining a structure: the person has none yet
         settings.STATIC_URL,
         settings.MEDIA_URL,
     )

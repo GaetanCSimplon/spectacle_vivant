@@ -8,6 +8,7 @@ test is not order-dependent).
 
 from django.apps import apps
 
+from apps.accounts.tests import test_isolation as accounts_test_isolation  # noqa: F401
 from apps.addressbook.tests import test_isolation as addressbook_test_isolation  # noqa: F401
 from apps.catalog.tests import test_isolation as catalog_test_isolation  # noqa: F401
 from apps.core.models import TenantOwnedModel
