@@ -121,8 +121,9 @@ def test_only_the_owner_reads_the_economic_findings_on_every_screen(client, role
         reverse("radar:panel") + f"?gig={gig.pk}",
         reverse("gigs:detail", args=[gig.pk]),
         reverse("gigs:list"),
-        reverse("documents:contract-sign", args=[gig.pk]),
     ]
+    if sees:  # signing is owner only (403 for a manager)
+        urls.append(reverse("documents:contract-sign", args=[gig.pk]))
 
     for url in urls:
         response = client.get(url)

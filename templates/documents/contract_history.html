@@ -65,9 +65,13 @@
       {% endif %}
     {% endif %}
     {% if can_sign %}
+      {% if structure_is_owner %}
       <a href="{% url 'documents:contract-sign' gig.pk %}" hx-get="{% url 'documents:contract-sign' gig.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">
         {% translate "Marquer comme signé" %}
       </a>
+      {% else %}
+      <span class="self-center text-sm text-gray-600">{% translate "Signature à marquer par le propriétaire" %}</span>
+      {% endif %}
     {% endif %}
     {% if can_generate %}
       <form method="post" action="{% url 'documents:contract-generate' gig.pk %}" >
@@ -91,7 +95,11 @@
       <ol class="list-decimal space-y-1 pl-5">
         <li>{% translate "Téléchargez la version la plus récente du contrat ci-dessous." %}</li>
         <li>{% translate "Faites-la signer avec le service de signature de votre choix, depuis votre propre compte : vous créez le lien de signature et l'envoyez à l'organisateur." %}</li>
+        {% if structure_is_owner %}
         <li>{% translate "Quand le contrat est signé, téléchargez le PDF signé, puis revenez ici cliquer sur « Marquer comme signé » et ajoutez-le." %}</li>
+        {% else %}
+        <li>{% translate "Quand le contrat est signé, transmettez le PDF signé au propriétaire : le contrat sera marqué comme signé depuis son compte." %}</li>
+        {% endif %}
       </ol>
       <p class="text-gray-600">
         {% translate "Quelques services, parmi d'autres :" %}

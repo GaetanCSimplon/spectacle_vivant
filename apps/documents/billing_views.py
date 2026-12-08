@@ -1,6 +1,7 @@
 """Screens for the quotes and invoices of a gig (the money rules are in invoicing.py)."""
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -8,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views import View
 
+from apps.accounts.services import is_tenant_owner
 from apps.core.views import TenantScopedMixin, wants_fragment
 from apps.gigs.models import Gig
 from apps.radar import rules as radar_rules
@@ -251,7 +253,13 @@ OPTION_INVOICE_WARNING = _(
 
 
 class DocumentIssueView(DocumentMixin, View):
-    """Issuing is final: a confirmation page first, then POST."""
+    """Issuing is final: a confirmation page first, then POST. Invoices: owner only."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if kwargs["doc_type"] == "factures" and request.user.is_authenticated:
+            if request.tenant is not None and not is_tenant_owner(request.user, request.tenant):
+                raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, gig_id, doc_type, pk):
         self.load(gig_id, doc_type, pk)

@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.views import View
 
 from apps.accounts.services import is_tenant_owner
-from apps.core.views import TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, TenantScopedMixin, wants_fragment
 from apps.documents.models import Invoice
 from apps.gigs.models import Gig
 
@@ -181,7 +181,7 @@ class RefundAddView(FinanceMixin, View):
         return self.render_body_or_page(refund_forms={note.pk: form})
 
 
-class PaymentEditView(FinanceMixin, View):
+class PaymentEditView(OwnerRequiredMixin, FinanceMixin, View):
     """GET shows one payment as a form, POST saves it."""
 
     def get(self, request, gig_id, pk):
@@ -204,7 +204,7 @@ class PaymentEditView(FinanceMixin, View):
         return self.render_body_or_page(editing=("payment", payment.pk), edit_form=form)
 
 
-class PaymentDeleteView(FinanceMixin, View):
+class PaymentDeleteView(OwnerRequiredMixin, FinanceMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, gig_id, pk):

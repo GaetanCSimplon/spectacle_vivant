@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
 from apps.gigs.models import Gig
 
 from . import exports, imports, info_views, services
@@ -202,7 +202,7 @@ class PromoterUpdateView(DetailRedirectMixin, TenantScopedMixin, UpdateView):
         return response
 
 
-class PromoterDeleteView(TenantScopedMixin, DeleteView):
+class PromoterDeleteView(OwnerRequiredMixin, DeleteView):
     """RG: an organiser used by at least one gig cannot be deleted (Gig.promoter is PROTECT)."""
 
     model = Promoter
@@ -279,7 +279,7 @@ class VenueUpdateView(TenantFormKwargsMixin, DetailRedirectMixin, TenantScopedMi
         return response
 
 
-class VenueDeleteView(TenantScopedMixin, DeleteView):
+class VenueDeleteView(OwnerRequiredMixin, DeleteView):
     """RG: a venue used by at least one gig cannot be deleted (Gig.venue is PROTECT)."""
 
     model = Venue
@@ -408,7 +408,7 @@ class ContactUpdateView(ContactFormMixin, TenantScopedMixin, UpdateView):
         return context
 
 
-class ContactDeleteView(TenantScopedMixin, DeleteView):
+class ContactDeleteView(OwnerRequiredMixin, DeleteView):
     model = Contact
     template_name = "addressbook/contact_confirm_delete.html"
     success_url = CONTACTS_URL

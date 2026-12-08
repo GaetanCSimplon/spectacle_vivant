@@ -50,9 +50,11 @@
 
   {% if object %}
     <div class="mt-6">{% include "addressbook/_info_form_block.html" %}</div>
+    {% if structure_is_owner %}
     <a
       href="{% url 'addressbook:contact-delete' object.pk %}"
       class="btn btn-light btn-sm mt-6 text-red-700"
     >{% translate "Supprimer ce contact" %}</a>
+    {% endif %}
   {% endif %}
 {% endblock %}

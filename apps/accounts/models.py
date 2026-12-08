@@ -54,7 +54,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 class Membership(models.Model):
     class Role(models.TextChoices):
         OWNER = "owner", _("Propriétaire")
-        MEMBER = "member", _("Membre")
+        MEMBER = "member", _("Gestionnaire")
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="memberships")
     tenant = models.ForeignKey(

@@ -9,7 +9,7 @@ from django.views import View
 
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
-from apps.core.views import TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, TenantScopedMixin, wants_fragment
 from apps.gigs import mail as gig_mail
 from apps.gigs.models import Gig
 from apps.radar import rules as radar_rules
@@ -122,7 +122,7 @@ class ContractShareView(TenantScopedMixin, View):
         return redirect("documents:contract-history", gig_id=gig.pk)
 
 
-class ContractSignView(TenantScopedMixin, View):
+class ContractSignView(OwnerRequiredMixin, View):
     """Confirmation page, then freeze the latest version as the signed contract."""
 
     template_name = "documents/contract_sign.html"

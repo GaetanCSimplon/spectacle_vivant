@@ -72,7 +72,7 @@ Calcul de charges sociales GUSO/intermittence ; connecteur expert-comptable ou C
 | Rôle | Description | MVP |
 |---|---|---|
 | **Owner** | Crée la structure, accès complet, gère l'abonnement | Oui |
-| **Member** | Membre de la structure, accès complet aux données (sauf paramètres sensibles) | Prévu dans le modèle, invitation en v1 |
+| **Member** (« Gestionnaire ») | Assistant : lit et saisit les données (sauf paramètres sensibles, cachets de l'équipe, Paratge). Ne peut ni supprimer une date, un organisateur, un lieu, un contact ou un spectacle, ni émettre une facture ou un avoir, ni marquer un contrat signé, ni modifier ou supprimer un paiement | Limites : v1 ; invitation en v1 |
 | **Lecteur invité** | Consultation d'une date ou d'une feuille de route | Via lien secret |
 
 Un utilisateur = une structure en MVP (modèle `Membership` prêt pour plusieurs).

@@ -6,6 +6,7 @@
 {% block breadcrumb %}{% url 'gigs:list' as dates %}{% include "components/_crumbs.html" with l1=_("Mes dates") u1=dates current=gig.display_title %}{% endblock %}
 
 {% block page_content %}
+  {% if structure_is_owner or gig.status != 'cancelled' %}
   <div class="mb-3 flex justify-end">
     <details class="fold relative text-sm font-semibold">
       <summary>{% translate "Autres actions" %}</summary>
@@ -14,10 +15,11 @@
           <a href="{% url 'gigs:ical' gig.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Ajouter à mon agenda" %}</a>
           <a href="{% url 'gigs:cancel' gig.pk %}" class="inline-flex min-h-11 items-center text-red-700 underline">{% translate "Annuler cette date" %}</a>
         {% endif %}
-        <a href="{% url 'gigs:delete' gig.pk %}" class="inline-flex min-h-11 items-center underline">{% translate "Supprimer cette date" %}</a>
+        {% if structure_is_owner %}<a href="{% url 'gigs:delete' gig.pk %}" class="inline-flex min-h-11 items-center underline">{% translate "Supprimer cette date" %}</a>{% endif %}
       </div>
     </details>
   </div>
+  {% endif %}
 
   {# The Alpine state only handles a box that failed to save. #}
   <div

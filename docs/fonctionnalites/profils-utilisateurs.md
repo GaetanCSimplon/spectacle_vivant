@@ -12,7 +12,7 @@ Distinguer le propriétaire (administrateur, tous les droits) et le gestionnaire
 - docs/technique/services-production.md (Brevo)
 
 ## Découpage en PR
-- [ ] PR 1 — Le gestionnaire et ses limites (sans nouveau modèle)
+- [x] PR 1 — Le gestionnaire et ses limites (sans nouveau modèle)
   - Objectif : « Membre » devient « Gestionnaire » dans l'interface ; la protection « réservé au propriétaire » passe dans `core`. Le gestionnaire ne peut plus supprimer une date, un organisateur, un lieu, un contact ou un spectacle, ni émettre une facture ou un avoir, ni marquer un contrat signé, ni modifier ou supprimer un paiement : boutons cachés, 403 en accès direct. Il garde les brouillons et la saisie des dépenses.
   - Fichiers : `apps/accounts/models.py` (libellé, migration sans effet sur les données), `apps/core/views.py`, `apps/tenants/views.py`, vues de suppression de `gigs`, `addressbook`, `catalog`, `apps/documents/views.py`, `apps/finance/views.py`, gabarits concernés.
   - Tests : pour chaque action, le gestionnaire reçoit 403 et rien ne change (objet présent, aucune facture émise, numérotation inchangée) ; le propriétaire garde ses droits ; boutons absents pour le gestionnaire.
@@ -32,12 +32,15 @@ Distinguer le propriétaire (administrateur, tous les droits) et le gestionnaire
 - 2026-12-08 — Un seul propriétaire par structure.
 - 2026-12-08 — Une seule structure par compte en v1.
 - 2026-12-08 — Pas de limite du nombre d'accès ici : elle sera branchée au chantier « formules » (gestionnaires seulement dans Tournée Connectée, 5 accès gestionnaires et artistes confondus).
+- 2026-12-08 — Restent permis au gestionnaire : créer un brouillon d'avoir, enregistrer un paiement ou un remboursement, émettre un devis, annuler une date, supprimer une dépense, un brouillon ou un élément de feuille de route, ajouter le scan d'un contrat déjà signé.
+- 2026-12-08 — À la place des boutons « Émettre » (facture) et « Marquer comme signé », le gestionnaire lit que c'est réservé au propriétaire.
 
 ## Points en suspens
 - Transmission de la propriété : non traitée.
-- Liste des actions interdites : à faire valider par l'associé.
+- Listes des actions interdites et permises : à faire valider par l'associé (un remboursement saisi par erreur par le gestionnaire ne peut être corrigé que par le propriétaire).
 - Écarts de l'offre commerciale à signaler à l'associé : « ni deuxième espace de travail » contre une option multi-structures envisagée ; connexion Google Agenda (écartée le 2026-10-31) ; signature électronique (hors MVP) ; « application mobile de gestion » (inexistante).
 - Bòrd Artiste : l'offre compte les artistes parmi les accès, « distinct de l'accès de gestion » : compte personnel ou lien secret, à trancher dans `application-artiste`.
 
 ## Journal
 - 2026-12-08 — Plan validé.
+- 2026-12-08 — PR 1 faite (migration de libellé `accounts/0003`) : le gestionnaire et ses limites.
