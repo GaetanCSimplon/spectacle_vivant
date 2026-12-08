@@ -5,7 +5,15 @@
 
 {% block content %}
   <h1 class="!mb-1">{% blocktranslate with name=person.first_name %}Bonjour {{ name }}{% endblocktranslate %}</h1>
-  <p class="mb-6 text-sm text-gray-600">{% blocktranslate with name=person.tenant.name %}Voici vos dates avec {{ name }}. Gardez ce lien pour vous : il donne accès à vos feuilles de route.{% endblocktranslate %}</p>
+  {% if space == "my" %}
+    <p class="mb-3 text-sm text-gray-600">{% blocktranslate with name=person.tenant.name %}Voici vos dates avec {{ name }}.{% endblocktranslate %}</p>
+    <div class="mb-6 flex flex-wrap gap-3">
+      {% if several_cards %}<a href="{% url 'my-spaces' %}" class="btn btn-light btn-sm">{% translate "Mes structures" %}</a>{% endif %}
+      {% include "tenants/_logout.html" %}
+    </div>
+  {% else %}
+    <p class="mb-6 text-sm text-gray-600">{% blocktranslate with name=person.tenant.name %}Voici vos dates avec {{ name }}. Gardez ce lien pour vous : il donne accès à vos feuilles de route.{% endblocktranslate %}</p>
+  {% endif %}
 
   {% if next_gig %}
     <section class="card card-navy mb-4 space-y-2">
@@ -17,11 +25,11 @@
         {% if rendezvous.note %}<p class="text-sm">{{ rendezvous.note|linebreaksbr }}</p>{% endif %}
       {% endif %}
       <p class="text-sm">{{ next_gig.venue.name }}{% if next_gig.venue.one_line_address %} · {{ next_gig.venue.one_line_address }}{% endif %}</p>
-      <a href="{% url 'team-space-gig' token next_gig.pk %}" class="btn btn-secondary btn-block">{% translate "Voir la feuille de route" %}</a>
+      <a href="{% url space|add:'-space-gig' key next_gig.pk %}" class="btn btn-secondary btn-block">{% translate "Voir la feuille de route" %}</a>
     </section>
   {% endif %}
 
-  <a href="{% url 'team-expenses' token %}" class="btn btn-primary btn-block mb-6">{% translate "Déclarer une dépense" %}</a>
+  <a href="{% url space|add:'-expenses' key %}" class="btn btn-primary btn-block mb-6">{% translate "Déclarer une dépense" %}</a>
 
   <p class="mb-4 text-sm text-gray-600">{% translate "Touchez une date pour voir sa feuille de route." %}</p>
 

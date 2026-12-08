@@ -89,20 +89,31 @@ class AccessInvitationView(View):
     No account yet: choose a password. Account without a structure: sign in, then join.
     """
 
+    # Hooks: the artist invitation (tenants.public_views) reuses this page.
+    model = AccessInvitation
+    artist = False
+
+    def is_blocked(self, invitation):
+        return services.has_structure(invitation.email)
+
+    def accept(self, invitation, user):
+        services.accept_invitation(invitation, user)
+
     def page(self, request, invitation, template="public/access_invitation.html", **context):
+        context["artist"] = self.artist
         status = context.pop("status", 200)
         response = render(request, template, {"invitation": invitation, **context}, status=status)
         return protect_secret_page(response, referrer="same-origin")
 
     def handle(self, request, token):
-        invitation = AccessInvitation.objects.select_related("tenant").filter(token=token).first()
+        invitation = self.model.objects.select_related("tenant").filter(token=token).first()
         if invitation is None:
             raise Http404
         if not invitation.is_usable:
             return self.page(
                 request, invitation, "public/access_invitation_closed.html", status=410
             )
-        if services.has_structure(invitation.email):
+        if self.is_blocked(invitation):
             return self.page(request, invitation, state="taken")
         account = services.account_for(invitation.email)
         if request.user.is_authenticated:
@@ -119,7 +130,7 @@ class AccessInvitationView(View):
         if request.method != "POST":
             return self.page(request, invitation, state="join")
         try:
-            services.accept_invitation(invitation, request.user)
+            self.accept(invitation, request.user)
         except services.CannotJoin:
             return redirect(request.path)
         return self.welcome(request, invitation)
@@ -133,7 +144,7 @@ class AccessInvitationView(View):
             return self.page(request, invitation, state="signup", form=form)
         try:
             with transaction.atomic():
-                services.accept_invitation(invitation, form.save(commit=False))
+                self.accept(invitation, form.save(commit=False))
                 EmailAddress.objects.create(
                     user=user, email=user.email, verified=True, primary=True
                 )

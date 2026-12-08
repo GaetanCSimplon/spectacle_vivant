@@ -7,6 +7,10 @@
   <h1 class="!mb-1">{% translate "Compte et offre" %}</h1>
   <p class="mb-6 text-sm text-gray-600">{% translate "Bòrd Pro n'a pas encore d'offre payante : il n'y a rien à régler ici. Vous retrouvez vos exports et la suppression de votre structure." %}</p>
 
+  {% if request.user.artist_cards.exists %}
+    <p class="mb-5"><a href="{% url 'my-spaces' %}" class="btn btn-secondary btn-sm">{% translate "Mon espace artiste" %}</a></p>
+  {% endif %}
+
   <section class="card mb-5">
     <h2 class="mb-3 !text-xl">{% translate "Exports et données" %}</h2>
     <ul class="space-y-3 text-sm">

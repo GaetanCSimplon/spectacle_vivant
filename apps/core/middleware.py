@@ -59,6 +59,9 @@ class OnboardingRequiredMiddleware:
         "/infos/",  # legal pages: public
         "/feuille-de-route/",  # public roadmap link: it needs no account nor tenant
         "/invitation/",  # joining a structure: the person has none yet
+        "/invitation-artiste/",
+        "/mon-espace/",  # personal account of an artist: no structure of their own
+        "/equipe/",  # secret link of a team member, even opened while signed in
         settings.STATIC_URL,
         settings.MEDIA_URL,
     )

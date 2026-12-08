@@ -45,6 +45,44 @@ from apps.roadmaps import views as roadmap_views
 from apps.tenants import public_views as tenants_public_views
 from apps.tenants.views import OnboardingView
 
+
+def team_space_urls(space, base):
+    """The screens of a team member's space, by secret link ("team") or by account ("my")."""
+    public, money = tenants_public_views, finance_team_views
+    screens = [
+        ("", public.TeamSpaceView, "space"),
+        ("dates/<int:gig_id>/", public.TeamSpaceGigView, "space-gig"),
+        ("dates/<int:gig_id>/agenda.ics", public.TeamSpaceCalendarView, "space-ics"),
+        ("dates/<int:gig_id>/pdf/", public.TeamSpacePdfView, "space-pdf"),
+        (
+            "dates/<int:gig_id>/contrat/",
+            public.TeamSpaceContractView,
+            "space-contract",
+        ),
+        (
+            "dates/<int:gig_id>/documents/<int:pk>/",
+            public.TeamSpaceDocumentView,
+            "space-document",
+        ),
+        ("depenses/", money.TeamExpensesView, "expenses"),
+        ("depenses/<int:pk>/modifier/", money.TeamExpenseEditView, "expense-edit"),
+        (
+            "depenses/<int:pk>/supprimer/",
+            money.TeamExpenseDeleteView,
+            "expense-delete",
+        ),
+        (
+            "depenses/<int:pk>/justificatif/",
+            money.TeamExpenseReceiptView,
+            "expense-receipt",
+        ),
+    ]
+    return [
+        path(base + route, view.as_view(space=space), name=f"{space}-{name}")
+        for route, view, name in screens
+    ]
+
+
 urlpatterns = [
     path("", home, name="home"),
     path("fonctionnalites/", FeaturesView.as_view(), name="site-features"),
@@ -97,51 +135,13 @@ urlpatterns = [
         roadmap_views.PublicRoadmapPdfView.as_view(),
         name="roadmap-public-pdf",
     ),
-    path("equipe/<str:token>/", tenants_public_views.TeamSpaceView.as_view(), name="team-space"),
+    *team_space_urls("team", "equipe/<str:key>/"),
+    path("mon-espace/", tenants_public_views.MySpacesView.as_view(), name="my-spaces"),
+    *team_space_urls("my", "mon-espace/<int:key>/"),
     path(
-        "equipe/<str:token>/dates/<int:gig_id>/",
-        tenants_public_views.TeamSpaceGigView.as_view(),
-        name="team-space-gig",
-    ),
-    path(
-        "equipe/<str:token>/dates/<int:gig_id>/agenda.ics",
-        tenants_public_views.TeamSpaceCalendarView.as_view(),
-        name="team-space-ics",
-    ),
-    path(
-        "equipe/<str:token>/dates/<int:gig_id>/pdf/",
-        tenants_public_views.TeamSpacePdfView.as_view(),
-        name="team-space-pdf",
-    ),
-    path(
-        "equipe/<str:token>/dates/<int:gig_id>/contrat/",
-        tenants_public_views.TeamSpaceContractView.as_view(),
-        name="team-space-contract",
-    ),
-    path(
-        "equipe/<str:token>/dates/<int:gig_id>/documents/<int:pk>/",
-        tenants_public_views.TeamSpaceDocumentView.as_view(),
-        name="team-space-document",
-    ),
-    path(
-        "equipe/<str:token>/depenses/",
-        finance_team_views.TeamExpensesView.as_view(),
-        name="team-expenses",
-    ),
-    path(
-        "equipe/<str:token>/depenses/<int:pk>/modifier/",
-        finance_team_views.TeamExpenseEditView.as_view(),
-        name="team-expense-edit",
-    ),
-    path(
-        "equipe/<str:token>/depenses/<int:pk>/supprimer/",
-        finance_team_views.TeamExpenseDeleteView.as_view(),
-        name="team-expense-delete",
-    ),
-    path(
-        "equipe/<str:token>/depenses/<int:pk>/justificatif/",
-        finance_team_views.TeamExpenseReceiptView.as_view(),
-        name="team-expense-receipt",
+        "invitation-artiste/<str:token>/",
+        tenants_public_views.ArtistInvitationView.as_view(),
+        name="artist-invitation",
     ),
     path(
         "formulaire-organisateur/merci/",

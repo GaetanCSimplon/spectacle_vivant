@@ -24,6 +24,7 @@ from django.views.generic import (
     UpdateView,
 )
 
+from apps.accounts.models import SignupInvitation
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import info_views
 from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
@@ -52,13 +53,19 @@ from .models import MessageTemplate, Person, SocialMonthFollow
 from .services import (
     CannotLeave,
     cancel_deletion,
+    cancel_person_invitations,
+    create_person_invitation,
     create_tenant_for_user,
+    delete_orphan_accounts,
     deletion_date,
     disable_team_space,
     enable_team_space,
     invoice_gaps,
     leave_tenant,
+    pending_person_invitations,
     request_deletion,
+    send_person_invitation,
+    unlink_person_account,
 )
 
 
@@ -76,6 +83,13 @@ class OnboardingView(LoginRequiredMixin, FormView):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated and request.tenant is not None:
             return redirect("home")
+        # An artist account has no structure to create, unless it was also invited to sign up.
+        if (
+            request.user.is_authenticated
+            and request.user.artist_cards.exists()
+            and not SignupInvitation.objects.filter(email=request.user.email.lower()).exists()
+        ):
+            return redirect("my-spaces")
         if request.user.is_authenticated and request.user.access_removed:
             status = 200 if request.method == "GET" else 403
             return render(request, "tenants/no_access.html", status=status)
@@ -334,6 +348,7 @@ class PersonDetailView(TenantScopedMixin, DetailView):
         )["total"]
         if context["is_owner"]:
             context.update(info_views.form_block(self.request, self.object))
+            context["account_invitation"] = pending_person_invitations(self.object).first()
             # Cancelled dates have no row: their cachet columns stay empty.
             rows = social.social_rows(self.request.tenant, person=self.object)
             members = {row.gig.pk: row.member for row in rows}
@@ -359,6 +374,52 @@ class PersonAccessView(TenantScopedMixin, View):
             disable_team_space(person)
             messages.success(request, _("Le lien est révoqué : il ne marche plus."))
         return redirect("tenants:person-detail", pk=person.pk)
+
+
+class PersonAccountView(OwnerRequiredMixin, View):
+    """Owner only: invite the person to their own account, cancel, or take it away."""
+
+    action = ""  # "invite", "cancel" or "remove", set in urls.py
+
+    def get_person(self):
+        return get_object_or_404(Person, pk=self.kwargs["pk"], tenant=self.request.tenant)
+
+    def get(self, request, pk):
+        person = self.get_person()
+        if self.action != "remove" or person.user is None:
+            return redirect(person)
+        return render(request, "tenants/person_account_remove.html", {"person": person})
+
+    def post(self, request, pk):
+        person = self.get_person()
+        if self.action == "remove":
+            unlink_person_account(person)
+            messages.success(request, _("Le compte personnel est retiré."))
+        elif self.action == "cancel":
+            cancel_person_invitations(person)
+            messages.success(request, _("L'invitation est annulée."))
+        else:
+            self.invite(person)
+        return redirect(person)
+
+    def invite(self, person):
+        if person.user_id or not person.email:
+            messages.error(
+                self.request,
+                _("Il faut une adresse e-mail sur la fiche, et pas encore de compte."),
+            )
+            return
+        invitation = create_person_invitation(person, self.request.user)
+        if send_person_invitation(invitation, self.request):
+            messages.success(
+                self.request,
+                _("L'invitation est envoyée à %(email)s.") % {"email": invitation.email},
+            )
+        else:
+            messages.error(
+                self.request,
+                _("L'e-mail n'est pas parti. Réessayez l'invitation dans quelques minutes."),
+            )
 
 
 class PersonFormMixin:
@@ -398,6 +459,7 @@ class PersonDeleteView(OwnerRequiredMixin, DeleteView):
     success_url = reverse_lazy("tenants:person-list")
 
     def form_valid(self, form):
+        user_id = self.object.user_id
         try:
             response = super().form_valid(form)
         except ProtectedError:
@@ -407,6 +469,7 @@ class PersonDeleteView(OwnerRequiredMixin, DeleteView):
                 _("Impossible de supprimer : des dépenses sont enregistrées à son nom."),
             )
             return redirect("tenants:person-detail", pk=self.object.pk)
+        delete_orphan_accounts([user_id])
         messages.success(self.request, _("La fiche est supprimée."))
         return response
 

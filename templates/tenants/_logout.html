@@ -1,0 +1,5 @@
+{% load i18n %}
+<form method="post" action="{% url 'account_logout' %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-light btn-sm">{% translate "Se déconnecter" %}</button>
+</form>
