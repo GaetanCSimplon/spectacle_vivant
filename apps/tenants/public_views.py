@@ -23,7 +23,7 @@ from apps.roadmaps import services as roadmap_services
 from apps.roadmaps.models import Roadmap
 from apps.roadmaps.views import document_response, file_response, pdf_response
 
-from . import calendar_file, services
+from . import calendar_file, services, social
 from .models import Person, PersonInvitation
 
 
@@ -71,6 +71,40 @@ class TeamSpaceView(TeamSpaceMixin, View):
                 "several_cards": self.space == "my" and request.user.artist_cards.count() > 1,
                 "next_gig": gig,
                 "rendezvous": rendezvous,
+            },
+        )
+        return protect_secret_page(response)
+
+
+class MyFeesView(TeamSpaceMixin, View):
+    """ "Mes cachets / Mes heures": amounts, so by account only (no secret-link route)."""
+
+    space = "my"
+
+    def get(self, request, key):
+        person = self.person(key)
+        today = timezone.localdate()
+        done, coming = social.own_year(person, today)
+        if person.is_artist and not person.is_technician:
+            title = _("Mes cachets")
+        elif person.is_technician and not person.is_artist:
+            title = _("Mes heures")
+        else:
+            title = _("Mes cachets et heures")
+        show_cachets = title != _("Mes heures") or any(
+            block["cachets"] is not None for block in (done, coming)
+        )
+        response = render(
+            request,
+            "tenants/my_fees.html",
+            {
+                "person": person,
+                "space": self.space,
+                "title": title,
+                "year": today.year,
+                "blocks": [(_("Faits"), done), (_("À venir"), coming)],
+                "show_cachets": show_cachets,
+                "back_url": self.url("space", key),
             },
         )
         return protect_secret_page(response)
@@ -195,7 +229,7 @@ class MySpacesView(LoginRequiredMixin, View):
         cards = list(request.user.artist_cards.select_related("tenant").order_by("tenant__name"))
         if len(cards) == 1:
             return redirect("my-space", cards[0].pk)
-        return render(request, "tenants/my_spaces.html", {"cards": cards})
+        return render(request, "tenants/my_spaces.html", {"cards": cards, "space": "my"})
 
 
 class ArtistInvitationView(AccessInvitationView):

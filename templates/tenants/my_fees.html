@@ -1,0 +1,52 @@
+{% extends "public/base_public.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} — Bòrd Pro{% endblock %}
+
+{% block content %}
+  <a href="{{ back_url }}" class="btn btn-light btn-sm mb-4">{% translate "Retour à mon espace" %}</a>
+  <h1 class="!mb-1">{{ title }} {{ year }}</h1>
+  <p class="mb-6 break-words text-sm text-gray-600">{% blocktranslate with name=person.tenant.name %}Employeur : {{ name }}. Seules les dates confirmées comptent ; les montants sont ceux saisis, en brut.{% endblocktranslate %}</p>
+
+  {% for heading, block in blocks %}
+    <section class="card mb-4">
+      <h2 class="mb-2 !text-lg">{{ heading }}</h2>
+      {% if block.lines %}
+        <dl class="mb-3 space-y-1">
+          {% if show_cachets %}
+            <div class="flex flex-wrap justify-between gap-x-3">
+              <dt>{% translate "Cachets" %}</dt>
+              <dd class="data font-semibold">{{ block.cachets|default_if_none:_("non renseigné") }}</dd>
+              {% if block.cachets is not None and block.without_cachets %}<dd class="w-full text-sm text-gray-600">{% blocktranslate count n=block.without_cachets %}{{ n }} date sans nombre de cachets{% plural %}{{ n }} dates sans nombre de cachets{% endblocktranslate %}</dd>{% endif %}
+            </div>
+          {% endif %}
+          <div class="flex flex-wrap justify-between gap-x-3">
+            <dt>{% translate "Heures" %}</dt>
+            <dd class="data font-semibold">{% if block.hours is None %}{% translate "non renseigné" %}{% else %}{{ block.hours|floatformat:"-2" }} h{% endif %}</dd>
+            {% if block.hours is not None and block.without_hours %}<dd class="w-full text-sm text-gray-600">{% blocktranslate count n=block.without_hours %}{{ n }} date sans heures{% plural %}{{ n }} dates sans heures{% endblocktranslate %}</dd>{% endif %}
+          </div>
+          <div class="flex flex-wrap justify-between gap-x-3">
+            <dt>{% translate "Brut" %}</dt>
+            <dd class="data font-semibold">{% if block.gross is None %}{% translate "non renseigné" %}{% else %}{{ block.gross }} €{% endif %}</dd>
+            {% if block.gross is not None and block.without_gross %}<dd class="w-full text-sm text-gray-600">{% blocktranslate count n=block.without_gross %}{{ n }} date sans montant{% plural %}{{ n }} dates sans montant{% endblocktranslate %}</dd>{% endif %}
+          </div>
+        </dl>
+        <ul class="divide-y divide-page-line border-t border-page-line">
+          {% for line in block.lines %}
+            <li class="break-words py-3">
+              <p class="font-semibold">{{ line.row.gig.show.title }}</p>
+              <p class="text-sm text-gray-600">{{ line.row.gig.date|date:"j F Y" }} · {{ line.row.gig.venue.name }}{% if line.row.gig.venue.city %}, {{ line.row.gig.venue.city }}{% endif %}</p>
+              <p class="text-sm">
+                {% if line.cachets is not None %}{% blocktranslate count n=line.cachets %}{{ n }} cachet{% plural %}{{ n }} cachets{% endblocktranslate %} · {% endif %}
+                {% if line.hours is None %}{% translate "heures non renseignées" %}{% else %}<span class="data">{{ line.hours|floatformat:"-2" }} h</span>{% endif %}
+                · {% if line.gross is None %}{% translate "montant non renseigné" %}{% else %}<span class="data">{{ line.gross }} €</span> {% translate "brut" %}{% endif %}
+              </p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-sm text-gray-600">{% translate "Aucune date confirmée." %}</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% endblock %}

@@ -25,7 +25,7 @@ Donner aux artistes et techniciens d'une structure un espace pensé pour le tél
   - Tests : isolation entre structures et entre membres ; aucun accès aux écrans de gestion ; lien expiré, annulé ou déjà utilisé ; compte déjà existant ; invitation réservée au propriétaire ; retrait immédiat ; suppression de la fiche ou de la structure.
   - Documents à relire : `CLAUDE.md` §6.1 et §6.3, `docs/fonctionnalites/profils-utilisateurs.md`.
   - Risques : PR la plus sensible (authentification, multi-tenant) ; une mauvaise adresse e-mail donne accès à l'espace ; compte orphelin en base (RGPD) ; `CLAUDE.md` §6.3 à compléter avec accord ; parcours allauth d'un compte sans structure à relire au plan.
-- [ ] PR 3 — Mes cachets / Mes heures et installation
+- [x] PR 3 — Mes cachets / Mes heures et installation
   - Objectif : écran réservé au compte : année civile, « faits » et « à venir », brut tel que saisi, liste par date, sans jauge ; seules les dates confirmées ou signées comptent. Icône sur l'écran d'accueil (manifeste, sans mode hors ligne). Page de confidentialité et documentation.
   - Fichiers : service dans `apps/tenants/social.py` (réutilise `worked_hours`), vue, page ; `static/`, `templates/public/base_public.html`, pages légales ; `docs/`, `CLAUDE.md` §11 avec accord.
   - Tests : artiste et technicien ; montant manquant affiché « non renseigné », jamais 0 ; options et dates annulées exclues ; rien de cet écran par lien secret ; jamais le brut d'un autre membre ; manifeste sans lien secret ; affichage à 375 px vérifié dans un navigateur.
@@ -50,6 +50,7 @@ Donner aux artistes et techniciens d'une structure un espace pensé pour le tél
 - 2026-12-08 — PR 2 : un compte artiste ne peut pas créer de structure (sinon l'inscription sur invitation serait contournée), sauf s'il a aussi une invitation d'inscription.
 - 2026-12-08 — PR 2 : avec une seule structure, `/mon-espace/` y entre directement. `/equipe/` n'envoie plus une personne connectée sans structure à l'onboarding.
 - 2026-12-08 — PR 2 : `CLAUDE.md` §6.3 complété avec accord.
+- 2026-12-08 — PR 3 : compteurs par structure, sans cumul ; une date du jour est « à venir ». Le manifeste n'est déclaré que sur les pages du compte. `CLAUDE.md` §11 complété avec accord.
 
 ## Points en suspens
 - Règles « 1 cachet = 12 h » et seuil de 507 h : à vérifier sur source officielle (France Travail) par le porteur du projet.
@@ -59,7 +60,8 @@ Donner aux artistes et techniciens d'une structure un espace pensé pour le tél
 - Wording : « Déclarer une dépense » (accueil) et « Déclarer un frais » (date) à unifier.
 - Données de démonstration : « Repas équipe » reste classé en « Autres ».
 - À essayer sur un vrai téléphone : ouverture du `.ics` dans un agenda.
-- PR 3 à livrer avec la PR 2 : la page de confidentialité ne parle pas encore des comptes artistes.
+- À essayer sur un vrai téléphone (iPhone surtout) : installation, connexion dans l'application installée, retour après l'ouverture d'un PDF.
+- Page de confidentialité (comptes artistes) à relire par le porteur du projet.
 - Comptes artistes : pas de limite d'envois d'invitations ; l'artiste ne peut pas changer l'adresse de sa fiche ; comptes absents de l'export des données.
 - À vérifier à la recette : envoi réel de l'e-mail par Brevo.
 - Une adresse mal saisie sur la fiche donne l'espace à un tiers : le retrait du compte est le seul recours.
@@ -68,3 +70,4 @@ Donner aux artistes et techniciens d'une structure un espace pensé pour le tél
 - 2026-12-08 — Plan validé.
 - 2026-12-08 — PR 1 codée sur `feature/application-artiste-espace-lien` (migration de choix `finance/0006`).
 - 2026-12-08 — PR 2 codée sur `feature/application-artiste-compte` (migration `tenants/0025`).
+- 2026-12-08 — PR 3 codée sur `feature/application-artiste-cachets` (sans migration).

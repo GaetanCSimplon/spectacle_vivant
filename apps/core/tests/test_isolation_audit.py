@@ -98,6 +98,7 @@ PUBLIC = {
     "my-expense-edit",
     "my-expense-delete",
     "my-expense-receipt",
+    "my-fees",  # account only (tests: tenants/test_my_fees.py)
 }
 
 # Routes that take an identifier: name -> {url parameter: key of A's dataset, or "=literal"}.
