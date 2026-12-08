@@ -138,7 +138,7 @@ def social_rows(tenant, start=None, end=None, person=None, newest_first=False):
         members = members.filter(gig__date__lte=end)
     if person is not None:
         members = members.filter(person=person)
-    members = members.select_related("person", "gig__show")
+    members = members.select_related("person", "gig__show", "gig__venue")
     if newest_first:
         members = members.order_by("-gig__date", "person__last_name", "person__first_name", "id")
     else:
@@ -147,6 +147,47 @@ def social_rows(tenant, start=None, end=None, person=None, newest_first=False):
         SocialRow(m, m.person, m.gig, date_employment(m, m.person), missing_items(m, m.person))
         for m in members
     ]
+
+
+def own_year(person, today):
+    """ "Mes cachets / Mes heures": the person's own confirmed dates of the civil year, done and
+    coming. Gross as typed; a total with nothing typed is None ("non renseigné"), never 0."""
+    rows = social_rows(
+        person.tenant,
+        datetime.date(today.year, 1, 1),
+        datetime.date(today.year, 12, 31),
+        person=person,
+    )
+    lines = [
+        SocialLine(
+            row=row,
+            hours=worked_hours(row.member, person),
+            gross=row.member.cachet_amount,
+            employer_cost=None,
+            expenses=Decimal("0"),
+        )
+        for row in rows
+        if row.gig.status in (Gig.Status.CONFIRMED, Gig.Status.SIGNED)
+    ]
+    done = [line for line in lines if line.row.gig.date < today]
+    coming = [line for line in lines if line.row.gig.date >= today]
+    return _own_block(done), _own_block(coming)
+
+
+def _own_block(lines):
+    block = {"lines": lines}
+    for name in ("cachets", "hours", "gross"):
+        values = [getattr(line, name) for line in lines]
+        known = [value for value in values if value is not None]
+        block[name] = sum(known) if known else None
+        block[f"without_{name}"] = len(values) - len(known)
+    # A technician's date has no cachet to give: it is not a missing one.
+    block["without_cachets"] = sum(
+        1
+        for line in lines
+        if line.cachets is None and line.row.member.employment != GigMember.Employment.TECHNICIAN
+    )
+    return block
 
 
 def text(value):

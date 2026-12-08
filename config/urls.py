@@ -138,6 +138,12 @@ urlpatterns = [
     *team_space_urls("team", "equipe/<str:key>/"),
     path("mon-espace/", tenants_public_views.MySpacesView.as_view(), name="my-spaces"),
     *team_space_urls("my", "mon-espace/<int:key>/"),
+    # Amounts: by account only, so there is no "team" (secret link) route.
+    path(
+        "mon-espace/<int:key>/cachets/",
+        tenants_public_views.MyFeesView.as_view(),
+        name="my-fees",
+    ),
     path(
         "invitation-artiste/<str:token>/",
         tenants_public_views.ArtistInvitationView.as_view(),

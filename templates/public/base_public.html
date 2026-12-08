@@ -12,6 +12,8 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'brand/favicon-16.png' %}">
     <link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">
     <meta name="theme-color" content="#FFFFFF">
+    {# Account pages only: installed from a secret link, the icon would open the login page. #}
+    {% if space == "my" %}<link rel="manifest" href="{% static 'brand/app.webmanifest' %}">{% endif %}
     {% tailwind_css %}
     <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
   </head>
