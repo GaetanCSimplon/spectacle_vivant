@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="mb-6 grid grid-cols-2 gap-3">
+  <a href="{% url 'team-expenses' token %}?date={{ gig.pk }}" class="btn btn-secondary btn-block">{% translate "Déclarer un frais" %}</a>
+  <a href="{% url 'team-space-ics' token gig.pk %}" class="btn btn-secondary btn-block">{% translate "Ajouter à mon agenda" %}</a>
+</div>

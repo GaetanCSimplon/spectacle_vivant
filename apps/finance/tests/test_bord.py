@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from apps.documents import invoicing
 from apps.documents.models import Invoice
-from apps.finance import bord, services
+from apps.finance import bord, exports, services
 from apps.finance.factories import ExpenseFactory
 from apps.finance.models import Expense
 from apps.finance.tests.helpers import TENANT_FIELDS, issued_invoice, make_gig
@@ -374,6 +374,18 @@ def test_expenses_are_totalled_by_category_inside_the_period(tenant):
         ("Hébergement", D("80.00")),
         ("Transport", D("50.50")),
     ]
+
+
+def test_a_meal_counts_in_the_review_the_export_and_the_gig_balance(tenant):
+    gig = _gig(tenant)
+    ExpenseFactory(gig=gig, category=Expense.Category.MEAL, amount="18.50", date=TODAY)
+
+    result = bord.expenses(tenant, _filters())
+    rows = exports.expenses_rows(tenant, TODAY, TODAY)
+
+    assert result["by_category"][0]["category"] == "Repas"
+    assert "Repas" in str(list(rows))
+    assert services.gig_balance(gig).entered == D("18.50")  # the base of the balance and of Paratge
 
 
 def test_expenses_of_a_cancelled_gig_still_count(tenant):

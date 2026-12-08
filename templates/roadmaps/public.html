@@ -27,6 +27,11 @@
         </div>
       </header>
 
+      {% if token %}
+        <p class="mb-3">{% include "tenants/_gig_state.html" %}</p>
+        {% include "tenants/_gig_actions.html" %}
+      {% endif %}
+
       {% if documents %}
         <h2 class="mb-2 !text-lg">{% translate "Mes documents" %}</h2>
         <ul class="mb-6 space-y-2">

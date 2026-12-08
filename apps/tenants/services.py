@@ -66,21 +66,26 @@ def person_for_token(token):
     return Person.objects.filter(access_token=token).select_related("tenant").first()
 
 
-def team_space_gigs(person):
-    """The dates of the person: those where they are on the team of the roadmap (picked from
-    the team, so they are linked to their card). Cancelled dates are left out."""
+def _gigs_of(person):
     return (
         Gig.objects.filter(tenant=person.tenant, members__person=person)
-        .exclude(status=Gig.Status.CANCELLED)
         .select_related("show", "venue")
         .distinct()
     )
 
 
+def team_space_gigs(person):
+    """The dates the person may open: those where they are on the team of the roadmap (picked
+    from the team, so they are linked to their card). A cancelled date gives access to nothing."""
+    return _gigs_of(person).exclude(status=Gig.Status.CANCELLED)
+
+
 def team_space_dates(person, today):
-    """(coming dates, dates of the last RECENT_DAYS days) for the personal page."""
+    """(coming dates, dates of the last RECENT_DAYS days) for the personal page.
+
+    A cancelled date is still listed among the coming ones, until its day."""
     gigs = team_space_gigs(person)
-    coming = gigs.filter(date__gte=today).order_by("date")
+    coming = _gigs_of(person).filter(date__gte=today).order_by("date")
     recent = gigs.filter(date__lt=today, date__gte=today - timedelta(days=RECENT_DAYS))
     return list(coming), list(recent.order_by("-date"))
 

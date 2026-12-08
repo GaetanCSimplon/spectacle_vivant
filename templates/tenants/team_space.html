@@ -7,6 +7,20 @@
   <h1 class="!mb-1">{% blocktranslate with name=person.first_name %}Bonjour {{ name }}{% endblocktranslate %}</h1>
   <p class="mb-6 text-sm text-gray-600">{% blocktranslate with name=person.tenant.name %}Voici vos dates avec {{ name }}. Gardez ce lien pour vous : il donne accès à vos feuilles de route.{% endblocktranslate %}</p>
 
+  {% if next_gig %}
+    <section class="card card-navy mb-4 space-y-2">
+      <h2 class="!text-lg">{% translate "Ma prochaine date" %}</h2>
+      <p class="font-semibold">{{ next_gig.show.title }} {% include "tenants/_gig_state.html" with gig=next_gig %}</p>
+      <p class="text-sm">{{ next_gig.date|date:"l j F Y" }}{% if next_gig.performance_time %} · {% translate "passage à" %} <span class="data">{{ next_gig.performance_time|time:"H:i" }}</span>{% endif %}</p>
+      {% if rendezvous %}
+        <p class="text-sm">{% translate "Rendez-vous :" %}{% if rendezvous.day != next_gig.date %} {{ rendezvous.day|date:"l j F" }}{% endif %} <span class="data">{{ rendezvous.time|time:"H:i" }}</span> · {{ rendezvous.label }}</p>
+        {% if rendezvous.note %}<p class="text-sm">{{ rendezvous.note|linebreaksbr }}</p>{% endif %}
+      {% endif %}
+      <p class="text-sm">{{ next_gig.venue.name }}{% if next_gig.venue.one_line_address %} · {{ next_gig.venue.one_line_address }}{% endif %}</p>
+      <a href="{% url 'team-space-gig' token next_gig.pk %}" class="btn btn-secondary btn-block">{% translate "Voir la feuille de route" %}</a>
+    </section>
+  {% endif %}
+
   <a href="{% url 'team-expenses' token %}" class="btn btn-primary btn-block mb-6">{% translate "Déclarer une dépense" %}</a>
 
   <p class="mb-4 text-sm text-gray-600">{% translate "Touchez une date pour voir sa feuille de route." %}</p>

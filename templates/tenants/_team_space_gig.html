@@ -1,5 +1,5 @@
 <li>
-  <a href="{% url 'team-space-gig' token gig.pk %}" class="flex items-center gap-4 rounded-lg py-3">
+  {% if gig.status == 'cancelled' %}<div class="flex items-center gap-4 py-3">{% else %}<a href="{% url 'team-space-gig' token gig.pk %}" class="flex items-center gap-4 rounded-lg py-3">{% endif %}
     <span class="date-tile" aria-hidden="true">
       <span class="date-tile-day">{{ gig.date|date:"d" }}</span>
       <span class="date-tile-month">{{ gig.date|date:"M" }}</span>
@@ -7,7 +7,7 @@
     <span class="min-w-0 flex-1 break-words">
       <span class="block font-semibold">{{ gig.show.title }}</span>
       <span class="block text-sm text-gray-600"><span class="sr-only">{{ gig.date|date:"l j F Y" }} · </span>{{ gig.venue.name }}{% if gig.venue.city %}, {{ gig.venue.city }}{% endif %}</span>
+      <span class="mt-1 block">{% include "tenants/_gig_state.html" %}</span>
     </span>
-    <span class="text-2xl" aria-hidden="true">›</span>
-  </a>
+  {% if gig.status == 'cancelled' %}</div>{% else %}<span class="text-2xl" aria-hidden="true">›</span></a>{% endif %}
 </li>

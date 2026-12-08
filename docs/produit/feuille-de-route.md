@@ -689,3 +689,9 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 
 - [x] **PR 1 — Le gestionnaire et ses limites** (2026-12-08, migration de libellé `accounts/0003`, branche `feature/profils-utilisateurs-gestionnaire`).
 - [x] **PR 2 — Gérer les accès** : inviter, voir, retirer (2026-12-08, migration `accounts/0004`, branche `feature/profils-utilisateurs-acces`).
+
+## Bòrd Artiste (suivi : `docs/fonctionnalites/application-artiste.md`)
+
+- [x] **PR 1 — Espace par lien enrichi** (2026-12-08, migration de choix `finance/0006`, branche `feature/application-artiste-espace-lien`) : « Ma prochaine date », état de chaque date en toutes lettres, annulées visibles jusqu'à leur jour, fichier `.ics` par date, « Déclarer un frais » depuis la date, catégorie « Repas ».
+- [ ] **PR 2 — Compte artiste** : espace, invitation, retrait.
+- [ ] **PR 3 — Mes cachets / Mes heures et installation**.

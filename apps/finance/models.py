@@ -59,6 +59,7 @@ class Expense(TenantOwnedModel):
         FEES = "fees", _("Cachets")
         TRANSPORT = "transport", _("Transport")
         LODGING = "lodging", _("Hébergement")
+        MEAL = "meal", _("Repas")
         TECHNICAL = "technical", _("Technique")
         COMMUNICATION = "communication", _("Communication")
         OTHER = "other", _("Autres")

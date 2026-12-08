@@ -71,6 +71,7 @@ PUBLIC = {
     "team-space",  # the personal link is the access right (tests: tenants/test_team_space.py)
     "team-space-gig",
     "team-space-pdf",
+    "team-space-ics",  # same (tests: tenants/test_team_space.py)
     "team-expenses",  # the personal link is the access right (finance/test_expense_claims.py)
     "team-expense-edit",
     "team-expense-delete",
