@@ -17,7 +17,7 @@ from django.views.generic import DetailView, ListView, TemplateView
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
 from apps.addressbook.models import Promoter
-from apps.core.views import TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, TenantScopedMixin, wants_fragment
 from apps.documents.models import Invoice
 from apps.finance import bord
 from apps.finance import services as finance_services
@@ -616,7 +616,7 @@ class GigReactivateView(GigTransitionView):
         return _("La date est réactivée : elle repasse en option.")
 
 
-class GigDeleteView(TenantScopedMixin, View):
+class GigDeleteView(OwnerRequiredMixin, View):
     """Permanent deletion, only for a gig with no legal or financial trace."""
 
     def _gig(self, request, pk):

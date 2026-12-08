@@ -26,7 +26,7 @@ from django.views.generic import (
 
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import info_views
-from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
 from apps.documents.invoicing import InvoicingError
 from apps.documents.models import ContractClause, Invoice
 from apps.documents.services import render_sample_contract_pdf
@@ -134,16 +134,6 @@ class BordView(LoginRequiredMixin, TemplateView):
         if wants_fragment(self.request):
             return [self.results_template_name]
         return super().get_template_names()
-
-
-class OwnerRequiredMixin(TenantScopedMixin):
-    """Only the tenant's owner may go on (a plain member gets a 403)."""
-
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and request.tenant is not None:
-            if not is_tenant_owner(request.user, request.tenant):
-                raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
 
 
 class TenantSettingsView(OwnerRequiredMixin, UpdateView):

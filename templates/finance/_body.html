@@ -64,6 +64,7 @@
                 <span>{{ payment.date|date:"d/m/Y" }} · {{ payment.get_method_display }}</span>
                 <span class="font-medium">{{ payment.amount }} €</span>
               </p>
+              {% if structure_is_owner %}
               <div class="mt-1 flex gap-2">
                 <a href="{% url 'finance:payment-edit' gig.pk payment.pk %}"
                    hx-get="{% url 'finance:payment-edit' gig.pk payment.pk %}"
@@ -76,6 +77,7 @@
                   <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}</button>
                 </form>
               </div>
+              {% endif %}
             {% endif %}
           </li>
         {% endfor %}
@@ -117,12 +119,14 @@
                   <span>{{ payment.date|date:"d/m/Y" }} · {{ payment.get_method_display }}</span>
                   <span class="font-medium">{{ refunded }} € {% translate "remboursés" %}</span>
                 </p>
+                {% if structure_is_owner %}
                 <form method="post" action="{% url 'finance:payment-delete' gig.pk payment.pk %}"
                       hx-post="{% url 'finance:payment-delete' gig.pk payment.pk %}"
                       hx-target="#finance-body" hx-swap="outerHTML" class="mt-1">
                   {% csrf_token %}
                   <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Supprimer" %}</button>
                 </form>
+                {% endif %}
               </li>
             {% endfor %}
           </ul>

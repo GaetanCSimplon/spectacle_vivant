@@ -65,9 +65,11 @@
     </aside>
   </div>
 
+  {% if structure_is_owner %}
   <p class="mt-5">
     <a href="{% url 'catalog:show-delete' show.pk %}" class="btn btn-light btn-sm text-red-700">
       {% translate "Supprimer ce spectacle" %}
     </a>
   </p>
+  {% endif %}
 {% endblock %}

@@ -684,3 +684,8 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 - [x] **PR 15 — Formulaires et assistants** (2026-11-30, sans migration, branche `feature/refonte-ui-formulaires`) : formulaires de l'annuaire et du spectacle sur trois colonnes avec barre « Enregistrer » et résumé des erreurs ; assistant « Nouvelle date » avec barre de progression, onglets groupés et récapitulatif au centime ; confirmations et réponses reçues avec les mêmes boutons. Validation et droits inchangés.
 - [x] **PR 16 — Pages publiques à 375 px** (2026-11-30, sans migration, branche `feature/refonte-ui-pages-publiques`) : feuille de route partagée avec le programme avant le lieu, concert sur fond nuit et contacts réunis avec leur origine ; formulaires envoyés à l'extérieur en blocs avec résumé des erreurs, un seul contact au départ ; espace de l'équipe à lignes cliquables ; connexion, inscription, erreurs et pages légales en encadrés. Liens secrets, données partagées et PDF inchangés.
 - [x] **PR 17 — Système de design et charte** (2026-11-30, sans code, branche `feature/refonte-ui-systeme-design`) : `DESIGN.md` et `.impeccable/design.json` relevés dans le code, charte réécrite (v4). Refonte de l'interface terminée.
+
+## Profils utilisateurs (suivi : `docs/fonctionnalites/profils-utilisateurs.md`)
+
+- [x] **PR 1 — Le gestionnaire et ses limites** (2026-12-08, migration de libellé `accounts/0003`, branche `feature/profils-utilisateurs-gestionnaire`).
+- [ ] **PR 2 — Gérer les accès** : inviter, voir, retirer.

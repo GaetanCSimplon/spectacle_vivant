@@ -30,7 +30,11 @@
         </form>
         <a href="{% url 'documents:document-pdf' gig.pk doc_type document.pk %}" target="_blank" class="btn btn-secondary">{% translate "Aperçu PDF" %}</a>
         {% if not missing and rows %}
-          <a href="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-get="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Émettre" %}</a>
+          {% if structure_is_owner or not is_invoice %}
+            <a href="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-get="{% url 'documents:document-issue' gig.pk doc_type document.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Émettre" %}</a>
+          {% else %}
+            <span class="text-sm text-gray-600">{% translate "Émission réservée au propriétaire" %}</span>
+          {% endif %}
         {% endif %}
       {% else %}
         {% if is_invoice and can_credit %}

@@ -95,7 +95,7 @@ class Command(BaseCommand):
         link = self.roadmaps(tenant, gigs, people)
         return [
             f"  Owner:   {OWNER_EMAIL} / {PASSWORD}",
-            f"  Manager: {MEMBER_EMAIL} / {PASSWORD}  (role « membre »)",
+            f"  Manager: {MEMBER_EMAIL} / {PASSWORD}  (role « gestionnaire »)",
             f"  {len(gigs)} dates, {len(shows)} shows, {len(people)} people, "
             f"{len(promoters)} organisers, {len(venues)} venues.",
             f"  Personal link of Léa (open it in a private window): {link}",

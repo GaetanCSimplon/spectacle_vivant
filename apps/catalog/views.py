@@ -10,9 +10,8 @@ from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from apps.accounts.services import is_tenant_owner
-from apps.core.views import SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
 from apps.finance.services import show_funding, show_paratge
-from apps.tenants.views import OwnerRequiredMixin
 
 from .forms import ShowForm, ShowFundingForm, SurplusForm
 from .models import Show, ShowFunding
@@ -158,7 +157,7 @@ class ShowUpdateView(ShowFormMixin, TenantScopedMixin, UpdateView):
         return response
 
 
-class ShowDeleteView(TenantScopedMixin, DeleteView):
+class ShowDeleteView(OwnerRequiredMixin, DeleteView):
     """RG: a show used by at least one gig cannot be deleted (Gig.show is PROTECT)."""
 
     model = Show

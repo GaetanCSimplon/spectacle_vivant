@@ -93,9 +93,11 @@
     </aside>
   </div>
 
+  {% if structure_is_owner %}
   <p class="mt-5">
     <a href="{% url 'addressbook:promoter-delete' promoter.pk %}" class="btn btn-light btn-sm text-red-700">
       {% translate "Supprimer cet organisateur" %}
     </a>
   </p>
+  {% endif %}
 {% endblock %}

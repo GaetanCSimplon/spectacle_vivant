@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.shortcuts import render
@@ -44,6 +45,16 @@ class TenantScopedMixin(LoginRequiredMixin):
         if hasattr(form, "instance"):
             form.instance.tenant = self.request.tenant
         return super().form_valid(form)
+
+
+class OwnerRequiredMixin(TenantScopedMixin):
+    """Only the tenant's owner may go on (a manager gets a 403)."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.tenant is not None:
+            if not is_tenant_owner(request.user, request.tenant):
+                raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
 
 
 def csrf_failure(request, reason=""):
