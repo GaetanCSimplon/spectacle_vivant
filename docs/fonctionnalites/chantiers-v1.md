@@ -8,7 +8,7 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 |---|---|---|---|---|
 | 1 | Paratge (agent économique : « Mon modèle », « Et si… ») | `paratge` | **V0 terminée** (6 PR, jusqu'à #478), pas encore livrée ; tournée (R1) en chantier séparé (`docs/fonctionnalites/paratge.md`) | Existants : `docs/marque/sources-associe/RADAR-PARATGE/` (`03-PARATGE-agent.md` fait foi) |
 | 2 | Paiement et abonnement (Stripe) | `abonnements` | À venir | Catalogue Stripe du 11/11/2026 (`stripe-abonnements-bord-pro.md`) à fournir |
-| 3 | Profils utilisateurs : propriétaire, gestionnaire, artiste | `profils-utilisateurs` | À venir | À fournir |
+| 3 | Profils utilisateurs : propriétaire, gestionnaire (l'artiste relève du chantier 6) | `profils-utilisateurs` | **Terminé** (#481, #482), pas encore livré | `docs/fonctionnalites/profils-utilisateurs.md` |
 | 4 | Profils selon l'abonnement : Découverte, Pilotage, Tournée Connectée | `formules` | À venir | Maquette du site vitrine (tarifs) ; à fournir |
 | 5 | Refonte du site vitrine (`bordpro.fr`) | `site-vitrine` | À venir | `docs/marque/sources-associe/maquette-site-vitrine.html` ; à fournir |
 | 6 | Application artiste | `application-artiste` | À venir | À fournir |
@@ -33,3 +33,4 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 - 2026-12-07 — Liste des chantiers donnée par l'utilisateur ; Paratge en premier, les autres un par un ensuite.
 - 2026-12-07 — Paratge V0 terminé et fusionné (#478). Chantier suivant à choisir.
 - 2026-12-08 — Ordre de la suite décidé ; prochain chantier : profils utilisateurs.
+- 2026-12-08 — Profils utilisateurs terminé et fusionné (#481, #482). Prochain chantier : application artiste (`/planifier-fonctionnalite application-artiste`, documents à fournir).
