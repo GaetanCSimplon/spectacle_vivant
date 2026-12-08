@@ -1,5 +1,7 @@
 # Fonctionnalité : Profils utilisateurs (propriétaire et gestionnaire)
 
+**État : terminé et fusionné le 2026-12-08 (#481, #482), pas encore livré.**
+
 ## Objectif
 Distinguer le propriétaire (administrateur, tous les droits) et le gestionnaire (assistant, qui ne peut ni supprimer ni engager l'argent ou les contrats), à partir des rôles `owner` / `member` existants. Permettre au propriétaire d'inviter, voir et retirer ses gestionnaires. Le profil artiste (Bòrd Artiste) est un chantier séparé (`application-artiste`).
 

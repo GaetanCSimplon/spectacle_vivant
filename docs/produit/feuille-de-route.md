@@ -618,7 +618,7 @@ Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-
 | Clause « Nécitge 2000 / article 293B » retirée du contrat (Q8) — suppression confirmée le 2026-10-01 | — | ☑ |
 | Professionnel relecteur (juriste / comptable / CAE) | Phase 0 | ☐ |
 | Statut juridique de **ton** activité (facturation de l'app) | Avant la v1 payante | ☐ |
-| Rôles : seul le `owner` peut modifier la structure. Faut-il un rôle intermédiaire (ex. « gestionnaire ») pour des utilisateurs non propriétaires qui peuvent la modifier ? | Phase 3.1 (invitation de membres : Phase 5.5) | ☐ |
+| Rôles : seul le `owner` peut modifier la structure. Faut-il un rôle intermédiaire (ex. « gestionnaire ») pour des utilisateurs non propriétaires qui peuvent la modifier ? | Phase 3.1 (invitation de membres : Phase 5.5) | ☑ *(2026-12-08 : non, seul le propriétaire modifie la structure ; le gestionnaire est invité depuis « Ma structure › Accès »)* |
 | Prestataire d'e-mails transactionnels | Phase 3.1 | ☑ *(Brevo, branché en novembre 2026)* |
 | Navigation principale limitée à 5 entrées : où loger le carnet d'adresses et les spectacles ? | Sprint 3.2 | ☑ *(2026-09-30 : Accueil · Mes dates · Contacts · Ma structure, puis + Spectacles ; « Nouvelle date » devient un bouton dans « Mes dates »)* — menu à 5 entrées depuis le CRUD `Show` |
 | Modèle économique : freemium (3 dates gratuites) ou formules Essentiel/Collectif (Q9) | Avant Phase 5.1 | ☐ |

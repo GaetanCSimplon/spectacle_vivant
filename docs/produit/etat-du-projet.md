@@ -1,6 +1,6 @@
 # État du projet — Bòrd Pro
 
-**Mis à jour le 2026-12-07 (recette n°2, contrat personnalisable, aperçu du contrat et Paratge V0 fusionnés dans `main`, pas encore livrés).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
+**Mis à jour le 2026-12-08 (recette n°2, contrat personnalisable, aperçu du contrat, Paratge V0 et profils utilisateurs fusionnés dans `main`, pas encore livrés).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
 
 **Règle de tenue** : je mets cette page à jour à chaque PR fusionnée qui change une ligne ci-dessous (la date en tête fait foi).
 
@@ -10,6 +10,7 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 ## 1. En cours
 | Sujet | État | Qui agit |
 |---|---|---|
+| **Profils utilisateurs** (propriétaire et gestionnaire, `docs/fonctionnalites/profils-utilisateurs.md`) | Fusionnés (#481, #482) : limites du gestionnaire, « Ma structure › Accès » (invitation par e-mail, retrait). **Pas encore livrés.** Reste : tester l'e-mail d'invitation par Brevo, relire la page de confidentialité (adresses invitées), faire valider à l'associé les actions interdites au gestionnaire. Chantier suivant : application artiste | Utilisateur, associé |
 | **Contrat personnalisable** (F-95, `docs/fonctionnalites/contrat-personnalisable.md`) | PR 1 à 3 fusionnées (#468 à #470) : clauses libres de la structure dans le PDF du contrat, mentions libres des devis et factures. Aperçu du contrat et icônes « Social » et « Contacts » (#471). **Pas encore livré.** Reste : regarder à l'œil la carte « Mentions », les PDF avec mention ou clause longue ; relecture juridique des clauses libres | Utilisateur, juriste |
 | **Retours de la recette n°2** (`docs/fonctionnalites/retours-recette-2.md`) | Faits et fusionnés (jusqu'à #467). **Pas encore livrés.** Reste : les points « à confirmer à la recette » du fichier de suivi | Associé |
 | **Paratge V0** (« Mon modèle » et « Et si… », `docs/fonctionnalites/paratge.md`) | Six PR fusionnées (jusqu'à #478), réservé au propriétaire : repères, modèle et financements du spectacle, frais et carte Paratge sur la date, constats dans Radar. **Pas encore livré.** Reste : « Et si… » à vérifier au clavier, au lecteur d'écran et sans JavaScript ; points en suspens du fichier de suivi ; la tournée (R1, chantier séparé) | Utilisateur |
@@ -34,7 +35,7 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 
 
 ## 2. Déploiement (Scalingo, app `bordpro`)
-Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-11-30`** (refonte de l'interface et mentions légales), après `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **À livrer : `main` après #478, avec 10 migrations** : `addressbook/0021`, `catalog/0009` et `0010`, `documents/0019`, `finance/0005` (remboursements ; ne peut plus être annulée une fois un remboursement saisi), `gigs/0017` et `0018`, `tenants/0022`, `0023` et `0024`. Sauvegarde manuelle de la base avant.
+Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-11-30`** (refonte de l'interface et mentions légales), après `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **À livrer : `main` après #482, avec 12 migrations** : `accounts/0003` et `0004`, `addressbook/0021`, `catalog/0009` et `0010`, `documents/0019`, `finance/0005` (remboursements ; ne peut plus être annulée une fois un remboursement saisi), `gigs/0017` et `0018`, `tenants/0022`, `0023` et `0024`. Sauvegarde manuelle de la base avant.
 Guide pas à pas pour toutes les étapes ci-dessous : `docs/technique/guide-mise-en-ligne.md`. Ce que la mise en place a appris : `docs/technique/services-production.md`.
 
 Adresse de l'application : **`https://app.bordpro.fr`** (début novembre 2026). `bordpro.fr` reste libre pour le futur site vitrine. L'ancienne adresse `bordpro.osc-fr1.scalingo.io` répond encore.
@@ -84,5 +85,4 @@ Choisi à partir des retours de la bêta (principe de la feuille de route, Phase
   5. Plus tard : synthèse de tournée en PDF ou CSV, lien de partage, contacts à proximité.
   Points à trancher : modèle « tournée » tout de suite ou non, nouvelle app `radar` (à valider, `CLAUDE.md` §4), sens de « ignorée » et « traitée ».
 - **Annuaire en vue carte** (demande de l'associé, 2026-10-29) : liste à gauche (contacts, lieux, organisateurs), plan à droite avec la position de chacun, les filtres de la liste changeant le plan. Décision : **après le MVP**, avec le RADAR. À prévoir : point géographique et géocodage des organisateurs (migration), un contact étant placé à l'endroit de son organisateur ou de son lieu ; bibliothèque de carte légère et tuiles OpenStreetMap (confidentialité et conditions d'usage à vérifier) ; modification de `CLAUDE.md` §10 sur accord.
-- Invitation de collaborateurs (aujourd'hui une seule personne par structure) : candidate n°1 après la bêta.
 - Abonnement et Stripe, facturation électronique (note de cadrage : `note-facture-electronique.md`), rappels automatiques, application installable (PWA), hiérarchie Projet/Spectacle (Q10).
