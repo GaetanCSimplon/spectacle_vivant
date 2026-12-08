@@ -14,6 +14,8 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 | 6 | Application artiste | `application-artiste` | À venir | À fournir |
 | 7 | Dernières retouches et tests utilisateurs | `tests-utilisateurs` | À venir | — |
 
+**Ordre décidé le 2026-12-08** (les numéros du tableau ne changent pas) : après Paratge, profils utilisateurs (3), application artiste (6), formules (4), Stripe (2), site vitrine (5), puis retouches et tests (7).
+
 ## Méthode
 
 1. L'utilisateur fournit les documents du chantier en cours (Paratge : ajoutés à `docs/marque/sources-associe/RADAR-PARATGE/`, à côté des existants).
@@ -22,7 +24,6 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 4. Chantier terminé : état mis à jour ici, puis chantier suivant.
 
 ## Points en suspens
-- Ordre après Paratge : proposition de Claude (2026-12-07) de faire les profils (3) et les formules (4) avant Stripe (2), l'application artiste juste après les profils, et le site vitrine après les formules. À décider avant le chantier n°2.
 - Formules : la spécification Paratge cite « Pilotage » et « Collectif » ; les formules annoncées sont Découverte, Pilotage et Tournée Connectée. Laquelle contient Paratge ? Q9 (modèle économique) à clore.
 - Application artiste : enrichir l'espace équipe par lien secret (éventuellement installable, PWA) ; une application native est hors périmètre (`CLAUDE.md` §10). Compte personnel ou non (décision du 2026-10-28 : sans compte) ?
 - Facture électronique (échéance 09/2027) : dans la v1 ou non ?
@@ -31,3 +32,4 @@ Liste des chantiers à mener pour aboutir à la v1, **un à la fois**. Chaque ch
 ## Journal
 - 2026-12-07 — Liste des chantiers donnée par l'utilisateur ; Paratge en premier, les autres un par un ensuite.
 - 2026-12-07 — Paratge V0 terminé et fusionné (#478). Chantier suivant à choisir.
+- 2026-12-08 — Ordre de la suite décidé ; prochain chantier : profils utilisateurs.
