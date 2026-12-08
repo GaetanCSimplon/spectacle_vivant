@@ -104,6 +104,11 @@ urlpatterns = [
         name="team-space-gig",
     ),
     path(
+        "equipe/<str:token>/dates/<int:gig_id>/agenda.ics",
+        tenants_public_views.TeamSpaceCalendarView.as_view(),
+        name="team-space-ics",
+    ),
+    path(
         "equipe/<str:token>/dates/<int:gig_id>/pdf/",
         tenants_public_views.TeamSpacePdfView.as_view(),
         name="team-space-pdf",

@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.gigs.factories import GigFactory, GigMemberFactory
 from apps.gigs.models import Gig
-from apps.roadmaps.factories import LodgingFactory, MealFactory
+from apps.roadmaps.factories import LodgingFactory, MealFactory, RoadmapSlotFactory
 from apps.roadmaps.services import get_or_create_roadmap
 
 from .. import services
@@ -148,11 +148,113 @@ def test_the_person_sees_their_coming_and_recent_dates_only(client):
     assert reverse("team-space-gig", args=[person.access_token, other.pk]) not in page
 
 
-def test_a_cancelled_date_is_left_out(client):
+def test_each_date_says_its_state_in_words(client):
     person = _with_space(PersonFactory())
-    _on_gig(person, date=_days(5), show__title="Annulée", status=Gig.Status.CANCELLED)
+    _on_gig(person, date=_days(5), status=Gig.Status.OPTION)
+    page = _space(client, person).content.decode()
+    assert "En option" in page and "Confirmée" not in page
 
-    assert "Annulée" not in _space(client, person).content.decode()
+    Gig.objects.update(status=Gig.Status.SIGNED)
+    page = _space(client, person).content.decode()
+    assert "Confirmée" in page and "En option" not in page and "Signée" not in page
+
+
+def test_a_cancelled_date_stays_listed_until_its_day_but_opens_nothing(client):
+    person = _with_space(PersonFactory())
+    gig = _on_gig(person, date=_days(0), show__title="Perdue", status=Gig.Status.CANCELLED)
+    _on_gig(person, date=_days(-1), show__title="Passée", status=Gig.Status.CANCELLED)
+    token = person.access_token
+
+    page = _space(client, person).content.decode()
+
+    assert "Perdue" in page and "Annulée" in page and "Passée" not in page
+    assert "Ma prochaine date" not in page
+    for name in ("team-space-gig", "team-space-pdf", "team-space-ics", "team-space-contract"):
+        url = reverse(name, args=[token, gig.pk])
+        assert url not in page and client.get(url).status_code == 404
+    expenses = reverse("team-expenses", args=[token])
+    assert client.get(f"{expenses}?date={gig.pk}").status_code == 404
+    assert "Perdue" not in client.get(expenses).content.decode()
+
+
+def test_my_next_date_shows_time_first_meeting_and_place(client):
+    person = _with_space(PersonFactory())
+    _on_gig(person, date=_days(2), status=Gig.Status.CANCELLED)
+    gig = _on_gig(
+        person, date=_days(5), performance_time=datetime.time(21, 0), venue__name="La Halle"
+    )
+    _on_gig(person, date=_days(9))
+    roadmap = get_or_create_roadmap(gig)
+    for hour, label in ((18, "Balances"), (14, "Départ du van")):
+        RoadmapSlotFactory(
+            roadmap=roadmap, tenant=person.tenant, time=datetime.time(hour, 0), label=label
+        )
+
+    response = _space(client, person)
+
+    assert response.context["next_gig"] == gig
+    assert response.context["rendezvous"].label == "Départ du van"
+    page = response.content.decode()
+    assert "Ma prochaine date" in page and "21:00" in page and "La Halle" in page
+
+
+def test_the_calendar_file_has_the_time_and_escapes_text(client):
+    person = _with_space(PersonFactory())
+    gig = _on_gig(
+        person,
+        date=datetime.date(2027, 7, 14),
+        performance_time=datetime.time(21, 0),
+        price="7777.00",
+        show__title="Bal, feux; fin\\" + " très long" * 10,
+        show__duration_minutes=90,
+    )
+
+    response = client.get(reverse("team-space-ics", args=[person.access_token, gig.pk]))
+
+    assert response["Content-Type"].startswith("text/calendar")
+    assert response["Cache-Control"] == "no-store"
+    raw = response.content.decode()
+    assert all(len(line.encode()) <= 75 for line in raw.split("\r\n"))
+    text = raw.replace("\r\n ", "")
+    assert "DTSTART:20270714T190000Z" in text and "DTEND:20270714T203000Z" in text
+    assert "SUMMARY:Bal\\, feux\\; fin\\\\ très long" in text
+    assert "7777" not in text
+
+
+def test_a_date_without_a_time_takes_the_whole_day(client):
+    person = _with_space(PersonFactory())
+    gig = _on_gig(person, date=datetime.date(2027, 12, 31), performance_time=None)
+
+    text = client.get(
+        reverse("team-space-ics", args=[person.access_token, gig.pk])
+    ).content.decode()
+
+    assert "DTSTART;VALUE=DATE:20271231" in text and "DTEND;VALUE=DATE:20280101" in text
+
+
+def test_declaring_from_a_date_preselects_it(client):
+    person = _with_space(PersonFactory())
+    gig = _on_gig(person, date=_days(5))
+    _on_gig(person, date=_days(2))
+    other = _on_gig(PersonFactory(tenant=person.tenant), date=_days(3))
+    url = reverse("team-expenses", args=[person.access_token])
+
+    response = client.get(f"{url}?date={gig.pk}")
+
+    assert response.context["form"]["gig"].value() == gig.pk
+    assert client.get(f"{url}?date={other.pk}").status_code == 404
+    assert client.get(f"{url}?date=abc").status_code == 404
+    assert (
+        client.get(reverse("team-space-ics", args=[person.access_token, other.pk])).status_code
+        == 404
+    )
+    page_url = reverse("team-space-gig", args=[person.access_token, gig.pk])
+    assert f"{url}?date={gig.pk}" in client.get(page_url).content.decode()  # no roadmap yet
+    gig.venue.address = "1 rue du Port"
+    gig.venue.save()
+    get_or_create_roadmap(gig)
+    page = client.get(page_url).content.decode()
+    assert f"{url}?date={gig.pk}" in page and 'data-text="1 rue du Port' in page  # copy the address
 
 
 def test_the_page_shows_no_money_and_no_private_data(client):
@@ -310,3 +412,15 @@ def test_a_simple_member_never_gets_the_link_to_the_space(client):
     card = client.get(reverse("tenants:person-detail", args=[person.pk])).content.decode()
 
     assert "Voir son espace" not in card and person.access_token not in card
+
+
+def test_declaring_from_a_date_too_old_says_so_instead_of_choosing_another(client):
+    person = _with_space(PersonFactory())
+    old = _on_gig(person, date=_days(-90))
+    _on_gig(person, date=_days(2))
+    url = reverse("team-expenses", args=[person.access_token])
+
+    response = client.get(f"{url}?date={old.pk}", follow=True)
+
+    assert response.redirect_chain == [(url, 302)]
+    assert "trop ancienne" in response.content.decode()

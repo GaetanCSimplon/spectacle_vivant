@@ -55,7 +55,18 @@ class TeamExpensesMixin(TeamSpaceMixin):
 class TeamExpensesView(TeamExpensesMixin, View):
     def get(self, request, token):
         person = self.person(token)
-        return self.render_page(request, person, token, self.form(person))
+        form = self.form(person)
+        gig_id = request.GET.get("date", "")
+        if gig_id:  # coming from a date: it is already chosen
+            if not gig_id.isdecimal():
+                raise Http404
+            gig = self.gig(person, gig_id)
+            # An old date is not offered: say so rather than silently showing another one.
+            if not form.fields["gig"].queryset.filter(pk=gig.pk).exists():
+                messages.error(request, _("Cette date est trop ancienne pour déclarer un frais."))
+                return redirect("team-expenses", token=token)
+            form.initial["gig"] = gig.pk
+        return self.render_page(request, person, token, form)
 
     def post(self, request, token):
         person = self.person(token)
