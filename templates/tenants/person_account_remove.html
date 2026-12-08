@@ -1,0 +1,18 @@
+{% extends "tenants/structure_base.html" %}
+{% load i18n %}
+
+{% block title %}Retirer un compte — Bòrd Pro{% endblock %}
+
+{% block structure_content %}
+  <div class="card max-w-3xl !p-6">
+  <h1 class="mb-4">{% translate "Retirer ce compte ?" %}</h1>
+  <p class="mb-6">
+    {% blocktranslate with name=person.full_name email=person.user.email %}{{ name }} ({{ email }}) ne verra plus son espace en se connectant. La fiche et ses données restent. Son lien personnel, s'il existe, continue de fonctionner.{% endblocktranslate %}
+  </p>
+  <form method="post" class="confirm-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-block">{% translate "Retirer le compte" %}</button>
+    <a href="{% url 'tenants:person-detail' person.pk %}" class="btn btn-light">{% translate "Annuler" %}</a>
+  </form>
+  </div>
+{% endblock %}

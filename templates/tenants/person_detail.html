@@ -92,11 +92,36 @@
               <p class="mt-1 text-gray-600">{% translate "Le lien actuel ne marchera plus. Un nouveau lien pourra être créé ensuite." %}</p>
             </form>
           {% else %}
-            <p>{% translate "Aucun lien : cette personne n'a pas d'espace personnel. En créer un lui permet de consulter ses dates et leurs feuilles de route, sans compte." %}</p>
+            <p>{% translate "Aucun lien. En créer un permet à cette personne de consulter ses dates et leurs feuilles de route, sans compte." %}</p>
             <form method="post" action="{% url 'tenants:person-access-enable' person.pk %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-secondary btn-block">{% translate "Créer son lien personnel" %}</button>
             </form>
+          {% endif %}
+        </section>
+
+        <section class="card space-y-3 text-sm" aria-labelledby="account-title">
+          <h2 id="account-title" class="!text-xl">{% translate "Compte personnel" %}</h2>
+          {% if person.user %}
+            <p>{% blocktranslate with email=person.user.email %}Cette personne se connecte avec <strong>{{ email }}</strong> et voit ses dates, ses feuilles de route et ses frais. Rien de votre gestion.{% endblocktranslate %}</p>
+            <a href="{% url 'tenants:person-account-remove' person.pk %}" class="btn btn-light btn-sm text-red-700">{% translate "Retirer le compte" %}</a>
+          {% else %}
+            {% if account_invitation %}
+              <p>{% blocktranslate with email=account_invitation.email day=account_invitation.expires_at|date:"d/m/Y" %}Invitation envoyée à <strong>{{ email }}</strong>, valable jusqu'au {{ day }}.{% endblocktranslate %}</p>
+              <form method="post" action="{% url 'tenants:person-account-cancel' person.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-light btn-sm text-red-700">{% translate "Annuler l'invitation" %}</button>
+              </form>
+            {% endif %}
+            {% if person.email %}
+              <p>{% blocktranslate with email=person.email %}Un e-mail partira à <strong>{{ email }}</strong>. Vérifiez l'adresse : qui reçoit ce message accède à l'espace.{% endblocktranslate %}</p>
+              <form method="post" action="{% url 'tenants:person-account-invite' person.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary btn-block">{% if account_invitation %}{% translate "Renvoyer l'invitation" %}{% else %}{% translate "Inviter à créer son compte" %}{% endif %}</button>
+              </form>
+            {% else %}
+              <p>{% translate "Ajoutez une adresse e-mail sur la fiche pour inviter cette personne." %}</p>
+            {% endif %}
           {% endif %}
         </section>
 

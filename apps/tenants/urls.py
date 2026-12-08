@@ -82,6 +82,21 @@ urlpatterns = [
         views.PersonAccessView.as_view(action="revoke"),
         name="person-access-revoke",
     ),
+    path(
+        "structure/equipe/<int:pk>/compte/inviter/",
+        views.PersonAccountView.as_view(action="invite"),
+        name="person-account-invite",
+    ),
+    path(
+        "structure/equipe/<int:pk>/compte/annuler/",
+        views.PersonAccountView.as_view(action="cancel"),
+        name="person-account-cancel",
+    ),
+    path(
+        "structure/equipe/<int:pk>/compte/retirer/",
+        views.PersonAccountView.as_view(action="remove"),
+        name="person-account-remove",
+    ),
     path("social/", views.SocialView.as_view(), name="social"),
     path("social/suivi/", views.SocialFollowView.as_view(), name="social-follow"),
     path("social/historique/", views.SocialHistoryView.as_view(), name="social-history"),

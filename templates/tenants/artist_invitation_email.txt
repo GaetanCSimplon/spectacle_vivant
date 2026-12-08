@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+{{ tenant.name }} vous ouvre votre espace personnel sur Bòrd Pro : vos dates, vos feuilles de route et vos frais.
+
+Pour créer votre accès, ouvrez ce lien :
+{{ url }}
+
+Il est valable {{ days }} jours et ne sert qu'une fois. Ne le transmettez à personne.
+Si vous n'attendiez pas cette invitation, ignorez ce message.
+{% endautoescape %}

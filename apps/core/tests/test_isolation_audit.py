@@ -85,6 +85,19 @@ PUBLIC = {
     "access-invitation",  # the secret link is the access right (accounts/test_access.py)
     "team-space-document",  # the personal link is the access right (roadmaps/test_documents.py)
     "team-space-contract",  # same (roadmaps/test_shared_contract.py)
+    "artist-invitation",  # the secret link is the access right (tenants/test_artist_account.py)
+    # An artist's own space: no tenant, the card must belong to the signed-in account
+    # (tenants/test_artist_account.py).
+    "my-space",
+    "my-space-gig",
+    "my-space-pdf",
+    "my-space-ics",
+    "my-space-document",
+    "my-space-contract",
+    "my-expenses",
+    "my-expense-edit",
+    "my-expense-delete",
+    "my-expense-receipt",
 }
 
 # Routes that take an identifier: name -> {url parameter: key of A's dataset, or "=literal"}.
@@ -98,6 +111,9 @@ ROUTES = [
     ("tenants:person-delete", {"pk": "person"}),
     ("tenants:person-access-enable", {"pk": "person"}),
     ("tenants:person-access-revoke", {"pk": "person"}),
+    ("tenants:person-account-invite", {"pk": "person"}),
+    ("tenants:person-account-cancel", {"pk": "person"}),
+    ("tenants:person-account-remove", {"pk": "person"}),
     ("tenants:person-info-invite", {"pk": "person"}),
     ("tenants:person-info-revoke", {"pk": "person"}),
     ("tenants:person-info-answer", {"pk": "person"}),

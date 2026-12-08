@@ -3,12 +3,13 @@
 import re
 
 # /feuille-de-route/<token>/ (and /pdf/), /formulaire-organisateur/<token>/,
-# /regie-de-tournee/<token>/, /invitation/<token>/ and the personal space of a team member
+# /regie-de-tournee/<token>/, /invitation/<token>/, /invitation-artiste/<token>/
+# and the personal space of a team member
 # /equipe/<token>/ (and everything under it), also inside a full URL: the token is the whole
 # access right.
 # `/bord/equipe/<id>/` is the owner's own team list: an id there is not a secret.
 ROADMAP_TOKEN = re.compile(
-    r"((?:/(?:feuille-de-route|formulaire-organisateur|regie-de-tournee|invitation)|(?<!/bord)/equipe)/)"
+    r"((?:/(?:feuille-de-route|formulaire-organisateur|regie-de-tournee|invitation|invitation-artiste)|(?<!/bord)/equipe)/)"
     r"[^/?#\s\"']+"
 )
 MASK = "[masque]"

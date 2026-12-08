@@ -1,7 +1,7 @@
-"""Expenses declared by a team member from their personal space (a secret link, no account).
+"""Expenses declared by a team member from their personal space (secret link or account).
 
-The token is the access right: these views only ever touch the claims of the person it belongs
-to. A claim stays a proposal until the owner accepts it (see `services.accept_claim`).
+These views only ever touch the claims of the person identified by `TeamSpaceMixin`. A claim
+stays a proposal until the owner accepts it (see `services.accept_claim`).
 """
 
 import os
@@ -9,7 +9,6 @@ import os
 from django.contrib import messages
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views import View
@@ -26,7 +25,7 @@ class TeamExpensesMixin(TeamSpaceMixin):
     def claim(self, person, pk):
         return get_object_or_404(ExpenseClaim, pk=pk, person=person, tenant=person.tenant)
 
-    def render_page(self, request, person, token, form, editing=None, status=200):
+    def render_page(self, request, person, key, form, editing=None, status=200):
         claims = ExpenseClaim.objects.filter(person=person, tenant=person.tenant).select_related(
             "gig__show", "expense"
         )
@@ -35,11 +34,12 @@ class TeamExpensesMixin(TeamSpaceMixin):
             "finance/team_expenses.html",
             {
                 "person": person,
-                "token": token,
+                "key": key,
+                "space": self.space,
                 "form": form,
                 "editing": editing,
                 "claims": claims,
-                "back_url": reverse("team-space", args=[token]),
+                "back_url": self.url("space", key),
             },
             status=status,
         )
@@ -53,8 +53,8 @@ class TeamExpensesMixin(TeamSpaceMixin):
 
 
 class TeamExpensesView(TeamExpensesMixin, View):
-    def get(self, request, token):
-        person = self.person(token)
+    def get(self, request, key):
+        person = self.person(key)
         form = self.form(person)
         gig_id = request.GET.get("date", "")
         if gig_id:  # coming from a date: it is already chosen
@@ -64,12 +64,12 @@ class TeamExpensesView(TeamExpensesMixin, View):
             # An old date is not offered: say so rather than silently showing another one.
             if not form.fields["gig"].queryset.filter(pk=gig.pk).exists():
                 messages.error(request, _("Cette date est trop ancienne pour déclarer un frais."))
-                return redirect("team-expenses", token=token)
+                return redirect(self.url("expenses", key))
             form.initial["gig"] = gig.pk
-        return self.render_page(request, person, token, form)
+        return self.render_page(request, person, key, form)
 
-    def post(self, request, token):
-        person = self.person(token)
+    def post(self, request, key):
+        person = self.person(key)
         form = self.form(person, request.POST, request.FILES)
         if form.is_valid():
             claim = form.save(commit=False)
@@ -83,52 +83,52 @@ class TeamExpensesView(TeamExpensesMixin, View):
                     request,
                     _("Votre dépense est envoyée : elle sera vérifiée avant d'être comptée."),
                 )
-                return redirect("team-expenses", token=token)
-        return self.render_page(request, person, token, form, status=422)
+                return redirect(self.url("expenses", key))
+        return self.render_page(request, person, key, form, status=422)
 
 
 class TeamExpenseEditView(TeamExpensesMixin, View):
     """Only a proposal still waiting can be corrected."""
 
-    def get(self, request, token, pk):
-        person = self.person(token)
+    def get(self, request, key, pk):
+        person = self.person(key)
         claim = self.claim(person, pk)
         if not claim.is_pending:
             raise Http404
-        return self.render_page(request, person, token, self.form(person, instance=claim), claim)
+        return self.render_page(request, person, key, self.form(person, instance=claim), claim)
 
-    def post(self, request, token, pk):
-        person = self.person(token)
+    def post(self, request, key, pk):
+        person = self.person(key)
         claim = self.claim(person, pk)
         if not claim.is_pending:
             raise Http404
         previous = claim.receipt_file.name
         form = self.form(person, request.POST, request.FILES, instance=claim)
         if not form.is_valid():
-            return self.render_page(request, person, token, form, claim, status=422)
+            return self.render_page(request, person, key, form, claim, status=422)
         services.save_claim(form.save(commit=False), previous_receipt=previous)
         messages.success(request, _("Votre proposition est modifiée."))
-        return redirect("team-expenses", token=token)
+        return redirect(self.url("expenses", key))
 
 
 class TeamExpenseDeleteView(TeamExpensesMixin, View):
     http_method_names = ["post"]
 
-    def post(self, request, token, pk):
-        person = self.person(token)
+    def post(self, request, key, pk):
+        person = self.person(key)
         claim = self.claim(person, pk)
         if not claim.is_pending:
             raise Http404
         services.withdraw_claim(claim)
         messages.success(request, _("Votre proposition est retirée."))
-        return redirect("team-expenses", token=token)
+        return redirect(self.url("expenses", key))
 
 
 class TeamExpenseReceiptView(TeamExpensesMixin, View):
     """The receipt of one of my own pending claims (an accepted one belongs to the owner now)."""
 
-    def get(self, request, token, pk):
-        person = self.person(token)
+    def get(self, request, key, pk):
+        person = self.person(key)
         claim = self.claim(person, pk)
         if not claim.receipt_file:
             raise Http404

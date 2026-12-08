@@ -1,16 +1,21 @@
-"""The personal space of a team member: a secret link, no account (like the shared roadmap).
+"""The personal space of a team member, reached by a secret link or by a personal account.
 
-The token is the access right, so these views have no TenantScopedMixin: they only ever show
-what belongs to the person the token was given to, and a dead or unknown token is a 404.
+Same screens both ways, only the identification changes: `/equipe/<token>/` ("team" routes) or
+`/mon-espace/<person id>/` ("my" routes). No TenantScopedMixin: these views only ever show what
+belongs to that person, and anything else is a 404.
 """
 
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import redirect_to_login
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views import View
 
+from apps.accounts.views import AccessInvitationView
 from apps.core.views import protect_secret_page
 from apps.gigs.models import Gig
 from apps.roadmaps import documents as roadmap_documents
@@ -19,14 +24,30 @@ from apps.roadmaps.models import Roadmap
 from apps.roadmaps.views import document_response, file_response, pdf_response
 
 from . import calendar_file, services
+from .models import Person, PersonInvitation
 
 
 class TeamSpaceMixin:
-    def person(self, token):
-        person = services.person_for_token(token)
+    """`key` is the secret token ("team" routes) or the person's id ("my" routes)."""
+
+    space = "team"
+
+    def dispatch(self, request, *args, **kwargs):
+        if self.space == "my" and not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        return super().dispatch(request, *args, **kwargs)
+
+    def person(self, key):
+        if self.space == "my":
+            cards = Person.objects.select_related("tenant")
+            return get_object_or_404(cards, pk=key, user=self.request.user)
+        person = services.person_for_token(key)
         if person is None:
             raise Http404
         return person
+
+    def url(self, name, key, *args):
+        return reverse(f"{self.space}-{name}", args=[key, *args])
 
     def gig(self, person, gig_id):
         # Only a date of this person: the id of someone else's date is a 404, not a refusal.
@@ -34,8 +55,8 @@ class TeamSpaceMixin:
 
 
 class TeamSpaceView(TeamSpaceMixin, View):
-    def get(self, request, token):
-        person = self.person(token)
+    def get(self, request, key):
+        person = self.person(key)
         coming, recent = services.team_space_dates(person, timezone.localdate())
         gig, rendezvous = next_date(coming)
         response = render(
@@ -45,7 +66,9 @@ class TeamSpaceView(TeamSpaceMixin, View):
                 "person": person,
                 "coming": coming,
                 "recent": recent,
-                "token": token,
+                "key": key,
+                "space": self.space,
+                "several_cards": self.space == "my" and request.user.artist_cards.count() > 1,
                 "next_gig": gig,
                 "rendezvous": rendezvous,
             },
@@ -66,16 +89,22 @@ def next_date(coming):
 class TeamSpaceGigView(TeamSpaceMixin, View):
     """The roadmap of one of the person's dates, even if the general share link is off."""
 
-    def get(self, request, token, gig_id):
-        person = self.person(token)
+    def get(self, request, key, gig_id):
+        person = self.person(key)
         gig = self.gig(person, gig_id)
-        back_url = reverse("team-space", args=[token])
+        back_url = self.url("space", key)
         roadmap = Roadmap.objects.filter(gig=gig, tenant=person.tenant).first()
         if roadmap is None:  # the owner has not prepared it yet: nothing is created from here
             response = render(
                 request,
                 "tenants/team_space_no_roadmap.html",
-                {"person": person, "gig": gig, "back_url": back_url, "token": token},
+                {
+                    "person": person,
+                    "gig": gig,
+                    "back_url": back_url,
+                    "key": key,
+                    "space": self.space,
+                },
             )
             return protect_secret_page(response)
 
@@ -83,7 +112,7 @@ class TeamSpaceGigView(TeamSpaceMixin, View):
             return {
                 "title": document.title,
                 "kind": document.get_content_type_display(),
-                "url": reverse("team-space-document", args=[token, gig.pk, document.pk]),
+                "url": self.url("space-document", key, gig.pk, document.pk),
             }
 
         # The files of a slot are listed under it (personal space only, never the shared link).
@@ -91,8 +120,9 @@ class TeamSpaceGigView(TeamSpaceMixin, View):
         context["back_url"] = back_url
         # Personal space only: the status of a date never goes to the shared link.
         context["gig"] = gig
-        context["token"] = token
-        context["pdf_url"] = reverse("team-space-pdf", args=[token, gig.pk])
+        context["key"] = key
+        context["space"] = self.space
+        context["pdf_url"] = self.url("space-pdf", key, gig.pk)
         # Documents are only ever added here, never to the shared public context.
         shared = []
         if roadmap_documents.shared_contract_file(roadmap):
@@ -100,14 +130,14 @@ class TeamSpaceGigView(TeamSpaceMixin, View):
                 {
                     "title": _("Contrat de cession signé"),
                     "kind": "PDF",
-                    "url": reverse("team-space-contract", args=[token, gig.pk]),
+                    "url": self.url("space-contract", key, gig.pk),
                 }
             )
         context["documents"] = shared + [
             {
                 "title": document.title,
                 "kind": document.get_content_type_display(),
-                "url": reverse("team-space-document", args=[token, gig.pk, document.pk]),
+                "url": self.url("space-document", key, gig.pk, document.pk),
             }
             for document in roadmap_documents.visible_to(roadmap, person).filter(slot=None)
         ]
@@ -115,8 +145,8 @@ class TeamSpaceGigView(TeamSpaceMixin, View):
 
 
 class TeamSpacePdfView(TeamSpaceMixin, View):
-    def get(self, request, token, gig_id):
-        person = self.person(token)
+    def get(self, request, key, gig_id):
+        person = self.person(key)
         gig = self.gig(person, gig_id)
         roadmap = get_object_or_404(Roadmap, gig=gig, tenant=person.tenant)
         return protect_secret_page(pdf_response(roadmap))
@@ -125,8 +155,8 @@ class TeamSpacePdfView(TeamSpaceMixin, View):
 class TeamSpaceCalendarView(TeamSpaceMixin, View):
     """One of my dates as an .ics file, to add to my own calendar."""
 
-    def get(self, request, token, gig_id):
-        gig = self.gig(self.person(token), gig_id)
+    def get(self, request, key, gig_id):
+        gig = self.gig(self.person(key), gig_id)
         response = HttpResponse(calendar_file.ics(gig), content_type="text/calendar; charset=utf-8")
         response["Content-Disposition"] = f'attachment; filename="date-{gig.date:%Y-%m-%d}.ics"'
         return protect_secret_page(response)
@@ -135,8 +165,8 @@ class TeamSpaceCalendarView(TeamSpaceMixin, View):
 class TeamSpaceDocumentView(TeamSpaceMixin, View):
     """A document of one of my dates, meant for me or for the whole team (F-91)."""
 
-    def get(self, request, token, gig_id, pk):
-        person = self.person(token)
+    def get(self, request, key, gig_id, pk):
+        person = self.person(key)
         gig = self.gig(person, gig_id)
         roadmap = get_object_or_404(Roadmap, gig=gig, tenant=person.tenant)
         document = get_object_or_404(roadmap_documents.visible_to(roadmap, person), pk=pk)
@@ -146,8 +176,8 @@ class TeamSpaceDocumentView(TeamSpaceMixin, View):
 class TeamSpaceContractView(TeamSpaceMixin, View):
     """The signed contract of one of my dates, only if the owner chose to show it (F-91)."""
 
-    def get(self, request, token, gig_id):
-        person = self.person(token)
+    def get(self, request, key, gig_id):
+        person = self.person(key)
         gig = self.gig(person, gig_id)
         roadmap = get_object_or_404(Roadmap, gig=gig, tenant=person.tenant)
         file = roadmap_documents.shared_contract_file(roadmap)
@@ -156,3 +186,30 @@ class TeamSpaceContractView(TeamSpaceMixin, View):
         return protect_secret_page(
             file_response(file, "application/pdf", _("Contrat de cession signé"), "pdf")
         )
+
+
+class MySpacesView(LoginRequiredMixin, View):
+    """`/mon-espace/`: one card per structure; with a single one, straight into it."""
+
+    def get(self, request):
+        cards = list(request.user.artist_cards.select_related("tenant").order_by("tenant__name"))
+        if len(cards) == 1:
+            return redirect("my-space", cards[0].pk)
+        return render(request, "tenants/my_spaces.html", {"cards": cards})
+
+
+class ArtistInvitationView(AccessInvitationView):
+    """The page of the artist's link: same steps as a manager's, but no Membership."""
+
+    model = PersonInvitation
+    artist = True
+
+    def is_blocked(self, invitation):
+        return services.person_invitation_is_blocked(invitation)
+
+    def accept(self, invitation, user):
+        services.accept_person_invitation(invitation, user)
+
+    def welcome(self, request, invitation):
+        messages.success(request, _("Bienvenue ! Voici votre espace personnel."))
+        return redirect("my-space", invitation.person_id)

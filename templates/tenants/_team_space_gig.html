@@ -1,5 +1,5 @@
 <li>
-  {% if gig.status == 'cancelled' %}<div class="flex items-center gap-4 py-3">{% else %}<a href="{% url 'team-space-gig' token gig.pk %}" class="flex items-center gap-4 rounded-lg py-3">{% endif %}
+  {% if gig.status == 'cancelled' %}<div class="flex items-center gap-4 py-3">{% else %}<a href="{% url space|add:'-space-gig' key gig.pk %}" class="flex items-center gap-4 rounded-lg py-3">{% endif %}
     <span class="date-tile" aria-hidden="true">
       <span class="date-tile-day">{{ gig.date|date:"d" }}</span>
       <span class="date-tile-month">{{ gig.date|date:"M" }}</span>

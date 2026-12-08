@@ -693,5 +693,5 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 ## Bòrd Artiste (suivi : `docs/fonctionnalites/application-artiste.md`)
 
 - [x] **PR 1 — Espace par lien enrichi** (2026-12-08, migration de choix `finance/0006`, branche `feature/application-artiste-espace-lien`) : « Ma prochaine date », état de chaque date en toutes lettres, annulées visibles jusqu'à leur jour, fichier `.ics` par date, « Déclarer un frais » depuis la date, catégorie « Repas ».
-- [ ] **PR 2 — Compte artiste** : espace, invitation, retrait.
+- [x] **PR 2 — Compte artiste : espace, invitation, retrait** (2026-12-08, migration `tenants/0025`, branche `feature/application-artiste-compte`) : compte personnel relié à la fiche Équipe (sans accès à la gestion), `/mon-espace/`, invitation par e-mail de 7 jours à usage unique, retrait. Ne pas livrer avant la page de confidentialité (PR 3).
 - [ ] **PR 3 — Mes cachets / Mes heures et installation**.

@@ -1,12 +1,18 @@
+import logging
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.files.storage import default_storage
+from django.core.mail import EmailMessage
 from django.db import transaction
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import Membership, User
+from apps.accounts.services import INVITATION_DAYS, CannotJoin
 from apps.addressbook.models import Contact, Promoter, Venue
 from apps.catalog.models import Show
 from apps.documents.models import Contract, Invoice, Quote
@@ -14,7 +20,9 @@ from apps.finance.models import Expense, Payment
 from apps.gigs.models import Gig
 
 from .data_export import stored_files
-from .models import Person, Tenant
+from .models import Person, PersonInvitation, Tenant
+
+logger = logging.getLogger(__name__)
 
 DELETION_GRACE_DAYS = 30
 
@@ -88,6 +96,96 @@ def team_space_dates(person, today):
     coming = _gigs_of(person).filter(date__gte=today).order_by("date")
     recent = gigs.filter(date__lt=today, date__gte=today - timedelta(days=RECENT_DAYS))
     return list(coming), list(recent.order_by("-date"))
+
+
+# --- personal account of a team member ----------------------------------------------------------
+
+
+def pending_person_invitations(person):
+    return PersonInvitation.objects.filter(
+        person=person, accepted_at=None, revoked_at=None, expires_at__gt=timezone.now()
+    )
+
+
+def cancel_person_invitations(person):
+    pending_person_invitations(person).update(revoked_at=timezone.now())
+
+
+def create_person_invitation(person, user):
+    """A new link to the card's address, valid for a week. The previous ones are cancelled."""
+    with transaction.atomic():
+        cancel_person_invitations(person)
+        return PersonInvitation.objects.create(
+            tenant=person.tenant,
+            person=person,
+            email=person.email.strip().lower(),
+            token=secrets.token_urlsafe(32),
+            created_by=user,
+            expires_at=timezone.now() + timedelta(days=INVITATION_DAYS),
+        )
+
+
+def send_person_invitation(invitation, request):
+    """E-mail the link. False if it could not leave (the owner then invites again)."""
+    url = reverse("artist-invitation", args=[invitation.token])
+    context = {
+        "tenant": invitation.tenant,
+        "url": request.build_absolute_uri(url),
+        "days": INVITATION_DAYS,
+    }
+    mail = EmailMessage(
+        subject="[Bòrd Pro] Votre espace personnel",
+        body=render_to_string("tenants/artist_invitation_email.txt", context),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[invitation.email],
+    )
+    try:
+        mail.send()
+    except OSError as error:  # SMTP errors included; never log the address (CLAUDE.md §6.3)
+        logger.error("An artist invitation could not be sent (%s).", type(error).__name__)
+        return False
+    return True
+
+
+def person_invitation_is_blocked(invitation):
+    """The card already has an account, or this address already has a card in the structure."""
+    return (
+        invitation.person.user_id is not None
+        or Person.objects.filter(
+            tenant=invitation.tenant, user__email__iexact=invitation.email
+        ).exists()
+    )
+
+
+def accept_person_invitation(invitation, user):
+    """Link `user` (saved or not yet) to the card, once."""
+    with transaction.atomic():
+        locked = PersonInvitation.objects.select_for_update().get(pk=invitation.pk)
+        person = Person.objects.select_for_update().get(pk=locked.person_id)
+        locked.person = person
+        if not locked.is_usable or person_invitation_is_blocked(locked):
+            raise CannotJoin
+        user.save()
+        person.user = user
+        person.save(update_fields=["user"])
+        locked.accepted_at = timezone.now()
+        locked.save(update_fields=["accepted_at"])
+
+
+def delete_orphan_accounts(user_ids):
+    """Accounts left with no structure and no card are deleted (GDPR); staff accounts stay."""
+    User.objects.filter(
+        pk__in=user_ids, memberships__isnull=True, artist_cards__isnull=True, is_staff=False
+    ).delete()
+
+
+def unlink_person_account(person):
+    """Take the personal account away from the card. The secret link is not touched."""
+    with transaction.atomic():
+        cancel_person_invitations(person)
+        user_id, person.user = person.user_id, None
+        person.save(update_fields=["user"])
+        delete_orphan_accounts([user_id])
 
 
 class CannotLeave(Exception):
@@ -164,12 +262,15 @@ def purge_tenant(tenant):
     ]
     with transaction.atomic():
         user_ids = list(tenant.memberships.values_list("user_id", flat=True))
+        user_ids += Person.objects.filter(tenant=tenant, user__isnull=False).values_list(
+            "user_id", flat=True
+        )
         # A signed contract and its frozen version protect each other: break the loop first.
         Contract.objects.filter(tenant=tenant).update(signed_version=None)
         for queryset in _deletion_order(tenant):
             queryset.delete()
         tenant.delete()
-        User.objects.filter(pk__in=user_ids, memberships__isnull=True, is_staff=False).delete()
+        delete_orphan_accounts(user_ids)
     for storage, name in files:
         storage.delete(name)
 

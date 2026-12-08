@@ -1,0 +1,16 @@
+{% extends "public/base_public.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Mon espace" %} — Bòrd Pro{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Mon espace" %}</h1>
+  <ul class="mb-6 space-y-3">
+    {% for card in cards %}
+      <li><a href="{% url 'my-space' card.pk %}" class="card card-link block break-words font-semibold">{{ card.tenant.name }}</a></li>
+    {% empty %}
+      <li class="card text-sm">{% translate "Aucune structure ne vous a ouvert d'espace. Demandez une invitation à la personne qui s'occupe de la tournée." %}</li>
+    {% endfor %}
+  </ul>
+  {% include "tenants/_logout.html" %}
+{% endblock %}

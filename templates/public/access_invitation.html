@@ -6,7 +6,11 @@
 {% block content %}
   <h1>{% translate "Votre invitation" %}</h1>
   <p class="mb-5">
-    {% blocktranslate with tenant=invitation.tenant.name email=invitation.email %}<strong>{{ tenant }}</strong> vous invite à gérer ses dates, avec l'adresse <strong>{{ email }}</strong>.{% endblocktranslate %}
+    {% if artist %}
+      {% blocktranslate with tenant=invitation.tenant.name email=invitation.email %}<strong>{{ tenant }}</strong> vous ouvre votre espace personnel (vos dates, feuilles de route et frais), avec l'adresse <strong>{{ email }}</strong>.{% endblocktranslate %}
+    {% else %}
+      {% blocktranslate with tenant=invitation.tenant.name email=invitation.email %}<strong>{{ tenant }}</strong> vous invite à gérer ses dates, avec l'adresse <strong>{{ email }}</strong>.{% endblocktranslate %}
+    {% endif %}
   </p>
 
   {% if state == "signup" %}
@@ -32,6 +36,8 @@
       <p class="mb-3">{% translate "Vous êtes connecté avec une autre adresse. Déconnectez-vous, puis rouvrez le lien reçu par e-mail." %}</p>
       <button type="submit" class="btn btn-secondary btn-block">{% translate "Se déconnecter" %}</button>
     </form>
+  {% elif artist %}
+    <p class="card">{% translate "Un compte est déjà relié à votre fiche, ou cette adresse à une autre fiche de la structure : l'invitation ne peut pas être acceptée." %}</p>
   {% else %}
     <p class="card">{% translate "Cette adresse est déjà rattachée à une structure : l'invitation ne peut pas être acceptée." %}</p>
   {% endif %}

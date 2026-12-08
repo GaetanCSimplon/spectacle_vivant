@@ -1,6 +1,7 @@
 import uuid
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -202,6 +203,16 @@ class Person(AddressMixin, TenantOwnedModel):
     # Secret of the personal space (a link, no account): empty = no access. Whoever has it sees
     # this person's dates, so it is never in an export, a log or a list (see services).
     access_token = models.CharField(max_length=64, blank=True, editable=False)
+    # Personal account of the artist. Never a Membership: it gives no access to the management.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("compte personnel"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="artist_cards",
+    )
 
     class Meta:
         ordering = ["last_name", "first_name"]
@@ -212,6 +223,11 @@ class Person(AddressMixin, TenantOwnedModel):
                 fields=["access_token"],
                 condition=~models.Q(access_token=""),
                 name="unique_person_access_token",
+            ),
+            models.UniqueConstraint(
+                fields=["tenant", "user"],
+                condition=models.Q(user__isnull=False),
+                name="unique_person_account_per_tenant",
             ),
         ]
 
@@ -236,6 +252,35 @@ class Person(AddressMixin, TenantOwnedModel):
 
     def get_absolute_url(self):
         return reverse("tenants:person-detail", args=[self.pk])
+
+
+class PersonInvitation(TenantOwnedModel):
+    """A secret link, sent by e-mail, that links an account to a team member's card.
+
+    Valid for a week, used once, cancellable. Kept apart from `accounts.AccessInvitation` so
+    that an artist's link can never give access to the management.
+    """
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="invitations")
+    email = models.EmailField(_("adresse e-mail"))
+    token = models.CharField(max_length=64, unique=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Invitation — {self.person}"
+
+    @property
+    def is_usable(self):
+        return not self.accepted_at and not self.revoked_at and self.expires_at > timezone.now()
 
 
 class MessageTemplate(TenantOwnedModel):
