@@ -10,7 +10,12 @@ from django.utils.translation import gettext as _
 from django.views import View
 
 from apps.accounts.services import is_tenant_owner
-from apps.core.views import OwnerRequiredMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import (
+    OwnerRequiredMixin,
+    PlanFeatureRequiredMixin,
+    TenantScopedMixin,
+    wants_fragment,
+)
 from apps.documents.models import Invoice
 from apps.gigs.models import Gig
 
@@ -352,8 +357,10 @@ class ExpenseListView(TenantScopedMixin, View):
 # --- exports -----------------------------------------------------------------
 
 
-class ExportView(TenantScopedMixin, View):
+class ExportView(PlanFeatureRequiredMixin, View):
     """The "Exporter" page: pick a period, then download one of the CSV files."""
+
+    required_feature = "accounting_exports"
 
     def get(self, request):
         today = datetime.date.today()
@@ -364,7 +371,9 @@ class ExportView(TenantScopedMixin, View):
         return render(request, "finance/export.html", {"form": PeriodForm(initial=initial)})
 
 
-class ExportCsvView(TenantScopedMixin, View):
+class ExportCsvView(PlanFeatureRequiredMixin, View):
+    required_feature = "accounting_exports"
+
     def get(self, request, kind):
         if kind not in exports.EXPORTS:
             raise Http404

@@ -40,12 +40,12 @@
   <section class="card mb-5">
     <h2 class="mb-3 !text-xl">{% translate "Exports et données" %}</h2>
     <ul class="space-y-3 text-sm">
-      <li>
+      {% if plan_features.accounting_exports %}<li>
         <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download mb-1">
           {% translate "Exporter mes chiffres (CSV)" %}
         </a>
         <span class="block text-gray-600">{% translate "Factures, recettes et dépenses sur la période de votre choix, à ouvrir dans Excel ou à donner à votre comptable." %}</span>
-      </li>
+      </li>{% endif %}
       <li>
         <a href="{% url 'tenants:data-export' %}" class="btn btn-secondary btn-sm btn-download mb-1">
           {% translate "Télécharger toutes mes données (ZIP)" %}

@@ -12,7 +12,7 @@
       <summary>{% translate "Autres actions" %}</summary>
       <div class="absolute right-0 z-20 flex w-60 flex-col items-start gap-2 rounded-xl border border-page-line bg-white p-3">
         {% if gig.status != 'cancelled' %}
-          <a href="{% url 'gigs:ical' gig.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Ajouter à mon agenda" %}</a>
+          {% if plan_features.agenda %}<a href="{% url 'gigs:ical' gig.pk %}" class="btn btn-secondary btn-sm btn-download">{% translate "Ajouter à mon agenda" %}</a>{% endif %}
           <a href="{% url 'gigs:cancel' gig.pk %}" class="inline-flex min-h-11 items-center text-red-700 underline">{% translate "Annuler cette date" %}</a>
         {% endif %}
         {% if structure_is_owner %}<a href="{% url 'gigs:delete' gig.pk %}" class="inline-flex min-h-11 items-center underline">{% translate "Supprimer cette date" %}</a>{% endif %}
@@ -78,9 +78,11 @@
               <p class="flex justify-between gap-3 pl-4 text-gray-600"><span>{% translate "dont dépenses saisies" %}</span><span class="data whitespace-nowrap">{{ balance.entered|floatformat:"2g" }} €</span></p>
               {% include "finance/_fees_lines.html" %}
             {% endif %}
-            <p class="flex justify-between gap-3 font-semibold" title="{% translate 'Prix de cession moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>
+            {% if plan_features.budget_detail %}<p class="flex justify-between gap-3 font-semibold" title="{% translate 'Prix de cession moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span></p>{% endif %}
             <p class="flex justify-between gap-3 font-semibold" title="{% translate 'Encaissé moins dépensé' %}"><span>{% translate "Reste réel" %} (TTC encaissé − dépensé)</span><span class="data whitespace-nowrap">{{ balance.result|floatformat:"2g" }} €</span></p>
           </div>
+        {% elif volet.key == 'social' and not plan_features.social %}
+          <div class="min-w-0">{% include "components/_plan_locked.html" with text=_("Équipe et déclarations sociales.") %}</div>
         {% elif volet.key == 'social' %}
           <div class="min-w-0 space-y-3">
             <ul class="divide-y divide-page-line">{% for step in volet.steps %}{% include "gigs/_checklist_item.html" with item=step %}{% endfor %}</ul>
@@ -104,7 +106,8 @@
             {% else %}
               <p class="text-gray-600">{% translate "Aucun horaire pour l'instant." %}</p>
             {% endif %}
-            <a href="{% url 'roadmaps:editor' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Feuille de route" %}</a>
+            {% if plan_features.roadmaps or gig.roadmap %}<a href="{% url 'roadmaps:editor' gig.pk %}" class="btn btn-secondary btn-block">{% translate "Feuille de route" %}</a>
+            {% else %}{% include "components/_plan_locked.html" with text=_("Feuille de route") %}{% endif %}
           </div>
           <div class="volet-panel space-y-2">
             <h3>{% translate "Feuille de route" %}</h3>

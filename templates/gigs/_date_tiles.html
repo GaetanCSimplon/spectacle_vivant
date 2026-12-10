@@ -9,7 +9,7 @@
         {% if volet.key == 'contrats' %}
           {% if volet.steps.2.done %}{% translate "Contrat signé" %}{% elif volet.steps.1.done %}{% translate "Contrat envoyé" %}{% elif volet.steps.0.done %}{% translate "Contrat généré" %}{% else %}{% translate "Contrat non généré" %}{% endif %}
         {% elif volet.key == 'budget' %}
-          {% translate "Reste prévu" %} <span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span> HT
+          {% if plan_features.budget_detail %}{% translate "Reste prévu" %} <span class="data whitespace-nowrap">{{ balance.remaining_planned|floatformat:"2g" }} €</span> HT{% else %}{% translate "Encaissé" %} <span class="data whitespace-nowrap">{{ balance.received|floatformat:"2g" }} €</span>{% endif %}
         {% elif volet.key == 'social' %}
           {% if crew %}{% blocktranslate count n=crew|length %}{{ n }} personne{% plural %}{{ n }} personnes{% endblocktranslate %}{% else %}{% translate "Personne pour l'instant" %}{% endif %}
         {% else %}

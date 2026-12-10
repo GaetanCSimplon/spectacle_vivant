@@ -9,7 +9,7 @@
     {% url 'gigs:wizard-show' as add_url %}
     {% translate "Nouvelle date" as add_label %}
     <div class="flex items-center gap-3">
-      <a href="{% url 'gigs:calendar-export' %}" class="btn btn-secondary btn-sm btn-download hidden sm:inline-flex">{% translate "Exporter vers mon agenda" %}</a>
+      {% if plan_features.agenda %}<a href="{% url 'gigs:calendar-export' %}" class="btn btn-secondary btn-sm btn-download hidden sm:inline-flex">{% translate "Exporter vers mon agenda" %}</a>{% endif %}
       {% include "components/_add_button.html" with url=add_url label=add_label limit="gigs" %}
     </div>
   </div>

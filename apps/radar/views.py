@@ -2,16 +2,17 @@ from django.shortcuts import get_object_or_404
 from django.views.generic import TemplateView
 
 from apps.accounts.services import is_tenant_owner
-from apps.core.views import TenantScopedMixin
+from apps.core.views import PlanFeatureRequiredMixin
 from apps.gigs.models import Gig
 
 from . import rules
 
 
-class RadarView(TenantScopedMixin, TemplateView):
+class RadarView(PlanFeatureRequiredMixin, TemplateView):
     """« Ce qui coince » : everything Radar sees for the structure, most serious first."""
 
     template_name = "radar/radar.html"
+    required_feature = "radar"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -24,9 +25,11 @@ class RadarView(TenantScopedMixin, TemplateView):
         return context
 
 
-class RadarFragmentMixin(TenantScopedMixin):
+class RadarFragmentMixin(PlanFeatureRequiredMixin):
     """What the Radar button and its modal show: the alerts of the date being looked at (given
     as ?gig=), plus those of the structure; anywhere else, everything Radar sees."""
+
+    required_feature = "radar"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
