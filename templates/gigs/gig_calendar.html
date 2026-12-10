@@ -10,7 +10,7 @@
     {% translate "Nouvelle date" as add_label %}
     <div class="flex items-center gap-3">
       <a href="{% url 'gigs:calendar-export' %}" class="btn btn-secondary btn-sm btn-download hidden sm:inline-flex">{% translate "Exporter vers mon agenda" %}</a>
-      {% include "components/_add_button.html" with url=add_url label=add_label %}
+      {% include "components/_add_button.html" with url=add_url label=add_label limit="gigs" %}
     </div>
   </div>
 

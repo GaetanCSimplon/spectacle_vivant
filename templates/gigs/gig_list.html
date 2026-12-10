@@ -8,7 +8,7 @@
     <h1 class="!mb-0">{% translate "Mes dates" %}</h1>
     {% url 'gigs:wizard-show' as add_url %}
     {% translate "Nouvelle date" as add_label %}
-    {% include "components/_add_button.html" with url=add_url label=add_label %}
+    {% include "components/_add_button.html" with url=add_url label=add_label limit="gigs" %}
   </div>
 
   {% include "gigs/_view_tabs.html" with active="list" %}

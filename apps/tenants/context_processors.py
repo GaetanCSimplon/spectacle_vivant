@@ -1,4 +1,4 @@
-from .plans import PLANS
+from .plans import PLANS, limits_reached
 from .services import deletion_date
 
 
@@ -13,4 +13,8 @@ def plan(request):
     tenant = getattr(request, "tenant", None)
     if tenant is None:
         return {}
-    return {"plan_features": PLANS[tenant.plan]["features"], "plan_name": tenant.get_plan_display()}
+    return {
+        "plan_features": PLANS[tenant.plan]["features"],
+        "plan_name": tenant.get_plan_display(),
+        "plan_full": limits_reached(tenant),  # `{% if "gigs" in plan_full %}`
+    }

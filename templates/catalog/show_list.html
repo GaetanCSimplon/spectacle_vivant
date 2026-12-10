@@ -8,7 +8,7 @@
     <h1 class="!mb-0">{% translate "Spectacles" %}</h1>
     {% url 'catalog:show-create' as add_url %}
     {% translate "Nouveau spectacle" as add_label %}
-    {% include "components/_add_button.html" with url=add_url label=add_label %}
+    {% include "components/_add_button.html" with url=add_url label=add_label limit="shows" %}
   </div>
 
   {% url 'catalog:show-list' as list_url %}

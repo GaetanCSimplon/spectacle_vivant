@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}
+  Replaces a "create" button once the plan's limit is reached. Param: what ("dates", "contacts"…).
+{% endcomment %}
+<a href="{% url 'tenants:account' %}" class="btn btn-light shrink-0">{% blocktranslate %}Limite atteinte : passez à Pilotage{% endblocktranslate %}</a>

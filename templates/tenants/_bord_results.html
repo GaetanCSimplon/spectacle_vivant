@@ -9,7 +9,7 @@
 {% if not dates.confirmed and not dates.options and not dates.cancelled and not operations and not upcoming %}
   <div class="card mb-6">
     <p>{% translate "Aucune date sur cette période." %}</p>
-    <a href="{% url 'gigs:wizard-show' %}" class="btn btn-primary mt-3">{% translate "+ Nouvelle date" %}</a>
+    {% if "gigs" not in plan_full %}<a href="{% url 'gigs:wizard-show' %}" class="btn btn-primary mt-3">{% translate "+ Nouvelle date" %}</a>{% endif %}
   </div>
 {% endif %}
 
@@ -278,7 +278,7 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="mt-2 text-sm text-stone-600">{% translate "Aucune date à venir." %} <a href="{% url 'gigs:wizard-show' %}" class="font-bold text-blue-700 underline">{% translate "Créer une date" %}</a></p>
+    <p class="mt-2 text-sm text-stone-600">{% translate "Aucune date à venir." %} {% if "gigs" not in plan_full %}<a href="{% url 'gigs:wizard-show' %}" class="font-bold text-blue-700 underline">{% translate "Créer une date" %}</a>{% endif %}</p>
   {% endif %}
   </details>
 </section>

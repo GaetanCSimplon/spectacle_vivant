@@ -18,7 +18,7 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
   - Tests : chaque formule donne les bons droits et limites ; la migration met les structures existantes en Collectif ; l'usage compté ne lit que la structure courante (isolation) ; page accessible au propriétaire, refusée au gestionnaire si on la réserve au propriétaire.
   - Documents à relire : offre commerciale (tableau « Tous les accès »), CLAUDE.md §6.1.
   - Risques : migration de données sur la production (relire avant commit) ; valeur par défaut des nouvelles structures (voir « Décisions »).
-- [ ] PR 2 — Les limites de Découverte
+- [x] PR 2 — Les limites de Découverte
   - Objectif : 10 dates, 30 contacts professionnels, 1 spectacle, 1 utilisateur. Une fois la limite atteinte : boutons de création remplacés par un message « Passez à Pilotage » (lien vers « Abonnement »), refus côté serveur en accès direct, rien de créé. Le reste reste lisible et modifiable. Invitations de gestionnaires réservées à Collectif.
   - Fichiers : vues de création de `apps/gigs/` (dont l'assistant de création de date et la duplication), `apps/addressbook/` (contacts, y compris import et création rapide HTMX), `apps/catalog/`, `apps/tenants/views.py` (Accès), gabarits et composant de message réutilisable dans `templates/components/`.
   - Tests : la 11e date, le 31e contact et le 2e spectacle sont refusés (création directe, HTMX, assistant, duplication, import) sans rien enregistrer ; supprimer une date libère une place ; Pilotage et Collectif sans limite ; isolation (les dates d'une autre structure ne comptent pas).
@@ -48,11 +48,11 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 - 2026-12-10 — Feuilles de route d'une structure repassée en Découverte : consultables, liens secrets actifs, ni création ni modification.
 
 - 2026-12-10 — PR 1 : l'onglet existant « Compte et offre » est enrichi (pas de nouvel onglet « Abonnement »). Nouvelles structures en Collectif par défaut.
+- 2026-12-10 — PR 2 : une réponse d'organisateur qui ajouterait un contact au-delà de la limite est refusée en entier (rien n'est appliqué). L'import CSV crée ce qui rentre et ignore le reste. Les contacts comptés sont ceux de l'annuaire seulement.
 - 2026-12-10 — Accès comptés : propriétaire et gestionnaires, invitations en cours, fiches Équipe avec compte. Contacts comptés : annuaire seulement.
 
 ## Points en suspens
 - Le propriétaire compte-t-il dans les 5 accès de Collectif (proposition : oui, comme l'exemple « 2 gestionnaires + 3 artistes ») ?
-- « Contacts professionnels » : seulement les contacts de l'annuaire, ou aussi organisateurs et lieux (proposition : contacts seulement) ?
 - Structure qui quitte Collectif : les comptes artistes perdent l'accès à `/mon-espace/` (proposition), données conservées.
 - « Application mobile de gestion » de Pilotage : n'existe pas (PWA envisageable, application native hors périmètre).
 - « Vue de tournée multi-dates » et « bilan de fin de tournée » de Collectif : relèvent de Paratge R1, pas encore fait.
@@ -63,3 +63,4 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 ## Journal
 - 2026-12-10 — Plan validé.
 - 2026-12-10 — PR 1 faite (socle : `Tenant.plan`, `apps/tenants/plans.py`, mixin, page « Compte et offre »). Rien n'est encore bloqué.
+- 2026-12-10 — PR 2 faite (`PlanLimitMixin`, `room_left`, boutons remplacés, import partiel). Pas de duplication de date dans le code. La régie de tournée (création de contact) n'est atteignable qu'avec Pilotage (PR 3) : non limitée. Une réponse d'organisateur avec un nouveau contact au-delà de 30 est refusée en entier.

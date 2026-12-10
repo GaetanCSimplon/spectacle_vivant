@@ -448,6 +448,7 @@ Source (archivée le 2026-11-17, plan entièrement livré) : `docs/archives/spec
 ### 5.1 Abonnement et quotas (priorité haute)
 - [ ] Choisir la grille tarifaire — **⚠️ deux modèles concurrents à trancher (Q9, `docs/produit/cahier-des-charges.md` §14)** : soit le freemium initial (gratuit jusqu'à 3 dates/an, puis mensuel/annuel), soit les deux formules payantes « Essentiel »/« Collectif » proposées le 29/09 (sans palier gratuit, avec matrice de fonctionnalités par formule). Ne pas développer cette section avant la décision.
 - [x] **Formules, PR 1 — le socle** (2026-12-10, `docs/fonctionnalites/formules.md`) : `Tenant.plan` (Découverte / Pilotage / Collectif), droits et limites dans `apps/tenants/plans.py`, page « Compte et offre » enrichie ; toutes les structures en Collectif, rien n'est encore bloqué (PR 2 à 4).
+- [x] **Formules, PR 2 — les limites de Découverte** (2026-12-10) : 10 dates, 30 contacts, 1 spectacle, 1 accès ; création refusée au-delà (403, boutons remplacés par « Limite atteinte »), import partiel, lecture et modification gardées.
 - [ ] Intégrer Stripe (Checkout + webhooks), gestion de la facturation des abonnés, résiliation.
 - [ ] Appliquer le quota : blocage doux à la 4ᵉ date avec message clair et invitation à s'abonner.
 - [ ] Conditions générales de vente.

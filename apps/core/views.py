@@ -17,7 +17,7 @@ from apps.accounts.services import is_tenant_owner
 from apps.finance import dashboard
 from apps.finance.dashboard import build_dashboard
 from apps.gigs import services as gig_services
-from apps.tenants.plans import has_feature
+from apps.tenants.plans import has_feature, limit_reached
 
 from .forms import ContactForm
 from .services import contact_quota_left, send_contact_message
@@ -67,6 +67,21 @@ class PlanFeatureRequiredMixin(TenantScopedMixin):
         if request.user.is_authenticated and request.tenant is not None:
             if not has_feature(request.tenant, self.required_feature):
                 raise PermissionDenied(_("Disponible avec une formule supérieure."))
+        return super().dispatch(request, *args, **kwargs)
+
+
+class PlanLimitMixin(TenantScopedMixin):
+    """Set `limit_key`: a structure that reached that limit of its plan cannot create more (403).
+
+    Put it on the creation views only: reading and editing what exists stays open.
+    """
+
+    limit_key = None
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.tenant is not None:
+            if limit_reached(request.tenant, self.limit_key):
+                raise PermissionDenied(_("Limite de votre formule atteinte."))
         return super().dispatch(request, *args, **kwargs)
 
 

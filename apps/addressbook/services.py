@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.addresses import DEPARTMENT_CHOICES
+from apps.tenants.plans import limit_reached
 
 from .models import Contact, PromoterInvitation
 
@@ -47,6 +48,10 @@ CONTACT_ROLES = [
     _("Accueil"),
 ]
 _DEPARTMENTS = dict(DEPARTMENT_CHOICES)
+
+
+class ContactLimitReached(Exception):
+    """The plan allows no more contacts: nothing of the answer is applied."""
 
 
 class InvitationClosed(Exception):
@@ -174,6 +179,8 @@ def _add_contact(tenant, promoter, data):
     existing = Contact.objects.filter(
         tenant=tenant, name__iexact=values["name"], email=values.get("email", "")
     ).first()
+    if not existing and limit_reached(tenant, "contacts"):
+        raise ContactLimitReached
     contact = existing or Contact.objects.create(tenant=tenant, **values)
     contact.promoters.add(promoter)
     return contact
