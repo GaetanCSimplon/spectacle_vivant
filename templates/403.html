@@ -8,6 +8,7 @@
   <div class="card">
   <h1>{% translate "Accès refusé" %}</h1>
   <p class="mb-4">{% translate "Vous n'avez pas accès à cette page, ou cette action est réservée au propriétaire de la structure." %}</p>
+  {% if plan_full %}<p class="mb-4">{% translate "Votre formule a atteint une de ses limites." %} <a href="{% url 'tenants:account' %}" class="text-blue-700 underline">{% translate "Voir « Compte et offre »" %}</a></p>{% endif %}
   <a href="{% url 'home' %}" class="btn btn-primary">{% translate "Retour à l'accueil" %}</a>
   </div>
 {% endblock %}

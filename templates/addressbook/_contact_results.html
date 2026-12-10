@@ -6,7 +6,7 @@
       <p>{% translate "Aucun contact ne correspond à cette recherche." %}</p>
     {% else %}
       <p>{% translate "Votre annuaire est vide pour l'instant. Ajoutez vos contacts ici, ou depuis la fiche d'un organisateur ou d'un lieu." %}</p>
-      <a href="{% url 'addressbook:contact-create' %}" class="btn btn-secondary mt-4">{% translate "+ Nouveau contact" %}</a>
+      {% if "contacts" not in plan_full %}<a href="{% url 'addressbook:contact-create' %}" class="btn btn-secondary mt-4">{% translate "+ Nouveau contact" %}</a>{% endif %}
     {% endif %}
   </div>
 {% else %}

@@ -17,7 +17,7 @@ from django.views.generic import DetailView, ListView, TemplateView
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
 from apps.addressbook.models import Promoter
-from apps.core.views import OwnerRequiredMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import OwnerRequiredMixin, PlanLimitMixin, TenantScopedMixin, wants_fragment
 from apps.documents.models import Invoice
 from apps.finance import bord
 from apps.finance import services as finance_services
@@ -26,6 +26,7 @@ from apps.roadmaps import services as roadmap_services
 from apps.roadmaps import tour_requests as roadmap_tour_requests
 from apps.roadmaps.models import RoadmapSlot
 from apps.tenants.models import Person
+from apps.tenants.plans import limit_reached
 from apps.tenants.social import missing_items
 
 from . import checklist, ical, mail, services, todo
@@ -68,8 +69,12 @@ WIZARD_STEP_URLS = [
 ]
 
 
-class GigWizardMixin(TenantScopedMixin):
-    """Shared session handling for the gig creation wizard steps."""
+class GigWizardMixin(PlanLimitMixin):
+    """Shared session handling for the gig creation wizard steps.
+
+    The limit is checked on every step, so the last one cannot go over it either."""
+
+    limit_key = "gigs"
 
     def get_wizard_data(self):
         return self.request.session.get(WIZARD_SESSION_KEY, {})
@@ -107,6 +112,8 @@ class GigWizardShowStepView(GigWizardMixin, View):
         return render(request, self.template_name, self._context(choice_form, create_form))
 
     def post(self, request):
+        if request.POST.get("mode") == "new" and limit_reached(request.tenant, "shows"):
+            raise PermissionDenied(_("Limite de votre formule atteinte."))
         if request.POST.get("mode") == "new":
             create_form = ShowQuickCreateForm(request.POST)
             choice_form = GigShowStepForm(tenant=request.tenant)

@@ -10,7 +10,13 @@ from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from apps.accounts.services import is_tenant_owner
-from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import (
+    OwnerRequiredMixin,
+    PlanLimitMixin,
+    SearchListMixin,
+    TenantScopedMixin,
+    wants_fragment,
+)
 from apps.finance.services import show_funding, show_paratge
 
 from .forms import ShowForm, ShowFundingForm, SurplusForm
@@ -135,7 +141,9 @@ class ShowFormMixin:
         return kwargs
 
 
-class ShowCreateView(ShowFormMixin, TenantScopedMixin, CreateView):
+class ShowCreateView(ShowFormMixin, PlanLimitMixin, CreateView):
+    limit_key = "shows"
+
     model = Show
     form_class = ShowForm
     template_name = "catalog/show_form.html"

@@ -13,7 +13,13 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import (
+    OwnerRequiredMixin,
+    PlanLimitMixin,
+    SearchListMixin,
+    TenantScopedMixin,
+    wants_fragment,
+)
 from apps.gigs.models import Gig
 
 from . import exports, imports, info_views, services
@@ -175,6 +181,15 @@ class PromoterAnswerView(TenantScopedMixin, View):
                 )
         except services.InvitationClosed:
             return self.nothing_to_review()
+        except services.ContactLimitReached:
+            messages.error(
+                request,
+                _(
+                    "Votre formule est limitée à 30 contacts : rien n'a été appliqué. "
+                    "Décochez les nouveaux contacts, ou passez à Pilotage."
+                ),
+            )
+            return redirect(request.path)
         return redirect("addressbook:promoter-detail", pk=self.promoter.pk)
 
 
@@ -334,7 +349,7 @@ class ContactFormMixin:
         return kwargs
 
 
-class ContactQuickCreateView(ContactFormMixin, TenantScopedMixin, CreateView):
+class ContactQuickCreateView(ContactFormMixin, PlanLimitMixin, CreateView):
     """ "Nouveau contact" from the address book or the home page: a person of the directory,
     with the organisers and venues it works for (none is fine: "Sans rattachement")."""
 
@@ -342,6 +357,7 @@ class ContactQuickCreateView(ContactFormMixin, TenantScopedMixin, CreateView):
     form_class = ContactForm
     template_name = "addressbook/contact_form.html"
     success_url = CONTACTS_URL
+    limit_key = "contacts"
 
     def form_valid(self, form):
         response = super().form_valid(form)

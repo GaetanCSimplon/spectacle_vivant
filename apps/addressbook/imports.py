@@ -17,6 +17,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from apps.finance.exports import FORMULA_STARTS
+from apps.tenants.plans import room_left
 
 from .exports import SEPARATOR
 from .models import Contact, Promoter, Venue
@@ -274,6 +275,7 @@ def apply(tenant, kind, raw_rows, update=False):
     """Do the import: returns how many were created, updated and ignored."""
     counts = {"created": 0, "updated": 0, "ignored": 0}
     model = MODELS[kind]
+    room = room_left(tenant, "contacts") if kind == "contacts" else None  # plan limit
     for row in analyse(tenant, kind, raw_rows):
         if row.status == "error":
             counts["ignored"] += 1
@@ -286,7 +288,12 @@ def apply(tenant, kind, raw_rows, update=False):
             model.objects.filter(pk=existing.pk).update(**row.data)  # no map lookup here
             target = existing
             counts["updated"] += 1
+        elif room == 0:
+            counts["ignored"] += 1
+            continue
         else:
+            if room is not None:
+                room -= 1
             target = model(tenant=tenant, **row.data)
             # Not `save()`: a venue would ask the map service for its place, row after row.
             model.objects.bulk_create([target])

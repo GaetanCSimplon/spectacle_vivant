@@ -13,7 +13,7 @@
       <a href="{% url 'addressbook:import' %}?type=contacts" class="btn btn-secondary btn-sm btn-upload hidden sm:inline-flex">{% translate "Importer (CSV)" %}</a>
       {% url 'addressbook:contact-export' as export_url %}
       {% include "addressbook/_export_link.html" with url=export_url %}
-    {% include "components/_add_button.html" with url=add_url label=add_label %}
+    {% include "components/_add_button.html" with url=add_url label=add_label limit="contacts" %}
     </div>
   </div>
 

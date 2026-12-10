@@ -85,9 +85,25 @@ def usage(tenant):
     }
 
 
-def limit_reached(tenant, limit):
+def room_left(tenant, limit):
+    """How many more can be created: None when there is no limit, never below 0."""
     maximum = PLANS[tenant.plan]["limits"][limit]
-    return maximum is not None and usage(tenant)[limit] >= maximum
+    if maximum is None:
+        return None
+    return max(maximum - usage(tenant)[limit], 0)
+
+
+def limit_reached(tenant, limit):
+    return room_left(tenant, limit) == 0
+
+
+def limits_reached(tenant):
+    """The limits already reached, for the "create" buttons (nothing is counted without a limit)."""
+    limits = PLANS[tenant.plan]["limits"]
+    if all(maximum is None for maximum in limits.values()):
+        return frozenset()
+    used = usage(tenant)
+    return frozenset(k for k, m in limits.items() if m is not None and used[k] >= m)
 
 
 def plan_rows(tenant):

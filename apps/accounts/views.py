@@ -12,6 +12,7 @@ from django.views import View
 from django.views.generic import FormView
 
 from apps.core.views import OwnerRequiredMixin, protect_secret_page
+from apps.tenants.plans import limit_reached
 
 from . import services
 from .forms import AccessInvitationForm
@@ -36,6 +37,12 @@ class AccessView(OwnerRequiredMixin, FormView):
         )
 
     def form_valid(self, form):
+        if limit_reached(self.request.tenant, "accesses"):
+            messages.error(
+                self.request,
+                _("Votre formule ne permet pas d'inviter un accès de plus (« Compte et offre »)."),
+            )
+            return redirect("tenants:access")
         invitation = services.create_access_invitation(
             self.request.tenant, self.request.user, form.cleaned_data["email"]
         )

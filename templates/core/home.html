@@ -13,9 +13,9 @@
         <h1 class="!mb-0">{{ tenant.name }}</h1>
       </div>
       <div class="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
-        <a href="{% url 'addressbook:contact-create' %}" class="btn btn-secondary">{% translate "+ Nouveau contact" %}</a>
-        <a href="{% url 'catalog:show-create' %}" class="btn btn-secondary">{% translate "+ Nouveau spectacle" %}</a>
-        <a href="{% url 'gigs:wizard-show' %}" class="btn btn-primary">{% translate "+ Nouvelle date" %}</a>
+        {% if "contacts" in plan_full %}{% include "components/_plan_limit.html" %}{% else %}<a href="{% url 'addressbook:contact-create' %}" class="btn btn-secondary">{% translate "+ Nouveau contact" %}</a>{% endif %}
+        {% if "shows" in plan_full %}{% include "components/_plan_limit.html" %}{% else %}<a href="{% url 'catalog:show-create' %}" class="btn btn-secondary">{% translate "+ Nouveau spectacle" %}</a>{% endif %}
+        {% if "gigs" in plan_full %}{% include "components/_plan_limit.html" %}{% else %}<a href="{% url 'gigs:wizard-show' %}" class="btn btn-primary">{% translate "+ Nouvelle date" %}</a>{% endif %}
       </div>
     </div>
 
