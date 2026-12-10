@@ -5,11 +5,37 @@
 
 {% block structure_content %}
   <h1 class="!mb-1">{% translate "Compte et offre" %}</h1>
-  <p class="mb-6 text-sm text-gray-600">{% translate "Bòrd Pro n'a pas encore d'offre payante : il n'y a rien à régler ici. Vous retrouvez vos exports et la suppression de votre structure." %}</p>
+  <p class="mb-6 text-sm text-gray-600">{% translate "Votre formule, ce que vous en utilisez, vos exports et la suppression de votre structure." %}</p>
 
   {% if request.user.artist_cards.exists %}
     <p class="mb-5"><a href="{% url 'my-spaces' %}" class="btn btn-secondary btn-sm">{% translate "Mon espace artiste" %}</a></p>
   {% endif %}
+
+  <section class="card mb-5">
+    <h2 class="mb-1 !text-xl">{% blocktranslate %}Votre formule : {{ plan_name }}{% endblocktranslate %}</h2>
+    <p class="mb-3 text-sm text-gray-600">{% translate "Pour changer de formule, écrivez-nous : le changement se fait pour l'instant à la main, sans paiement en ligne." %}</p>
+    <ul class="mb-4 text-sm">
+      {% for label, used, maximum in plan_rows %}
+        <li>{{ label }} : {{ used }}{% if maximum %} / {{ maximum }}{% else %} ({% translate "sans limite" %}){% endif %}</li>
+      {% endfor %}
+    </ul>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr><th class="py-1 pr-3"><span class="sr-only">{% translate "Fonction" %}</span></th>{% for name in plan_table.plans %}<th class="py-1 pr-3">{{ name }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for label, cells in plan_table.rows %}
+            <tr class="border-t border-gray-200">
+              <th scope="row" class="py-1 pr-3 font-normal">{{ label }}</th>
+              {% for cell in cells %}<td class="py-1 pr-3">{% if cell is True %}{% translate "Oui" %}{% elif cell is False %}{% translate "Non" %}{% else %}{{ cell }}{% endif %}</td>{% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-sm text-gray-600">{% translate "Signature électronique : à venir." %}</p>
+  </section>
 
   <section class="card mb-5">
     <h2 class="mb-3 !text-xl">{% translate "Exports et données" %}</h2>

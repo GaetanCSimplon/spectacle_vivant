@@ -12,7 +12,7 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 - CLAUDE.md (§6.1, §6.2 : aucune alerte ne bloque, les cas graves demandent une confirmation)
 
 ## Découpage en PR
-- [ ] PR 1 — Le socle : formule de la structure et page « Abonnement »
+- [x] PR 1 — Le socle : formule de la structure et page « Abonnement »
   - Objectif : le champ `Tenant.plan` (existant, inutilisé, valeur `free`) devient un `TextChoices` `decouverte` / `pilotage` / `collectif`. Migration de données : toutes les structures existantes passent en Collectif. Un seul service répond à « a accès à X ? » et « limite atteinte pour Y ? ». Un mixin de vue (sur le modèle d'`OwnerRequiredMixin`) et une variable de gabarit s'appuient dessus. Page « Ma structure › Abonnement » : formule, usage (dates, contacts, spectacles, accès) et tableau des formules ; pas de changement de formule en ligne.
   - Fichiers : `apps/tenants/models.py` (+ migrations de schéma et de données), `apps/tenants/plans.py` (nouveau : table des droits et limites, calcul de l'usage), `apps/core/views.py` (mixin), `apps/tenants/context_processors.py`, `config/settings/base.py`, `apps/tenants/views.py` et `urls.py`, gabarits de « Ma structure », admin du tenant.
   - Tests : chaque formule donne les bons droits et limites ; la migration met les structures existantes en Collectif ; l'usage compté ne lit que la structure courante (isolation) ; page accessible au propriétaire, refusée au gestionnaire si on la réserve au propriétaire.
@@ -47,6 +47,9 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 - 2026-12-10 — Budget « simplifié » de Découverte : paiements et dépenses gardés ; comparaison prévu / réel, bilan détaillé et Paratge retirés.
 - 2026-12-10 — Feuilles de route d'une structure repassée en Découverte : consultables, liens secrets actifs, ni création ni modification.
 
+- 2026-12-10 — PR 1 : l'onglet existant « Compte et offre » est enrichi (pas de nouvel onglet « Abonnement »). Nouvelles structures en Collectif par défaut.
+- 2026-12-10 — Accès comptés : propriétaire et gestionnaires, invitations en cours, fiches Équipe avec compte. Contacts comptés : annuaire seulement.
+
 ## Points en suspens
 - Le propriétaire compte-t-il dans les 5 accès de Collectif (proposition : oui, comme l'exemple « 2 gestionnaires + 3 artistes ») ?
 - « Contacts professionnels » : seulement les contacts de l'annuaire, ou aussi organisateurs et lieux (proposition : contacts seulement) ?
@@ -59,3 +62,4 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 
 ## Journal
 - 2026-12-10 — Plan validé.
+- 2026-12-10 — PR 1 faite (socle : `Tenant.plan`, `apps/tenants/plans.py`, mixin, page « Compte et offre »). Rien n'est encore bloqué.

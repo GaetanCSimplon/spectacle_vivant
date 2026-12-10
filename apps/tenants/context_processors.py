@@ -1,3 +1,4 @@
+from .plans import PLANS
 from .services import deletion_date
 
 
@@ -5,3 +6,11 @@ def pending_deletion(request):
     """The purge day of the current tenant, for the banner shown on every page."""
     tenant = getattr(request, "tenant", None)
     return {"pending_deletion_date": deletion_date(tenant) if tenant else None}
+
+
+def plan(request):
+    """`plan_features` (`{% if plan_features.radar %}`) and the name of the current plan."""
+    tenant = getattr(request, "tenant", None)
+    if tenant is None:
+        return {}
+    return {"plan_features": PLANS[tenant.plan]["features"], "plan_name": tenant.get_plan_display()}

@@ -1,0 +1,111 @@
+"""The plans (Découverte, Pilotage, Collectif): what each one gives, and what it is used for.
+
+The only place that knows the rules: views and templates ask `has_feature` and `limit_reached`,
+nobody copies the table. Over a limit, a structure keeps reading and editing what exists; only
+creating is refused. `None` as a limit means "no limit".
+"""
+
+from django.utils.translation import gettext_lazy as _
+
+from .models import Tenant
+
+Plan = Tenant.Plan
+
+# Features of Pilotage, then the ones that only Collectif has.
+_PILOTAGE = {
+    "radar",
+    "roadmaps",
+    "tour_documents",
+    "social",
+    "accounting_exports",
+    "agenda",
+    "budget_detail",
+    "contract_clauses",
+}
+_COLLECTIF = _PILOTAGE | {"paratge", "artist_space"}
+
+PLANS = {
+    Plan.DECOUVERTE: {
+        "features": frozenset(),
+        "limits": {"gigs": 10, "contacts": 30, "shows": 1, "accesses": 1},
+    },
+    Plan.PILOTAGE: {
+        "features": frozenset(_PILOTAGE),
+        "limits": {"gigs": None, "contacts": None, "shows": None, "accesses": 1},
+    },
+    Plan.COLLECTIF: {
+        "features": frozenset(_COLLECTIF),
+        "limits": {"gigs": None, "contacts": None, "shows": None, "accesses": 5},
+    },
+}
+
+LIMIT_LABELS = {
+    "gigs": _("Dates"),
+    "contacts": _("Contacts"),
+    "shows": _("Spectacles"),
+    "accesses": _("Accès (vous compris)"),
+}
+
+FEATURE_LABELS = {
+    "radar": _("Radar « Ce qui coince »"),
+    "roadmaps": _("Feuilles de route"),
+    "tour_documents": _("Documents de tournée"),
+    "social": _("Gestion sociale et navette"),
+    "accounting_exports": _("Exports comptables"),
+    "agenda": _("Agenda (.ics)"),
+    "budget_detail": _("Prévu / réel et bilan détaillé"),
+    "contract_clauses": _("Clauses libres du contrat"),
+    "paratge": _("Paratge"),
+    "artist_space": _("Espace artiste"),
+}
+
+
+def has_feature(tenant, feature):
+    return feature in PLANS[tenant.plan]["features"]
+
+
+def usage(tenant):
+    """What the tenant uses, for each limit. Only counts this tenant's own objects."""
+    from apps.accounts.models import AccessInvitation, Membership
+    from apps.addressbook.models import Contact
+    from apps.catalog.models import Show
+    from apps.gigs.models import Gig
+
+    from .models import Person
+
+    invitations = [i for i in AccessInvitation.objects.filter(tenant=tenant) if i.is_usable]
+    return {
+        "gigs": Gig.objects.filter(tenant=tenant).count(),
+        "contacts": Contact.objects.filter(tenant=tenant).count(),
+        "shows": Show.objects.filter(tenant=tenant).count(),
+        # Owner and managers, pending invitations, and artists with a personal account.
+        "accesses": Membership.objects.filter(tenant=tenant).count()
+        + len(invitations)
+        + Person.objects.filter(tenant=tenant, user__isnull=False).count(),
+    }
+
+
+def limit_reached(tenant, limit):
+    maximum = PLANS[tenant.plan]["limits"][limit]
+    return maximum is not None and usage(tenant)[limit] >= maximum
+
+
+def plan_rows(tenant):
+    """Usage lines for the account page: (label, used, maximum or None)."""
+    used = usage(tenant)
+    limits = PLANS[tenant.plan]["limits"]
+    return [(LIMIT_LABELS[key], used[key], limits[key]) for key in LIMIT_LABELS]
+
+
+def plan_table():
+    """The comparison table: header and rows of (label, one cell per plan)."""
+    plans = list(PLANS)
+    rows = [
+        (LIMIT_LABELS[key], [PLANS[p]["limits"][key] or _("Sans limite") for p in plans])
+        for key in LIMIT_LABELS
+    ]
+    rows += [
+        (label, [key in PLANS[p]["features"] for p in plans])
+        for key, label in FEATURE_LABELS.items()
+    ]
+    return {"plans": [Plan(p).label for p in plans], "rows": rows}
