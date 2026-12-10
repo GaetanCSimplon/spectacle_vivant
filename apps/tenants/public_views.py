@@ -8,6 +8,7 @@ belongs to that person, and anything else is a 404.
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -25,6 +26,7 @@ from apps.roadmaps.views import document_response, file_response, pdf_response
 
 from . import calendar_file, services, social
 from .models import Person, PersonInvitation
+from .plans import has_feature
 
 
 class TeamSpaceMixin:
@@ -40,7 +42,11 @@ class TeamSpaceMixin:
     def person(self, key):
         if self.space == "my":
             cards = Person.objects.select_related("tenant")
-            return get_object_or_404(cards, pk=key, user=self.request.user)
+            person = get_object_or_404(cards, pk=key, user=self.request.user)
+            # Bòrd Artiste is Collectif's: the account stays, the space is closed meanwhile.
+            if not has_feature(person.tenant, "artist_space"):
+                raise PermissionDenied
+            return person
         person = services.person_for_token(key)
         if person is None:
             raise Http404
@@ -71,6 +77,7 @@ class TeamSpaceView(TeamSpaceMixin, View):
                 "several_cards": self.space == "my" and request.user.artist_cards.count() > 1,
                 "next_gig": gig,
                 "rendezvous": rendezvous,
+                "can_declare": has_feature(person.tenant, "artist_space"),
             },
         )
         return protect_secret_page(response)
@@ -226,7 +233,8 @@ class MySpacesView(LoginRequiredMixin, View):
     """`/mon-espace/`: one card per structure; with a single one, straight into it."""
 
     def get(self, request):
-        cards = list(request.user.artist_cards.select_related("tenant").order_by("tenant__name"))
+        cards = request.user.artist_cards.select_related("tenant").order_by("tenant__name")
+        cards = [c for c in cards if has_feature(c.tenant, "artist_space")]
         if len(cards) == 1:
             return redirect("my-space", cards[0].pk)
         return render(request, "tenants/my_spaces.html", {"cards": cards, "space": "my"})
@@ -239,7 +247,9 @@ class ArtistInvitationView(AccessInvitationView):
     artist = True
 
     def is_blocked(self, invitation):
-        return services.person_invitation_is_blocked(invitation)
+        return services.person_invitation_is_blocked(invitation) or not has_feature(
+            invitation.tenant, "artist_space"
+        )
 
     def accept(self, invitation, user):
         services.accept_person_invitation(invitation, user)

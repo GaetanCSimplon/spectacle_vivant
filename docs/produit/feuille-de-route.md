@@ -450,7 +450,7 @@ Source (archivée le 2026-11-17, plan entièrement livré) : `docs/archives/spec
 - [x] **Formules, PR 1 — le socle** (2026-12-10, `docs/fonctionnalites/formules.md`) : `Tenant.plan` (Découverte / Pilotage / Collectif), droits et limites dans `apps/tenants/plans.py`, page « Compte et offre » enrichie ; toutes les structures en Collectif, rien n'est encore bloqué (PR 2 à 4).
 - [x] **Formules, PR 2 — les limites de Découverte** (2026-12-10) : 10 dates, 30 contacts, 1 spectacle, 1 accès ; création refusée au-delà (403, boutons remplacés par « Limite atteinte »), import partiel, lecture et modification gardées.
 - [x] **Formules, PR 3 — fonctions réservées à Pilotage et Collectif** (2026-12-10, #492) : Radar, feuilles de route (existantes en lecture seule, liens publics actifs), documents de tournée, gestion sociale et navette, exports comptables, agenda `.ics`, prévu / réel, clauses libres refusés en Découverte.
-- [ ] **Formules, PR 4 — fonctions réservées à Collectif** : Paratge, Bòrd Artiste, frais déclarés par l'équipe, quota de 5 accès.
+- [x] **Formules, PR 4 — fonctions réservées à Collectif** (2026-12-10, migration `tenants/0027` : `extra_artist_accesses`) : Paratge, Bòrd Artiste, frais déclarés par l'équipe, quota de 5 accès (accès artistes supplémentaires saisis dans l'admin).
 - [ ] Intégrer Stripe (Checkout + webhooks), gestion de la facturation des abonnés, résiliation.
 - [x] Appliquer le quota : fait par les limites de Découverte (formules, PR 2 ; 10 dates et non plus 3).
 - [ ] Conditions générales de vente.

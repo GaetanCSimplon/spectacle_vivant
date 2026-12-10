@@ -40,6 +40,10 @@ class Tenant(AddressMixin, models.Model):
     name = models.CharField(_("nom"), max_length=255)
     legal_form = models.CharField(_("forme juridique"), max_length=255, blank=True)
     plan = models.CharField(_("offre"), max_length=50, choices=Plan.choices, default=Plan.COLLECTIF)
+    # Extra artist accesses, counted by hand in the admin (not billed yet, feature "abonnements").
+    extra_artist_accesses = models.PositiveSmallIntegerField(
+        _("accès artistes supplémentaires"), default=0
+    )
     address = models.TextField(_("adresse"), blank=True)
     siret = models.CharField(_("SIRET"), max_length=14, blank=True)
     code_ape = models.CharField(_("Code APE"), max_length=5, blank=True)

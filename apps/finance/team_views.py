@@ -7,6 +7,7 @@ stays a proposal until the owner accepts it (see `services.accept_claim`).
 import os
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -14,6 +15,7 @@ from django.utils.translation import gettext as _
 from django.views import View
 
 from apps.core.views import protect_secret_page
+from apps.tenants.plans import has_feature
 from apps.tenants.public_views import TeamSpaceMixin
 
 from . import services
@@ -22,6 +24,13 @@ from .models import ExpenseClaim
 
 
 class TeamExpensesMixin(TeamSpaceMixin):
+    def person(self, key):
+        person = super().person(key)
+        # Declaring expenses is part of Bòrd Artiste (Collectif); the link only shows the roadmap.
+        if not has_feature(person.tenant, "artist_space"):
+            raise PermissionDenied
+        return person
+
     def claim(self, person, pk):
         return get_object_or_404(ExpenseClaim, pk=pk, person=person, tenant=person.tenant)
 

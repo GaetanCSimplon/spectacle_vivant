@@ -56,7 +56,7 @@ from .forms import (
     TenantProfileForm,
 )
 from .models import MessageTemplate, Person, SocialMonthFollow
-from .plans import plan_rows, plan_table
+from .plans import has_feature, limit_reached, plan_rows, plan_table
 from .services import (
     CannotLeave,
     cancel_deletion,
@@ -201,9 +201,10 @@ class AccountView(OwnerRequiredMixin, TemplateView):
         return context
 
 
-class ParatgeView(OwnerRequiredMixin, UpdateView):
+class ParatgeView(PlanFeatureRequiredMixin, OwnerRequiredMixin, UpdateView):
     """ "Ma structure" › Paratge: the reference rates of the structure (owner only)."""
 
+    required_feature = "paratge"
     form_class = ParatgeSettingsForm
     template_name = "tenants/paratge.html"
     success_url = reverse_lazy("tenants:paratge")
@@ -416,6 +417,16 @@ class PersonAccountView(OwnerRequiredMixin, View):
         return redirect(person)
 
     def invite(self, person):
+        if not has_feature(self.request.tenant, "artist_space"):
+            raise PermissionDenied
+        # A resent invitation replaces the pending one: it takes no new place.
+        resend = pending_person_invitations(person).exists()
+        if not resend and limit_reached(self.request.tenant, "accesses", artist=True):
+            messages.error(
+                self.request,
+                _("Votre formule ne permet pas d'inviter un accès de plus (« Compte et offre »)."),
+            )
+            return
         if person.user_id or not person.email:
             messages.error(
                 self.request,

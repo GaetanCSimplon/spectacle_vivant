@@ -100,6 +100,7 @@
           {% endif %}
         </section>
 
+        {% if plan_features.artist_space or person.user %}
         <section class="card space-y-3 text-sm" aria-labelledby="account-title">
           <h2 id="account-title" class="!text-xl">{% translate "Compte personnel" %}</h2>
           {% if person.user %}
@@ -124,6 +125,7 @@
             {% endif %}
           {% endif %}
         </section>
+        {% endif %}
 
         {% include "addressbook/_info_form_block.html" %}
       {% endif %}

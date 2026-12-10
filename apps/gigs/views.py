@@ -32,7 +32,7 @@ from apps.roadmaps import services as roadmap_services
 from apps.roadmaps import tour_requests as roadmap_tour_requests
 from apps.roadmaps.models import RoadmapSlot
 from apps.tenants.models import Person
-from apps.tenants.plans import limit_reached
+from apps.tenants.plans import has_feature, limit_reached
 from apps.tenants.social import missing_items
 
 from . import checklist, ical, mail, services, todo
@@ -574,7 +574,9 @@ class GigDetailView(TenantScopedMixin, DetailView):
         # "Équipe de la date" (F-88): the cachets are private (owner only).
         context["is_owner"] = owner
         if context["is_owner"]:
-            if self.object.status != Gig.Status.CANCELLED:
+            if self.object.status != Gig.Status.CANCELLED and has_feature(
+                self.request.tenant, "paratge"
+            ):
                 context |= paratge_context(
                     self.object, kwargs.get("costs_form"), kwargs.get("sim_query")
                 )
@@ -899,7 +901,9 @@ class GigCostsView(TenantScopedMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, pk):
-        if not is_tenant_owner(request.user, request.tenant):
+        if not is_tenant_owner(request.user, request.tenant) or not has_feature(
+            request.tenant, "paratge"
+        ):
             raise PermissionDenied
         gigs = Gig.objects.filter(tenant=request.tenant).exclude(status=Gig.Status.CANCELLED)
         gig = get_object_or_404(gigs, pk=pk)
@@ -926,7 +930,9 @@ class GigSimulationView(TenantScopedMixin, View):
     http_method_names = ["get"]
 
     def get(self, request, pk):
-        if not is_tenant_owner(request.user, request.tenant):
+        if not is_tenant_owner(request.user, request.tenant) or not has_feature(
+            request.tenant, "paratge"
+        ):
             raise PermissionDenied
         gigs = Gig.objects.filter(tenant=request.tenant).exclude(status=Gig.Status.CANCELLED)
         gig = get_object_or_404(gigs.select_related("show", "promoter", "venue"), pk=pk)
