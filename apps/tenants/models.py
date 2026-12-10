@@ -27,6 +27,11 @@ def logo_upload_to(instance, filename):
 class Tenant(AddressMixin, models.Model):
     """The tenant: the artist, association or company using the app."""
 
+    class Plan(models.TextChoices):
+        DECOUVERTE = "decouverte", _("Découverte")
+        PILOTAGE = "pilotage", _("Pilotage")
+        COLLECTIF = "collectif", _("Collectif")
+
     class VatRegime(models.TextChoices):
         TAXABLE = "taxable", _("Assujetti")
         FRANCHISE = "franchise", _("Franchise en base")
@@ -34,7 +39,7 @@ class Tenant(AddressMixin, models.Model):
 
     name = models.CharField(_("nom"), max_length=255)
     legal_form = models.CharField(_("forme juridique"), max_length=255, blank=True)
-    plan = models.CharField(_("offre"), max_length=50, default="free")
+    plan = models.CharField(_("offre"), max_length=50, choices=Plan.choices, default=Plan.COLLECTIF)
     address = models.TextField(_("adresse"), blank=True)
     siret = models.CharField(_("SIRET"), max_length=14, blank=True)
     code_ape = models.CharField(_("Code APE"), max_length=5, blank=True)

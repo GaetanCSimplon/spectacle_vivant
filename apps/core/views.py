@@ -17,6 +17,7 @@ from apps.accounts.services import is_tenant_owner
 from apps.finance import dashboard
 from apps.finance.dashboard import build_dashboard
 from apps.gigs import services as gig_services
+from apps.tenants.plans import has_feature
 
 from .forms import ContactForm
 from .services import contact_quota_left, send_contact_message
@@ -54,6 +55,18 @@ class OwnerRequiredMixin(TenantScopedMixin):
         if request.user.is_authenticated and request.tenant is not None:
             if not is_tenant_owner(request.user, request.tenant):
                 raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+
+class PlanFeatureRequiredMixin(TenantScopedMixin):
+    """Set `required_feature`: a structure whose plan lacks it gets a 403 (see tenants.plans)."""
+
+    required_feature = None
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.tenant is not None:
+            if not has_feature(request.tenant, self.required_feature):
+                raise PermissionDenied(_("Disponible avec une formule supérieure."))
         return super().dispatch(request, *args, **kwargs)
 
 

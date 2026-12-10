@@ -50,6 +50,7 @@ from .forms import (
     TenantProfileForm,
 )
 from .models import MessageTemplate, Person, SocialMonthFollow
+from .plans import plan_rows, plan_table
 from .services import (
     CannotLeave,
     cancel_deletion,
@@ -183,9 +184,15 @@ class TenantSettingsView(OwnerRequiredMixin, UpdateView):
 
 
 class AccountView(OwnerRequiredMixin, TemplateView):
-    """ "Ma structure" › Compte et offre: exports, deletion (owner only). No paid offer yet."""
+    """ "Ma structure" › Compte et offre: plan and usage, exports, deletion (owner only)."""
 
     template_name = "tenants/account.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["plan_rows"] = plan_rows(self.request.tenant)
+        context["plan_table"] = plan_table()
+        return context
 
 
 class ParatgeView(OwnerRequiredMixin, UpdateView):

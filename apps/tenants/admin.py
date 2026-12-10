@@ -2,4 +2,10 @@ from django.contrib import admin
 
 from .models import Tenant
 
-admin.site.register(Tenant)
+
+@admin.register(Tenant)
+class TenantAdmin(admin.ModelAdmin):
+    # The plan is changed here until payment is plugged in (feature "abonnements").
+    list_display = ("name", "plan")
+    list_filter = ("plan",)
+    search_fields = ("name",)

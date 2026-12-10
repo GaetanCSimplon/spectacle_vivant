@@ -81,6 +81,7 @@ TEMPLATES = [
                 "apps.core.context_processors.active_menu",
                 "apps.core.context_processors.structure_link",
                 "apps.tenants.context_processors.pending_deletion",
+                "apps.tenants.context_processors.plan",
                 "apps.gigs.context_processors.gig_navigation",
                 "apps.accounts.context_processors.signup_policy",
             ],
