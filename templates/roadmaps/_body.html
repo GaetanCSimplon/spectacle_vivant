@@ -6,6 +6,7 @@
 {% endcomment %}
 <div id="roadmap-body">
   {% include "components/_messages.html" %}
+  {% if not plan_features.roadmaps %}<p class="mb-4 rounded-lg bg-amber-50 p-3 text-sm">{% translate "Votre formule ne comprend plus les feuilles de route : celle-ci reste consultable, son lien actif, mais elle n'est plus modifiable." %} <a href="{% url 'tenants:account' %}" class="text-blue-700 underline">{% translate "Voir les formules" %}</a></p>{% endif %}
   <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div class="min-w-0">
       <h1 class="!mb-1">{% translate "Feuille de route" %}</h1>
@@ -15,7 +16,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <a href="{% url 'roadmaps:preview' gig.pk %}" target="_blank" class="btn btn-secondary xl:hidden">{% translate "Voir ce que verra l'artiste" %}</a>
       <a href="{% url 'roadmaps:pdf' gig.pk %}" target="_blank" class="btn btn-secondary btn-download">{% translate "Télécharger en PDF" %}</a>
-      {% if not roadmap.is_published %}
+      {% if not roadmap.is_published and plan_features.roadmaps %}
         {% if share_alerts %}
           {# Radar has something to say: Radar's modal lists it first (the user can still go on). #}
           <a href="{% url 'roadmaps:share' gig.pk 'activer' %}" hx-get="{% url 'roadmaps:share' gig.pk 'activer' %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Activer le partage" %}</a>

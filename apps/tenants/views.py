@@ -27,7 +27,13 @@ from django.views.generic import (
 from apps.accounts.models import SignupInvitation
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import info_views
-from apps.core.views import OwnerRequiredMixin, SearchListMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import (
+    OwnerRequiredMixin,
+    PlanFeatureRequiredMixin,
+    SearchListMixin,
+    TenantScopedMixin,
+    wants_fragment,
+)
 from apps.documents.invoicing import InvoicingError
 from apps.documents.models import ContractClause, Invoice
 from apps.documents.services import render_sample_contract_pdf
@@ -482,9 +488,11 @@ class PersonDeleteView(OwnerRequiredMixin, DeleteView):
 
 
 @method_decorator(never_cache, name="dispatch")
-class SocialView(OwnerRequiredMixin, TemplateView):
+class SocialView(OwnerRequiredMixin, PlanFeatureRequiredMixin, TemplateView):
     """The "Social" tab (owner only): the people of the team on the dates of a month, with their
     cachets, ready to be handed to whoever does the payroll (F-93)."""
+
+    required_feature = "social"
 
     template_name = "tenants/social.html"
 
@@ -527,8 +535,10 @@ class SocialView(OwnerRequiredMixin, TemplateView):
         return context
 
 
-class SocialFollowView(OwnerRequiredMixin, View):
+class SocialFollowView(OwnerRequiredMixin, PlanFeatureRequiredMixin, View):
     """Tick "Transmis à mon prestataire" / "Paie faite" for a month (owner only, POST only)."""
+
+    required_feature = "social"
 
     http_method_names = ["post"]
 
@@ -540,8 +550,10 @@ class SocialFollowView(OwnerRequiredMixin, View):
         return redirect(f"{reverse('tenants:social')}?mois={first:%Y-%m}")
 
 
-class SocialHistoryView(OwnerRequiredMixin, ListView):
+class SocialHistoryView(OwnerRequiredMixin, PlanFeatureRequiredMixin, ListView):
     """The months already followed, newest first (owner only)."""
+
+    required_feature = "social"
 
     template_name = "tenants/social_history.html"
     context_object_name = "follows"
@@ -556,8 +568,10 @@ class SocialHistoryView(OwnerRequiredMixin, ListView):
 
 
 @method_decorator(never_cache, name="dispatch")
-class SocialExportView(OwnerRequiredMixin, View):
+class SocialExportView(OwnerRequiredMixin, PlanFeatureRequiredMixin, View):
     """The same month as a CSV file (owner only)."""
+
+    required_feature = "social"
 
     def get(self, request):
         first = social.parse_month(request.GET.get("mois"), timezone.localdate())
@@ -565,8 +579,10 @@ class SocialExportView(OwnerRequiredMixin, View):
 
 
 @method_decorator(never_cache, name="dispatch")
-class SocialPdfView(OwnerRequiredMixin, View):
+class SocialPdfView(OwnerRequiredMixin, PlanFeatureRequiredMixin, View):
     """The month as the "Navette sociale" PDF (owner only); social security numbers on request."""
+
+    required_feature = "social"
 
     def get(self, request):
         first = social.parse_month(request.GET.get("mois"), timezone.localdate())
@@ -640,12 +656,14 @@ class ContractSamplePreviewView(OwnerRequiredMixin, View):
         )
 
 
-class ContractClausesView(OwnerRequiredMixin, TemplateView):
+class ContractClausesView(OwnerRequiredMixin, PlanFeatureRequiredMixin, TemplateView):
     """The free clauses added to every contract (owner only): one small form per clause.
 
     Everything is read and written through `tenant=request.tenant`; a clause of another
     structure is a 404. Position = order of creation.
     """
+
+    required_feature = "contract_clauses"
 
     template_name = "tenants/contract_clauses.html"
 

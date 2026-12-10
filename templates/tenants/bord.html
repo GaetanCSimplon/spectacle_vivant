@@ -6,7 +6,7 @@
 {% block page_content %}
   <div class="mb-2 flex flex-wrap items-end justify-between gap-3">
     <h1 class="!m-0">{% translate "Bòrd" %}</h1>
-    <a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download">{% translate "Exporter mes chiffres (CSV)" %}</a>
+    {% if plan_features.accounting_exports %}<a href="{% url 'export' %}" class="btn btn-secondary btn-sm btn-download">{% translate "Exporter mes chiffres (CSV)" %}</a>{% endif %}
   </div>
   {% include "tenants/_tabs.html" with active="bord" %}
 

@@ -1,0 +1,2 @@
+{% load i18n %}{% comment %}A feature the plan of the structure does not include. Optional: `text` (what it is).{% endcomment %}
+<p class="text-sm text-gray-700">{% if text %}{{ text }} {% endif %}{% translate "Disponible avec Pilotage." %} <a href="{% url 'tenants:account' %}" class="text-blue-700 underline">{% translate "Voir les formules" %}</a></p>

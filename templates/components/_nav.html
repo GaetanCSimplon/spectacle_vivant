@@ -21,11 +21,11 @@
   {% if active_menu == 'dates' %}aria-current="page"{% endif %}
 >{% if icons %}{% include "components/_icon.html" with name="calendar" size=20 %}{% endif %}{% translate "Dates" %}</a>
 {% if gig_nav %}{% include "components/_gig_nav.html" %}{% endif %}
-<a
+{% if plan_features.social %}<a
   href="{% url 'tenants:social' %}"
   class="{{ link_class }} {% if active_menu == 'social' %}{{ active_class }}{% endif %}"
   {% if active_menu == 'social' %}aria-current="page"{% endif %}
->{% if icons %}{% include "components/_icon.html" with name="users" size=20 %}{% endif %}{% translate "Social" %}</a>
+>{% if icons %}{% include "components/_icon.html" with name="users" size=20 %}{% endif %}{% translate "Social" %}</a>{% endif %}
 <a
   href="{% url 'addressbook:directory' %}"
   class="{{ link_class }} {% if active_menu == 'contacts' %}{{ active_class }}{% endif %}"

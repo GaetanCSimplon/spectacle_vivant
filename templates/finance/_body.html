@@ -12,13 +12,13 @@
   <section class="card card-navy mb-5" aria-labelledby="balance-title">
     <h2 id="balance-title" class="sr-only">{% translate "Bilan de la date" %}</h2>
     <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-4">
-      <div><dt>{% translate "Prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ balance.planned_excl_tax|floatformat:"2g" }} €</dd></div>
+      {% if plan_features.budget_detail %}<div><dt>{% translate "Prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ balance.planned_excl_tax|floatformat:"2g" }} €</dd></div>{% endif %}
       <div><dt>{% translate "Facturé" %} (TTC)</dt><dd class="data text-2xl font-medium">{{ balance.invoiced|floatformat:"2g" }} €</dd></div>
       <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd class="data text-2xl font-medium">{{ balance.received|floatformat:"2g" }} €</dd></div>
       <div><dt>{% translate "Reste à encaisser" %}</dt><dd class="data text-2xl font-medium">{{ balance.outstanding|floatformat:"2g" }} €</dd></div>
       <div><dt>{% translate "Dépensé" %}</dt><dd class="data text-2xl font-medium">{{ balance.spent|floatformat:"2g" }} €</dd></div>
       {% if is_owner %}<div><dt>{% translate "dont dépenses saisies" %}</dt><dd class="data text-2xl font-medium">{{ balance.entered|floatformat:"2g" }} €</dd></div>{% endif %}
-      <div title="{% translate 'Prévu moins dépensé' %}"><dt>{% translate "Reste prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ balance.remaining_planned|floatformat:"2g" }} €</dd></div>
+      {% if plan_features.budget_detail %}<div title="{% translate 'Prévu moins dépensé' %}"><dt>{% translate "Reste prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ balance.remaining_planned|floatformat:"2g" }} €</dd></div>{% endif %}
       <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC encaissé − dépensé)</dt><dd class="data text-2xl font-medium">{{ balance.result|floatformat:"2g" }} €</dd></div>
     </dl>
   </section>

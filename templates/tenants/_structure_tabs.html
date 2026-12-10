@@ -6,8 +6,8 @@
   {% if structure_is_owner %}
     {% url 'tenants:settings' as url %}
     <a href="{{ url }}"{% if view == 'tenants:settings' %} aria-current="true"{% endif %}>{% translate "Fiche" %}</a>
-    {% url 'tenants:contract-clauses' as url %}
-    <a href="{{ url }}"{% if view == 'tenants:contract-clauses' %} aria-current="true"{% endif %}>{% translate "Contrat" %}</a>
+    {% if plan_features.contract_clauses %}{% url 'tenants:contract-clauses' as url %}
+    <a href="{{ url }}"{% if view == 'tenants:contract-clauses' %} aria-current="true"{% endif %}>{% translate "Contrat" %}</a>{% endif %}
   {% endif %}
   {% url 'tenants:person-list' as url %}
   <a href="{{ url }}"{% if view|slice:':14' == 'tenants:person' %} aria-current="true"{% endif %}>{% translate "Équipe" %}</a>

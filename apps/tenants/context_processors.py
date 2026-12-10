@@ -14,7 +14,7 @@ def plan(request):
     if tenant is None:
         return {}
     return {
-        "plan_features": PLANS[tenant.plan]["features"],
+        "plan_features": dict.fromkeys(PLANS[tenant.plan]["features"], True),
         "plan_name": tenant.get_plan_display(),
         "plan_full": limits_reached(tenant),  # `{% if "gigs" in plan_full %}`
     }

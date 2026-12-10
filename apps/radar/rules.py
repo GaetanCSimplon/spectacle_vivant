@@ -25,6 +25,7 @@ from apps.finance.services import Verdict, gig_paratge, show_funding
 from apps.gigs.models import Gig
 from apps.tenants import social
 from apps.tenants.models import SocialMonthFollow
+from apps.tenants.plans import has_feature
 
 IMPORTANT, FIX, KNOW = "important", "fix", "know"
 SEVERITIES = {IMPORTANT: _("Important"), FIX: _("À corriger"), KNOW: _("À savoir")}
@@ -496,6 +497,8 @@ def rad_37_creation_surplus(show):
 
 def tenant_findings(tenant, today=None):
     """The rules about the structure itself."""
+    if not has_feature(tenant, "radar"):
+        return []
     today = today or datetime.date.today()
     found = [
         rad_65_social_month(tenant, today),
@@ -508,6 +511,8 @@ def tenant_findings(tenant, today=None):
 
 def gig_findings(gig, today, expenses_total=Decimal("0"), owner=False):
     """The rules about one date. `owner`: also the economic ones, private."""
+    if not has_feature(gig.tenant, "radar"):
+        return []
     found = [
         rad_10_contract_gaps(gig, today),
         rad_11_contract_differs(gig),
@@ -588,6 +593,8 @@ ACTIONS = {
 def for_action(action, gig, today=None, document=None, owner=False):
     """The alerts to show before `action` on `gig`, most serious first. Never blocks: the user
     can always go on. `document`: the draft about to be issued (read by RAD-43)."""
+    if not has_feature(gig.tenant, "radar"):
+        return []
     today = today or datetime.date.today()
     codes = ACTIONS[action]
     findings = tenant_findings(gig.tenant) + for_gig(gig, today, owner)

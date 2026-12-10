@@ -22,6 +22,6 @@
   {% include "gigs/_price.html" with form=None saved=False %}
   {% if gig.status != 'cancelled' %}
     {% include "gigs/_terms.html" with form=None saved=False %}
-    {% include "gigs/_roadmap_shortcut.html" %}
+    {% if plan_features.roadmaps %}{% include "gigs/_roadmap_shortcut.html" %}{% endif %}
   {% endif %}
 </li>

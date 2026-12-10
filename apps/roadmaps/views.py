@@ -17,6 +17,7 @@ from apps.core.views import TenantScopedMixin, protect_secret_page, wants_fragme
 from apps.gigs.models import Gig, GigMember
 from apps.radar import rules as radar_rules
 from apps.tenants.models import Person
+from apps.tenants.plans import has_feature
 
 from . import documents, services, tour_requests
 from .forms import (
@@ -82,12 +83,21 @@ SECTIONS = {
 
 
 class RoadmapMixin(TenantScopedMixin):
-    """Load the gig of the URL (inside the current tenant) and its roadmap."""
+    """Load the gig of the URL (inside the current tenant) and its roadmap.
+
+    Découverte has no roadmaps: one that already exists stays readable (`reading = True` views),
+    everything else is refused.
+    """
+
+    reading = False
 
     def load(self, gig_id, section_key=None):
         self.gig = get_object_or_404(
             Gig.objects.select_related("show", "venue"), pk=gig_id, tenant=self.request.tenant
         )
+        if not has_feature(self.request.tenant, "roadmaps"):
+            if not (self.reading and Roadmap.objects.filter(gig=self.gig).exists()):
+                raise PermissionDenied(_("Disponible avec une formule supérieure."))
         self.roadmap = services.get_or_create_roadmap(self.gig)
         self.section = None
         if section_key is not None:
@@ -190,6 +200,8 @@ class RoadmapMixin(TenantScopedMixin):
 
 
 class EditorView(RoadmapMixin, View):
+    reading = True
+
     def get(self, request, gig_id):
         self.load(gig_id)
         return self.render_page()
@@ -212,6 +224,7 @@ class ShareView(RoadmapMixin, View):
     http_method_names = ["get", "post"]
 
     def get(self, request, gig_id, action):
+        self.reading = action != "activer"  # stopping stays possible in Découverte
         self.load(gig_id)
         if action != "activer":  # stopping is a POST; nothing to confirm
             return redirect("roadmaps:editor", gig_id=self.gig.pk)
@@ -223,6 +236,7 @@ class ShareView(RoadmapMixin, View):
         return render(request, template, context)
 
     def post(self, request, gig_id, action):
+        self.reading = action != "activer"
         self.load(gig_id)
         if action == "activer":
             services.publish(self.roadmap)
@@ -348,6 +362,8 @@ class PreviewView(RoadmapMixin, View):
     session, so it works before sharing is turned on. Only this site may frame it.
     """
 
+    reading = True
+
     @method_decorator(xframe_options_sameorigin)
     def get(self, request, gig_id):
         self.load(gig_id)
@@ -359,6 +375,8 @@ class PreviewView(RoadmapMixin, View):
 
 class PdfView(RoadmapMixin, View):
     """The roadmap as a PDF, for the signed-in owner (same content as the public link)."""
+
+    reading = True
 
     def get(self, request, gig_id):
         self.load(gig_id)
@@ -499,6 +517,8 @@ class DocumentAddView(RoadmapMixin, View):
 
 class DocumentFileView(RoadmapMixin, View):
     """The owner's own copy of a document, to check what the team will see."""
+
+    reading = True
 
     def get(self, request, gig_id, pk):
         self.load(gig_id)

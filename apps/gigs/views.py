@@ -17,7 +17,13 @@ from django.views.generic import DetailView, ListView, TemplateView
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
 from apps.addressbook.models import Promoter
-from apps.core.views import OwnerRequiredMixin, PlanLimitMixin, TenantScopedMixin, wants_fragment
+from apps.core.views import (
+    OwnerRequiredMixin,
+    PlanFeatureRequiredMixin,
+    PlanLimitMixin,
+    TenantScopedMixin,
+    wants_fragment,
+)
 from apps.documents.models import Invoice
 from apps.finance import bord
 from apps.finance import services as finance_services
@@ -450,8 +456,10 @@ class GigCalendarView(TenantScopedMixin, TemplateView):
         return context
 
 
-class GigCalendarExportView(TenantScopedMixin, View):
+class GigCalendarExportView(PlanFeatureRequiredMixin, View):
     """The upcoming dates of the structure as an .ics file (cancelled ones are left out)."""
+
+    required_feature = "agenda"
 
     def get(self, request):
         gigs = (
@@ -465,8 +473,10 @@ class GigCalendarExportView(TenantScopedMixin, View):
         return ical.response(content, "mes-dates.ics")
 
 
-class GigIcalView(TenantScopedMixin, View):
+class GigIcalView(PlanFeatureRequiredMixin, View):
     """One date as an .ics file."""
+
+    required_feature = "agenda"
 
     def get(self, request, pk):
         gig = get_object_or_404(
