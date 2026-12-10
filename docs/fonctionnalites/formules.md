@@ -4,7 +4,8 @@
 Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collectif) qui décide des fonctions accessibles et des limites. Une structure au-delà de ses limites garde ses données en lecture et ne peut plus en créer. Le paiement (Stripe) est un chantier séparé (`abonnements`) : ici, la formule se change dans l'admin.
 
 ## Documents de référence
-- docs/marque/sources-associe/BORD_PRO_Offre_Commerciale_Mise_A_Jour.docx (fait foi ; dit encore « Tournée Connectée » pour Collectif)
+- docs/marque/sources-associe/BORD_PRO_Offre_Commerciale_2026-12-10.docx (fait foi depuis le 2026-12-10 : Collectif, Paratge, Bòrd Artiste, signature « à l'étude », Découverte gratuite 1 an)
+- docs/marque/sources-associe/BORD_PRO_Offre_Commerciale_Mise_A_Jour.docx (version précédente, remplacée ; disait « Tournée Connectée »)
 - docs/fonctionnalites/chantiers-v1.md
 - docs/marque/sources-associe/RADAR-PARATGE/03-PARATGE-agent.md (§ offres : Pilotage = Radar seul, Collectif = Radar + Paratge)
 - docs/fonctionnalites/profils-utilisateurs.md, docs/fonctionnalites/application-artiste.md (accès gestionnaires et artistes)
@@ -31,15 +32,15 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
   - Documents à relire : docs/produit/feuille-de-route.md (Radar), docs/fonctionnalites/navette-sociale.md.
   - Risques : fonction oubliée ; le repli sans JavaScript des modales Radar ; l'export complet des données (RGPD) n'est pas un « export comptable » et reste ouvert à tous.
 - [ ] PR 4 — Fonctions réservées à Collectif
-  - Objectif : Paratge (repères, « Mon modèle », carte de la date, constats RAD-30, 31, 33, 37) et espace artiste (invitation d'un artiste, `/mon-espace/`) réservés à Collectif. Quota de 5 accès (gestionnaires et artistes confondus) au-delà duquel l'invitation est refusée, sauf accès artistes supplémentaires comptés par l'admin (pas encore facturés). Mention « Signature électronique : à venir » sur la page Abonnement.
+  - Objectif : Paratge (repères, « Mon modèle », carte de la date, constats RAD-30, 31, 33, 37) et Bòrd Artiste (invitation d'un artiste, `/mon-espace/`) réservés à Collectif. Quota de 5 accès (gestionnaires et artistes confondus) au-delà duquel l'invitation est refusée, sauf accès artistes supplémentaires comptés par l'admin (pas encore facturés). La déclaration de frais par l'équipe (espace équipe par lien secret et `/mon-espace/`) est aussi réservée à Collectif ; la feuille de route partagée à l'équipe reste avec Pilotage. L'interface dit « Bòrd Artiste » (et non « Espace artiste ») comme l'offre. Mention « Signature électronique : à l'étude » sur la page « Compte et offre ».
   - Fichiers : `apps/tenants/views.py` (`ParatgeView`, Accès, invitation d'artiste), `apps/tenants/public_views.py`, `apps/catalog/` (modèle et financements), `apps/gigs/` (carte Paratge), `apps/radar/rules.py`, `apps/tenants/plans.py`, gabarits.
-  - Tests : Pilotage n'accède ni à Paratge ni à l'espace artiste et ne voit pas les constats économiques ; 6e accès refusé en Collectif ; un accès supplémentaire saisi dans l'admin autorise un artiste de plus mais pas un gestionnaire ; isolation des accès comptés.
+  - Tests : Pilotage n'accède ni à Paratge ni à l'espace artiste et ne voit pas les constats économiques ; en Pilotage, l'espace équipe par lien secret affiche la feuille de route mais refuse la déclaration de frais (les frais déjà déclarés restent visibles du gestionnaire) ; 6e accès refusé en Collectif ; un accès supplémentaire saisi dans l'admin autorise un artiste de plus mais pas un gestionnaire ; isolation des accès comptés.
   - Documents à relire : docs/fonctionnalites/paratge.md, docs/fonctionnalites/application-artiste.md, 03-PARATGE-agent.md (« Radar sans Paratge »).
   - Risques : la formule unique de `apps/finance/services.py` sert aussi au solde et au bilan : ne restreindre que l'affichage Paratge, pas le calcul ; un artiste déjà connecté quand la structure quitte Collectif.
 
 ## Décisions prises
 - 2026-12-10 — « Tournée Connectée » s'appelle désormais **Collectif** ; Paratge est dans Collectif seulement, Pilotage a Radar sans Paratge.
-- 2026-12-10 — Signature électronique : prestataire en discussion ; affichée « à venir » dans Collectif, rien n'est codé.
+- 2026-12-10 — Signature électronique : prestataire en discussion ; affichée « à l'étude » (et non plus « à venir ») dans Collectif, rien n'est codé (offre du 2026-12-10).
 - 2026-12-10 — Au-delà d'une limite ou après un passage à une formule inférieure : lecture seule de l'existant et blocage de la création ; aucune donnée supprimée.
 - 2026-12-10 — Découverte : 10 dates au plus, quel que soit leur statut ; on compte les dates existantes (en supprimer une libère une place).
 - 2026-12-10 — Toutes les structures existantes passent en Collectif jusqu'au branchement de Stripe ; les nouvelles aussi tant que l'inscription est sur invitation (à revoir au chantier `abonnements`).
@@ -50,18 +51,22 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 - 2026-12-10 — PR 1 : l'onglet existant « Compte et offre » est enrichi (pas de nouvel onglet « Abonnement »). Nouvelles structures en Collectif par défaut.
 - 2026-12-10 — PR 2 : une réponse d'organisateur qui ajouterait un contact au-delà de la limite est refusée en entier (rien n'est appliqué). L'import CSV crée ce qui rentre et ignore le reste. Les contacts comptés sont ceux de l'annuaire seulement.
 - 2026-12-10 — Accès comptés : propriétaire et gestionnaires, invitations en cours, fiches Équipe avec compte. Contacts comptés : annuaire seulement.
+- 2026-12-10 — Offre du 2026-12-10 : Découverte est **gratuite pendant 1 an**, sans carte bancaire ; rappel avant l'échéance, puis accès suspendu sans abonnement payant, données conservées. Relève du chantier `abonnements` (rien à coder ici).
+- 2026-12-10 — Offre du 2026-12-10 : accès artiste supplémentaire à 5 € TTC / mois ou 54 € TTC / an (remise annuelle de 10 % appliquée), pris avec l'abonnement et à la même périodicité, ajoutable ou retirable ensuite. Facturation : chantier `abonnements`.
+- 2026-12-10 — Frais déclarés par l'équipe depuis son téléphone : réservés à Collectif, car l'offre les range dans Collectif (« Partage en tournée », Bòrd Artiste, « frais déclarés par l'équipe »).
+- 2026-12-10 — Offre du 2026-12-10 : l'« application mobile de gestion » est retirée de Pilotage ; « Devis, contrats et factures » restent « basiques » en Découverte (déjà le cas : devis et factures gardés).
 
 ## Points en suspens
 - Le propriétaire compte-t-il dans les 5 accès de Collectif (proposition : oui, comme l'exemple « 2 gestionnaires + 3 artistes ») ?
 - Structure qui quitte Collectif : les comptes artistes perdent l'accès à `/mon-espace/` (proposition), données conservées.
-- « Application mobile de gestion » de Pilotage : n'existe pas (PWA envisageable, application native hors périmètre).
-- « Vue de tournée multi-dates » et « bilan de fin de tournée » de Collectif : relèvent de Paratge R1, pas encore fait.
-- Facturation de l'accès artiste supplémentaire avec l'abonnement annuel : à préciser par l'associée (chantier `abonnements`).
-- Offre commerciale `.docx` à mettre à jour (nom Collectif, Paratge, signature « à venir »).
-- Cahier des charges : remplacer « gratuit jusqu'à 3 dates par an » et clore Q9.
+- « Vue de tournée multi-dates » et « bilan de fin de tournée et historique exportable » de Collectif : relèvent de Paratge R1, pas encore fait.
+- L'offre du 2026-12-10 promet dans Bòrd Artiste ce que le produit a écarté (docs/fonctionnalites/application-artiste.md, décisions du 2026-12-08) : **jauge des 507 heures** (écartée : elle ne compterait que cette structure), **récapitulatif mensuel pour France Travail** (récapitulatif hors version) et **changements importants affichés dès l'ouverture** (bandeaux hors version). À trancher avec l'associée : corriger l'offre ou planifier ces fonctions.
+- Découverte gratuite 1 an : date de départ de l'année (création de la structure ?) et suspension à l'échéance, à préciser au chantier `abonnements`.
+- L'offre écrit encore « BÒRD PRO » en capitales (la marque s'écrit « Bòrd Pro ») : à signaler à l'associée.
 
 ## Journal
 - 2026-12-10 — Plan validé.
 - 2026-12-10 — PR 1 faite (socle : `Tenant.plan`, `apps/tenants/plans.py`, mixin, page « Compte et offre »). Rien n'est encore bloqué.
 - 2026-12-10 — PR 2 faite (`PlanLimitMixin`, `room_left`, boutons remplacés, import partiel). Pas de duplication de date dans le code. La régie de tournée (création de contact) n'est atteignable qu'avec Pilotage (PR 3) : non limitée. Une réponse d'organisateur avec un nouveau contact au-delà de 30 est refusée en entier.
 - 2026-12-10 — PR 3 faite (fonctions Pilotage et Collectif refusées en Découverte). Feuilles de route existantes en lecture seule (PDF, lien public, arrêt du partage) ; clauses déjà saisies conservées dans le contrat. `plan_features` est un dict. Restent : page Bòrd (bilan détaillé) non modifiée, modale de confirmation sans alerte Radar mais ouverte, formulaires de l'éditeur de feuille de route encore affichés en lecture seule.
+- 2026-12-10 — Nouvelle offre commerciale (`BORD_PRO_Offre_Commerciale_2026-12-10.docx`) comparée à la précédente : signature « à l'étude », Découverte gratuite 1 an, prix annuel de l'option, Bòrd Artiste détaillé. Fichier de suivi et cahier des charges (§1.5, F-37, F-94, Q9 close) ajustés ; aucun droit ni limite des PR 1 à 3 à changer. Frais déclarés par l'équipe ajoutés à la PR 4. PR 3 fusionnée (#492) ; feuille de route du produit à jour (grille tarifaire tranchée, PR 3 cochée, PR 4 ajoutée).
