@@ -56,7 +56,7 @@ FEATURE_LABELS = {
     "budget_detail": _("Prévu / réel et bilan détaillé"),
     "contract_clauses": _("Clauses libres du contrat"),
     "paratge": _("Paratge"),
-    "artist_space": _("Espace artiste"),
+    "artist_space": _("Bòrd Artiste"),
 }
 
 
@@ -85,16 +85,24 @@ def usage(tenant):
     }
 
 
-def room_left(tenant, limit):
-    """How many more can be created: None when there is no limit, never below 0."""
+def maximum_of(tenant, limit, artist=False):
+    """The limit of the plan; extra artist accesses (set in the admin) only raise an artist's."""
     maximum = PLANS[tenant.plan]["limits"][limit]
+    if maximum is not None and limit == "accesses" and artist:
+        maximum += tenant.extra_artist_accesses
+    return maximum
+
+
+def room_left(tenant, limit, artist=False):
+    """How many more can be created: None when there is no limit, never below 0."""
+    maximum = maximum_of(tenant, limit, artist)
     if maximum is None:
         return None
     return max(maximum - usage(tenant)[limit], 0)
 
 
-def limit_reached(tenant, limit):
-    return room_left(tenant, limit) == 0
+def limit_reached(tenant, limit, artist=False):
+    return room_left(tenant, limit, artist) == 0
 
 
 def limits_reached(tenant):
@@ -109,8 +117,9 @@ def limits_reached(tenant):
 def plan_rows(tenant):
     """Usage lines for the account page: (label, used, maximum or None)."""
     used = usage(tenant)
-    limits = PLANS[tenant.plan]["limits"]
-    return [(LIMIT_LABELS[key], used[key], limits[key]) for key in LIMIT_LABELS]
+    return [
+        (LIMIT_LABELS[key], used[key], maximum_of(tenant, key, artist=True)) for key in LIMIT_LABELS
+    ]
 
 
 def plan_table():

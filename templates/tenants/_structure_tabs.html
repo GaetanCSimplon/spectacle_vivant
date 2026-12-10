@@ -14,8 +14,8 @@
   {% url 'catalog:show-list' as url %}
   <a href="{{ url }}"{% if ns == 'catalog' %} aria-current="true"{% endif %}>{% translate "Spectacles" %}</a>
   {% if structure_is_owner %}
-    {% url 'tenants:paratge' as url %}
-    <a href="{{ url }}"{% if view == 'tenants:paratge' %} aria-current="true"{% endif %}>{% translate "Paratge" %}</a>
+    {% if plan_features.paratge %}{% url 'tenants:paratge' as url %}
+    <a href="{{ url }}"{% if view == 'tenants:paratge' %} aria-current="true"{% endif %}>{% translate "Paratge" %}</a>{% endif %}
     {% url 'tenants:message-templates' as url %}
     <a href="{{ url }}"{% if view == 'tenants:message-templates' %} aria-current="true"{% endif %}>{% translate "Documents" %}</a>
     {% url 'tenants:access' as url %}

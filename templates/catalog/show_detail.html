@@ -48,7 +48,7 @@
         {% endif %}
       </section>
 
-      {% if is_owner %}{% include "catalog/_model_card.html" %}{% endif %}
+      {% if is_owner and plan_features.paratge %}{% include "catalog/_model_card.html" %}{% endif %}
 
       {% if show.tech_sheet_text or show.tech_sheet_file or show.rider_file %}
         <section class="card space-y-3 text-sm" aria-labelledby="tech-title">

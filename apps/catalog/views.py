@@ -12,12 +12,14 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from apps.accounts.services import is_tenant_owner
 from apps.core.views import (
     OwnerRequiredMixin,
+    PlanFeatureRequiredMixin,
     PlanLimitMixin,
     SearchListMixin,
     TenantScopedMixin,
     wants_fragment,
 )
 from apps.finance.services import show_funding, show_paratge
+from apps.tenants.plans import has_feature
 
 from .forms import ShowForm, ShowFundingForm, SurplusForm
 from .models import Show, ShowFunding
@@ -80,17 +82,21 @@ class ShowDetailView(TenantScopedMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context |= show_detail_context(self.object)
-        if is_tenant_owner(self.request.user, self.request.tenant):
+        if is_tenant_owner(self.request.user, self.request.tenant) and has_feature(
+            self.request.tenant, "paratge"
+        ):
             context |= model_card_context(self.object)
         return context
 
 
-class ShowFundingView(OwnerRequiredMixin, View):
+class ShowFundingView(PlanFeatureRequiredMixin, OwnerRequiredMixin, View):
     """Add, change or delete a funding, or choose what to do with the surplus (owner only).
 
     HTMX swaps the whole "Mon modèle" card, so the figures follow; without JavaScript the
     same POST comes back to the show page. A show or a funding of another tenant is a 404.
     """
+
+    required_feature = "paratge"
 
     def post(self, request, pk):
         show = get_object_or_404(Show.objects.filter(tenant=request.tenant), pk=pk)

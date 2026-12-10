@@ -29,7 +29,7 @@
     </section>
   {% endif %}
 
-  <a href="{% url space|add:'-expenses' key %}" class="btn btn-primary btn-block mb-6">{% translate "Déclarer une dépense" %}</a>
+  {% if can_declare %}<a href="{% url space|add:'-expenses' key %}" class="btn btn-primary btn-block mb-6">{% translate "Déclarer une dépense" %}</a>{% endif %}
   {% if space == "my" %}
     <a href="{% url 'my-fees' key %}" class="btn btn-secondary btn-block mb-6">{% if person.is_artist and not person.is_technician %}{% translate "Mes cachets" %}{% elif person.is_technician and not person.is_artist %}{% translate "Mes heures" %}{% else %}{% translate "Mes cachets et heures" %}{% endif %}</a>
   {% endif %}

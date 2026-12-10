@@ -523,7 +523,7 @@ def gig_findings(gig, today, expenses_total=Decimal("0"), owner=False):
         rad_40_no_siren(gig, today),
         rad_42_no_mediator(gig),
         rad_29_expenses_above_price(gig, expenses_total),
-        *(paratge_findings(gig) if owner else []),
+        *(paratge_findings(gig) if owner and has_feature(gig.tenant, "paratge") else []),
     ]
     return [f for f in found if f]
 
@@ -532,6 +532,7 @@ def all_findings(tenant, today=None, owner=False):
     """Everything that sticks for a structure: its own information, then its coming dates
     (cancelled dates and past dates are left alone). Most serious first, then nearest date."""
     today = today or datetime.date.today()
+    owner = owner and has_feature(tenant, "paratge")  # the economic findings are Paratge's
     gigs = list(
         Gig.objects.filter(tenant=tenant, date__gte=today)
         .exclude(status=Gig.Status.CANCELLED)
