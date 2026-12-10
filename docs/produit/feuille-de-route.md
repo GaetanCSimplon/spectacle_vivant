@@ -446,11 +446,13 @@ Source (archivée le 2026-11-17, plan entièrement livré) : `docs/archives/spec
 **Objectif** : ouvrir à un public plus large et facturer. L'**ordre** doit être revu selon les retours de la bêta.
 
 ### 5.1 Abonnement et quotas (priorité haute)
-- [ ] Choisir la grille tarifaire — **⚠️ deux modèles concurrents à trancher (Q9, `docs/produit/cahier-des-charges.md` §14)** : soit le freemium initial (gratuit jusqu'à 3 dates/an, puis mensuel/annuel), soit les deux formules payantes « Essentiel »/« Collectif » proposées le 29/09 (sans palier gratuit, avec matrice de fonctionnalités par formule). Ne pas développer cette section avant la décision.
+- [x] Choisir la grille tarifaire — tranché le 2026-12-10 (Q9 close) : Découverte gratuite 1 an, Pilotage 20 €, Collectif 30 €, selon `docs/marque/sources-associe/BORD_PRO_Offre_Commerciale_2026-12-10.docx` (détail : cahier des charges §1.5).
 - [x] **Formules, PR 1 — le socle** (2026-12-10, `docs/fonctionnalites/formules.md`) : `Tenant.plan` (Découverte / Pilotage / Collectif), droits et limites dans `apps/tenants/plans.py`, page « Compte et offre » enrichie ; toutes les structures en Collectif, rien n'est encore bloqué (PR 2 à 4).
 - [x] **Formules, PR 2 — les limites de Découverte** (2026-12-10) : 10 dates, 30 contacts, 1 spectacle, 1 accès ; création refusée au-delà (403, boutons remplacés par « Limite atteinte »), import partiel, lecture et modification gardées.
+- [x] **Formules, PR 3 — fonctions réservées à Pilotage et Collectif** (2026-12-10, #492) : Radar, feuilles de route (existantes en lecture seule, liens publics actifs), documents de tournée, gestion sociale et navette, exports comptables, agenda `.ics`, prévu / réel, clauses libres refusés en Découverte.
+- [ ] **Formules, PR 4 — fonctions réservées à Collectif** : Paratge, Bòrd Artiste, frais déclarés par l'équipe, quota de 5 accès.
 - [ ] Intégrer Stripe (Checkout + webhooks), gestion de la facturation des abonnés, résiliation.
-- [ ] Appliquer le quota : blocage doux à la 4ᵉ date avec message clair et invitation à s'abonner.
+- [x] Appliquer le quota : fait par les limites de Découverte (formules, PR 2 ; 10 dates et non plus 3).
 - [ ] Conditions générales de vente.
 
 ### 5.2 Facture électronique (échéance : 09/2027)
