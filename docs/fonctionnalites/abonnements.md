@@ -1,0 +1,63 @@
+# Fonctionnalité : Abonnements (paiement Stripe)
+
+## Objectif
+Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année gratuite de Découverte est un essai Stripe créé avec la structure, l'abonné gère son abonnement dans le portail client Stripe, et l'app recopie la formule et les accès artistes à chaque message de Stripe. À la fin de l'essai sans paiement, ou après une résiliation, l'accès est bloqué et les données sont conservées. Les structures existantes et les testeurs restent en formule « offerte », hors Stripe.
+
+## Documents de référence
+- docs/produit/sources-associees/BORD_PRO_stripe-abonnements_dev.md (spécification de l'associé, fait foi : catalogue, `lookup_key`, mécanisme de Découverte, événements)
+- docs/fonctionnalites/formules.md (droits et limites déjà livrés, `apps/tenants/plans.py`)
+- docs/produit/cahier-des-charges.md (§1.5 modèle économique)
+- docs/marque/sources-associe/BORD_PRO_Offre_Commerciale_2026-12-10.docx
+- CLAUDE.md (§6.1 isolation, §6.3 sécurité et pages sans connexion)
+
+## Découpage en PR
+- [ ] PR 1 — Le socle : l'abonnement enregistré sur la structure
+  - Objectif : ajouter la bibliothèque `stripe` et les réglages `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUBSCRIPTIONS_ENABLED` (variables d'environnement). Nouveaux champs de `Tenant` : `plan_offered` (« Formule offerte »), identifiants Stripe du client et de l'abonnement, état de l'abonnement, fin d'essai, prochaine échéance. Migration de données : toutes les structures existantes deviennent « offertes ». Fonction `sync_subscription` qui traduit un abonnement Stripe en formule (essai `decouverte` → Découverte ; `pilotage_*` → Pilotage ; `collectif_*` → Collectif + quantité de `acces_sup_*` dans `extra_artist_accesses` ; option sur Pilotage ignorée et signalée à Sentry ; annulé → bloqué). Une structure offerte n'est jamais modifiée par Stripe. Admin : case « Formule offerte », identifiants Stripe en lecture seule. Limite de Découverte : 10 dates **actives** (au lieu de toutes les dates).
+  - Fichiers : `requirements/base.txt`, `config/settings/base.py`, `.env.example`, `apps/tenants/models.py` (+ migrations de schéma et de données), `apps/tenants/billing.py` (nouveau), `apps/tenants/admin.py`, `apps/tenants/plans.py` (dates actives).
+  - Tests : chaque état d'abonnement donne la bonne formule et le bon nombre d'accès ; une structure offerte est ignorée ; la migration rend « offertes » les structures existantes ; une date non active ne compte pas dans la limite de Découverte. Aucun appel réel à Stripe (abonnements d'exemple dans les tests).
+  - Documents à relire : spécification Stripe §2 et §4, docs/fonctionnalites/formules.md.
+  - Risques : migration de données sur la production (relire avant commit) ; définition de « date active » (voir « Points en suspens »).
+- [ ] PR 2 — Le webhook : Stripe prévient l'app
+  - Objectif : page publique `/stripe/webhook/` qui n'accepte que les messages signés par Stripe. `checkout.session.completed` rattache client et abonnement à la structure de la session ; `customer.subscription.created`, `updated`, `deleted` : l'app relit l'abonnement chez Stripe et le recopie avec `sync_subscription` (idempotent, insensible à l'ordre des messages, pas de table d'événements). Ajout de cette exception au §6.3 de CLAUDE.md (à signaler).
+  - Fichiers : `apps/tenants/views.py` (ou `apps/tenants/webhooks.py`), `config/urls.py`, CLAUDE.md.
+  - Tests : signature absente ou fausse → 400 ; message valide → formule mise à jour ; même message deux fois → même résultat ; abonnement inconnu → aucune structure touchée ; un message de la structure A ne modifie jamais la structure B.
+  - Documents à relire : spécification Stripe §4 (tableau des événements), CLAUDE.md §6.3.
+  - Risques : sécurité (signature, exemption CSRF limitée à cette vue) ; aucune donnée personnelle dans les logs ni Sentry.
+- [ ] PR 3 — Découverte à la création de la structure
+  - Objectif : interrupteur `SUBSCRIPTIONS_ENABLED` allumé → `create_tenant_for_user` crée chez Stripe le client et l'abonnement `pilotage_mensuel` avec 365 jours d'essai, sans carte (`trial_settings.end_behavior.missing_payment_method = cancel`, `metadata.offre = decouverte`) ; la structure démarre en Découverte. Interrupteur éteint → Collectif offert, comme aujourd'hui.
+  - Fichiers : `apps/tenants/services.py`, `apps/tenants/billing.py`.
+  - Tests : interrupteur allumé → Stripe appelé avec les bons paramètres, structure en Découverte ; éteint → aucun appel ; Stripe en panne → structure créée quand même en Découverte, à relancer depuis l'admin.
+  - Documents à relire : spécification Stripe §4.
+  - Risques : l'inscription dépend de Stripe (ne jamais la bloquer).
+- [ ] PR 4 — Page « Compte et offre »
+  - Objectif : afficher la formule, « gratuit jusqu'au … » ou « prochaine échéance le … », les accès artistes. Bouton « Gérer mon abonnement » (portail client Stripe). Boutons « Choisir Pilotage / Collectif », mensuel ou annuel (Checkout Stripe) pour une structure offerte ou bloquée ; option accès artiste proposée seulement avec Collectif, à la même périodicité, quantité 1 à 20. Prix appelés par `lookup_key`. Page réservée au propriétaire.
+  - Fichiers : `apps/tenants/views.py`, `apps/tenants/urls.py`, `apps/tenants/billing.py`, gabarit de « Compte et offre ».
+  - Tests : Checkout créé avec les bons prix (option seulement en Collectif, même périodicité) ; gestionnaire refusé ; impossible d'ouvrir le portail d'une autre structure (isolation).
+  - Documents à relire : spécification Stripe §2 et §3, DESIGN.md, charte.
+  - Risques : accessibilité, charte (corail réservé à l'action principale).
+- [ ] PR 5 — Fin de l'année gratuite et blocage
+  - Objectif : `customer.subscription.trial_will_end` → e-mail de rappel (Brevo) avec lien vers « Compte et offre ». Structure bloquée → toutes les pages connectées renvoient vers « Compte et offre », sauf export et suppression du compte et déconnexion ; les liens secrets ne répondent plus (feuille de route, formulaires organisateur, téléchargement du contrat, espace équipe, `/mon-espace/`, invitations). Une structure offerte n'est jamais bloquée.
+  - Fichiers : `apps/tenants/billing.py`, middleware dans `apps/core/`, vues publiques concernées, gabarit de l'e-mail.
+  - Tests : structure bloquée → redirection partout sauf export et suppression ; chaque lien secret répond « indisponible » ; données intactes ; structure offerte jamais bloquée.
+  - Documents à relire : spécification Stripe §4, CLAUDE.md §6.3.
+  - Risques : oublier un lien secret (dresser la liste exhaustive dans la PR).
+
+## Décisions prises
+- 2026-12-11 — On s'abonne depuis « Ma structure › Compte et offre », avec un compte existant (l'inscription reste sur invitation). Les liens de paiement Stripe ne sont pas utilisés par l'app.
+- 2026-12-11 — Phase de tests : mode test Stripe (clés de test, fausses cartes) pour le paiement ; structures existantes et testeurs en Collectif « offert » (case dans l'admin, Stripe n'y touche pas) jusqu'au lancement commercial, puis décision structure par structure.
+- 2026-12-11 — Découverte suit la spécification de l'associé (façon A) : essai Stripe de 365 jours sur `pilotage_mensuel`, sans carte, créé avec la structure ; Stripe compte les jours et annule à l'échéance.
+- 2026-12-11 — Accès bloqué : tout renvoie vers « Compte et offre » sauf export et suppression du compte ; les liens secrets cessent de répondre ; paiement en échec (`past_due`) : accès maintenu pendant les relances de Stripe, blocage à la résiliation.
+- 2026-12-11 — Changements de formule, de périodicité, d'accès artistes, de carte et résiliation : par le portail client Stripe ; l'app recopie `Tenant.plan` et `extra_artist_accesses` depuis Stripe (plus réglés à la main pour une structure abonnée).
+- 2026-12-11 — Limite de Découverte : 10 dates **actives**, comme dans la spécification (remplace « quel que soit leur statut » du chantier formules).
+- 2026-12-11 — Interrupteur `SUBSCRIPTIONS_ENABLED` : éteint, rien ne change (nouvelles structures en Collectif offert) ; allumé au lancement commercial.
+
+## Points en suspens
+- Définition d'une « date active » : non annulée ? non annulée et pas encore passée ? À trancher au démarrage de la PR 1.
+- Passage en Collectif par le portail pendant l'essai : l'essai continue chez Stripe, donc Collectif gratuit jusqu'à l'échéance. Voulu ? À voir avec l'associé.
+- Double rappel de fin d'essai : réglage du Dashboard Stripe (§5) et e-mail Brevo de l'app. N'en garder qu'un.
+- Réglage du portail client par l'associé : ne pas permettre l'option accès artiste sur Pilotage (l'app l'ignorerait mais l'abonné paierait).
+- Mentions légales des factures d'abonnement (vendeur HopHopHop Conseil), proratisation des accès ajoutés en cours d'année : associé et comptable.
+- La spécification écrit « BÒRD PRO » en capitales (la marque s'écrit « Bòrd Pro ») : à signaler à l'associé.
+
+## Journal
+- 2026-12-11 — Plan validé.
