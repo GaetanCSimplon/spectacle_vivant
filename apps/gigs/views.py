@@ -507,7 +507,12 @@ def paratge_context(gig, form=None, query=None):
         return context
     members = []
     if estimate.from_team:
-        members = [m for m in gig.members.all() if m.tenant_id == gig.tenant_id and m.cachet_amount]
+        members = [
+            m
+            for m in gig.members.all()
+            if m.tenant_id == gig.tenant_id
+            and finance_services.member_cost(m, gig.tenant.employer_cost_rate)
+        ]
     sim_form = GigSimulationForm(
         query,
         members=members,

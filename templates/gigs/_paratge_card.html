@@ -9,6 +9,7 @@
       {% if paratge.team_incomplete %}{% translate "Les cachets de l'équipe sont incomplets : ils ne sont pas comptés." %}{% endif %}
     </p>
     {% include "finance/_paratge_figures.html" with result=paratge.result creation_cost=gig.show.creation_cost per_person=paratge.from_team %}
+    <p class="mt-2 text-gray-600">{% widthratio gig.tenant.contingency_rate 1 100 as contingency %}{% blocktranslate %}Ce solde diffère des « restes » de la date : il part des frais prévus, et retire une provision pour imprévus de {{ contingency }} % et la part de la création à amortir.{% endblocktranslate %}</p>
   {% else %}
     <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>
   {% endif %}

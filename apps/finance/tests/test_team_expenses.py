@@ -319,7 +319,7 @@ def test_the_bord_debit_adds_the_team_pay_for_the_owner_only():
     owner = {r["gig"].pk: r for r in bord.operations(tenant, _filters(), with_fees=True)}
     member = {r["gig"].pk: r for r in bord.operations(tenant, _filters())}
 
-    assert owner[gig.pk]["debit"] == D("350.50")
+    assert owner[gig.pk]["debit"] == D("463.23")
     assert owner[cancelled.pk]["debit"] == D("5.00")
     assert member[gig.pk]["debit"] == D("100.00")
 

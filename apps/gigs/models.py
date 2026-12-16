@@ -331,11 +331,20 @@ class GigMember(TenantOwnedModel):
     email = models.EmailField(_("e-mail"), blank=True)
     # Social management (F-93): what this person is paid for this date, as information for
     # whoever does the payroll. Private (owner only), never copied to a roadmap. The total is
-    # added to the "spent" of the date (gig_balance) without creating an expense: nothing here
-    # is a payment.
+    # added, employer charges included, to the "spent" of the date (gig_balance) without
+    # creating an expense: nothing here is a payment.
     cachet_count = models.PositiveSmallIntegerField(_("nombre de cachets"), null=True, blank=True)
     cachet_amount = models.DecimalField(
         _("montant du cachet (brut)"),
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+    # Typed by the owner from the payslip, never computed (CLAUDE.md §10). Empty = estimated.
+    actual_employer_cost = models.DecimalField(
+        _("coût réel employeur"),
         max_digits=10,
         decimal_places=2,
         null=True,

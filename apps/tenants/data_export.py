@@ -263,9 +263,11 @@ def gigs_rows(tenant, include_private=False):
     ]
     if include_private:
         header += [str(Gig._meta.get_field(n).verbose_name).capitalize() for n in Gig.COST_FIELDS]
+        header.append("Coûts réels employeur")
     gigs = (
         Gig.objects.filter(tenant=tenant)
         .select_related("show", "promoter", "venue")
+        .prefetch_related("members")
         .order_by("date", "id")
     )
     rows = [
@@ -315,7 +317,13 @@ def gigs_rows(tenant, include_private=False):
     if include_private:
         for row, g in zip(rows, gigs, strict=True):
             values = [getattr(g, n) for n in Gig.COST_FIELDS]
+            actual = "; ".join(
+                f"{m.name} : {amount(m.actual_employer_cost)}"
+                for m in g.members.all()
+                if m.tenant_id == tenant.pk and m.actual_employer_cost is not None
+            )
             row += ["" if v is None else amount(v) for v in values]
+            row.append(text(actual))
     return header, rows
 
 

@@ -293,7 +293,15 @@ class GigSimulationForm(forms.Form):
                 required=False,
                 coerce=int,
                 widget=forms.CheckboxSelectMultiple,
-                choices=[(m.pk, f"{m.name} ({number_format(m.cachet_amount)} €)") for m in members],
+                choices=[
+                    (
+                        m.pk,
+                        f"{m.name} ({number_format(m.cachet_amount)} €)"
+                        if m.cachet_amount is not None
+                        else f"{m.name} (coût réel {number_format(m.actual_employer_cost)} €)",
+                    )
+                    for m in members
+                ],
             )
         for name, label in self.COVERABLE.items():
             if costs[name]:

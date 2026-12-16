@@ -167,3 +167,31 @@ def test_the_costs_are_exported_for_the_owner_only():
     header, rows = data_export.gigs_rows(gig.tenant, include_private=True)
     assert rows[0][header.index("Frais de route")] == "45,50"
     assert "Frais de route" not in data_export.gigs_rows(gig.tenant)[0]
+
+    member = _member(gig, D("200"))
+    member.actual_employer_cost = D("301.20")
+    member.save()
+    header, rows = data_export.gigs_rows(gig.tenant, include_private=True)
+    assert rows[0][header.index("Coûts réels employeur")] == f"{member.name} : 301,20"
+
+
+def test_an_actual_cost_replaces_the_estimation_in_paratge():
+    gig = _gig()
+    member = _member(gig, D("200"))
+    estimated = gig_paratge(gig).result.balance
+
+    member.actual_employer_cost = D("390")  # 100 more than 200 x 1.45
+    member.save()
+
+    assert gig_paratge(gig).result.balance == estimated - D("100")
+    assert gig_paratge(gig, without=[member.pk]).result.balance == estimated + D("290")
+
+
+def test_the_card_explains_why_its_balance_differs(client):
+    gig = _gig()
+    _login(client, gig.tenant)
+
+    text = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
+
+    assert "Ce solde diffère des « restes » de la date" in text
+    assert "provision pour imprévus de 5 %" in text

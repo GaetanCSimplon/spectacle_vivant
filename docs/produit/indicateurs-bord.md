@@ -55,6 +55,7 @@ Le Bord se lit de deux façons, au choix en haut de la page, avec la même péri
 | **Recette facturée (HT)** | Factures émises, avoirs en négatif (par date d'émission) | Factures |
 | **Recette encaissée (TTC)** | Paiements reçus dans la période | Paiements |
 | **Dépenses (enregistrées)** | Dépenses de la période, par catégorie. Pas de « prévu » : seules les dépenses saisies comptent | Dépenses |
+| **Cachets et charges (équipe)** | Coût employeur de l'équipe de la date : coût réel saisi (écran Social), sinon estimation brut × (1 + taux de repère). Compté dans les dépenses, pour le propriétaire seul (2026-12-16) | Équipe de la date |
 | **Solde** | Recette (du type choisi : prévue, facturée ou encaissée) − dépenses enregistrées. Appelé « Solde », **jamais « trésorerie »** | Les deux détails |
 | **Restant à encaisser (TTC)** | Facture émise − paiements reçus, sur les factures non soldées (acomptes, paiements partiels et avoirs déjà gérés) | Factures concernées |
 | **Dont en retard** | Restant positif avec échéance dépassée (jour d'échéance non compris) | idem |

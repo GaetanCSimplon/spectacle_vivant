@@ -182,9 +182,8 @@ class GigBalance:
     invoiced: Decimal
     received: Decimal
     entered: Decimal  # expenses typed in for the date
-    fees: Decimal  # gross pay of the team members of the date (not an expense row)
-    fees_double_count: bool = False  # a "Cachets" expense exists next to the team fees
-    fees_employer_cost: Decimal = ZERO  # estimation only: information, never added to `spent`
+    fees: Decimal  # employer cost of the team of the date (not an expense row)
+    fees_estimated: bool = False  # at least one of them has no actual cost typed in
     cancelled: bool = False  # nothing is expected any more
 
     @property
@@ -204,15 +203,25 @@ class GigBalance:
         return remaining_real(self.received, self.spent)
 
 
+def member_cost(member, rate):
+    """What a person costs the structure on a date: the cost typed in from the payslip, else
+    the estimation on the gross pay; None if neither is known. The only place this is chosen."""
+    if member.actual_employer_cost is not None:
+        return member.actual_employer_cost
+    return estimated_employer_cost(member.cachet_amount, rate)
+
+
 def team_fees_by_gig(tenant, gig_ids):
-    """Gross pay of the team per gig id, cancelled gigs left out (owner only: private)."""
-    rows = (
-        GigMember.objects.filter(tenant=tenant, gig_id__in=gig_ids)
-        .exclude(gig__status=Gig.Status.CANCELLED)
-        .values("gig_id")
-        .annotate(total=Sum("cachet_amount"))
+    """Cost of the team per gig id, cancelled gigs left out (owner only: private)."""
+    members = GigMember.objects.filter(tenant=tenant, gig_id__in=gig_ids).exclude(
+        gig__status=Gig.Status.CANCELLED
     )
-    return {row["gig_id"]: row["total"] for row in rows if row["total"]}
+    totals = {}
+    for member in members:
+        cost = member_cost(member, tenant.employer_cost_rate)
+        if cost:
+            totals[member.gig_id] = totals.get(member.gig_id, ZERO) + cost
+    return totals
 
 
 def gig_balance(gig, with_fees=True):
@@ -222,14 +231,12 @@ def gig_balance(gig, with_fees=True):
     expenses = Expense.objects.filter(gig=gig, tenant=gig.tenant)
     cancelled = gig.status == Gig.Status.CANCELLED
     price = ZERO if cancelled else gig.price
-    fees = ZERO
+    fees, estimated = ZERO, False
     if with_fees and not cancelled:
-        fees = (
-            GigMember.objects.filter(gig=gig, tenant=gig.tenant).aggregate(
-                total=Sum("cachet_amount")
-            )["total"]
-            or ZERO
-        )
+        for member in GigMember.objects.filter(gig=gig, tenant=gig.tenant):
+            cost = member_cost(member, gig.tenant.employer_cost_rate)
+            fees += cost or ZERO
+            estimated |= bool(cost) and member.actual_employer_cost is None
     return GigBalance(
         planned_excl_tax=price,
         planned_incl_tax=invoicing.money(price * (100 + rate) / 100),
@@ -237,8 +244,7 @@ def gig_balance(gig, with_fees=True):
         received=_total(Payment.objects.filter(invoice__gig=gig, tenant=gig.tenant)),
         entered=_total(expenses),
         fees=fees,
-        fees_double_count=fees > 0 and expenses.filter(category=Expense.Category.FEES).exists(),
-        fees_employer_cost=estimated_employer_cost(fees, gig.tenant.employer_cost_rate) or ZERO,
+        fees_estimated=estimated,
         cancelled=cancelled,
     )
 
@@ -292,6 +298,7 @@ def paratge(
     contingency_rate,
     safety_rate,
     commission_rate=ZERO,
+    stage_cost=None,
 ):
     """The only formulas of Paratge (spec 03 §4.2): every screen reads them, none copies them.
 
@@ -299,7 +306,9 @@ def paratge(
     Nothing is rounded before the end.
     """
     expenses = technical + travel + admin + other
-    costs = artists * fee * (1 + charge_rate) + expenses
+    if stage_cost is None:  # no team known: the model, charges estimated
+        stage_cost = artists * fee * (1 + charge_rate)
+    costs = stage_cost + expenses
     to_amortise = max(ZERO, creation - creation_funding)
     surplus = max(ZERO, creation_funding - creation)
     dates = max(1, planned_dates)
@@ -400,15 +409,22 @@ def gig_paratge(gig, *, price=None, without=(), free_costs=(), pending_obtained=
         member
         for member in gig.members.all()
         if member.tenant_id == gig.tenant_id
-        and (member.person_id is not None or member.cachet_amount is not None)
+        and (
+            member.person_id is not None
+            or member.cachet_amount is not None
+            or member.actual_employer_cost is not None
+        )
     ]
-    amounts = [member.cachet_amount for member in team]
-    from_team = bool(amounts) and None not in amounts
     show = gig.show
+    costs_of = {m.pk: member_cost(m, show.tenant.employer_cost_rate) for m in team}
+    amounts = list(costs_of.values())
+    from_team = bool(amounts) and None not in amounts
+    stage_cost = None
     if from_team:
         # Decided on the whole team: leaving everyone out does not bring the model back.
-        paid = [m.cachet_amount for m in team if m.cachet_amount and m.pk not in without]
-        artists, fee = len(paid), sum(paid, ZERO) / max(1, len(paid))
+        paid = [cost for pk, cost in costs_of.items() if cost and pk not in without]
+        artists, stage_cost = len(paid), sum(paid, ZERO)
+        fee = None
     else:
         artists, fee = show.artists_count, show.artist_fee
     funding = show_funding(show)
@@ -424,6 +440,7 @@ def gig_paratge(gig, *, price=None, without=(), free_costs=(), pending_obtained=
         fee=fee,
         costs={n: ZERO if n in free_costs else v for n, v in date_costs(gig).items()},
         from_team=from_team,
+        stage_cost=stage_cost,
     )
     incomplete = not from_team and any(amount is not None for amount in amounts)
     return GigParatge(result, missing, from_team, incomplete)
@@ -437,7 +454,7 @@ def date_costs(gig):
     }
 
 
-def _model_paratge(show, funding, *, price, artists, fee, costs, from_team=False):
+def _model_paratge(show, funding, *, price, artists, fee, costs, from_team=False, stage_cost=None):
     """`paratge()` on the model of a show and the rates of its structure."""
     carry = show.surplus_choice == Show.SurplusChoice.CARRY
     needed = [] if from_team else ["artist_fee", "artists_count"]
@@ -469,6 +486,7 @@ def _model_paratge(show, funding, *, price, artists, fee, costs, from_team=False
         planned_dates=show.planned_dates or 0,
         contingency_rate=tenant.contingency_rate,
         safety_rate=tenant.safety_rate,
+        stage_cost=stage_cost,
     )
     return result, []
 

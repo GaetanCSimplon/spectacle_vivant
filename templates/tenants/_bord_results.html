@@ -163,6 +163,7 @@
 <section class="card mb-5 !p-5" aria-labelledby="bord-money">
   <h2 id="bord-money" class="!m-0 !text-xl">{% if filters.view == 'cash' %}{% translate "Ma trésorerie" %}{% else %}{% translate "Mon chiffre d'affaires" %}{% endif %}</h2>
   <p class="mt-1 font-semibold">{% translate "Ce que me rapportent mes dates" %}</p>
+  {% if is_owner and filters.view != 'cash' %}<p class="mt-1 text-sm text-stone-600">{% translate "Les frais comprennent les cachets et charges de l'équipe (coût réel, sinon estimation)." %}</p>{% endif %}
   <p class="mt-1 text-sm text-stone-600">{% if filters.view == 'cash' %}{% translate "Les paiements comptent à la date où l'argent est reçu, les montants attendus à leur échéance." %}{% else %}{% translate "Chaque date compte à sa date de concert, même si elle a été facturée ou payée une autre année." %}{% endif %}</p>
   <dl class="money-grid">
     {% if filters.view == 'cash' %}
