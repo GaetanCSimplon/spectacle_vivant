@@ -260,7 +260,7 @@ def test_declaring_from_a_date_preselects_it(client):
 def test_the_page_shows_no_money_and_no_private_data(client):
     person = _with_space(
         PersonFactory(
-            average_fee="321.00",
+            average_fee="8888.00",
             guso_number="GUSO-SECRET",
             social_security_number="185057800608491",
         )
@@ -269,7 +269,7 @@ def test_the_page_shows_no_money_and_no_private_data(client):
 
     page = _space(client, person).content.decode()
 
-    for secret in ("7777", "321", "GUSO-SECRET", "185057800608491", "Prix"):
+    for secret in ("7777", "8888", "GUSO-SECRET", "185057800608491", "Prix"):
         assert secret not in page
 
 
