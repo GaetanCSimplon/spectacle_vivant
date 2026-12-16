@@ -2,6 +2,12 @@
 {% comment %}Paratge on the page of a date (owner only), swapped as a whole by HTMX. Context: gig, paratge, costs_form, saved, sim_form, simulation.{% endcomment %}
 <section id="paratge" class="card scroll-mt-4 text-sm" aria-labelledby="paratge-title">
   <h2 id="paratge-title" class="mb-2 !text-xl">{% translate "Paratge" %}</h2>
+  {% if paratge_locked %}
+    {% if paratge.result %}<p class="mb-2">{% include "gigs/_paratge_pill.html" with result=paratge.result %}</p>
+    {% else %}<p class="mb-2">{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>{% endif %}
+    {% translate "Solde estimé, prix plancher, prix conseillé et « Et si… »." as locked_text %}
+    {% include "components/_plan_locked.html" with text=locked_text collectif=True %}
+  {% else %}
   {% if paratge.result %}
     <p class="mb-2 text-gray-600">
       {% blocktranslate with price=gig.price %}Date à {{ price }} € HT. Estimation à partir de vos repères.{% endblocktranslate %}
@@ -14,7 +20,7 @@
     <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>
   {% endif %}
   {% if sim_form %}
-    <details class="fold mt-3"{% if sim_form.is_bound or paratge.result and paratge.result.verdict != 'healthy' %} open{% endif %}>
+    <details id="paratge-levers" class="fold mt-3"{% if sim_form.is_bound or paratge.result and paratge.result.verdict != 'healthy' %} open{% endif %}>
       <summary class="font-semibold">{% translate "Et si…" %}</summary>
       <div class="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       {# Only the result is swapped: the focus stays on the box just ticked. #}
@@ -49,4 +55,6 @@
     <a href="{{ gig.show.get_absolute_url }}" class="btn btn-light btn-sm">{% translate "Modèle du spectacle" %}</a>
     <a href="{% url 'tenants:paratge' %}" class="btn btn-light btn-sm">{% translate "Mes repères" %}</a>
   </p>
+  {% endif %}
 </section>
+{% if oob %}{% include "gigs/_paratge_light.html" %}{% endif %}

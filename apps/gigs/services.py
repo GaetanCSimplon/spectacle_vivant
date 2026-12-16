@@ -515,35 +515,6 @@ def _volets_from_facts(gig, row):
     )
     volets = [
         _volet(
-            "contrats",
-            "C",
-            _("Contrats"),
-            row["hand"],
-            [
-                (
-                    "contract_generated",
-                    _("Contrat généré"),
-                    row["generated"],
-                    contract_url,
-                    _("Générer le contrat"),
-                ),
-                (
-                    "contract_sent",
-                    _("Contrat envoyé"),
-                    row["sent"],
-                    contract_url,
-                    _("Marquer le contrat comme envoyé"),
-                ),
-                (
-                    "contract_signed",
-                    _("Contrat signé"),
-                    row["signed"],
-                    contract_url,
-                    _("Faire signer le contrat"),
-                ),
-            ],
-        ),
-        _volet(
             "budget",
             "B",
             _("Budget"),
@@ -570,6 +541,35 @@ def _volets_from_facts(gig, row):
                     row["invoiced"] and not row["unpaid"],
                     reverse("finance:page", args=[gig.pk]),
                     _("Enregistrer les paiements"),
+                ),
+            ],
+        ),
+        _volet(
+            "contrats",
+            "C",
+            _("Contrats"),
+            row["hand"],
+            [
+                (
+                    "contract_generated",
+                    _("Contrat généré"),
+                    row["generated"],
+                    contract_url,
+                    _("Générer le contrat"),
+                ),
+                (
+                    "contract_sent",
+                    _("Contrat envoyé"),
+                    row["sent"],
+                    contract_url,
+                    _("Marquer le contrat comme envoyé"),
+                ),
+                (
+                    "contract_signed",
+                    _("Contrat signé"),
+                    row["signed"],
+                    contract_url,
+                    _("Faire signer le contrat"),
                 ),
             ],
         ),
@@ -618,16 +618,16 @@ def _volets_from_facts(gig, row):
             ],
         ),
     ]
-    if pending and not volets[1]["steps"][1]["done"]:
-        volets[1]["steps"][1]["action"] = _("Enregistrer l'accord")
+    if pending and not volets[0]["steps"][1]["done"]:
+        volets[0]["steps"][1]["action"] = _("Enregistrer l'accord")
     return volets
 
 
 def date_progress(gig):
-    """The four volets of a date, each with its steps (charter v1.3: C, B, S, R).
+    """The four volets of a date, each with its steps (charter v1.3: B, C, S, R).
 
-    Contrats: generated, sent, signed. Budget: a quote issued then accepted, an invoice issued,
-    then every invoice paid.
+    Budget: a quote issued then accepted, an invoice issued, then every invoice paid.
+    Contrats: generated, sent, signed.
     Social: someone from the team is on the date, then nothing is missing for the payroll.
     Régie: the roadmap has slots, then is shared.
     """

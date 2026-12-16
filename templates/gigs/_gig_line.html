@@ -19,6 +19,7 @@ page): no organiser nor price column, the organiser is written under the venue.{
   {% if not compact %}<td class="gig-promoter lg:max-xl:hidden"><span class="sr-only">{% translate "Organisateur" %} : </span>{{ gig.promoter.name }}</td>{% endif %}
   <td class="gig-status">
     {% include "gigs/_status_badge.html" %}
+    {% if gig.light.result %}<span class="mt-1 block">{% include "gigs/_paratge_pill.html" with result=gig.light.result %}</span>{% endif %}
     {% if not compact %}<span class="data mt-1 hidden whitespace-nowrap text-gray-600 lg:block xl:hidden"><span class="sr-only">{% translate "Cession HT" %} : </span>{{ gig.price|floatformat:"2g" }} €</span>{% endif %}
   </td>
   <td class="gig-progress">

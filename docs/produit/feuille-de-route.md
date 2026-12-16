@@ -594,6 +594,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-10-12.md` (7 PR).
 - [x] PR 1 (DAT-08, migration `gigs/0019`) : le résultat d'une date compte le coût employeur (coût réel saisi sur l'écran Social, sinon estimation) ; Paratge utilise le même coût d'équipe.
 - [x] PR 2 (CTR-11, BRD-05, BRD-06, sans migration) : un devis accepté propose de mettre à jour le prix (cession et frais annexes) ; Bord et Accueil montrent une ligne HT et une ligne TTC, avec la liste des dates à facturer et à encaisser.
 - [x] PR 3 (PAR-01, DAT-10, ORG-07, migration `catalog/0011`) : Paratge en direct à l’étape du prix, provision et marge remplaçables par spectacle, lieu habituel présélectionné, « Plus tard » en bouton principal après la création.
+- [x] PR 4 (PAR-02, PAR-05, PAR-07, DAT-09, sans migration) : feu Paratge dans l’en-tête de la fiche date, les listes et l’Accueil, visible dans toutes les offres (solde et « Et si… » en Collectif) ; volets dans l’ordre Budget, Contrats, Social, Régie.
 
 ## Radar (copilote « Ce qui coince »)
 

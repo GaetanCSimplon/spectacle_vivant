@@ -82,16 +82,22 @@ def test_a_show_without_a_model_lists_what_is_missing(client):
     assert response.context["estimate"] is None and response.context["missing"]
 
 
-@pytest.mark.parametrize(
-    "kwargs", [{"role": Membership.Role.MEMBER}, {"plan": Tenant.Plan.PILOTAGE}]
-)
-def test_no_panel_without_the_right(client, kwargs):
-    _at_price_step(client, **kwargs)
+def test_no_panel_for_a_manager(client):
+    _at_price_step(client, role=Membership.Role.MEMBER)
 
     page = client.get(reverse("gigs:wizard-details")).content.decode()
 
     assert "price-estimate" not in page
     assert _estimate(client, "1000").status_code == 403
+
+
+def test_below_collectif_the_panel_gives_the_light_only(client):
+    _at_price_step(client, plan=Tenant.Plan.PILOTAGE)
+
+    page = _estimate(client, "1000").content.decode()
+
+    assert "Paratge : Perte" in page and "Disponible avec Collectif" in page
+    assert "Solde prévisionnel" not in page and "-800" not in page
 
 
 def test_a_show_of_another_structure_in_the_session_is_not_found(client):

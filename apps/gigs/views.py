@@ -291,7 +291,7 @@ class GigWizardDetailsStepView(GigWizardMixin, View):
 
     def render_step(self, form):
         extra = {}
-        if shows_paratge(self.request):
+        if is_tenant_owner(self.request.user, self.request.tenant):
             # The wizard is boosted: its target and selection must not apply to this request.
             form.fields["price"].widget.attrs.update(
                 {
@@ -309,31 +309,29 @@ class GigWizardDetailsStepView(GigWizardMixin, View):
         return render(self.request, self.template_name, self.wizard_context(4, form=form, **extra))
 
 
-def shows_paratge(request):
-    return is_tenant_owner(request.user, request.tenant) and has_feature(request.tenant, "paratge")
-
-
 def estimate_context(tenant, data, raw_price):
     """Paratge of the date being created, at the price being typed. Nothing is saved.
 
     The show is the one of the session, never of the URL; an unusable price gives no figure.
     """
     show = get_object_or_404(Show, pk=data["show_id"], tenant=tenant)
+    locked = not has_feature(tenant, "paratge")
     try:
         price = services.clean_price(raw_price)
     except services.CannotChangePrice:
-        return {"estimate_show": show}
+        return {"estimate_show": show, "paratge_locked": locked}
     result, missing = finance_services.show_paratge(show, price=price)
-    return {"estimate_show": show, "estimate": result, "missing": missing}
+    return {"estimate_show": show, "paratge_locked": locked, "estimate": result, "missing": missing}
 
 
 class GigWizardEstimateView(GigWizardMixin, View):
-    """The Paratge panel of the price step, recomputed by HTMX (GET only, owner only)."""
+    """The Paratge panel of the price step, recomputed by HTMX (GET only, owner only).
+    Outside the Paratge offer, only the traffic light."""
 
     http_method_names = ["get"]
 
     def get(self, request):
-        if not shows_paratge(request):
+        if not is_tenant_owner(request.user, request.tenant):
             raise PermissionDenied
         redirect_response = self.require_wizard_data("show_id")
         if redirect_response:
@@ -454,6 +452,8 @@ class GigListView(TenantScopedMixin, ListView):
             gigs.exclude(status=Gig.Status.CANCELLED).filter(date__lt=today).order_by("-date")
         )
         context["cancelled_gigs"] = gigs.filter(status=Gig.Status.CANCELLED).order_by("-date")
+        if is_tenant_owner(self.request.user, self.request.tenant):
+            finance_services.attach_lights(context["upcoming_gigs"] + context["past_gigs"])
         context["filter_form"] = self.get_filter_form()
         context["status_chips"] = self._status_chips()
         context["figures"] = bord.figures_for_gigs(
@@ -494,6 +494,8 @@ class GigCalendarView(TenantScopedMixin, TemplateView):
         )
         # What the cards need: locks, roadmap sharing, progress.
         gigs = services.attach_progress(services.with_roadmap_sharing(services.with_locks(gigs)))
+        if is_tenant_owner(self.request.user, self.request.tenant):
+            finance_services.attach_lights(gigs)
         previous_month = (month_start - datetime.timedelta(days=1)).replace(day=1)
         next_month = (month_start + datetime.timedelta(days=32)).replace(day=1)
         monday = datetime.date(2024, 1, 1)  # a Monday: gives the localized weekday names
@@ -635,9 +637,12 @@ class GigDetailView(TenantScopedMixin, DetailView):
         # "Équipe de la date" (F-88): the cachets are private (owner only).
         context["is_owner"] = owner
         if context["is_owner"]:
-            if self.object.status != Gig.Status.CANCELLED and has_feature(
-                self.request.tenant, "paratge"
-            ):
+            locked = not has_feature(self.request.tenant, "paratge")
+            context["paratge_locked"] = locked
+            context["light"] = finance_services.gig_light(self.object)
+            if locked:
+                context["paratge"] = context["light"]
+            elif self.object.status != Gig.Status.CANCELLED:
                 context |= paratge_context(
                     self.object, kwargs.get("costs_form"), kwargs.get("sim_query")
                 )
@@ -975,7 +980,12 @@ class GigCostsView(TenantScopedMixin, View):
         else:
             gig.refresh_from_db()  # the form wrote its valid values on the instance
         if wants_fragment(request):
-            context = paratge_context(gig, None if saved else form) | {"saved": saved}
+            context = paratge_context(gig, None if saved else form) | {
+                "saved": saved,
+                # The light of the header is refreshed out of band.
+                "light": finance_services.gig_light(gig),
+                "oob": True,
+            }
             return render(request, "gigs/_paratge_card.html", context)
         if saved:
             messages.success(request, _("Les frais de la date sont enregistrés."))

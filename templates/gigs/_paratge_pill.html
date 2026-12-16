@@ -1,0 +1,2 @@
+{% load i18n %}{% comment %}The traffic light of a date, written in words. Context: result (of Paratge).{% endcomment %}
+<span class="pill {% if result.verdict == 'healthy' %}pill-good{% elif result.verdict == 'tight' %}pill-warn{% else %}pill-bad{% endif %}">{% translate "Paratge" %} : {{ result.verdict.label }}</span>

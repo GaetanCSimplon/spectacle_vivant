@@ -1,6 +1,10 @@
 {% load i18n %}
 {% comment %}Paratge at the price being typed (owner only). Context: estimate_show, estimate, missing.{% endcomment %}
-{% if estimate %}
+{% if estimate and paratge_locked %}
+  <p class="mb-2">{% include "gigs/_paratge_pill.html" with result=estimate %}</p>
+  {% translate "Solde estimé, prix plancher et prix conseillé." as locked_text %}
+  {% include "components/_plan_locked.html" with text=locked_text collectif=True %}
+{% elif estimate %}
   {% include "finance/_paratge_figures.html" with result=estimate creation_cost=estimate_show.creation_cost %}
   <p class="mt-2 text-gray-600">{% translate "D'après le modèle du spectacle. Rien n'est enregistré." %}</p>
 {% elif missing %}

@@ -15,6 +15,7 @@ from django.views.generic import FormView, TemplateView
 
 from apps.accounts.services import is_tenant_owner
 from apps.finance import dashboard
+from apps.finance import services as finance_services
 from apps.finance.dashboard import build_dashboard
 from apps.gigs import services as gig_services
 from apps.tenants.plans import has_feature, limit_reached
@@ -179,6 +180,8 @@ class HomeView(LoginRequiredMixin, TemplateView):
                 )
             )
             gig_services.attach_progress(context["next_gigs"])
+            if is_tenant_owner(self.request.user, self.request.tenant):
+                finance_services.attach_lights(context["next_gigs"])
         return context
 
     def get_template_names(self):

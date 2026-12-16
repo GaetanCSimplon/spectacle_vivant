@@ -49,7 +49,7 @@ def test_the_page_is_ordered_header_todo_tiles_volets_then_the_bottom_blocks(cli
     content = _page(client, gig)
 
     ids = ["gig-summary", "gig-todo", "gig-contacts"]
-    ids += [f"volet-{key}" for key in ("contrats", "budget", "social", "regie")]
+    ids += [f"volet-{key}" for key in ("budget", "contrats", "social", "regie")]
     ids += ["gig-documents", "gig-timeline", "gig-closing"]
     positions = [content.index(f'id="{name}"') for name in ids]
     assert positions == sorted(positions)
@@ -61,7 +61,7 @@ def test_the_tiles_lead_to_the_volet_sections(client):
     content = _page(client, gig)
 
     tiles = content.split('aria-label="Volets de la date"')[1].split("</nav>")[0]
-    for key in ("contrats", "budget", "social", "regie"):
+    for key in ("budget", "contrats", "social", "regie"):
         assert f'href="#volet-{key}"' in tiles and f'id="volet-{key}"' in content
 
 
@@ -89,7 +89,7 @@ def test_the_contract_has_three_steps_generated_sent_signed():
     gig = GigFactory(status=Gig.Status.CONFIRMED)
 
     def contrats():
-        return services.date_progress(gig)[0]
+        return services.date_progress(gig)[1]
 
     assert [step["done"] for step in contrats()["steps"]] == [False, False, False]
     generate_contract_pdf(gig)
@@ -105,7 +105,7 @@ def test_a_signed_contract_counts_as_sent():
     generate_contract_pdf(gig)
     mark_contract_signed(gig)
 
-    assert services.date_progress(gig)[0]["steps"][1]["done"] is True
+    assert services.date_progress(gig)[1]["steps"][1]["done"] is True
 
 
 def test_the_overall_progress_weighs_each_volet_a_quarter():
@@ -287,7 +287,7 @@ def test_the_progress_of_a_list_never_reads_another_tenants_data():
 
     [bulk] = services.attach_progress([gig])
 
-    assert bulk.progress[0]["done_count"] == 0
+    assert bulk.progress[1]["done_count"] == 0
 
 
 def test_the_summary_shows_the_address_of_the_venue_next_to_its_name(client):
@@ -451,7 +451,7 @@ def test_a_step_ticked_by_hand_moves_the_progress_of_the_page_and_of_the_list():
     [bulk] = services.attach_progress([gig])
 
     assert bulk.progress == services.date_progress(gig)
-    assert bulk.progress[1]["done_count"] == 2
+    assert bulk.progress[0]["done_count"] == 2
     assert services.overall_progress(bulk.progress) == 12
 
 
@@ -475,7 +475,7 @@ def test_the_quote_steps_follow_the_quote_and_offer_to_record_the_agreement(clie
     quote = Quote.objects.create(gig=gig, tenant=gig.tenant)
 
     def budget():
-        return [step["done"] for step in services.date_progress(gig)[1]["steps"]]
+        return [step["done"] for step in services.date_progress(gig)[0]["steps"]]
 
     assert budget() == [False, False, False, False]  # a draft is not issued
     quote.status = Quote.Status.ISSUED
