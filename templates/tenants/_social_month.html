@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n l10n %}
 <div id="social-month">
   <div class="mb-4 flex flex-wrap items-center gap-3">
     <div class="flex items-center gap-2">
@@ -73,8 +73,8 @@
         {% endif %}
       </div>
       <div class="overflow-x-auto">
-        <table class="data-table min-w-176 table-fixed max-xl:text-xs max-xl:[&_td]:px-1.5 max-xl:[&_th]:px-1.5 max-xl:[&_th]:normal-case max-xl:[&_th]:tracking-normal">
-          <colgroup><col class="w-[16%]"><col class="w-[12%]"><col class="w-[8%]"><col class="w-[7%]"><col class="w-[11%]"><col class="w-[11%]"><col class="w-[12%]"><col></colgroup>
+        <table class="data-table min-w-232 table-fixed max-xl:text-xs max-xl:[&_td]:px-1.5 max-xl:[&_th]:px-1.5 max-xl:[&_th]:normal-case max-xl:[&_th]:tracking-normal">
+          <colgroup><col class="w-[14%]"><col class="w-[11%]"><col class="w-[7%]"><col class="w-[7%]"><col class="w-[10%]"><col class="w-[10%]"><col class="w-[13%]"><col class="w-[11%]"><col></colgroup>
           <thead>
             <tr>
               <th scope="col">{% translate "Personne" %}</th>
@@ -83,6 +83,7 @@
               <th scope="col" class="num">{% translate "Heures" %}</th>
               <th scope="col" class="num">{% translate "Brut" %}</th>
               <th scope="col" class="num">{% translate "Coût estimé" %}</th>
+              <th scope="col" class="num">{% translate "Coût réel (€)" %}</th>
               <th scope="col" class="num">{% translate "Défraiements" %}</th>
               <th scope="col">{% translate "Fiche" %}</th>
             </tr>
@@ -97,6 +98,7 @@
                 <td class="num">{% if line.hours is not None %}{{ line.hours|floatformat:"-2" }}{% else %}—{% endif %}</td>
                 <td class="num">{% if line.gross is not None %}{{ line.gross|floatformat:"2g" }} €{% else %}—{% endif %}</td>
                 <td class="num">{% if line.employer_cost is not None %}{{ line.employer_cost|floatformat:"2g" }} €{% else %}—{% endif %}</td>
+                <td class="num"><input type="number" min="0" step="0.01" form="actual-costs" name="cost-{{ line.row.member.pk }}"{% if line.row.member.actual_employer_cost is not None %} value="{{ line.row.member.actual_employer_cost|unlocalize }}"{% endif %} class="w-full !px-2 text-right" aria-label="{% blocktranslate with name=line.row.person.full_name day=line.row.gig.date|date:'d/m/Y' %}Coût réel : {{ name }}, {{ day }}{% endblocktranslate %}"></td>
                 <td class="num">{{ line.expenses|floatformat:"2g" }} €</td>
                 <td>
                   {% if line.complete %}
@@ -117,6 +119,15 @@
   {% empty %}
     <p class="card mb-4 text-sm text-gray-600">{% translate "Aucune personne de l'équipe sur une date de ce mois. Ajoutez-les depuis la fiche d'une date (« Équipe de la date »), avec leur cachet." %}</p>
   {% endfor %}
+
+  {% if social_month.shows %}
+    <form id="actual-costs" method="post" action="{% url 'tenants:social-costs' %}" class="mb-4 flex flex-wrap items-center gap-3 text-sm">
+      {% csrf_token %}
+      <input type="hidden" name="mois" value="{{ month|date:'Y-m' }}">
+      <button type="submit" class="btn btn-secondary">{% translate "Enregistrer les coûts réels" %}</button>
+      <p class="!mb-0 text-gray-600">{% translate "D'après vos fiches de paie. Un coût réel remplace l'estimation dans le résultat de la date." %}</p>
+    </form>
+  {% endif %}
 
   {% if social_month.gigs_without_team %}
     <section class="card mb-4"{% if not first_incomplete %} id="a-completer"{% endif %}>

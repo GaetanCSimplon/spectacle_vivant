@@ -587,6 +587,12 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 - [x] PR F, sujets 18 à 21 (BRD-10, sans migration) : un tiroir « Détail » repliable sous chaque carte du Bòrd (Contrats : options et annulées ; Budget : les montants du tableau, selon la lecture ; Social : dépenses à valider et à rembourser, toutes dates ; Régie : dates confirmées et feuilles partagées) ; plus de rappel « à annuler par un avoir » quand un avoir est émis ; « Reste à payer » = 0 dans l'export CSV pour une date annulée ; la fiche d'une personne montre les heures d'une date en « Technicien ».
 - [x] PR G, sujets 22 à 24 (aucun code applicatif) : guide de test de la recette n°2 mis à jour ; contrôles à 375 px (page d'une date, « Ma structure », Navette : aucun débordement, aucune erreur JS) ; PDF relus en images (contrat avec « À préciser », contrat avec IBAN, Navette).
 
+## Retours de la recette du 10/12/2026
+
+Suivi et découpage : `docs/fonctionnalites/retours-recette-10-12.md` (7 PR).
+
+- [x] PR 1 (DAT-08, migration `gigs/0019`) : le résultat d'une date compte le coût employeur (coût réel saisi sur l'écran Social, sinon estimation) ; Paratge utilise le même coût d'équipe.
+
 ## Radar (copilote « Ce qui coince »)
 
 Sources de l'associé : `docs/marque/sources-associe/RADAR-PARATGE/` (`02-RADAR-copilote.md` et `03-PARATGE-agent.md` font foi). Décisions du 2026-11-13 : une seule app `radar` ; Radar seul d'abord, Paratge ensuite (calculs dans `apps/finance/services.py`) ; ajouts à `CLAUDE.md` acceptés (faits). Alertes **calculées à l'affichage**, sans modèle ni migration en V0. Aucune alerte ne bloque.

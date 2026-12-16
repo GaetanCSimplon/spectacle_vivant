@@ -26,6 +26,7 @@
             <section aria-labelledby="balance-title">
               <h2 id="balance-title" class="stat-label !text-xs !font-semibold">{% if all_years %}{% translate "Solde de trésorerie de toutes les années" %}{% else %}{% blocktranslate %}Solde de trésorerie de l'année {{ year }}{% endblocktranslate %}{% endif %} ({% translate "TTC encaissé − dépensé" %})</h2>
               <p class="stat-value">{% if overview.result > 0 %}+ {% endif %}{{ overview.result|floatformat:"0g" }} €</p>
+              {% if overview.team_included %}<p class="text-sm text-stone-500">{% translate "Charges de l'équipe comprises (coût réel, sinon estimation)" %}</p>{% endif %}
               <p class="mt-1">
                 {% if overview.result > 0 %}<span class="pill pill-good">{% translate "Excédent" %}</span>
                 {% elif overview.result < 0 %}<span class="pill pill-bad">{% translate "Déficit" %}</span>

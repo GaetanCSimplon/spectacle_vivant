@@ -55,6 +55,7 @@ Dire à l'artiste ce que doit valoir une date (prix plancher, prix conseillé, c
 - 2026-12-07 — Option 3b : les frais de la date sont copiés du spectacle à la création et modifiables sur la date ; les cachets viennent de l'équipe de la date quand elle existe.
 - 2026-12-07 — Trois montants distincts conservés : « reste prévu », « reste réel » (Bòrd, inchangés) et « solde prévisionnel » (Paratge, estimation) ; chacun calculé par une seule fonction de apps/finance/services.py.
 - 2026-12-07 — §12 de la spécification validé : ligne « administratif / paie » reprise ; commission à 0 % et masquée ; « 507 h » non reprises.
+- 2026-12-16 — Recette du 10/12 (DAT-08) : les « restes » d'une date comptent le coût employeur (coût réel saisi, sinon estimation). Le « solde prévisionnel » de Paratge garde sa formule, avec le même coût d'équipe ; la carte explique l'écart.
 - 2026-12-07 — PR 1 : le taux de charges (`employer_cost_rate`) quitte « Fiche › Social » et se règle seulement dans « Ma structure › Paratge » ; il sert toujours à l'écran Social.
 - 2026-12-07 — PR 1 : les trois repères se saisissent en pourcentages entiers et sont stockés en fractions.
 - 2026-12-07 — PR 1 : le feu compare les montants arrondis au centime (ceux affichés) ; avec 0 artiste le cachet maximum vaut « — » ; sans prix conseillé calculable, « Perte » si le solde est négatif, sinon « Juste ».

@@ -13,7 +13,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - CLAUDE.md §6.1, §6.2, §10 ; DESIGN.md ; docs/marque/charte-graphique.md ; docs/technique/verification-visuelle.md
 
 ## Découpage en PR
-- [ ] PR 1 — Un seul résultat par date, avec le coût réel (DAT-08)
+- [x] PR 1 — Un seul résultat par date, avec le coût réel (DAT-08)
   - Objectif : le résultat d'une date compte le coût employeur (coût réel saisi s'il existe, sinon estimation brut × (1 + taux), marquée « estimation ») au lieu du cachet brut. Nouveau champ `GigMember.actual_employer_cost` (vide ou montant), saisi à la main d'après la fiche de paie dans une colonne « Coût réel » de l'écran Social, propriétaire seul ; jamais calculé (§10). Suppression de l'encadré sur les cachets comptés deux fois. Paratge, la fiche date et le Bord affichent le même chiffre.
   - Fichiers : apps/gigs/models.py (+ migration) ; apps/finance/services.py (`gig_balance`, `GigBalance`, assemblage Paratge) ; formulaire et gabarit de l'écran Social ; templates/gigs/_gig_figures.html, templates/finance/_body.html ; apps/finance/bord.py ; export des données.
   - Tests : date du 12/12 → résultat 700 € sur la fiche date, le Bord et Paratge ; coût réel prioritaire sur l'estimation ; date annulée ; gestionnaire (ni cachets ni coût réel, saisie refusée) ; montant négatif refusé ; isolation ; export.
@@ -68,8 +68,12 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — Mise à jour du prix proposée quand le devis est marqué accepté (pas à l'émission).
 - 2026-12-16 — Bòrd Artiste : ART-01 et ART-04 dans ce plan ; ART-03 dans un chantier séparé.
 - 2026-12-16 — Plan regroupé en 7 PR (au lieu de 14).
+- 2026-12-16 — PR 1 : un coût réel saisi à 0 € remplace l'estimation ; les coûts réels sont exportés dans `dates.csv` (propriétaire seul) ; la Navette (PDF, CSV) ne change pas.
+- 2026-12-16 — PR 1 : « même chiffre » vaut pour la fiche date et le Bord ; Paratge garde sa provision et son amortissement (même coût d'équipe, écart expliqué sur la carte).
 
 ## Points en suspens
+- PR 1 : la lecture « Ma trésorerie » du Bord ne compte pas le coût de l'équipe (un cachet n'a pas de date de paiement), comme avant : son « reste réel » peut différer de celui d'une date. À traiter avec la PR 2.
+- PR 1 : une ancienne dépense « Cachets » qui double l'équipe est comptée deux fois, sans avertissement depuis le retrait de l'encadré.
 - OFF-01 (Stripe et plafonds Découverte) : suivi dans docs/fonctionnalites/abonnements.md.
 - CTR-14 (mention d'exonération de TVA selon le régime) : à valider par le juriste (tâche bp14).
 - PAR-06 (libellé ou formule du « prix conseillé ») : décision de Jeff.
@@ -80,3 +84,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 
 ## Journal
 - 2026-12-16 — Plan validé.
+- 2026-12-16 — PR 1 faite (branche `feature/retours-recette-10-12-resultat-date`), migration `gigs/0019`.

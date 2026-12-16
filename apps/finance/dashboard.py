@@ -446,6 +446,7 @@ def year_overview(tenant, year, with_fees=False):
         "planned_excl_tax": planned_excl_tax,
         "remaining_planned": remaining_planned(planned_excl_tax, spent),
         "result": remaining_real(received, spent),
+        "team_included": with_fees,
     }
 
 

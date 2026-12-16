@@ -1,8 +1,9 @@
 from urllib.parse import parse_qsl, urlencode
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Max, ProtectedError, Q, Sum
 from django.http import FileResponse, Http404, HttpResponse
@@ -40,7 +41,7 @@ from apps.documents.services import render_sample_contract_pdf
 from apps.finance import bord
 from apps.finance.models import Expense
 from apps.gigs import services as gig_services
-from apps.gigs.models import Gig
+from apps.gigs.models import Gig, GigMember
 
 from . import message_templates, social
 from .data_export import build_export_zip
@@ -544,6 +545,33 @@ class SocialView(OwnerRequiredMixin, PlanFeatureRequiredMixin, TemplateView):
             employer_missing=social.employer_missing(tenant),
         )
         return context
+
+
+class SocialCostsView(OwnerRequiredMixin, PlanFeatureRequiredMixin, View):
+    """The actual employer costs of a month, typed from the payslips (owner only, POST only),
+    saved all or nothing."""
+
+    required_feature = "social"
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        first = social.parse_month(request.POST.get("mois"), timezone.localdate())
+        back = redirect(f"{reverse('tenants:social')}?mois={first:%Y-%m}")
+        field = forms.DecimalField(
+            required=False, min_value=0, max_digits=10, decimal_places=2, localize=True
+        )
+        rows = social.social_rows(request.tenant, *social.month_bounds(first))
+        members = [r.member for r in rows if f"cost-{r.member.pk}" in request.POST]
+        try:
+            for member in members:
+                member.actual_employer_cost = field.clean(request.POST[f"cost-{member.pk}"])
+        except ValidationError:
+            messages.error(request, _("Aucun coût n'a été enregistré : saisissez des montants."))
+            return back
+        GigMember.objects.bulk_update(members, ["actual_employer_cost"])
+        messages.success(request, _("Les coûts réels sont enregistrés."))
+        return back
 
 
 class SocialFollowView(OwnerRequiredMixin, PlanFeatureRequiredMixin, View):

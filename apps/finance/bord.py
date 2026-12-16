@@ -121,6 +121,7 @@ def figures_for_gigs(tenant, gigs, with_fees=False):
         "received": received,
         "remaining_planned": remaining_planned(planned, spent),
         "remaining_real": remaining_real(received, spent),
+        "team_included": with_fees,
     }
 
 
@@ -327,7 +328,7 @@ def expenses(tenant, filters, with_fees=False):
     """Expenses recorded in the period, by category (money really spent, as typed in).
 
     Activity reading, owner, nobody picked in "spent by": the team pay of the dates is added as
-    a "Cachets (équipe)" line, as in the Budget of a date.
+    a "Cachets et charges (équipe)" line, as in the Budget of a date.
     """
     rows = _expense_rows(tenant, filters)
     by_category = [
@@ -338,7 +339,8 @@ def expenses(tenant, filters, with_fees=False):
         ids = _gigs(tenant, filters).values_list("pk", flat=True)
         fees = sum(team_fees_by_gig(tenant, ids).values(), ZERO)
         if fees:
-            by_category.append({"category": _("Cachets (équipe)"), "total": fees})
+            label = _("Cachets et charges (équipe, estimation)")
+            by_category.append({"category": label, "total": fees})
             by_category.sort(key=lambda row: -row["total"])
     largest = by_category[0]["total"] if by_category else ZERO
     for row in by_category:  # bar length, relative to the largest category

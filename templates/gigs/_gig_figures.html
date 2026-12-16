@@ -14,6 +14,7 @@ width (container queries): full width on the list, half on the calendar.{% endco
       <div title="{% translate 'Prévisionnel moins les dépenses' %}"><dt>{% translate "Reste prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ figures.remaining_planned|floatformat:"0g" }} €</dd></div>
       <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC encaissé − dépensé)</dt><dd class="data text-2xl font-medium">{{ figures.remaining_real|floatformat:"0g" }} €</dd></div>
     </dl>
+    {% if figures.team_included %}<p class="mt-2 text-xs">{% translate "Les restes comprennent les cachets et charges de l'équipe (coût réel, sinon estimation)." %}</p>{% endif %}
   </div>
   <div class="flex flex-col items-start gap-2 border-white/20 @2xl:border-l @2xl:pl-6">
     {% if gig_count %}<p class="!mb-0 font-semibold">{% blocktranslate count counter=gig_count %}{{ counter }} date affichée{% plural %}{{ counter }} dates affichées{% endblocktranslate %}</p>{% endif %}

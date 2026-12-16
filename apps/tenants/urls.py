@@ -98,6 +98,7 @@ urlpatterns = [
         name="person-account-remove",
     ),
     path("social/", views.SocialView.as_view(), name="social"),
+    path("social/couts/", views.SocialCostsView.as_view(), name="social-costs"),
     path("social/suivi/", views.SocialFollowView.as_view(), name="social-follow"),
     path("social/historique/", views.SocialHistoryView.as_view(), name="social-history"),
     path("social/export/", views.SocialExportView.as_view(), name="social-export"),

@@ -890,3 +890,54 @@ def test_a_technician_date_exports_no_cachet_and_the_chosen_job(client):
     row = next(csv.DictReader(io.StringIO(content), delimiter=";"))
 
     assert (row["categorie"], row["nb_cachets"], row["nb_heures"]) == ("technicien", "", "8.00")
+
+
+def _cost_line(tenant):
+    show = ShowFactory(tenant=tenant)
+    gig = GigFactory(tenant=tenant, show=show, date=NOV)
+    return _on(gig, _person(tenant))
+
+
+def _post_cost(client, member, value):
+    data = {"mois": "2026-11", f"cost-{member.pk}": value}
+    return client.post(reverse("tenants:social-costs"), data)
+
+
+def test_the_owner_types_and_clears_an_actual_cost(client):
+    member = _cost_line(_login(client))
+
+    assert _post_cost(client, member, "231.45").status_code == 302
+    member.refresh_from_db()
+    assert member.actual_employer_cost == Decimal("231.45")
+    text = client.get(reverse("tenants:social"), {"mois": "2026-11"}).content.decode()
+    assert 'value="231.45"' in text
+
+    _post_cost(client, member, "")
+    member.refresh_from_db()
+    assert member.actual_employer_cost is None
+
+
+@pytest.mark.parametrize("value", ["-1", "abc", "1.234"])
+def test_a_wrong_actual_cost_saves_nothing(client, value):
+    member = _cost_line(_login(client))
+
+    _post_cost(client, member, value)
+
+    member.refresh_from_db()
+    assert member.actual_employer_cost is None
+
+
+def test_a_manager_cannot_type_an_actual_cost(client):
+    member = _cost_line(_login(client, role="member"))
+
+    assert _post_cost(client, member, "10").status_code == 403
+
+
+def test_another_tenants_line_is_never_changed(client):
+    other = _cost_line(MembershipFactory().tenant)
+    _login(client)
+
+    _post_cost(client, other, "10")
+
+    other.refresh_from_db()
+    assert other.actual_employer_cost is None

@@ -4,9 +4,10 @@ import pytest
 from django.urls import reverse
 
 from apps.gigs.factories import GigMemberFactory
+from apps.gigs.models import Gig
 from apps.tenants.factories import MembershipFactory
 
-from .. import services
+from .. import bord, services
 from ..factories import ExpenseFactory
 from ..models import Expense
 from .helpers import make_gig
@@ -25,11 +26,11 @@ def test_fees_are_added_to_what_was_spent_to_the_cent():
 
     balance = services.gig_balance(gig)
 
-    assert balance.fees == D("200.55")
+    assert balance.fees == D("290.80")  # 174.80 + 116.00, charges included
     assert balance.entered == D("50.10")
-    assert balance.spent == D("250.65")
-    assert balance.result == D("-250.65")
-    assert not balance.fees_double_count
+    assert balance.spent == D("340.90")
+    assert balance.result == D("-340.90")
+    assert balance.fees_estimated
 
 
 def test_a_gig_without_team_has_no_fees():
@@ -46,24 +47,6 @@ def test_a_cancelled_gig_has_no_fees():
     assert services.gig_balance(gig).fees == 0
 
 
-def test_a_fees_expense_next_to_team_fees_is_flagged():
-    gig = make_gig()
-    GigMemberFactory(gig=gig, cachet_amount="100.00")
-    ExpenseFactory(gig=gig, category=Expense.Category.FEES, amount="100.00")
-
-    balance = services.gig_balance(gig)
-
-    assert balance.fees_double_count
-    assert balance.spent == D("200.00")  # warned, never blocked or corrected
-
-
-def test_a_fees_expense_without_team_fees_is_not_flagged():
-    gig = make_gig()
-    ExpenseFactory(gig=gig, category=Expense.Category.FEES, amount="100.00")
-
-    assert not services.gig_balance(gig).fees_double_count
-
-
 def test_other_tenants_members_are_not_counted():
     gig = make_gig()
     GigMemberFactory(cachet_amount="999.00")  # another tenant's gig
@@ -71,7 +54,7 @@ def test_other_tenants_members_are_not_counted():
     assert services.gig_balance(gig).fees == 0
 
 
-def test_the_pages_show_the_two_lines_and_the_warning(client):
+def test_the_pages_show_the_cost_of_the_team(client):
     gig = make_gig()
     client.force_login(MembershipFactory(tenant=gig.tenant).user)
     GigMemberFactory(gig=gig, cachet_amount="100.00")
@@ -79,10 +62,10 @@ def test_the_pages_show_the_two_lines_and_the_warning(client):
 
     for url in (reverse("gigs:detail", args=[gig.pk]), reverse("finance:page", args=[gig.pk])):
         text = client.get(url).content.decode()
-        assert "Cachets (depuis Social, estimé)" in text
-        assert "Coût employeur estimé" in text
+        assert "Cachets et charges (depuis Social) · estimation" in text
+        assert "145,00" in text
         assert "dont dépenses saisies" in text
-        assert "comptés deux fois" in text
+        assert "comptés deux fois" not in text
 
 
 def test_another_tenant_gets_404_on_the_pages(client):
@@ -101,7 +84,7 @@ def test_a_plain_member_never_sees_the_fees(client):
     for url in (reverse("gigs:detail", args=[gig.pk]), reverse("finance:page", args=[gig.pk])):
         text = client.get(url).content.decode()
         assert "777" not in text
-        assert "Cachets (depuis Social" not in text
+        assert "Cachets et charges" not in text
         assert "Coût employeur" not in text
         assert "145" not in text
 
@@ -118,14 +101,35 @@ def test_remaining_planned_and_real_come_from_the_same_two_functions():
     assert balance.result == D("-50.10")
 
 
-def test_employer_cost_is_an_estimation_to_the_cent_and_not_spent():
+def test_employer_cost_is_an_estimation_to_the_cent_and_is_spent():
     gig = make_gig()  # default reference rate: 45 %
     GigMemberFactory(gig=gig, cachet_amount="100.55")
 
     balance = services.gig_balance(gig)
 
-    assert balance.fees_employer_cost == D("145.80")  # 100.55 x 1.45 = 145.7975
-    assert balance.spent == D("100.55")  # information only
+    assert balance.spent == D("145.80")  # 100.55 x 1.45 = 145.7975
+    assert balance.fees_estimated
+
+
+def test_the_actual_cost_replaces_the_estimation_everywhere():
+    gig = make_gig(price="990.00")
+    GigMemberFactory(gig=gig, cachet_amount="200.00", actual_employer_cost="301.20")
+
+    balance = services.gig_balance(gig)
+
+    assert (balance.spent, balance.fees_estimated) == (D("301.20"), False)
+    assert balance.remaining_planned == D("688.80")
+    assert services.team_fees_by_gig(gig.tenant, [gig.pk]) == {gig.pk: D("301.20")}
+
+
+def test_the_case_of_the_review_gives_one_result_on_the_date_and_the_bord():
+    gig = make_gig(price="990.00", gig_fields={"status": Gig.Status.CONFIRMED})
+    GigMemberFactory(gig=gig, cachet_amount="200.00")
+
+    balance = services.gig_balance(gig)
+    figures = bord.figures_for_gigs(gig.tenant, Gig.objects.all(), with_fees=True)
+
+    assert balance.remaining_planned == figures["remaining_planned"] == D("700.00")
 
 
 def test_a_plain_member_gets_no_employer_cost():
@@ -135,7 +139,7 @@ def test_a_plain_member_gets_no_employer_cost():
     balance = services.gig_balance(gig, with_fees=False)
 
     assert balance.fees == 0
-    assert balance.fees_employer_cost == 0
+    assert not balance.fees_estimated
 
 
 def test_the_expense_form_no_longer_offers_fees_for_a_new_expense():
@@ -147,7 +151,7 @@ def test_the_expense_form_no_longer_offers_fees_for_a_new_expense():
     assert Expense.Category.FEES not in [value for value, _ in form.fields["category"].choices]
 
 
-def test_an_old_fees_expense_stays_editable_and_flagged():
+def test_an_old_fees_expense_stays_editable():
     from ..forms import ExpenseForm
 
     gig = make_gig()
@@ -157,7 +161,6 @@ def test_an_old_fees_expense_stays_editable_and_flagged():
     form = ExpenseForm(instance=old, tenant=gig.tenant)
 
     assert Expense.Category.FEES in [value for value, _ in form.fields["category"].choices]
-    assert services.gig_balance(gig).fees_double_count
     old.refresh_from_db()
     assert old.amount == D("100.00")  # kept, never deleted
 
