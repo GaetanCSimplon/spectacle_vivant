@@ -108,3 +108,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 5 faite (branche `feature/retours-recette-10-12-devis-factures`), sans migration.
 - 2026-12-16 — PR 6 faite (branche `feature/retours-recette-10-12-spectacles`), sans migration.
 - 2026-12-16 — PR 7 faite (branche `feature/retours-recette-10-12-artiste`), migration `tenants/0028`. Toutes les PR du plan sont faites.
+- 2026-12-16 — PR 7 fusionnée (#506). Livraison reportée : elle se fera avec les abonnements.

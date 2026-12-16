@@ -50,6 +50,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-11 — Changements de formule, de périodicité, d'accès artistes, de carte et résiliation : par le portail client Stripe ; l'app recopie `Tenant.plan` et `extra_artist_accesses` depuis Stripe (plus réglés à la main pour une structure abonnée).
 - 2026-12-11 — Limite de Découverte : 10 dates **actives**, comme dans la spécification (remplace « quel que soit leur statut » du chantier formules).
 - 2026-12-11 — Interrupteur `SUBSCRIPTIONS_ENABLED` : éteint, rien ne change (nouvelles structures en Collectif offert) ; allumé au lancement commercial.
+- 2026-12-16 — Pas de livraison en production avant ce chantier : la prochaine livraison comprendra les abonnements, avec les formules et les retours de la recette du 10/12 restés sur `main`.
 
 ## Points en suspens
 - Définition d'une « date active » : non annulée ? non annulée et pas encore passée ? À trancher au démarrage de la PR 1.
@@ -61,3 +62,4 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 
 ## Journal
 - 2026-12-11 — Plan validé.
+- 2026-12-16 — Prochain chantier : PR 1. Migrations déjà en attente de livraison : `catalog/0011`, `gigs/0019`, `tenants/0026` à `0028`.
