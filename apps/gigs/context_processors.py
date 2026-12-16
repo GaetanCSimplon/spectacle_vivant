@@ -5,8 +5,8 @@ from .models import Gig
 
 DATE_NAMESPACES = {"gigs", "documents", "roadmaps", "finance"}
 VOLETS = (
-    ("contrats", _("Contrats")),
     ("budget", _("Budget")),
+    ("contrats", _("Contrats")),
     ("social", _("Social")),
     ("regie", _("Régie")),
 )

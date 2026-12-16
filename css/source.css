@@ -938,7 +938,7 @@
   }
 
   /* Status pills: dark text on a light tint of the state colour (never the colour alone). */
-  /* Volets (charter v1.3): one colour = one volet, always with its name or its letter C/B/S/R.
+  /* Volets (charter v1.3): one colour = one volet, always with its name or its letter B/C/S/R.
      Contrats navy, Budget coral, Social ocean, Régie light blue with a navy outline. */
   .volet-chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-0.5

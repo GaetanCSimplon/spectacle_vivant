@@ -15,7 +15,7 @@ from apps.radar import rules
 from . import services
 from .models import Gig
 
-LETTERS = "CBSR"
+LETTERS = "BCSR"
 VOLET_OF_RULE = {
     "RAD-10": "C",
     "RAD-11": "C",

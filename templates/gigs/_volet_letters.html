@@ -1,5 +1,5 @@
 {% load i18n %}
-{% comment %}The four volets of a live date as letters C·B·S·R (`gig.progress`).{% endcomment %}
+{% comment %}The four volets of a live date as letters B·C·S·R (`gig.progress`).{% endcomment %}
 {% if gig.progress and gig.status != 'cancelled' %}
   <ul class="flex gap-1" aria-label="{% translate 'Avancement de la date' %}">
     {% for volet in gig.progress %}

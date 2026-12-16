@@ -81,7 +81,8 @@ def test_alerts_join_their_volet_before_its_step():
     tasks = gig_todo(gig)
     letters = [t.letter for t in tasks]
 
-    assert letters == sorted(letters, key="CBSR".index)
+    assert letters[0] == "C"  # the blocking contract stays on top
+    assert letters[1:] == sorted(letters[1:], key="BCSR".index)
     regie = [t for t in tasks if t.letter == "R"]
     assert [bool(t.severity) for t in regie] == [True, True, False]  # RAD-20, RAD-26, step
 
@@ -133,7 +134,7 @@ def test_an_option_asks_for_its_confirmation_then_shows_the_alerts_only():
 def test_a_past_date_drops_regie_and_the_alerts():
     tasks = gig_todo(_gig(date=_day(-2)))
 
-    assert [t.letter for t in tasks] == ["C", "B", "S"]
+    assert [t.letter for t in tasks] == ["B", "C", "S"]
     assert not any(t.severity for t in tasks)
 
 

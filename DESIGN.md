@@ -191,7 +191,7 @@ Un seul composant, `.data-table`, dans un encadré : en-tête grisé, montants �
 
 ### Chips
 - **État** : `.pill` avec `.pill-good`, `.pill-good-strong`, `.pill-warn`, `.pill-bad`, `.pill-neutral` (suivi : `.pill-sign`, `.pill-prospect`).
-- **Volet** : `_volet_chip.html` (lettre C, B, S, R et nom) ; avancement `.volet-step` (plein = fait, hachuré = commencé).
+- **Volet** : `_volet_chip.html` (lettre B, C, S, R et nom) ; avancement `.volet-step` (plein = fait, hachuré = commencé).
 - **Annuaire** : `.entity-promoter`, `.entity-venue`, `.entity-contact`.
 - **Document** : `.doc-tag`. **Filtre** : `.filter-chip`.
 

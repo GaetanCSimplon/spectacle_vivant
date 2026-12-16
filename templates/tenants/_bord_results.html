@@ -13,25 +13,8 @@
   </div>
 {% endif %}
 
-{# The four volets (charter v1.3): Contrats navy, Budget accent, Social ocean, Régie light blue. 8 px at least between neighbours. Same height, the action at the bottom. #}
+{# The four volets (charter v1.3): Budget accent, Contrats navy, Social ocean, Régie light blue. 8 px at least between neighbours. Same height, the action at the bottom. #}
 <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-  <section class="card card-navy flex flex-col" aria-labelledby="bord-contrats">
-    <h2 id="bord-contrats" class="stat-label !text-xs !font-semibold">C · {% translate "Contrats" %}</h2>
-    <p class="stat-value whitespace-nowrap">{{ volets.contracts_signed }}/{{ volets.contracts_total }}</p>
-    <p class="mt-1 text-sm">{% translate "dates signées sur les dates confirmées" %}</p>
-    <details class="fold mt-1 text-sm" id="bord-contrats-detail">
-      <summary>{% translate "Détail" %}</summary>
-      <ul class="space-y-0.5 pb-1">
-        <li>{% blocktranslate count n=dates.options %}{{ n }} option, comptée à part{% plural %}{{ n }} options, comptées à part{% endblocktranslate %}</li>
-        <li>{% blocktranslate count n=dates.cancelled %}{{ n }} annulée{% plural %}{{ n }} annulées{% endblocktranslate %}</li>
-      </ul>
-    </details>
-    {% if incomplete_dates %}
-      <p class="mt-2"><span class="pill pill-warn">{% blocktranslate count n=incomplete_dates %}{{ n }} date confirmée à compléter{% plural %}{{ n }} dates confirmées à compléter{% endblocktranslate %}</span></p>
-    {% endif %}
-    <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm">{% translate "Voir mes dates" %} →</a></div>
-  </section>
-
   <section class="card card-accent flex flex-col" aria-labelledby="bord-budget">
     <h2 id="bord-budget" class="stat-label !text-xs !font-semibold">B · {% translate "Budget" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ headline|floatformat:"0g" }} €</p>
@@ -71,6 +54,23 @@
       </ul>
     </details>
     <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="#operations" class="btn btn-secondary btn-sm">{% translate "Voir le détail" %} →</a></div>
+  </section>
+
+  <section class="card card-navy flex flex-col" aria-labelledby="bord-contrats">
+    <h2 id="bord-contrats" class="stat-label !text-xs !font-semibold">C · {% translate "Contrats" %}</h2>
+    <p class="stat-value whitespace-nowrap">{{ volets.contracts_signed }}/{{ volets.contracts_total }}</p>
+    <p class="mt-1 text-sm">{% translate "dates signées sur les dates confirmées" %}</p>
+    <details class="fold mt-1 text-sm" id="bord-contrats-detail">
+      <summary>{% translate "Détail" %}</summary>
+      <ul class="space-y-0.5 pb-1">
+        <li>{% blocktranslate count n=dates.options %}{{ n }} option, comptée à part{% plural %}{{ n }} options, comptées à part{% endblocktranslate %}</li>
+        <li>{% blocktranslate count n=dates.cancelled %}{{ n }} annulée{% plural %}{{ n }} annulées{% endblocktranslate %}</li>
+      </ul>
+    </details>
+    {% if incomplete_dates %}
+      <p class="mt-2"><span class="pill pill-warn">{% blocktranslate count n=incomplete_dates %}{{ n }} date confirmée à compléter{% plural %}{{ n }} dates confirmées à compléter{% endblocktranslate %}</span></p>
+    {% endif %}
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="{% url 'gigs:list' %}" class="btn btn-secondary btn-sm">{% translate "Voir mes dates" %} →</a></div>
   </section>
 
   <section class="card card-ocean flex flex-col" aria-labelledby="bord-social">
