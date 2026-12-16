@@ -1,0 +1,13 @@
+{% load i18n %}{% comment %}The dates behind "left to invoice" or "left to collect". Context: id, label, total, rows, url_name.{% endcomment %}
+<details class="fold py-2" id="{{ id }}">
+  <summary><span class="flex flex-wrap items-baseline gap-x-3"><strong>{{ label }}</strong><span class="data text-lg">{{ total|floatformat:"0g" }} €</span><span class="text-sm text-stone-600">{% blocktranslate count n=rows|length %}{{ n }} date{% plural %}{{ n }} dates{% endblocktranslate %}</span></span></summary>
+  {% if rows %}
+    <ul class="mt-1 divide-y divide-page-line text-sm">
+      {% for row in rows %}
+        <li><a href="{% url url_name row.gig.pk %}" class="flex min-h-11 items-center justify-between gap-3 py-2"><span class="min-w-0 text-blue-700 underline"><span class="data">{{ row.gig.date|date:"d/m/Y" }}</span> — {{ row.gig.show.title }}</span><strong class="data shrink-0">{{ row.amount|floatformat:"0g" }} €</strong></a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-1 text-sm text-stone-600">{% translate "Aucune date concernée." %}</p>
+  {% endif %}
+</details>

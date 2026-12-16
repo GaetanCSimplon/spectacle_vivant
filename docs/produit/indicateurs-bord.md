@@ -45,6 +45,8 @@ Le Bord se lit de deux façons, au choix en haut de la page, avec la même péri
 
 **Cas de contrôle (recette n°1).** Concert le 15/03/2027, 3 000 € HT, acompte de 900 € facturé et encaissé le 10/11/2026 : activité 2027 = 3 000 € ; argent 2026 = 900 € encaissés ; argent 2027 = le restant (2 100 € HT, plus la TVA le cas échéant) à encaisser. Une facture émise sur une date annulée reste comptée (avoirs en négatif).
 
+**Deux lignes de chiffres (CTR-11, BRD-05, BRD-06, 2026-12-16).** La recette **prévue** d'une date est son prix de cession **plus ses frais annexes**. La lecture « activité » du Bord et l'Accueil montrent deux lignes, chacune dans une seule base : **HT** (Prévu, Facturé, Reste à facturer) et **TTC** (Facturé, Encaissé, Reste à encaisser). Toutes portent sur les dates de la période (ou de l'année) : l'encaissé est ce qui a été reçu pour ces dates, quand que ce soit. « Reste à facturer » et « Reste à encaisser » ouvrent la liste des dates concernées ; une date annulée n'attend rien. L'Accueil ne compte dans le prévu que les dates confirmées ou signées. « Ma trésorerie » est inchangée et ne compte pas les cachets de l'équipe (pas de date de paiement), ce que l'écran dit.
+
 ## 4. Indicateurs
 | Indicateur | Définition | Détail au clic |
 |---|---|---|

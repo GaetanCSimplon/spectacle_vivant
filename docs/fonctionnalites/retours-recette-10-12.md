@@ -19,7 +19,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
   - Tests : date du 12/12 → résultat 700 € sur la fiche date, le Bord et Paratge ; coût réel prioritaire sur l'estimation ; date annulée ; gestionnaire (ni cachets ni coût réel, saisie refusée) ; montant négatif refusé ; isolation ; export.
   - Documents à relire : paratge.md (décision du 07/12 remplacée) ; CLAUDE.md §6.2 et §10.
   - Risques : migration `gigs` ; un seul endroit de calcul (`apps/finance/services.py`) ; données personnelles (coût d'une personne) réservées au propriétaire.
-- [ ] PR 2 — Devis, prix de la date et Bord (CTR-11, BRD-05, BRD-06)
+- [x] PR 2 — Devis, prix de la date et Bord (CTR-11, BRD-05, BRD-06)
   - Objectif : quand un devis est marqué accepté, proposer « Mettre à jour le prix de la date ? » : lignes « cession » → `Gig.price`, autres lignes → `Gig.extra_fees_amount`, trace dans `PriceChange` ; le devis n'est jamais modifié. Le prévu d'une date devient cession + frais. Bord et Accueil : deux lignes chacune dans une seule base (« Prévu HT / Facturé HT / Reste à facturer HT » et « Facturé TTC / Encaissé TTC / Reste à encaisser TTC ») ; les vignettes Reste à facturer et Reste à encaisser ouvrent la liste cliquable des dates concernées.
   - Fichiers : apps/documents (vue d'acceptation du devis, service) ; apps/gigs/services.py ; apps/finance/services.py, bord.py, dashboard.py ; templates/tenants/_bord_results.html, templates/core/home.html, gabarit de confirmation.
   - Tests : devis 1 500 + 200 accepté → cession 1 500, frais 200, reste à facturer 1 700 ; refus de la mise à jour → rien ne change ; chiffres 2026 de la recette (reste à facturer 1 050 €) ; avoirs ; dates annulées ; isolation des listes de dates ; gestionnaire.
@@ -71,8 +71,12 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 1 : un coût réel saisi à 0 € remplace l'estimation ; les coûts réels sont exportés dans `dates.csv` (propriétaire seul) ; la Navette (PDF, CSV) ne change pas.
 - 2026-12-16 — PR 1 : « même chiffre » vaut pour la fiche date et le Bord ; Paratge garde sa provision et son amortissement (même coût d'équipe, écart expliqué sur la carte).
 
+- 2026-12-16 — PR 2 : « Encaissé » et « Reste à encaisser » (activité, Accueil) portent sur les dates affichées ; l'Accueil ne prévoit plus les options ; les factures « totale » et « solde » proposent une ligne de frais annexes, l'acompte reste sur la cession ; « Ma trésorerie » dit qu'elle est hors cachets.
+
 ## Points en suspens
-- PR 1 : la lecture « Ma trésorerie » du Bord ne compte pas le coût de l'équipe (un cachet n'a pas de date de paiement), comme avant : son « reste réel » peut différer de celui d'une date. À traiter avec la PR 2.
+- PR 2 : une facture émise sur une date annulée compte dans « Facturé » sur le Bord, pas sur l'Accueil ; impayée et sans avoir, la ligne TTC du Bord ne tombe pas juste.
+- PR 2 : après un avoir partiel, « Reste à encaisser » (par date) peut différer de « Factures à encaisser » (par facture, non nette des avoirs).
+- PR 2 : « frais de ces dates » (dépenses, Bord) et « frais annexes » (facturés) peuvent se confondre ; renommer le premier en « dépenses » ?
 - PR 1 : une ancienne dépense « Cachets » qui double l'équipe est comptée deux fois, sans avertissement depuis le retrait de l'encadré.
 - OFF-01 (Stripe et plafonds Découverte) : suivi dans docs/fonctionnalites/abonnements.md.
 - CTR-14 (mention d'exonération de TVA selon le régime) : à valider par le juriste (tâche bp14).
@@ -85,3 +89,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 ## Journal
 - 2026-12-16 — Plan validé.
 - 2026-12-16 — PR 1 faite (branche `feature/retours-recette-10-12-resultat-date`), migration `gigs/0019`.
+- 2026-12-16 — PR 2 faite (branche `feature/retours-recette-10-12-devis-bord`), sans migration.

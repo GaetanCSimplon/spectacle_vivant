@@ -484,7 +484,7 @@ def test_the_money_grid_keeps_planned_invoiced_and_received_apart(client):
     finance_services.record_payment(issued_invoice(gig), "250.00", TODAY, "transfer")
 
     content = client.get(URL).content.decode()
-    grid = content.split('class="money-grid"')[1].split("</dl>")[0]
+    grid = content.split('class="money-grid', 1)[1].split('id="bord-chart"')[0]
 
     for label, amount in (
         ("Prévisionnel", "3\xa0000"),
@@ -537,7 +537,7 @@ def test_each_volet_has_a_closed_drawer_with_its_detail(client):
     contrats = _drawer(content, "contrats")
     assert "1 option, comptée à part" in contrats and "1 annulée" in contrats
     budget = _drawer(content, "budget")
-    grid = content.split('class="money-grid"')[1].split("</dl>")[0]
+    grid = content.split('class="money-grid', 1)[1].split('id="bord-chart"')[0]
     # Same amounts as the « Mon chiffre d'affaires » table.
     for label, amount in (
         ("Prévisionnel", "3\xa0000"),

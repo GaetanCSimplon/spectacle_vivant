@@ -105,6 +105,11 @@ urlpatterns = [
         name="quote-accept",
     ),
     path(
+        "devis/<int:pk>/prix-de-la-date/",
+        billing_views.QuotePriceView.as_view(),
+        name="quote-price",
+    ),
+    path(
         "devis/<int:pk>/devis-signe/",
         billing_views.QuoteScanView.as_view(),
         name="quote-scan",

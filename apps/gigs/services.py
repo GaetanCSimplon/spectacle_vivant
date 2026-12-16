@@ -8,11 +8,13 @@ from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, 
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from apps.addressbook.models import Promoter, Venue
 from apps.catalog.models import Show
-from apps.documents.models import Contract, ContractVersion, Invoice, Quote
+from apps.documents import invoicing
+from apps.documents.models import Contract, ContractVersion, Invoice, LineKind, Quote
 from apps.finance.models import Expense
 from apps.roadmaps.models import Roadmap
 from apps.tenants.social import missing_items
@@ -249,6 +251,71 @@ def change_price(gig, new_price, user, note=""):
         locked.save(update_fields=["price"])
     gig.price = price
     return change
+
+
+def quote_price_update(gig, quote):
+    """What an accepted quote would change on the price of its date, None if nothing.
+
+    The cession lines (less the discounts) are the price, the other lines the extra fees. A quote
+    with no cession line leaves the price alone.
+    """
+    lines = list(quote.lines.all())
+    price_kinds = (LineKind.CESSION, LineKind.DISCOUNT)
+    if not any(line.kind == LineKind.CESSION for line in lines):
+        price_kinds = ()
+    price = (
+        sum(invoicing.line_total(line) for line in lines if line.kind in price_kinds)
+        if price_kinds
+        else gig.price
+    )
+    others = [line for line in lines if line.kind not in price_kinds]
+    fees = sum((invoicing.line_total(line) for line in others), Decimal(0))
+    if price <= 0 or fees < 0 or (price, fees) == (gig.price, gig.extra_fees_amount or 0):
+        return None
+    return {"price": price, "fees": fees, "description": ", ".join(line.label for line in others)}
+
+
+def apply_quote_price(gig, quote, user):
+    """Copy the amounts of an accepted quote to its date and write it in the price history.
+
+    The quote is never changed.
+    """
+    with transaction.atomic():
+        locked = _lock_gig(gig)
+        reasons = price_blockers(locked)
+        if reasons:
+            raise CannotChangePrice(" ".join(str(reason) for reason in reasons))
+        update = quote_price_update(locked, quote)
+        if update is None:
+            return
+        price = clean_price(update["price"])
+        note = _("Devis %(number)s accepté, frais annexes : %(fees)s €") % {
+            "number": quote.number,
+            "fees": number_format(update["fees"], decimal_pos=2),
+        }
+        PriceChange.objects.create(
+            tenant=locked.tenant,
+            gig=locked,
+            old_price=locked.price,
+            new_price=price,
+            changed_by=user,
+            note=str(note)[:255],
+        )
+        locked.price = price
+        locked.extra_fees_amount = update["fees"] or None
+        # The contract states the fees: keep what was typed, accepted by the organiser.
+        locked.extra_fees_description = (
+            (locked.extra_fees_description or update["description"]) if update["fees"] else ""
+        )
+        locked.extra_fees_accepted = bool(update["fees"])
+        locked.save(
+            update_fields=[
+                "price",
+                "extra_fees_amount",
+                "extra_fees_description",
+                "extra_fees_accepted",
+            ]
+        )
 
 
 def with_locks(queryset):
