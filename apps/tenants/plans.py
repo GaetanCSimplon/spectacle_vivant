@@ -5,6 +5,7 @@ nobody copies the table. Over a limit, a structure keeps reading and editing wha
 creating is refused. `None` as a limit means "no limit".
 """
 
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import Tenant
@@ -40,7 +41,7 @@ PLANS = {
 }
 
 LIMIT_LABELS = {
-    "gigs": _("Dates"),
+    "gigs": _("Dates à venir"),
     "contacts": _("Contacts"),
     "shows": _("Spectacles"),
     "accesses": _("Accès (vous compris)"),
@@ -75,7 +76,10 @@ def usage(tenant):
 
     invitations = [i for i in AccessInvitation.objects.filter(tenant=tenant) if i.is_usable]
     return {
-        "gigs": Gig.objects.filter(tenant=tenant).count(),
+        # Only active dates: not cancelled and not past yet.
+        "gigs": Gig.objects.filter(tenant=tenant, date__gte=timezone.localdate())
+        .exclude(status=Gig.Status.CANCELLED)
+        .count(),
         "contacts": Contact.objects.filter(tenant=tenant).count(),
         "shows": Show.objects.filter(tenant=tenant).count(),
         # Owner and managers, pending invitations, and artists with a personal account.

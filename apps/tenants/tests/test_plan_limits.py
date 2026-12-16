@@ -119,3 +119,13 @@ def test_a_decouverte_owner_cannot_invite_an_access(client):
     from apps.accounts.models import AccessInvitation
 
     assert not AccessInvitation.objects.filter(tenant=tenant).exists()
+
+
+def test_a_cancelled_date_cannot_come_back_over_the_limit(client):
+    tenant = TenantFactory(plan=Plan.DECOUVERTE)
+    cancelled = GigFactory(tenant=tenant, status=Gig.Status.CANCELLED)
+    _fill_gigs(tenant)
+    _login(client, tenant)
+    client.post(reverse("gigs:reactivate", args=[cancelled.pk]))
+    cancelled.refresh_from_db()
+    assert cancelled.status == Gig.Status.CANCELLED

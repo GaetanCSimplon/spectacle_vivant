@@ -115,7 +115,7 @@ def test_the_account_page_shows_the_plan_and_its_own_usage(client):
     _login(client, tenant, Membership.Role.OWNER)
     response = client.get(reverse("tenants:account"))
     assert response.status_code == 200
-    assert ("Dates", 1, 10) in [(str(a), b, c) for a, b, c in response.context["plan_rows"]]
+    assert ("Dates à venir", 1, 10) in [(str(a), b, c) for a, b, c in response.context["plan_rows"]]
     assert "Votre formule : Découverte" in response.content.decode()
 
 
