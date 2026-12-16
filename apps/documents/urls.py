@@ -53,6 +53,11 @@ urlpatterns = [
         name="contract-version-download",
     ),
     path("facturation/", billing_views.BillingView.as_view(), name="billing"),
+    path(
+        "devis/contre-proposition/",
+        billing_views.CounterOfferView.as_view(),
+        name="counter-offer",
+    ),
     path("devis/nouveau/", billing_views.CreateDocumentView.as_view(), name="quote-create"),
     path(
         "factures/nouvelle/<str:kind>/",

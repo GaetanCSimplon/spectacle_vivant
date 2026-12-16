@@ -145,3 +145,11 @@ def test_deleting_a_show_is_confirmed_but_a_refusal_is_not(client, tenant):
     assert "Impossible de supprimer" in refused.content.decode()
     assert "Le spectacle est supprimé." not in refused.content.decode()
     _says(client, reverse("catalog:show-delete", args=[show.pk]), {}, "Le spectacle est supprimé.")
+
+
+def test_a_message_shows_once_on_a_full_page(client, tenant):
+    gig = GigFactory(
+        tenant=tenant, price="1000.00", promoter__billing_address="3 place de la Mairie, Nîmes"
+    )
+    response = client.post(reverse("documents:quote-create", args=[gig.pk]), follow=True)
+    assert response.content.decode().count("Le brouillon est créé.") == 1

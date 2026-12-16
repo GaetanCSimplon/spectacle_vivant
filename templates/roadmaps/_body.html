@@ -5,7 +5,7 @@
   Needs: gig, roadmap, sections, notes_form, share_url.
 {% endcomment %}
 <div id="roadmap-body">
-  {% include "components/_messages.html" %}
+  {% if request.htmx and not request.htmx.boosted %}{% include "components/_messages.html" %}{% endif %}
   {% if not plan_features.roadmaps %}<p class="mb-4 rounded-lg bg-amber-50 p-3 text-sm">{% translate "Votre formule ne comprend plus les feuilles de route : celle-ci reste consultable, son lien actif, mais elle n'est plus modifiable." %} <a href="{% url 'tenants:account' %}" class="text-blue-700 underline">{% translate "Voir les formules" %}</a></p>{% endif %}
   <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div class="min-w-0">

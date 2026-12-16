@@ -1,10 +1,10 @@
 {% load i18n %}
 {% comment %}
   The lines of a document and its totals: the block HTMX swaps after each change (#lines).
-  Needs: document, doc_type, gig, rows, show_vat, line_form, editing, edit_form, error.
+  Needs: document, doc_type, gig, rows, show_vat, line_form, editing, edit_form, error, floor_price.
 {% endcomment %}
 <div id="lines">
-  {% include "components/_messages.html" %}
+  {% if request.htmx and not request.htmx.boosted %}{% include "components/_messages.html" %}{% endif %}
   {% if error %}
     <p class="mb-3 rounded-md bg-red-50 px-4 py-2 text-sm text-red-800">{{ error }}</p>
   {% endif %}
@@ -76,6 +76,10 @@
       {% for mention in vat_mentions %}<p class="text-gray-500">{{ mention }}</p>{% endfor %}
     {% endif %}
   </div>
+
+  {% if floor_price %}
+    <p class="mt-3 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-900">{% blocktranslate with price=floor_price %}Ce devis est sous le prix plancher de la date ({{ price }} € HT, estimation). Vous pouvez quand même l'émettre.{% endblocktranslate %}</p>
+  {% endif %}
 
   {% if document.is_draft and editing is None %}
     <form method="post" action="{% url 'documents:line-add' gig.pk doc_type document.pk %}"

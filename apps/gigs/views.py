@@ -580,7 +580,16 @@ def paratge_context(gig, form=None, query=None):
     context["sim_form"] = sim_form
     if sim_form.is_bound and sim_form.is_valid():
         context["simulation"] = finance_services.gig_paratge(gig, **sim_form.levers())
+    if gig.status == Gig.Status.OPTION:
+        context["counter_price"] = _counter_price(gig, sim_form, estimate.result)
     return context
+
+
+def _counter_price(gig, sim_form, result):
+    """The price of the counter-offer: the one typed in "Et si…", else the advised one when it
+    is above the price of the date, else the price of the date (None when that is zero)."""
+    typed = sim_form.cleaned_data.get("price") if sim_form.is_bound else None
+    return typed or max(result.advised_price or gig.price, gig.price) or None
 
 
 class GigDetailView(TenantScopedMixin, DetailView):

@@ -595,6 +595,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-10-12.md` (7 PR).
 - [x] PR 2 (CTR-11, BRD-05, BRD-06, sans migration) : un devis accepté propose de mettre à jour le prix (cession et frais annexes) ; Bord et Accueil montrent une ligne HT et une ligne TTC, avec la liste des dates à facturer et à encaisser.
 - [x] PR 3 (PAR-01, DAT-10, ORG-07, migration `catalog/0011`) : Paratge en direct à l’étape du prix, provision et marge remplaçables par spectacle, lieu habituel présélectionné, « Plus tard » en bouton principal après la création.
 - [x] PR 4 (PAR-02, PAR-05, PAR-07, DAT-09, sans migration) : feu Paratge dans l’en-tête de la fiche date, les listes et l’Accueil, visible dans toutes les offres (solde et « Et si… » en Collectif) ; volets dans l’ordre Budget, Contrats, Social, Régie.
+- [x] PR 5 (PAR-03, PAR-04, CTR-12, CTR-13, sans migration) : contre-proposition (devis brouillon) sur une date en option, rappel sur un devis sous le prix plancher, « Devis » en premier avec le bouton principal sur la prochaine étape, messages affichés une seule fois.
 
 ## Radar (copilote « Ce qui coince »)
 

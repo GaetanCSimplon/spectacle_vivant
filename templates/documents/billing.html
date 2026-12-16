@@ -15,7 +15,7 @@
   {% endif %}
   <section class="card card-navy mb-5" aria-label="{% translate "Montants de la date" %}">
     <dl class="flex flex-wrap gap-x-14 gap-y-3 text-sm">
-      <div><dt>{% translate "Prix prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ gig.price }} €</dd></div>
+      <div><dt>{% translate "Prix prévu" %} (HT)</dt><dd class="data text-2xl font-medium">{{ gig.planned_excl_tax }} €</dd></div>
       <div><dt>{% translate "Déjà facturé" %} (HT)</dt><dd class="data text-2xl font-medium">{{ invoiced }} €</dd></div>
       <div><dt>{% translate "Reste à facturer" %} (HT)</dt><dd class="data text-3xl font-medium">{{ remaining }} €</dd></div>
     </dl>
@@ -23,14 +23,14 @@
 
   <section class="card mb-5 flex flex-wrap items-center gap-3">
     <h2 class="mr-3 !text-xl">{% translate "Nouveau document" %}</h2>
-    <form method="post" action="{% url 'documents:invoice-create' gig.pk 'acompte' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-primary">{% translate "Facture d'acompte" %}</button></form>
-    <form method="post" action="{% url 'documents:invoice-create' gig.pk 'solde' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-secondary">{% translate "Facture de solde" %}</button></form>
-    <form method="post" action="{% url 'documents:invoice-create' gig.pk 'totale' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-secondary">{% translate "Facture totale" %}</button></form>
     <form method="post" action="{% url 'documents:quote-create' gig.pk %}">{% csrf_token %}
-      <button type="submit" class="btn btn-secondary">{% translate "Devis" %}</button></form>
+      <button type="submit" class="btn {% if next_step == 'quote' %}btn-primary{% else %}btn-secondary{% endif %}">{% translate "Devis" %}</button></form>
+    <form method="post" action="{% url 'documents:invoice-create' gig.pk 'acompte' %}">{% csrf_token %}
+      <button type="submit" class="btn {% if next_step == 'deposit' %}btn-primary{% else %}btn-secondary{% endif %}">{% translate "Facture d'acompte" %}</button></form>
+    <form method="post" action="{% url 'documents:invoice-create' gig.pk 'solde' %}">{% csrf_token %}
+      <button type="submit" class="btn {% if next_step == 'balance' %}btn-primary{% else %}btn-secondary{% endif %}">{% translate "Facture de solde" %}</button></form>
+    <form method="post" action="{% url 'documents:invoice-create' gig.pk 'totale' %}">{% csrf_token %}
+      <button type="submit" class="btn {% if next_step == 'full' %}btn-primary{% else %}btn-secondary{% endif %}">{% translate "Facture totale" %}</button></form>
   </section>
 
   <section class="card mb-5 !p-0">

@@ -68,8 +68,9 @@ def test_every_gig_page_has_at_most_one_main_action(client, membership, status):
         assert _primary_count(html) <= 1, f"{name} ({status}): {_primary_count(html)}"
 
 
-def test_the_billing_page_puts_the_deposit_first_and_the_balance_second(client, membership):
+def test_the_billing_page_puts_the_deposit_forward_once_a_quote_exists(client, membership):
     gig = make_gig(tenant=membership.tenant)
+    invoicing.create_quote(gig)
 
     html = client.get(reverse("documents:billing", args=[gig.pk])).content.decode()
 

@@ -1,5 +1,5 @@
-{% load i18n %}
-{% comment %}Result of "Et si…". Context: gig, sim_form, simulation.{% endcomment %}
+{% load i18n l10n %}
+{% comment %}Result of "Et si…". Context: gig, sim_form, simulation, counter_price (option dates).{% endcomment %}
 {% if sim_form.errors %}
   <p class="text-red-700">{% translate "Simulation impossible :" %} {% for field, errors in sim_form.errors.items %}{{ errors|join:" " }} {% endfor %}</p>
 {% elif simulation.result %}
@@ -7,4 +7,12 @@
   {% include "finance/_paratge_figures.html" with result=simulation.result creation_cost=gig.show.creation_cost per_person=simulation.from_team %}
 {% elif simulation %}
   <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ simulation.missing|join:", " }}.</p>
+{% endif %}
+{% if counter_price %}
+  <form method="post" action="{% url 'documents:counter-offer' gig.pk %}" class="mt-3">
+    {% csrf_token %}
+    <input type="hidden" name="price" value="{{ counter_price|unlocalize }}">
+    <button type="submit" class="btn btn-secondary btn-sm">{% blocktranslate with price=counter_price %}Préparer une contre-proposition à {{ price }} € HT{% endblocktranslate %}</button>
+    <p class="mt-1 text-gray-600">{% translate "Crée un devis brouillon à ce prix. Le prix de la date ne change pas." %}</p>
+  </form>
 {% endif %}

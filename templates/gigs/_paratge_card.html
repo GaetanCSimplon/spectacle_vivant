@@ -25,7 +25,7 @@
       <div class="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       {# Only the result is swapped: the focus stays on the box just ticked. #}
       <form method="get" action="{% url 'gigs:simulation' gig.pk %}#paratge" hx-get="{% url 'gigs:simulation' gig.pk %}" hx-trigger="change, input changed delay:500ms from:#sim_price, submit" hx-target="#paratge-simulation" hx-swap="innerHTML" hx-sync="this:replace" class="space-y-2">
-        <p class="text-gray-600">{% translate "Essayez ce qui peut débloquer la date. Rien n'est enregistré." %}</p>
+        <p class="text-gray-600">{% translate "Essayez ce qui peut débloquer la date. La simulation n'enregistre rien." %}</p>
         {% for field in sim_form %}
           {% if field.widget_type == "checkbox" %}
             <label class="flex items-start gap-2">{{ field }} <span>{{ field.label }}</span></label>
