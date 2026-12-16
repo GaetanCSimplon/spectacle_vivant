@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
@@ -17,6 +19,18 @@ MODEL_FIELDS = [
     "creation_cost",
     "planned_dates",
 ]
+# Rates of this show, typed in percent and stored as fractions on the model.
+RATE_FIELDS = {"contingency_percent": "contingency_rate", "safety_percent": "safety_rate"}
+
+
+def _rate_field(label):
+    return forms.IntegerField(
+        label=label,
+        required=False,
+        min_value=0,
+        max_value=100,
+        help_text=_("Vide = le repère de « Ma structure »."),
+    )
 
 
 class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
@@ -35,7 +49,7 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
                 "soundcheck_to_set_minutes",
             ],
         ),
-        (_("Mon modèle"), MODEL_FIELDS),
+        (_("Mon modèle"), [*MODEL_FIELDS, *RATE_FIELDS]),
         (_("Documents"), ["tech_sheet_text", "tech_sheet_file", "rider_file", "epk_url"]),
         (_("Droits et suivi"), ["sacem_number", "sacem_object_number", "analytic_code"]),
     ]
@@ -45,6 +59,9 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
     epk_url = forms.URLField(
         label=Show._meta.get_field("epk_url").verbose_name, required=False, assume_scheme="https"
     )
+
+    contingency_percent = _rate_field(_("provision pour imprévus (%)"))
+    safety_percent = _rate_field(_("marge de sécurité (%)"))
 
     # Someone who is not in the team yet: created and added to the team when the form is saved.
     new_first_name = forms.CharField(label=_("Prénom"), max_length=100, required=False)
@@ -107,9 +124,12 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
     def __init__(self, *args, tenant=None, is_owner=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.tenant = tenant
+        for name, attribute in RATE_FIELDS.items():
+            rate = getattr(self.instance, attribute)
+            self.initial[name] = None if rate is None else int(rate * 100)
         if not is_owner:
             # Removed, not hidden: nothing posted by a member can reach these fields.
-            for name in MODEL_FIELDS:
+            for name in [*MODEL_FIELDS, *RATE_FIELDS]:
                 del self.fields[name]
         # Only the people of this structure can be chosen.
         self.fields["cast"].queryset = Person.objects.filter(tenant=tenant)
@@ -138,6 +158,11 @@ class ShowForm(ObjectNumberMixin, SectionedFormMixin, forms.ModelForm):
         if bool(first) != bool(last):
             missing = "new_last_name" if first else "new_first_name"
             self.add_error(missing, _("Indiquez le prénom et le nom du nouveau membre."))
+        for name, attribute in RATE_FIELDS.items():
+            if name in cleaned:  # absent for a member, and for a refused value
+                percent = cleaned[name]
+                rate = None if percent is None else Decimal(percent) / 100
+                setattr(self.instance, attribute, rate)
         return cleaned
 
     def save(self, commit=True):

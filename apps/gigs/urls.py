@@ -14,6 +14,7 @@ urlpatterns = [
     ),
     path("nouvelle/lieu/", views.GigWizardVenueStepView.as_view(), name="wizard-venue"),
     path("nouvelle/details/", views.GigWizardDetailsStepView.as_view(), name="wizard-details"),
+    path("nouvelle/estimation/", views.GigWizardEstimateView.as_view(), name="wizard-estimate"),
     path("nouvelle/recapitulatif/", views.GigWizardRecapView.as_view(), name="wizard-recap"),
     path("calendrier/", views.GigCalendarView.as_view(), name="calendar"),
     path("calendrier/export/", views.GigCalendarExportView.as_view(), name="calendar-export"),

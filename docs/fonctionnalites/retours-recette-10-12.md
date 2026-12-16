@@ -25,7 +25,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
   - Tests : devis 1 500 + 200 accepté → cession 1 500, frais 200, reste à facturer 1 700 ; refus de la mise à jour → rien ne change ; chiffres 2026 de la recette (reste à facturer 1 050 €) ; avoirs ; dates annulées ; isolation des listes de dates ; gestionnaire.
   - Documents à relire : CLAUDE.md §6.2 (F-57, F-58) ; maquette 3 de la recette.
   - Risques : prévu, facturé et encaissé restent trois montants distincts ; pas de conversion HT des paiements.
-- [ ] PR 3 — Création d'une date : Paratge en direct (PAR-01, DAT-10, ORG-07)
+- [x] PR 3 — Création d'une date : Paratge en direct (PAR-01, DAT-10, ORG-07)
   - Objectif : provision et marge remplaçables par spectacle (`Show.contingency_rate`, `Show.safety_rate`, vides = valeur de la structure). Panneau Paratge (feu, prix plancher, prix conseillé, solde estimé) à côté du prix dans l'étape « Quand et à quel prix ? », recalculé en HTMX (GET, rien n'est enregistré). Lieu habituel de l'organisateur présélectionné. Après la création, « Plus tard » en bouton principal (aucun envoi en un clic réflexe).
   - Fichiers : apps/catalog/models.py (+ migration), forms.py ; apps/finance/services.py ; apps/gigs/forms.py, views.py ; gabarits de l'assistant de création, templates/gigs/_offer_form_dialog.html.
   - Tests : 1 000 € puis 1 500 € → feu et solde différents ; valeur du spectacle prioritaire, repli sur la structure, bornes ; spectacle sans modèle (message, rien de faux) ; spectacle d'une autre structure refusé ; propriétaire seul ; lieu présélectionné ; bouton principal « Plus tard ».
@@ -72,8 +72,10 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 1 : « même chiffre » vaut pour la fiche date et le Bord ; Paratge garde sa provision et son amortissement (même coût d'équipe, écart expliqué sur la carte).
 
 - 2026-12-16 — PR 2 : « Encaissé » et « Reste à encaisser » (activité, Accueil) portent sur les dates affichées ; l'Accueil ne prévoit plus les options ; les factures « totale » et « solde » proposent une ligne de frais annexes, l'acompte reste sur la cession ; « Ma trésorerie » dit qu'elle est hors cachets.
+- 2026-12-16 — PR 3 : le lieu habituel n'est présélectionné que s'il n'y en a qu'un ; le panneau Paratge de la création reste réservé à Collectif (le feu pour toutes les offres arrive en PR 4) ; provision et marge du spectacle saisies en %, vides = repères de la structure ; la création d'une date refuse un prix négatif, 0 € reste accepté.
 
 ## Points en suspens
+- PR 3 : le « prix indicatif » d'un spectacle accepte encore un montant négatif (refusé ensuite à la création de la date).
 - PR 2 : une facture émise sur une date annulée compte dans « Facturé » sur le Bord, pas sur l'Accueil ; impayée et sans avoir, la ligne TTC du Bord ne tombe pas juste.
 - PR 2 : après un avoir partiel, « Reste à encaisser » (par date) peut différer de « Factures à encaisser » (par facture, non nette des avoirs).
 - PR 2 : « frais de ces dates » (dépenses, Bord) et « frais annexes » (facturés) peuvent se confondre ; renommer le premier en « dépenses » ?
@@ -90,3 +92,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — Plan validé.
 - 2026-12-16 — PR 1 faite (branche `feature/retours-recette-10-12-resultat-date`), migration `gigs/0019`.
 - 2026-12-16 — PR 2 faite (branche `feature/retours-recette-10-12-devis-bord`), sans migration.
+- 2026-12-16 — PR 3 faite (branche `feature/retours-recette-10-12-paratge-creation`), migration `catalog/0011`.

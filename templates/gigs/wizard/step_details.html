@@ -8,7 +8,17 @@
 
   <form method="post" class="card">
     {% csrf_token %}
-    {{ form.as_p }}
+    {% if estimate_show %}
+      <div class="grid gap-5 md:grid-cols-2">
+        <div>{{ form.as_p }}</div>
+        <section aria-labelledby="estimate-title" class="text-sm">
+          <h2 id="estimate-title" class="mb-2 !text-xl">{% translate "Paratge" %}</h2>
+          <div id="price-estimate" aria-live="polite">{% include "gigs/wizard/_estimate.html" %}</div>
+        </section>
+      </div>
+    {% else %}
+      {{ form.as_p }}
+    {% endif %}
     {% include "gigs/wizard/_foot.html" with label=_("Continuer") %}
   </form>
 {% endblock %}

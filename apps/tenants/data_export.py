@@ -65,6 +65,7 @@ def shows_rows(tenant, include_private=False):
     if include_private:
         header += [str(Show._meta.get_field(n).verbose_name).capitalize() for n in model_columns]
         header += ["Dates prévues sur la saison", "Surplus d'aide à la création"]
+        header += ["Provision pour imprévus (%)", "Marge de sécurité (%)"]
     shows = Show.objects.filter(tenant=tenant).prefetch_related("cast").order_by("title")
     rows = [
         [
@@ -89,6 +90,8 @@ def shows_rows(tenant, include_private=False):
             values = [getattr(s, n) for n in model_columns]
             row += ["" if v is None else amount(v) for v in values]
             row += [_number(s.planned_dates), text(s.get_surplus_choice_display())]
+            rates = [s.contingency_rate, s.safety_rate]
+            row += ["" if r is None else int(r * 100) for r in rates]
     return header, rows
 
 

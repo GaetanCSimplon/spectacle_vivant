@@ -17,6 +17,7 @@ from django.views.generic import DetailView, ListView, TemplateView
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
 from apps.addressbook.models import Promoter
+from apps.catalog.models import Show
 from apps.core.views import (
     OwnerRequiredMixin,
     PlanFeatureRequiredMixin,
@@ -206,8 +207,10 @@ class GigWizardVenueStepView(GigWizardMixin, View):
         choice_form = GigVenueStepForm(
             tenant=request.tenant,
             promoter=self.chosen_promoter(data),
-            initial={"venue": data.get("venue_id")},
         )
+        # A venue already chosen is kept; else the usual one, when there is no doubt (ORG-07).
+        only_usual = next(iter(choice_form.usual)) if len(choice_form.usual) == 1 else None
+        choice_form.initial["venue"] = data.get("venue_id") or only_usual
         create_form = VenueQuickCreateForm()
         return render(request, self.template_name, self._context(choice_form, create_form))
 
@@ -266,7 +269,7 @@ class GigWizardDetailsStepView(GigWizardMixin, View):
                 "event_name": data.get("event_name", ""),
             }
         )
-        return render(request, self.template_name, self.wizard_context(4, form=form))
+        return self.render_step(form)
 
     def post(self, request):
         redirect_response = self.require_wizard_data("show_id", "promoter_id", "venue_id")
@@ -284,7 +287,60 @@ class GigWizardDetailsStepView(GigWizardMixin, View):
             )
             return redirect("gigs:wizard-recap")
 
-        return render(request, self.template_name, self.wizard_context(4, form=form))
+        return self.render_step(form)
+
+    def render_step(self, form):
+        extra = {}
+        if shows_paratge(self.request):
+            # The wizard is boosted: its target and selection must not apply to this request.
+            form.fields["price"].widget.attrs.update(
+                {
+                    "hx-get": reverse("gigs:wizard-estimate"),
+                    "hx-trigger": "input changed delay:500ms",
+                    "hx-target": "#price-estimate",
+                    "hx-swap": "innerHTML",
+                    "hx-select": "unset",
+                    "hx-sync": "this:replace",
+                }
+            )
+            extra = estimate_context(
+                self.request.tenant, self.get_wizard_data(), form["price"].value()
+            )
+        return render(self.request, self.template_name, self.wizard_context(4, form=form, **extra))
+
+
+def shows_paratge(request):
+    return is_tenant_owner(request.user, request.tenant) and has_feature(request.tenant, "paratge")
+
+
+def estimate_context(tenant, data, raw_price):
+    """Paratge of the date being created, at the price being typed. Nothing is saved.
+
+    The show is the one of the session, never of the URL; an unusable price gives no figure.
+    """
+    show = get_object_or_404(Show, pk=data["show_id"], tenant=tenant)
+    try:
+        price = services.clean_price(raw_price)
+    except services.CannotChangePrice:
+        return {"estimate_show": show}
+    result, missing = finance_services.show_paratge(show, price=price)
+    return {"estimate_show": show, "estimate": result, "missing": missing}
+
+
+class GigWizardEstimateView(GigWizardMixin, View):
+    """The Paratge panel of the price step, recomputed by HTMX (GET only, owner only)."""
+
+    http_method_names = ["get"]
+
+    def get(self, request):
+        if not shows_paratge(request):
+            raise PermissionDenied
+        redirect_response = self.require_wizard_data("show_id")
+        if redirect_response:
+            return redirect_response
+        data = self.get_wizard_data()
+        context = estimate_context(request.tenant, data, request.GET.get("price"))
+        return render(request, "gigs/wizard/_estimate.html", context)
 
 
 class GigWizardRecapView(GigWizardMixin, View):

@@ -92,3 +92,15 @@ def test_the_choice_list_never_offers_another_structures_venue(client, tenant):
     response = client.post(reverse("gigs:wizard-venue"), {"mode": "existing", "venue": foreign.pk})
 
     assert "Salle étrangère" not in page and response.status_code == 200
+
+
+@pytest.mark.parametrize(("count", "selected"), [(1, True), (2, False)])
+def test_the_usual_venue_is_preselected_only_when_there_is_one(client, tenant, count, selected):
+    promoter = PromoterFactory(tenant=tenant)
+    venues = VenueFactory.create_batch(count, tenant=tenant)
+    promoter.venues.add(*venues)
+    _until_venue_step(client, tenant, promoter)
+
+    form = client.get(reverse("gigs:wizard-venue")).context["choice_form"]
+
+    assert form["venue"].value() == (venues[0].pk if selected else None)
