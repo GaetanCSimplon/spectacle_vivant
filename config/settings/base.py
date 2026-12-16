@@ -201,5 +201,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Look-ups that save typing (recette n°1, ORG-01 and ORG-02): two free public APIs of the French
 # State, no account and no key. Only what the user typed in the search box leaves the server.
 LOOKUPS_ENABLED = env.bool("LOOKUPS_ENABLED", default=True)
+
+# Subscriptions (Stripe). Off: new structures get Collectif, offered, and Stripe is never called.
+SUBSCRIPTIONS_ENABLED = env.bool("SUBSCRIPTIONS_ENABLED", default=False)
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
 COMPANY_SEARCH_URL = "https://recherche-entreprises.api.gouv.fr/search"
 COMMUNES_URL = "https://geo.api.gouv.fr/communes"

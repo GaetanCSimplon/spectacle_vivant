@@ -11,7 +11,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - CLAUDE.md (§6.1 isolation, §6.3 sécurité et pages sans connexion)
 
 ## Découpage en PR
-- [ ] PR 1 — Le socle : l'abonnement enregistré sur la structure
+- [x] PR 1 — Le socle : l'abonnement enregistré sur la structure
   - Objectif : ajouter la bibliothèque `stripe` et les réglages `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUBSCRIPTIONS_ENABLED` (variables d'environnement). Nouveaux champs de `Tenant` : `plan_offered` (« Formule offerte »), identifiants Stripe du client et de l'abonnement, état de l'abonnement, fin d'essai, prochaine échéance. Migration de données : toutes les structures existantes deviennent « offertes ». Fonction `sync_subscription` qui traduit un abonnement Stripe en formule (essai `decouverte` → Découverte ; `pilotage_*` → Pilotage ; `collectif_*` → Collectif + quantité de `acces_sup_*` dans `extra_artist_accesses` ; option sur Pilotage ignorée et signalée à Sentry ; annulé → bloqué). Une structure offerte n'est jamais modifiée par Stripe. Admin : case « Formule offerte », identifiants Stripe en lecture seule. Limite de Découverte : 10 dates **actives** (au lieu de toutes les dates).
   - Fichiers : `requirements/base.txt`, `config/settings/base.py`, `.env.example`, `apps/tenants/models.py` (+ migrations de schéma et de données), `apps/tenants/billing.py` (nouveau), `apps/tenants/admin.py`, `apps/tenants/plans.py` (dates actives).
   - Tests : chaque état d'abonnement donne la bonne formule et le bon nombre d'accès ; une structure offerte est ignorée ; la migration rend « offertes » les structures existantes ; une date non active ne compte pas dans la limite de Découverte. Aucun appel réel à Stripe (abonnements d'exemple dans les tests).
@@ -50,10 +50,13 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-11 — Changements de formule, de périodicité, d'accès artistes, de carte et résiliation : par le portail client Stripe ; l'app recopie `Tenant.plan` et `extra_artist_accesses` depuis Stripe (plus réglés à la main pour une structure abonnée).
 - 2026-12-11 — Limite de Découverte : 10 dates **actives**, comme dans la spécification (remplace « quel que soit leur statut » du chantier formules).
 - 2026-12-11 — Interrupteur `SUBSCRIPTIONS_ENABLED` : éteint, rien ne change (nouvelles structures en Collectif offert) ; allumé au lancement commercial.
+- 2026-12-16 — Date active : non annulée et pas encore passée. Réactiver une date à venir est refusé quand la limite est atteinte.
+- 2026-12-16 — PR 1 : pas de migration de données, `plan_offered` vaut vrai par défaut (la PR 3 le passe à faux à la création d'un abonnement).
 - 2026-12-16 — Pas de livraison en production avant ce chantier : la prochaine livraison comprendra les abonnements, avec les formules et les retours de la recette du 10/12 restés sur `main`.
 
 ## Points en suspens
-- Définition d'une « date active » : non annulée ? non annulée et pas encore passée ? À trancher au démarrage de la PR 1.
+- La suppression d'une structure ne résilie pas son abonnement Stripe (facturation qui continuerait) : à faire en PR 3.
+- Découverte : repousser une date passée dans le futur peut dépasser les 10 dates actives (non bloqué).
 - Passage en Collectif par le portail pendant l'essai : l'essai continue chez Stripe, donc Collectif gratuit jusqu'à l'échéance. Voulu ? À voir avec l'associé.
 - Double rappel de fin d'essai : réglage du Dashboard Stripe (§5) et e-mail Brevo de l'app. N'en garder qu'un.
 - Réglage du portail client par l'associé : ne pas permettre l'option accès artiste sur Pilotage (l'app l'ignorerait mais l'abonné paierait).
@@ -63,3 +66,4 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 ## Journal
 - 2026-12-11 — Plan validé.
 - 2026-12-16 — Prochain chantier : PR 1. Migrations déjà en attente de livraison : `catalog/0011`, `gigs/0019`, `tenants/0026` à `0028`.
+- 2026-12-16 — PR 1 implémentée (branche `feature/abonnements-socle`), migration `tenants/0029`.

@@ -40,10 +40,17 @@ class Tenant(AddressMixin, models.Model):
     name = models.CharField(_("nom"), max_length=255)
     legal_form = models.CharField(_("forme juridique"), max_length=255, blank=True)
     plan = models.CharField(_("offre"), max_length=50, choices=Plan.choices, default=Plan.COLLECTIF)
-    # Extra artist accesses, counted by hand in the admin (not billed yet, feature "abonnements").
+    # Copied from Stripe for a subscriber; set by hand in the admin for an offered plan.
     extra_artist_accesses = models.PositiveSmallIntegerField(
         _("accès artistes supplémentaires"), default=0
     )
+    # An offered plan is set in the admin and Stripe never changes it (see billing.py).
+    plan_offered = models.BooleanField(_("formule offerte"), default=True)
+    stripe_customer_id = models.CharField(_("client Stripe"), max_length=255, blank=True)
+    stripe_subscription_id = models.CharField(_("abonnement Stripe"), max_length=255, blank=True)
+    subscription_status = models.CharField(_("état de l'abonnement"), max_length=30, blank=True)
+    trial_ends_on = models.DateField(_("fin de l'essai"), null=True, blank=True)
+    current_period_ends_on = models.DateField(_("prochaine échéance"), null=True, blank=True)
     address = models.TextField(_("adresse"), blank=True)
     siret = models.CharField(_("SIRET"), max_length=14, blank=True)
     code_ape = models.CharField(_("Code APE"), max_length=5, blank=True)

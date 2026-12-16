@@ -702,6 +702,9 @@ class GigConfirmView(GigTransitionView):
 
 class GigReactivateView(GigTransitionView):
     def apply(self, gig):
+        # A coming date that comes back counts again in the limit of the plan.
+        if gig.date >= timezone.localdate() and limit_reached(gig.tenant, "gigs"):
+            raise services.InvalidTransition(_("Limite de votre formule atteinte."))
         services.reactivate_gig(gig)
 
     def get_success_message(self, gig):

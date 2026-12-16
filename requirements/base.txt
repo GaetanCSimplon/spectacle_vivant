@@ -7,5 +7,6 @@ django-htmx
 django-tailwind-cli
 weasyprint
 pypdf
+stripe
 whitenoise
 django-storages[s3]
