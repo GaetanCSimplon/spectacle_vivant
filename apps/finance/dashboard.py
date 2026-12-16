@@ -14,14 +14,20 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.addressbook.services import pending_answers
 from apps.catalog.models import Show
-from apps.documents import invoicing
 from apps.documents.models import Contract, Invoice
 from apps.gigs import mail as gig_mail
 from apps.gigs.models import OPTION_WARNING_DAYS, Gig
 from apps.roadmaps.tour_requests import pending_requests
 
 from .models import Expense, Payment
-from .services import INVOICED, ZERO, remaining_planned, remaining_real, team_fees_by_gig
+from .services import (
+    INVOICED,
+    ZERO,
+    open_money,
+    remaining_planned,
+    remaining_real,
+    team_fees_by_gig,
+)
 
 NEXT_GIGS_LIMIT = 5
 
@@ -409,43 +415,34 @@ def alerts(tenant, today, awaiting=None):
     }
 
 
-def year_overview(tenant, year, with_fees=False):
-    """Planned against real money for the gigs dated in `year`, all incl. tax (F-76).
+def _total_received(tenant, gigs):
+    payments = Payment.objects.filter(tenant=tenant, invoice__gig__in=gigs)
+    return payments.aggregate(total=Sum("amount"))["total"] or ZERO
 
-    Cancelled gigs expect nothing (no price, no invoice, nothing to collect), but the money really
-    received or spent on them stays counted. There is no planned expense yet: spent is recorded.
+
+def year_overview(tenant, year, with_fees=False):
+    """Planned against real money for the gigs dated in `year` (F-76): see `open_money`.
+
+    Cancelled gigs expect nothing, but the money really received or spent on them stays counted.
+    There is no planned expense yet: spent is recorded.
     """
     dated = Gig.objects.filter(tenant=tenant)
     if year is not None:
         dated = dated.filter(date__year=year)
     gigs = dated.exclude(status=Gig.Status.CANCELLED)
-    rate = invoicing.vat_rate_for(tenant)
-    prices = list(gigs.values_list("price", flat=True))
-    planned_excl_tax = sum(prices, ZERO)
-    planned = sum((invoicing.money(price * (100 + rate) / 100) for price in prices), ZERO)
-    invoiced = Invoice.objects.filter(tenant=tenant, gig__in=gigs, status__in=INVOICED).aggregate(
-        total=Sum("total_incl_tax")
-    )["total"]
-    payments = Payment.objects.filter(tenant=tenant, invoice__gig__in=dated)
-    received = payments.aggregate(total=Sum("amount"))["total"]
-    received_live = payments.filter(invoice__gig__in=gigs).aggregate(total=Sum("amount"))["total"]
-    spent = Expense.objects.filter(tenant=tenant, gig__in=dated).aggregate(total=Sum("amount"))[
-        "total"
-    ]
-    invoiced, received, spent = invoiced or ZERO, received or ZERO, spent or ZERO
+    money = open_money(tenant, gigs, (Gig.Status.CONFIRMED, Gig.Status.SIGNED))
+    money["received"] = _total_received(tenant, dated)  # cancelled dates keep their money
+    spent = (
+        Expense.objects.filter(tenant=tenant, gig__in=dated).aggregate(total=Sum("amount"))["total"]
+        or ZERO
+    )
     if with_fees:  # team pay (owner only), as in the Budget of a date
         spent += sum(team_fees_by_gig(tenant, gigs.values_list("pk", flat=True)).values(), ZERO)
-    return {
+    return money | {
         "gig_count": gigs.count(),
-        "planned": planned,
-        "invoiced": invoiced,
-        "received": received,
         "spent": spent,
-        "to_invoice": planned - invoiced,
-        "to_collect": invoiced - (received_live or ZERO),
-        "planned_excl_tax": planned_excl_tax,
-        "remaining_planned": remaining_planned(planned_excl_tax, spent),
-        "result": remaining_real(received, spent),
+        "remaining_planned": remaining_planned(money["planned"], spent),
+        "result": remaining_real(money["received"], spent),
         "team_included": with_fees,
     }
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Mettre à jour le prix de la date" %} — Bòrd Pro{% endblock %}
+
+{% block page_content %}
+  <h1>{% translate "Mettre à jour le prix de la date ?" %}</h1>
+  <p class="mb-4 text-sm text-gray-600">{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }} · {% translate "Devis" %} {{ document.number }}</p>
+  <div class="card max-w-xl">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-page-line">
+        <th scope="col" class="py-2"><span class="sr-only">{% translate "Montant" %}</span></th>
+        <th scope="col" class="py-2 text-right">{% translate "Aujourd'hui" %}</th>
+        <th scope="col" class="py-2 text-right">{% translate "Selon le devis" %}</th>
+      </tr></thead>
+      <tbody class="divide-y divide-page-line">
+        <tr><th scope="row" class="py-2 font-normal">{% translate "Prix de cession" %} (HT)</th><td class="data py-2 text-right">{{ gig.price|floatformat:"2g" }} €</td><td class="data py-2 text-right">{{ update.price|floatformat:"2g" }} €</td></tr>
+        <tr><th scope="row" class="py-2 font-normal">{% translate "Frais annexes" %} (HT)</th><td class="data py-2 text-right">{{ old_fees|floatformat:"2g" }} €</td><td class="data py-2 text-right">{{ update.fees|floatformat:"2g" }} €</td></tr>
+        <tr><th scope="row" class="py-2">{% translate "Total prévu" %} (HT)</th><td class="data py-2 text-right font-semibold">{{ gig.planned_excl_tax|floatformat:"2g" }} €</td><td class="data py-2 text-right font-semibold">{{ new_total|floatformat:"2g" }} €</td></tr>
+      </tbody>
+    </table>
+    <p class="mt-3 text-sm text-gray-600">{% translate "Le devis n'est pas modifié. Le changement est noté dans l'historique des prix." %}</p>
+    <form method="post" action="{% url 'documents:quote-price' gig.pk document.pk %}" class="mt-4 flex flex-wrap gap-3">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">{% translate "Mettre à jour" %}</button>
+      <a href="{% url 'documents:document-detail' gig.pk 'devis' document.pk %}" class="btn btn-secondary">{% translate "Garder le prix actuel" %}</a>
+    </form>
+  </div>
+{% endblock %}

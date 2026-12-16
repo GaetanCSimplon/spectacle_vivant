@@ -34,8 +34,10 @@
               </p>
             </section>
             <div>
-              <h2 class="stat-label !text-xs !font-semibold">{% translate "Reste à encaisser" %}</h2>
-              <p class="stat-value !text-3xl">{{ overview.to_collect|floatformat:"0g" }} €</p>
+              <h2 class="stat-label !text-xs !font-semibold">{% translate "Reste à facturer" %} (HT)</h2>
+              <p class="stat-value !text-3xl"><a href="#a-facturer" class="underline" x-data @click="document.getElementById('a-facturer').open = true">{{ overview.to_invoice|floatformat:"0g" }} €</a></p>
+              <h2 class="stat-label mt-2 !text-xs !font-semibold">{% translate "Reste à encaisser" %} (TTC)</h2>
+              <p class="stat-value !text-3xl"><a href="#dates-a-encaisser" class="underline" x-data @click="document.getElementById('dates-a-encaisser').open = true">{{ overview.to_collect|floatformat:"0g" }} €</a></p>
             </div>
             <section aria-labelledby="shows-title">
               <h2 id="shows-title" class="stat-label !text-xs !font-semibold">{% translate "Spectacles actifs" %}</h2>
@@ -93,18 +95,24 @@
           <details class="fold">
             <summary><span><strong>{% if all_years %}{% translate "Détail des montants, toutes les années" %}{% else %}{% translate "Détail des montants" %} {{ year }}{% endif %}</strong> <span class="ml-1 text-sm text-stone-500">{% translate "prévu, facturé, encaissé, dépensé" %}</span></span></summary>
             <div class="max-w-xl space-y-1 pt-2 text-sm">
-              <p class="flex justify-between"><span>{% translate "Prévu" %} (HT)</span><span>{{ overview.planned_excl_tax|floatformat:"0g" }} €</span></p>
-              <p class="flex justify-between font-semibold" title="{% translate 'Prévu moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span>{{ overview.remaining_planned|floatformat:"0g" }} €</span></p>
-              <p class="flex justify-between"><span>{% translate "Facturé" %} (TTC)</span><span>{{ overview.invoiced|floatformat:"0g" }} €</span></p>
-              <p class="flex justify-between text-stone-500"><span>{% translate "Reste à facturer" %} (TTC)</span><span>{{ overview.to_invoice|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between"><span>{% translate "Prévu" %} (HT)</span><span>{{ overview.planned|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between"><span>{% translate "Facturé" %} (HT)</span><span>{{ overview.invoiced_excl_tax|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between text-stone-500"><span>{% translate "Reste à facturer" %} (HT)</span><span>{{ overview.to_invoice|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between border-t border-page-line pt-1"><span>{% translate "Facturé" %} (TTC)</span><span>{{ overview.invoiced_incl_tax|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% translate "Encaissé" %} (TTC)</span><span>{{ overview.received|floatformat:"0g" }} €</span></p>
-              <p class="flex justify-between text-stone-500"><span>{% translate "Reste à encaisser" %}</span><span>{{ overview.to_collect|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between text-stone-500"><span>{% translate "Reste à encaisser" %} (TTC)</span><span>{{ overview.to_collect|floatformat:"0g" }} €</span></p>
+              <p class="flex justify-between border-t border-page-line pt-1 font-semibold" title="{% translate 'Prévu moins dépensé' %}"><span>{% translate "Reste prévu" %} (HT)</span><span>{{ overview.remaining_planned|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% translate "Dépensé" %}</span><span>{{ overview.spent|floatformat:"0g" }} €</span></p>
               <p class="pt-1 text-xs text-stone-500">{% translate "Dates annulées : seul l'argent déjà reçu ou dépensé est compté." %}</p>
               <p class="flex justify-between border-t border-page-line pt-2"><span>{% if all_years %}{% translate "Facturé" %}{% else %}{% translate "Facturé en" %} {{ year }}{% endif %} ({% translate "caisse" %})</span><span>{{ invoiced_year|floatformat:"0g" }} €</span></p>
               <p class="flex justify-between"><span>{% if all_years %}{% translate "Encaissé" %}{% else %}{% translate "Encaissé en" %} {{ year }}{% endif %}</span><span>{{ received_year|floatformat:"0g" }} €</span></p>
             </div>
           </details>
+          <div class="mt-2 divide-y divide-page-line border-t border-page-line text-sm">
+            {% translate "Reste à facturer (HT)" as to_invoice_label %}{% translate "Reste à encaisser (TTC)" as to_collect_label %}
+            {% include "components/_open_dates.html" with id="a-facturer" label=to_invoice_label total=overview.to_invoice rows=overview.to_invoice_rows url_name="documents:billing" %}
+            {% include "components/_open_dates.html" with id="dates-a-encaisser" label=to_collect_label total=overview.to_collect rows=overview.to_collect_rows url_name="finance:page" %}
+          </div>
           {% if awaiting %}
             <details class="fold mt-2 border-t border-page-line pt-2">
               <summary><span><strong>{% translate "Factures à encaisser" %}</strong>

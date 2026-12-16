@@ -183,7 +183,7 @@ def test_a_confirmed_2027_date_invoiced_in_2026_is_all_in_2027_for_the_activity(
 
     assert totals["planned"] == D("3000.00")
     assert totals["invoiced"] == D("3000.00")  # BRD-02: the invoices follow the date of the show
-    assert totals["received"] == D("0.00")  # the money came in 2026
+    assert totals["received"] > 0  # BRD-06: the money of these dates, paid in 2026
     assert bord.receivables(tenant, TODAY)["remaining"] > 0
 
 
@@ -307,7 +307,7 @@ def test_received_follows_the_payment_date(tenant):
     _pay(invoice, "400.00", days_ago=2)
     _pay(invoice, "100.00", days_ago=90)
 
-    assert bord.revenue(tenant, _filters())["received"] == D("400.00")
+    assert bord.revenue(tenant, _filters(view="cash"))["received"] == D("400.00")
 
 
 def test_invoiced_is_excl_tax_and_received_is_incl_tax():

@@ -235,6 +235,7 @@ ROUTES = [
     ),
     ("documents:credit-note-create", {"gig_id": "gig", "pk": "invoice"}),
     ("documents:quote-accept", {"gig_id": "gig", "pk": "quote"}),
+    ("documents:quote-price", {"gig_id": "gig", "pk": "quote"}),
     ("documents:quote-scan", {"gig_id": "gig", "pk": "quote"}),
     ("documents:invoice-details", {"gig_id": "gig", "pk": "draft"}),
 ]

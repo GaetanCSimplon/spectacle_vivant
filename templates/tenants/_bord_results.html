@@ -36,8 +36,14 @@
     <h2 id="bord-budget" class="stat-label !text-xs !font-semibold">B · {% translate "Budget" %}</h2>
     <p class="stat-value whitespace-nowrap">{{ headline|floatformat:"0g" }} €</p>
     <p class="mt-1 text-sm">{{ figure_label }}</p>
-    <p class="mt-1 flex flex-wrap justify-between gap-x-2 text-sm"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></p>
-    {% if receivables.late %}<p class="mt-2"><span class="pill pill-bad">{% blocktranslate with amount=receivables.late|floatformat:"0g" %}dont {{ amount }} € en retard{% endblocktranslate %}</span></p>{% endif %}
+    {% if money %}
+      <p class="mt-1 flex flex-wrap justify-between gap-x-2 text-sm"><span>{% translate "Reste à facturer" %} (HT)</span><strong class="data whitespace-nowrap">{{ money.to_invoice|floatformat:"0g" }} €</strong></p>
+      <p class="mt-1 flex flex-wrap justify-between gap-x-2 text-sm"><span>{% translate "Reste à encaisser" %} (TTC)</span><strong class="data whitespace-nowrap">{{ money.to_collect|floatformat:"0g" }} €</strong></p>
+      {% if money.late %}<p class="mt-2"><span class="pill pill-bad">{% blocktranslate with amount=money.late|floatformat:"0g" %}dont {{ amount }} € en retard{% endblocktranslate %}</span></p>{% endif %}
+    {% else %}
+      <p class="mt-1 flex flex-wrap justify-between gap-x-2 text-sm"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></p>
+      {% if receivables.late %}<p class="mt-2"><span class="pill pill-bad">{% blocktranslate with amount=receivables.late|floatformat:"0g" %}dont {{ amount }} € en retard{% endblocktranslate %}</span></p>{% endif %}
+    {% endif %}
     {# Same variables as the « Mon chiffre d'affaires » / « Ma trésorerie » table: same amounts. #}
     <details class="fold mt-1 text-sm" id="bord-budget-detail">
       <summary>{% translate "Détail" %}</summary>
@@ -55,8 +61,13 @@
           <li class="flex justify-between gap-2"><span>{% translate "Reste prévu" %} (HT)</span><strong class="data whitespace-nowrap">{% if remaining_planned > 0 %}+ {% endif %}{{ remaining_planned|floatformat:"0g" }} €</strong></li>
         {% endif %}
         <li class="flex justify-between gap-2"><span>{% translate "Reste réel" %} (TTC)</span><strong class="data whitespace-nowrap">{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</strong></li>
-        <li class="flex justify-between gap-2"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></li>
-        <li class="flex justify-between gap-2"><span>{% translate "dont en retard" %}</span><strong class="data whitespace-nowrap">{{ receivables.late|default:0|floatformat:"0g" }} €</strong></li>
+        {% if money %}
+          <li class="flex justify-between gap-2"><span>{% translate "Reste à encaisser" %} (TTC)</span><strong class="data whitespace-nowrap">{{ money.to_collect|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "dont en retard" %}</span><strong class="data whitespace-nowrap">{{ money.late|floatformat:"0g" }} €</strong></li>
+        {% else %}
+          <li class="flex justify-between gap-2"><span>{% translate "Reste à encaisser" %}</span><strong class="data whitespace-nowrap">{{ receivables.remaining|floatformat:"0g" }} €</strong></li>
+          <li class="flex justify-between gap-2"><span>{% translate "dont en retard" %}</span><strong class="data whitespace-nowrap">{{ receivables.late|default:0|floatformat:"0g" }} €</strong></li>
+        {% endif %}
       </ul>
     </details>
     <div class="mt-auto flex flex-wrap items-center gap-2 pt-3"><a href="#operations" class="btn btn-secondary btn-sm">{% translate "Voir le détail" %} →</a></div>
@@ -164,24 +175,39 @@
   <h2 id="bord-money" class="!m-0 !text-xl">{% if filters.view == 'cash' %}{% translate "Ma trésorerie" %}{% else %}{% translate "Mon chiffre d'affaires" %}{% endif %}</h2>
   <p class="mt-1 font-semibold">{% translate "Ce que me rapportent mes dates" %}</p>
   {% if is_owner and filters.view != 'cash' %}<p class="mt-1 text-sm text-stone-600">{% translate "Les frais comprennent les cachets et charges de l'équipe (coût réel, sinon estimation)." %}</p>{% endif %}
+  {% if is_owner and filters.view == 'cash' %}<p class="mt-1 text-sm text-stone-600">{% translate "Les frais sont hors cachets de l'équipe : un cachet n'a pas de date de paiement." %}</p>{% endif %}
   <p class="mt-1 text-sm text-stone-600">{% if filters.view == 'cash' %}{% translate "Les paiements comptent à la date où l'argent est reçu, les montants attendus à leur échéance." %}{% else %}{% translate "Chaque date compte à sa date de concert, même si elle a été facturée ou payée une autre année." %}{% endif %}</p>
-  <dl class="money-grid">
+  <dl class="money-grid {% if money %}!grid-cols-1 sm:!grid-cols-3{% endif %}">
     {% if filters.view == 'cash' %}
       <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd>{{ revenue.received|floatformat:"0g" }} €</dd></div>
       <div><dt>{% translate "À encaisser sur la période" %} (TTC)</dt><dd>{{ revenue.expected|floatformat:"0g" }} €</dd></div>
       <div><dt>{% translate "Les frais payés sur la période" %}</dt><dd>{{ expenses.total|floatformat:"0g" }} €</dd></div>
       <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC)</dt><dd>{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</dd></div>
     {% else %}
-      <div><dt>{% translate "Prévisionnel" %} (HT)</dt><dd>{{ revenue.planned|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Prévisionnel" %} (HT)</dt><dd>{{ money.planned|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Facturé" %} (HT)</dt><dd>{{ money.invoiced_excl_tax|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Reste à facturer" %} (HT)</dt><dd>{{ money.to_invoice|floatformat:"0g" }} €</dd></div>
+    </dl>
+    <dl class="money-grid !grid-cols-1 sm:!grid-cols-3">
+      <div><dt>{% translate "Facturé" %} (TTC)</dt><dd>{{ money.invoiced_incl_tax|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd>{{ money.received|floatformat:"0g" }} €</dd></div>
+      <div><dt>{% translate "Reste à encaisser" %} (TTC)</dt><dd>{{ money.to_collect|floatformat:"0g" }} €</dd></div>
+    </dl>
+    <dl class="money-grid lg:!grid-cols-5">
       <div><dt>{% translate "Signé" %} (HT)</dt><dd>{{ revenue.signed|floatformat:"0g" }} €</dd></div>
-      <div><dt>{% translate "Facturé" %} (HT)</dt><dd>{{ revenue.invoiced|floatformat:"0g" }} €</dd></div>
-      <div><dt>{% translate "Encaissé" %} (TTC)</dt><dd>{{ revenue.received|floatformat:"0g" }} €</dd></div>
       <div><dt>{% translate "Les frais de ces dates" %}</dt><dd>{{ expenses.total|floatformat:"0g" }} €</dd></div>
       <div title="{% translate 'Prévisionnel moins les frais' %}"><dt>{% translate "Reste prévu" %} (HT)</dt><dd>{% if remaining_planned > 0 %}+ {% endif %}{{ remaining_planned|floatformat:"0g" }} €</dd></div>
       <div title="{% translate 'Encaissé moins dépensé' %}"><dt>{% translate "Reste réel" %} (TTC)</dt><dd>{% if remaining_real > 0 %}+ {% endif %}{{ remaining_real|floatformat:"0g" }} €</dd></div>
       <div><dt>{% translate "Si les options se confirment" %} (HT)</dt><dd>+ {{ revenue.options_planned|floatformat:"0g" }} €</dd></div>
     {% endif %}
   </dl>
+  {% if money %}
+    <div class="mb-4 divide-y divide-page-line border-y border-page-line">
+      {% translate "Reste à facturer (HT)" as to_invoice_label %}{% translate "Reste à encaisser (TTC)" as to_collect_label %}
+      {% include "components/_open_dates.html" with id="a-facturer" label=to_invoice_label total=money.to_invoice rows=money.to_invoice_rows url_name="documents:billing" %}
+      {% include "components/_open_dates.html" with id="dates-a-encaisser" label=to_collect_label total=money.to_collect rows=money.to_collect_rows url_name="finance:page" %}
+    </div>
+  {% endif %}
   <h3 id="bord-chart" class="stat-label !text-xs !font-semibold">{% translate "Évolution mensuelle" %}</h3>
   <p class="mt-1 text-sm text-stone-600">{% blocktranslate with figure=figure_label %}{{ figure }} et dépenses enregistrées, mois par mois.{% endblocktranslate %}</p>
   {% if chart.has_data %}

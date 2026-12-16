@@ -5,6 +5,8 @@ from functools import cached_property
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import F, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -20,6 +22,13 @@ OPTION_WARNING_DAYS = 7
 
 # state: "ok" | "soon" | "expired". days: days left, or days since expiry when expired.
 OptionExpiry = namedtuple("OptionExpiry", ["state", "days"])
+
+
+# What a date is expected to bring in, excl. tax: the cession plus the extra fees. For database
+# sums; `Gig.planned_excl_tax` is the same figure on one date.
+PLANNED_EXCL_TAX = F("price") + Coalesce(
+    "extra_fees_amount", Value(Decimal(0)), output_field=models.DecimalField()
+)
 
 
 class Gig(TenantOwnedModel):
@@ -253,6 +262,10 @@ class Gig(TenantOwnedModel):
             if update_fields is not None and "is_free" in update_fields:
                 kwargs["update_fields"] = {*update_fields, "ticket_price"}
         super().save(*args, **kwargs)
+
+    @property
+    def planned_excl_tax(self):
+        return self.price + (self.extra_fees_amount or 0)
 
     def __str__(self):
         return f"{self.show} — {self.date}"

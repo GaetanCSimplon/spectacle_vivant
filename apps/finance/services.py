@@ -175,7 +175,7 @@ def remaining_real(received, spent):
 
 @dataclass(frozen=True)
 class GigBalance:
-    """All amounts incl. tax so they can be compared (F-57); `planned_excl_tax` is the price."""
+    """All amounts incl. tax so they can be compared (F-57); `planned_excl_tax`: with the fees."""
 
     planned_excl_tax: Decimal
     planned_incl_tax: Decimal
@@ -230,7 +230,7 @@ def gig_balance(gig, with_fees=True):
     invoices = Invoice.objects.filter(gig=gig, tenant=gig.tenant, status__in=INVOICED)
     expenses = Expense.objects.filter(gig=gig, tenant=gig.tenant)
     cancelled = gig.status == Gig.Status.CANCELLED
-    price = ZERO if cancelled else gig.price
+    price = ZERO if cancelled else gig.planned_excl_tax
     fees, estimated = ZERO, False
     if with_fees and not cancelled:
         for member in GigMember.objects.filter(gig=gig, tenant=gig.tenant):
@@ -254,6 +254,51 @@ def estimated_employer_cost(gross, rate):
     if gross is None:
         return None
     return invoicing.money(Decimal(gross) * (1 + Decimal(rate)))
+
+
+# --- what is left to invoice and to collect ---------------------------------
+
+
+def open_money(tenant, gigs, confirmed):
+    """The two lines of figures of a set of dates, each in one tax base, with the dates behind
+    what is left (BRD-05, BRD-06). Excl. tax: planned, invoiced, left to invoice. Incl. tax:
+    invoiced, received, left to collect. Only the `confirmed` statuses are planned; a cancelled
+    date expects nothing but keeps the money already invoiced and received.
+    """
+    gigs = list(gigs.select_related("show", "tenant"))
+    ids = [gig.pk for gig in gigs]
+    invoiced = {
+        row["gig_id"]: (row["excl"], row["incl"])
+        for row in Invoice.objects.filter(tenant=tenant, gig_id__in=ids, status__in=INVOICED)
+        .values("gig_id")
+        .annotate(excl=Sum("total_excl_tax"), incl=Sum("total_incl_tax"))
+    }
+    received = {
+        row["invoice__gig_id"]: row["total"]
+        for row in Payment.objects.filter(tenant=tenant, invoice__gig_id__in=ids)
+        .values("invoice__gig_id")
+        .annotate(total=Sum("amount"))
+    }
+    planned, to_invoice, to_collect = ZERO, [], []
+    for gig in sorted(gigs, key=lambda gig: (gig.date, gig.pk)):
+        excl, incl = invoiced.get(gig.pk, (ZERO, ZERO))
+        if gig.status in confirmed:
+            planned += gig.planned_excl_tax
+            if gig.planned_excl_tax > excl:
+                to_invoice.append({"gig": gig, "amount": gig.planned_excl_tax - excl})
+        left = incl - received.get(gig.pk, ZERO)
+        if gig.status != Gig.Status.CANCELLED and left > 0:
+            to_collect.append({"gig": gig, "amount": left})
+    return {
+        "planned": planned,
+        "invoiced_excl_tax": sum((excl for excl, _incl in invoiced.values()), ZERO),
+        "to_invoice": sum((row["amount"] for row in to_invoice), ZERO),
+        "to_invoice_rows": to_invoice,
+        "invoiced_incl_tax": sum((incl for _excl, incl in invoiced.values()), ZERO),
+        "received": sum(received.values(), ZERO),
+        "to_collect": sum((row["amount"] for row in to_collect), ZERO),
+        "to_collect_rows": to_collect,
+    }
 
 
 # --- Paratge: what a gig is worth -------------------------------------------

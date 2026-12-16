@@ -11,6 +11,7 @@ from django.views import View
 
 from apps.accounts.services import is_tenant_owner
 from apps.core.views import TenantScopedMixin, wants_fragment
+from apps.gigs import services as gig_services
 from apps.gigs.models import Gig
 from apps.radar import rules as radar_rules
 from apps.tenants.models import Tenant
@@ -38,7 +39,7 @@ class BillingView(TenantScopedMixin, View):
             "invoices": Invoice.objects.filter(gig=gig, tenant=request.tenant),
             "quotes": Quote.objects.filter(gig=gig, tenant=request.tenant),
             "invoiced": invoiced,
-            "remaining": max(gig.price - invoiced, 0),
+            "remaining": max(gig.planned_excl_tax - invoiced, 0),
         }
         return render(request, "documents/billing.html", context)
 
@@ -322,7 +323,45 @@ class QuoteAcceptView(DocumentMixin, View):
         except invoicing.InvoicingError as error:
             return self.refuse(error.args[0])
         messages.success(request, _("Le devis est marqué comme accepté."))
+        if gig_services.quote_price_update(self.gig, self.document):
+            reasons = gig_services.price_blockers(self.gig)
+            if not reasons:
+                return redirect("documents:quote-price", self.gig.pk, self.document.pk)
+            messages.info(
+                request,
+                _("Le prix de la date reste inchangé : %(reasons)s")
+                % {"reasons": " ".join(str(reason) for reason in reasons)},
+            )
         return redirect("documents:document-detail", self.gig.pk, "devis", self.document.pk)
+
+
+class QuotePriceView(DocumentMixin, View):
+    """ "Mettre à jour le prix de la date ?" after a quote is accepted (CTR-11)."""
+
+    def get(self, request, gig_id, pk):
+        self.load(gig_id, "devis", pk)
+        update = gig_services.quote_price_update(self.gig, self.document)
+        if not self.document.accepted_on or update is None or gig_services.price_blockers(self.gig):
+            return redirect("documents:document-detail", self.gig.pk, "devis", self.document.pk)
+        context = {
+            "gig": self.gig,
+            "document": self.document,
+            "update": update,
+            "old_fees": self.gig.extra_fees_amount or 0,
+            "new_total": update["price"] + update["fees"],
+        }
+        return render(request, "documents/quote_price.html", context)
+
+    def post(self, request, gig_id, pk):
+        self.load(gig_id, "devis", pk)
+        if not self.document.accepted_on:
+            raise Http404
+        try:
+            gig_services.apply_quote_price(self.gig, self.document, request.user)
+        except gig_services.CannotChangePrice as error:
+            return self.refuse(error.args[0])
+        messages.success(request, _("Le prix de la date est mis à jour."))
+        return redirect("gigs:detail", pk=self.gig.pk)
 
 
 class QuoteScanView(DocumentMixin, View):

@@ -146,7 +146,7 @@ def test_only_the_real_money_of_a_cancelled_date_stays():
     assert bord.receivables(tenant, TODAY)["remaining"] == 0
     assert (balance.planned_excl_tax, balance.planned_incl_tax, balance.outstanding) == (0, 0, 0)
     assert (balance.received, balance.spent) == (D("300.00"), D("60.00"))
-    assert (overview["planned"], overview["invoiced"], overview["to_collect"]) == (0, 0, 0)
+    assert (overview["planned"], overview["invoiced_incl_tax"], overview["to_collect"]) == (0, 0, 0)
     assert (overview["received"], overview["spent"]) == (D("300.00"), D("60.00"))
 
 

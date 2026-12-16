@@ -272,7 +272,7 @@ def test_home_amounts_are_whole_euros_in_the_summary_but_stored_to_the_cent(clie
     # Each figure sits next to its own label (a bare "300 €" would also match "1 300 €").
     assert "Facturé (TTC) 1 001 €" in text  # 1000.60, half up
     assert "Encaissé (TTC) 300 €" in text  # 300.20
-    assert "Reste à encaisser 700 €" in text  # 700.40
+    assert "Reste à encaisser (TTC) 700 €" in text  # 700.40
     # No cents anywhere in the summary...
     assert not re.search(r"\d+[,.]\d{2} €", text)
     # ...but nothing was rounded in the database (F-58).
@@ -302,7 +302,10 @@ def test_home_never_shows_another_tenants_data(client, tenant):
 
 
 def test_overview_compares_planned_invoiced_received_and_spent():
-    gig = make_gig(price="1000.00", gig_fields={"date": datetime.date(2026, 11, 5)})
+    gig = make_gig(
+        price="1000.00",
+        gig_fields={"date": datetime.date(2026, 11, 5), "status": Gig.Status.CONFIRMED},
+    )
     invoice = issued_invoice(gig, Invoice.Kind.DEPOSIT)
     services.record_payment(invoice, "100.00", TODAY, CASH)
     ExpenseFactory(gig=gig, amount="40.00")
@@ -311,7 +314,7 @@ def test_overview_compares_planned_invoiced_received_and_spent():
 
     assert overview["gig_count"] == 1
     assert overview["planned"] == D("1000.00")
-    assert overview["invoiced"] == D("300.00")
+    assert overview["invoiced_incl_tax"] == D("300.00")
     assert overview["to_invoice"] == D("700.00")
     assert overview["received"] == D("100.00")
     assert overview["to_collect"] == D("200.00")
@@ -320,7 +323,10 @@ def test_overview_compares_planned_invoiced_received_and_spent():
 
 
 def test_overview_ignores_other_years_and_tenants_and_expects_nothing_of_cancelled_gigs():
-    gig = make_gig(price="1000.00", gig_fields={"date": datetime.date(2026, 11, 5)})
+    gig = make_gig(
+        price="1000.00",
+        gig_fields={"date": datetime.date(2026, 11, 5), "status": Gig.Status.CONFIRMED},
+    )
     tenant = gig.tenant
     make_gig(tenant=tenant, price="500.00", gig_fields={"date": datetime.date(2027, 1, 5)})
     cancelled = make_gig(

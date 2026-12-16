@@ -22,7 +22,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.models import Show
 from apps.documents import invoicing
 from apps.documents.models import Invoice, Quote
-from apps.gigs.models import OPTION_WARNING_DAYS, Gig, GigMember
+from apps.gigs.models import OPTION_WARNING_DAYS, PLANNED_EXCL_TAX, Gig, GigMember
 
 from .dashboard import awaiting_payment
 from .models import Expense, ExpenseClaim, Payment
@@ -30,6 +30,7 @@ from .services import (
     INVOICED,
     ZERO,
     expense_split,
+    open_money,
     remaining_planned,
     remaining_real,
     team_fees_by_gig,
@@ -105,7 +106,9 @@ def figures_for_gigs(tenant, gigs, with_fees=False):
     gigs = Gig.objects.filter(tenant=tenant, pk__in=gigs.values("pk"))
     invoices = Invoice.objects.filter(tenant=tenant, status__in=INVOICED, gig__in=gigs)
     payments = Payment.objects.filter(tenant=tenant, invoice__gig__in=gigs)
-    planned = gigs.filter(status__in=CONFIRMED).aggregate(total=Sum("price"))["total"] or ZERO
+    planned = (
+        gigs.filter(status__in=CONFIRMED).aggregate(total=Sum(PLANNED_EXCL_TAX))["total"] or ZERO
+    )
     received = payments.aggregate(total=Sum("amount"))["total"] or ZERO
     spent = (
         Expense.objects.filter(tenant=tenant, gig__in=gigs).aggregate(total=Sum("amount"))["total"]
@@ -115,7 +118,9 @@ def figures_for_gigs(tenant, gigs, with_fees=False):
         spent += sum(team_fees_by_gig(tenant, gigs.values("pk")).values(), ZERO)
     return {
         "planned": planned,
-        "signed": gigs.filter(status=Gig.Status.SIGNED).aggregate(total=Sum("price"))["total"]
+        "signed": gigs.filter(status=Gig.Status.SIGNED).aggregate(total=Sum(PLANNED_EXCL_TAX))[
+            "total"
+        ]
         or ZERO,
         "invoiced": invoices.aggregate(total=Sum("total_excl_tax"))["total"] or ZERO,
         "received": received,
@@ -148,6 +153,8 @@ def _revenue_querysets(tenant, filters):
     payments = Payment.objects.filter(tenant=tenant, date__range=(filters.start, filters.end))
     if filters.show:
         payments = payments.filter(invoice__gig__show=filters.show)
+    if filters.view == "activity":  # everything hangs from the dates, the money received too
+        payments = Payment.objects.filter(tenant=tenant, invoice__gig__in=gigs)
     return gigs, invoices, payments
 
 
@@ -159,9 +166,9 @@ def revenue(tenant, filters):
     confirmed. Cancelled gigs are never planned.
     """
     gigs, invoices, payments = _revenue_querysets(tenant, filters)
-    planned = gigs.filter(status__in=CONFIRMED).aggregate(total=Sum("price"))["total"]
-    signed = gigs.filter(status=Gig.Status.SIGNED).aggregate(total=Sum("price"))["total"]
-    options = gigs.filter(status=Gig.Status.OPTION).aggregate(total=Sum("price"))["total"]
+    planned = gigs.filter(status__in=CONFIRMED).aggregate(total=Sum(PLANNED_EXCL_TAX))["total"]
+    signed = gigs.filter(status=Gig.Status.SIGNED).aggregate(total=Sum(PLANNED_EXCL_TAX))["total"]
+    options = gigs.filter(status=Gig.Status.OPTION).aggregate(total=Sum(PLANNED_EXCL_TAX))["total"]
     return {
         "planned": planned or ZERO,
         "signed": signed or ZERO,
@@ -216,7 +223,7 @@ def expected_items(tenant, filters=None, show=None, today=None):
         deposit = ZERO
         if gig.pk not in has_deposit and gig.deposit_percent:
             deposit = min(
-                invoicing.money(_planned_incl_tax(gig) * gig.deposit_percent / 100), remainder
+                invoicing.money(_incl_tax(gig, gig.price) * gig.deposit_percent / 100), remainder
             )
         if deposit > 0:
             items.append(
@@ -380,11 +387,11 @@ def monthly_series(tenant, filters):
         revenue_rows, amount_field = {
             "planned": (
                 gigs.filter(status__in=CONFIRMED).annotate(month=TruncMonth("date")),
-                "price",
+                PLANNED_EXCL_TAX,
             ),
             "signed": (
                 gigs.filter(status=Gig.Status.SIGNED).annotate(month=TruncMonth("date")),
-                "price",
+                PLANNED_EXCL_TAX,
             ),
             "invoiced": (invoices.annotate(month=TruncMonth("gig__date")), "total_excl_tax"),
             "received": (payments.annotate(month=TruncMonth("date")), "amount"),
@@ -516,9 +523,13 @@ def people_mobilised(tenant, filters):
     return len(linked) + len(free_names)
 
 
-def _planned_incl_tax(gig):
+def _incl_tax(gig, amount):
     rate = invoicing.vat_rate_for(gig.tenant)
-    return invoicing.money(gig.price * (100 + rate) / 100)
+    return invoicing.money(amount * (100 + rate) / 100)
+
+
+def _planned_incl_tax(gig):
+    return _incl_tax(gig, gig.planned_excl_tax)
 
 
 def operations(tenant, filters, limit=None, with_fees=False):
@@ -616,8 +627,8 @@ def operations(tenant, filters, limit=None, with_fees=False):
                 }
             )
         amount = {
-            "planned": gig.price if gig.status in CONFIRMED else ZERO,
-            "signed": gig.price if gig.status == Gig.Status.SIGNED else ZERO,
+            "planned": gig.planned_excl_tax if gig.status in CONFIRMED else ZERO,
+            "signed": gig.planned_excl_tax if gig.status == Gig.Status.SIGNED else ZERO,
             "invoiced": invoiced_excl,
             "received": received,
             "expected": expected_by_gig.get(gig.pk, ZERO),
@@ -769,6 +780,18 @@ def operations_total(rows):
     return {"debit": debit, "credit": credit, "balance": credit - debit}
 
 
+def money_lines(tenant, filters, today):
+    """The two lines of figures of the dates of the period ("activity" reading)."""
+    gigs = _gigs(tenant, filters)
+    money = open_money(tenant, gigs, CONFIRMED)
+    ids = {row["gig"].pk for row in money["to_collect_rows"]}
+    rows = receivables(tenant, today, filters.show)["rows"]
+    money["late"] = sum(
+        (row["remaining"] for row in rows if row["overdue"] and row["gig"].pk in ids), ZERO
+    )
+    return money
+
+
 def summary(tenant, filters, today, with_fees=False):
     """Everything the page shows, in one dict. `with_fees`: the owner sees the team pay."""
     revenue_totals = revenue(tenant, filters)
@@ -794,6 +817,7 @@ def summary(tenant, filters, today, with_fees=False):
         else remaining_planned(revenue_totals["planned"], expense_totals["total"]),
         "remaining_real": remaining_real(revenue_totals["received"], expense_totals["total"]),
         "receivables": receivables(tenant, today, filters.show),
+        "money": None if filters.view == "cash" else money_lines(tenant, filters, today),
         "people": people_mobilised(tenant, filters),
         "incomplete_dates": incomplete_dates(tenant, filters),
         "volets": volet_figures(tenant, filters),

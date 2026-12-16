@@ -193,8 +193,8 @@ def deposits_invoiced(gig):
 def suggest_lines(gig, kind):
     """Lines proposed for a new invoice.
 
-    A deposit bills a share of the cession; a total invoice bills the whole cession; a balance
-    shows the whole cession, then takes off the deposits already invoiced (spec 04 §4).
+    A deposit bills a share of the cession; a total invoice bills the whole cession and the extra
+    fees; a balance shows both, then takes off the deposits already invoiced (spec 04 §4).
     Only a suggestion: every line stays editable in the draft.
     """
     price = money(gig.price)
@@ -215,6 +215,14 @@ def suggest_lines(gig, kind):
             "kind": LineKind.CESSION,
         }
     ]
+    if gig.extra_fees_amount:
+        lines.append(
+            {
+                "label": str(_("Frais annexes")),
+                "unit_price_excl_tax": gig.extra_fees_amount,
+                "kind": LineKind.OTHER,
+            }
+        )
     deposits = deposits_invoiced(gig) if kind == Invoice.Kind.BALANCE else []
     if deposits:
         label = _("Acompte déjà facturé (%(numbers)s)") % {

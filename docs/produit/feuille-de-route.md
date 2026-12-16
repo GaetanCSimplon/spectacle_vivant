@@ -592,6 +592,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 Suivi et découpage : `docs/fonctionnalites/retours-recette-10-12.md` (7 PR).
 
 - [x] PR 1 (DAT-08, migration `gigs/0019`) : le résultat d'une date compte le coût employeur (coût réel saisi sur l'écran Social, sinon estimation) ; Paratge utilise le même coût d'équipe.
+- [x] PR 2 (CTR-11, BRD-05, BRD-06, sans migration) : un devis accepté propose de mettre à jour le prix (cession et frais annexes) ; Bord et Accueil montrent une ligne HT et une ligne TTC, avec la liste des dates à facturer et à encaisser.
 
 ## Radar (copilote « Ce qui coince »)
 
