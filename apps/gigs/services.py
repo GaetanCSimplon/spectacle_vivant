@@ -17,6 +17,7 @@ from apps.documents import invoicing
 from apps.documents.models import Contract, ContractVersion, Invoice, LineKind, Quote
 from apps.finance.models import Expense
 from apps.roadmaps.models import Roadmap
+from apps.tenants import notices
 from apps.tenants.social import missing_items
 
 from . import checklist, payment_terms
@@ -130,6 +131,8 @@ def change_status(gig, new_status):
             )
         locked.status = new_status
         locked.save(update_fields=["status"])
+        if new_status == Gig.Status.CANCELLED:
+            notices.gig_cancelled(locked)
     gig.status = new_status
     return gig
 
@@ -149,6 +152,7 @@ def reactivate_gig(gig):
         ).exists()
         locked.status = Gig.Status.SIGNED if has_signed_contract else Gig.Status.OPTION
         locked.save(update_fields=["status"])
+        notices.gig_reactivated(locked)
     gig.status = locked.status
     return gig
 

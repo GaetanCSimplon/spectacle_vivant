@@ -225,7 +225,7 @@ def test_the_public_page_shows_a_map_for_the_venue_and_for_a_lodging(client, loo
     assert (
         'title="Aperçu de la carte"' in page and 'sandbox="allow-scripts allow-same-origin"' in page
     )
-    assert "Itinéraire" in page and "Copier l'adresse" in page  # the buttons stay
+    assert "Ouvrir dans" in page and "Copier l'adresse" in page  # the buttons stay
 
 
 def test_the_public_page_has_no_map_without_a_point(client):
@@ -235,7 +235,7 @@ def test_the_public_page_has_no_map_without_a_point(client):
 
     page = client.get(reverse("roadmap-public", args=[roadmap.token])).content.decode()
 
-    assert "export/embed.html" not in page and "Itinéraire" in page
+    assert "export/embed.html" not in page and "Ouvrir dans" in page
 
 
 def test_the_coordinates_are_not_in_the_pdf(lookups):

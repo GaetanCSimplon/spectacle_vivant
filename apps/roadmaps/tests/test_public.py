@@ -100,8 +100,8 @@ def test_the_page_has_call_and_route_buttons(client, roadmap):
 
     assert 'href="tel:0478000000"' in text
     assert 'href="tel:+33699887766"' in text
-    assert "openstreetmap.org/search?query=12%20rue%20des%20Lilas" in text
-    assert "google" not in text.lower()
+    assert "waze.com/ul?q=12%20rue%20des%20Lilas" in text
+    assert "googleapis" not in text and "maps.google" not in text  # a link, nothing embedded
 
 
 def test_unknown_token_is_404(client, roadmap):

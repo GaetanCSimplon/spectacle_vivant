@@ -344,3 +344,32 @@ class SocialMonthFollow(TenantOwnedModel):
 
     def __str__(self):
         return f"{self.month:%Y-%m}"
+
+
+class ArtistNotice(TenantOwnedModel):
+    """A change on a date, shown in the artist's space until they close it (ART-04)."""
+
+    class Kind(models.TextChoices):
+        CANCELLED = "cancelled", _("Date annulée")
+        SCHEDULE = "schedule", _("Horaires modifiés")
+        LODGING = "lodging", _("Hébergement modifié")
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="notices")
+    gig = models.ForeignKey("gigs.Gig", on_delete=models.CASCADE, related_name="artist_notices")
+    kind = models.CharField(_("type"), max_length=20, choices=Kind.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["gig__date", "id"]
+        constraints = [
+            # One open banner per date and kind: repeated changes do not pile up.
+            models.UniqueConstraint(
+                fields=["person", "gig", "kind"],
+                condition=models.Q(read_at=None),
+                name="unique_unread_artist_notice",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} — {self.person}"

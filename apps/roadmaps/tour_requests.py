@@ -15,6 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.addressbook.models import Contact
 from apps.gigs.models import Gig
+from apps.tenants import notices
 
 from .models import Lodging, Meal, Roadmap, RoadmapRequest, RoadmapSlot
 from .services import SLOT_KINDS, bump_version, get_or_create_roadmap
@@ -285,8 +286,9 @@ def apply_response(request, groups):
             for group in GROUPS
             if group in groups and any(field in response for field in GROUPS[group][1])
         ]
-        for group in applied:
-            _apply_group(group, gig, roadmap, response)
+        with notices.watching(gig):
+            for group in applied:
+                _apply_group(group, gig, roadmap, response)
         if applied:
             Roadmap.objects.filter(pk=roadmap.pk).update(notes=roadmap.notes)
             bump_version(roadmap)

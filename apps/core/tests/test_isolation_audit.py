@@ -72,6 +72,7 @@ PUBLIC = {
     "team-space-gig",
     "team-space-pdf",
     "team-space-ics",  # same (tests: tenants/test_team_space.py)
+    "team-space-notice",  # same (tenants/test_artist_notices.py)
     "team-expenses",  # the personal link is the access right (finance/test_expense_claims.py)
     "team-expense-edit",
     "team-expense-delete",
@@ -92,6 +93,7 @@ PUBLIC = {
     "my-space-gig",
     "my-space-pdf",
     "my-space-ics",
+    "my-space-notice",
     "my-space-document",
     "my-space-contract",
     "my-expenses",

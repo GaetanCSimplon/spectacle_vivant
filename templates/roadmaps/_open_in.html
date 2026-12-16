@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}Plain links to the reader's own map app, no route computed here (CLAUDE.md §10). Needs: address (one line).{% endcomment %}
+<div>
+  <p class="mb-2 font-medium">{% translate "Ouvrir dans…" %}</p>
+  <div class="grid grid-cols-2 gap-3">
+    <a href="https://waze.com/ul?q={{ address|urlencode:'' }}&amp;navigate=yes" rel="noopener noreferrer" class="btn btn-secondary btn-block !px-1">Waze</a>
+    <a href="https://maps.apple.com/?q={{ address|urlencode:'' }}" rel="noopener noreferrer" class="btn btn-secondary btn-block !px-1">Apple Plans</a>
+    <a href="https://www.openstreetmap.org/search?query={{ address|urlencode:'' }}" rel="noopener noreferrer" class="btn btn-secondary btn-block !px-1">OpenStreetMap</a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query={{ address|urlencode:'' }}" rel="noopener noreferrer" class="btn btn-secondary btn-block !px-1">Google Maps</a>
+  </div>
+</div>
