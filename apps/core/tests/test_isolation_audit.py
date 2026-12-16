@@ -215,6 +215,7 @@ ROUTES = [
     ("documents:contract-version-download", {"gig_id": "gig", "number": "=1"}),
     ("documents:billing", {"gig_id": "gig"}),
     ("documents:quote-create", {"gig_id": "gig"}),
+    ("documents:counter-offer", {"gig_id": "gig"}),
     ("documents:invoice-create", {"gig_id": "gig", "kind": "=full"}),
     ("documents:document-detail", {"gig_id": "gig", "doc_type": "=factures", "pk": "invoice"}),
     ("documents:document-detail", {"gig_id": "gig", "doc_type": "=devis", "pk": "quote"}),

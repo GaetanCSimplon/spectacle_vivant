@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.services import render_pdf
+from apps.gigs.models import Gig
 from apps.tenants import logo as logo_files
 from apps.tenants.models import Tenant
 
@@ -256,13 +257,14 @@ def create_invoice(gig, kind, lines=None):
     )
 
 
-def create_quote(gig, lines=None):
+def create_quote(gig, lines=None, price=None):
+    """A draft quote; without `lines`, the cession at the price of the date, or at `price`."""
     if lines is None:
         lines = [
             {
                 "label": _("Cession du spectacle « %(title)s » — %(date)s")
                 % {"title": gig.show.title, "date": f"{gig.date:%d/%m/%Y}"},
-                "unit_price_excl_tax": gig.price,
+                "unit_price_excl_tax": gig.price if price is None else price,
                 "kind": LineKind.CESSION,
             }
         ]
@@ -290,6 +292,20 @@ def create_credit_note(invoice):
     return _create_with_lines(
         Invoice, invoice.gig, lines, kind=Invoice.Kind.CREDIT_NOTE, credit_note_of=invoice
     )
+
+
+def next_step(gig, invoices, quotes):
+    """The document to create next on a date: "quote", a key of invoice kinds, or None."""
+    if gig.status == Gig.Status.CANCELLED:
+        return None
+    if not quotes:
+        return "quote"
+    kinds = {i.kind for i in invoices if i.status != Invoice.Status.CANCELLED}
+    if kinds & {Invoice.Kind.FULL, Invoice.Kind.BALANCE}:
+        return None
+    if Invoice.Kind.DEPOSIT in kinds:
+        return Invoice.Kind.BALANCE
+    return Invoice.Kind.DEPOSIT if gig.deposit_percent else Invoice.Kind.FULL
 
 
 # --- issuing ---------------------------------------------------------------

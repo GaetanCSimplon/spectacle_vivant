@@ -37,7 +37,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
   - Tests : en Pilotage feu visible et détail absent, en Collectif tout visible ; nombre de requêtes stable sur les listes ; ordre des volets ; date annulée ; gestionnaire.
   - Documents à relire : maquette 2 de la recette ; formules.md (règle NAV-D5) ; docs/technique/verification-visuelle.md.
   - Risques : performance des listes ; état écrit en toutes lettres, jamais par la couleur seule.
-- [ ] PR 5 — Devis et factures (PAR-03, PAR-04, CTR-12, CTR-13)
+- [x] PR 5 — Devis et factures (PAR-03, PAR-04, CTR-12, CTR-13)
   - Objectif : dans « Et si… », « Calculer » reste ; second bouton « Préparer une contre-proposition », seulement sur une date en option, seul à créer un devis brouillon (au prix choisi). Rappel discret sur un devis dont le total HT est sous le prix plancher, sans blocage (D5). « Devis et factures » : ordre Devis, Facture d'acompte, Facture de solde, Facture totale, bouton corail = prochaine étape logique. Un seul message « Le brouillon est créé. ».
   - Fichiers : apps/finance (vue « Et si… ») ; apps/documents/billing_views.py, services ; gabarits de la carte Paratge, du devis et de « Devis et factures ».
   - Tests : bouton présent sur une date en option, absent sur une date signée ; devis brouillon créé (POST, propriétaire seul) ; devis sous le plancher → message et émission possible ; ordre et bouton principal ; un seul message ; isolation.
@@ -74,8 +74,11 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 2 : « Encaissé » et « Reste à encaisser » (activité, Accueil) portent sur les dates affichées ; l'Accueil ne prévoit plus les options ; les factures « totale » et « solde » proposent une ligne de frais annexes, l'acompte reste sur la cession ; « Ma trésorerie » dit qu'elle est hors cachets.
 - 2026-12-16 — PR 3 : le lieu habituel n'est présélectionné que s'il n'y en a qu'un ; le panneau Paratge de la création reste réservé à Collectif (le feu pour toutes les offres arrive en PR 4) ; provision et marge du spectacle saisies en %, vides = repères de la structure ; la création d'une date refuse un prix négatif, 0 € reste accepté.
 - 2026-12-16 — PR 4 : le solde estimé est un chiffre détaillé, réservé à Collectif ; hors Collectif, seul le feu (fiche, listes, Accueil, création d'une date). Le feu reste réservé au propriétaire ; aucun pour une date annulée, gratuite ou à 0 € ; « non calculé » seulement dans l'en-tête de la fiche. L'ordre Budget, Contrats s'applique aussi au Bord ; le contrat bloquant reste en tête de « À faire ».
+- 2026-12-16 — PR 5 : la contre-proposition est au prix saisi dans « Autre prix », sinon au prix conseillé s'il dépasse le prix de la date, sinon au prix de la date (montant écrit sur le bouton) ; le rappel du prix plancher compare le total HT du devis et reste réservé au propriétaire en Collectif ; bouton corail de « Devis et factures » = prochaine étape (devis, acompte ou totale, solde) ; « Prix prévu (HT) » y inclut les frais annexes.
 
 ## Points en suspens
+- PR 5 : des frais annexes dans un devis peuvent le faire passer au-dessus du plancher alors que la cession seule est en dessous.
+- PR 5 : chaque clic sur « contre-proposition » crée un nouveau devis brouillon.
 - PR 4 : les dates passées ont un feu calculé avec les repères actuels.
 - PR 3 : le « prix indicatif » d'un spectacle accepte encore un montant négatif (refusé ensuite à la création de la date).
 - PR 2 : une facture émise sur une date annulée compte dans « Facturé » sur le Bord, pas sur l'Accueil ; impayée et sans avoir, la ligne TTC du Bord ne tombe pas juste.
@@ -96,3 +99,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 2 faite (branche `feature/retours-recette-10-12-devis-bord`), sans migration.
 - 2026-12-16 — PR 3 faite (branche `feature/retours-recette-10-12-paratge-creation`), migration `catalog/0011`.
 - 2026-12-16 — PR 4 faite (branche `feature/retours-recette-10-12-feu-volets`), sans migration.
+- 2026-12-16 — PR 5 faite (branche `feature/retours-recette-10-12-devis-factures`), sans migration.

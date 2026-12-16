@@ -509,3 +509,9 @@ class DocumentFilterForm(forms.Form):
             end=data.get("end"),
             shows=data.get("shows", []),
         )
+
+
+class CounterOfferForm(forms.Form):
+    price = forms.DecimalField(
+        label=_("Prix proposé (€ HT)"), min_value=Decimal("0.01"), max_digits=10, decimal_places=2
+    )

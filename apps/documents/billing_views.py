@@ -11,13 +11,21 @@ from django.views import View
 
 from apps.accounts.services import is_tenant_owner
 from apps.core.views import TenantScopedMixin, wants_fragment
+from apps.finance import services as finance_services
 from apps.gigs import services as gig_services
 from apps.gigs.models import Gig
 from apps.radar import rules as radar_rules
 from apps.tenants.models import Tenant
+from apps.tenants.plans import has_feature
 
 from . import invoicing
-from .forms import DocumentLineForm, InvoiceDetailsForm, QuoteAcceptForm, SignedPdfForm
+from .forms import (
+    CounterOfferForm,
+    DocumentLineForm,
+    InvoiceDetailsForm,
+    QuoteAcceptForm,
+    SignedPdfForm,
+)
 from .models import DocumentLine, Invoice, LineKind, Quote
 
 DOC_TYPES = {"factures": Invoice, "devis": Quote}
@@ -34,10 +42,13 @@ class BillingView(TenantScopedMixin, View):
     def get(self, request, gig_id):
         gig = get_object_or_404(Gig, pk=gig_id, tenant=request.tenant)
         invoiced = invoicing.invoiced_excl_tax(gig)
+        invoices = Invoice.objects.filter(gig=gig, tenant=request.tenant)
+        quotes = Quote.objects.filter(gig=gig, tenant=request.tenant)
         context = {
             "gig": gig,
-            "invoices": Invoice.objects.filter(gig=gig, tenant=request.tenant),
-            "quotes": Quote.objects.filter(gig=gig, tenant=request.tenant),
+            "invoices": invoices,
+            "quotes": quotes,
+            "next_step": invoicing.next_step(gig, invoices, quotes),
             "invoiced": invoiced,
             "remaining": max(gig.planned_excl_tax - invoiced, 0),
         }
@@ -64,6 +75,34 @@ class CreateDocumentView(TenantScopedMixin, View):
         return redirect(
             "documents:document-detail", gig_id=gig.pk, doc_type=doc_type, pk=document.pk
         )
+
+
+class CounterOfferView(TenantScopedMixin, View):
+    """POST only (PAR-03): a draft quote at another price, for a date still an option.
+
+    Owner and Paratge plan only, like "Et si…". The price of the date does not change.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, gig_id):
+        if not is_tenant_owner(request.user, request.tenant) or not has_feature(
+            request.tenant, "paratge"
+        ):
+            raise PermissionDenied
+        gig = get_object_or_404(
+            Gig.objects.select_related("show"),
+            pk=gig_id,
+            tenant=request.tenant,
+            status=Gig.Status.OPTION,
+        )
+        form = CounterOfferForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, _first_error(form))
+            return redirect("gigs:detail", pk=gig.pk)
+        quote = invoicing.create_quote(gig, price=form.cleaned_data["price"])
+        messages.success(request, _("Le brouillon est créé."))
+        return redirect("documents:document-detail", gig.pk, "devis", quote.pk)
 
 
 class DocumentMixin(TenantScopedMixin):
@@ -118,6 +157,8 @@ class DocumentMixin(TenantScopedMixin):
         else:
             context["issuer"] = document.issuer_snapshot
             context["customer"] = document.customer_snapshot
+        if not is_invoice:
+            context["floor_price"] = self.floor_price_above_quote()
         context["free_note"] = invoicing.document_note(context["issuer"], is_invoice)
         if not is_invoice and not document.is_draft:
             context["accept_form"] = QuoteAcceptForm(initial={"accepted_on": timezone.localdate()})
@@ -134,6 +175,21 @@ class DocumentMixin(TenantScopedMixin):
             context["can_credit"] = invoicing.creditable_amount(document) > 0
         context.update(extra)
         return context
+
+    def floor_price_above_quote(self):
+        """PAR-04: the floor price of the date when this quote is under it (a reminder only).
+
+        A detailed Paratge figure: owner and plan only, never a cancelled or free date.
+        """
+        if not is_tenant_owner(self.request.user, self.request.tenant) or not has_feature(
+            self.request.tenant, "paratge"
+        ):
+            return None
+        estimate = finance_services.gig_light(self.gig)
+        floor = estimate and estimate.result and estimate.result.floor_price
+        if floor and self.document.total_excl_tax < floor:
+            return floor
+        return None
 
     def render_page(self, **extra):
         return render(self.request, "documents/document_detail.html", self.context(**extra))
