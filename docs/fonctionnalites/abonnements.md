@@ -17,7 +17,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
   - Tests : chaque état d'abonnement donne la bonne formule et le bon nombre d'accès ; une structure offerte est ignorée ; la migration rend « offertes » les structures existantes ; une date non active ne compte pas dans la limite de Découverte. Aucun appel réel à Stripe (abonnements d'exemple dans les tests).
   - Documents à relire : spécification Stripe §2 et §4, docs/fonctionnalites/formules.md.
   - Risques : migration de données sur la production (relire avant commit) ; définition de « date active » (voir « Points en suspens »).
-- [ ] PR 2 — Le webhook : Stripe prévient l'app
+- [x] PR 2 — Le webhook : Stripe prévient l'app
   - Objectif : page publique `/stripe/webhook/` qui n'accepte que les messages signés par Stripe. `checkout.session.completed` rattache client et abonnement à la structure de la session ; `customer.subscription.created`, `updated`, `deleted` : l'app relit l'abonnement chez Stripe et le recopie avec `sync_subscription` (idempotent, insensible à l'ordre des messages, pas de table d'événements). Ajout de cette exception au §6.3 de CLAUDE.md (à signaler).
   - Fichiers : `apps/tenants/views.py` (ou `apps/tenants/webhooks.py`), `config/urls.py`, CLAUDE.md.
   - Tests : signature absente ou fausse → 400 ; message valide → formule mise à jour ; même message deux fois → même résultat ; abonnement inconnu → aucune structure touchée ; un message de la structure A ne modifie jamais la structure B.
@@ -53,6 +53,8 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-16 — Date active : non annulée et pas encore passée. Réactiver une date à venir est refusé quand la limite est atteinte.
 - 2026-12-16 — PR 1 : pas de migration de données, `plan_offered` vaut vrai par défaut (la PR 3 le passe à faux à la création d'un abonnement).
 - 2026-12-16 — Pas de livraison en production avant ce chantier : la prochaine livraison comprendra les abonnements, avec les formules et les retours de la recette du 10/12 restés sur `main`.
+- 2026-12-16 — Un paiement terminé depuis l'app (`checkout.session.completed`) décoche « Formule offerte » : la personne a choisi de payer. Les autres messages n'y touchent pas.
+- 2026-12-16 — Webhook : la structure est retrouvée par `client_reference_id` (paiement) puis par le client Stripe ; l'app relit toujours l'abonnement chez Stripe, structure verrouillée.
 
 ## Points en suspens
 - La suppression d'une structure ne résilie pas son abonnement Stripe (facturation qui continuerait) : à faire en PR 3.
@@ -62,8 +64,13 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - Réglage du portail client par l'associé : ne pas permettre l'option accès artiste sur Pilotage (l'app l'ignorerait mais l'abonné paierait).
 - Mentions légales des factures d'abonnement (vendeur HopHopHop Conseil), proratisation des accès ajoutés en cours d'année : associé et comptable.
 - La spécification écrit « BÒRD PRO » en capitales (la marque s'écrit « Bòrd Pro ») : à signaler à l'associé.
+- PR 4 : le Checkout doit envoyer `client_reference_id` = identifiant de la structure, et réutiliser son client Stripe s'il existe.
+- Un ancien message de paiement renvoyé à la main depuis Stripe redécocherait « Formule offerte » (cas rare).
+- Mise en ligne : déclarer `/stripe/webhook/` dans Stripe avec `checkout.session.completed` et `customer.subscription.created`, `updated`, `deleted` (PR 5 : `trial_will_end`) ; renseigner `STRIPE_WEBHOOK_SECRET`. Essai réel avec `stripe listen` pas encore fait.
+- Hors chantier : sur les autres pages, Sentry peut recevoir le contenu d'un formulaire en cas d'erreur (CLAUDE.md §6.3) : correctif séparé à faire.
 
 ## Journal
 - 2026-12-11 — Plan validé.
 - 2026-12-16 — Prochain chantier : PR 1. Migrations déjà en attente de livraison : `catalog/0011`, `gigs/0019`, `tenants/0026` à `0028`.
 - 2026-12-16 — PR 1 implémentée (branche `feature/abonnements-socle`), migration `tenants/0029`.
+- 2026-12-16 — PR 2 implémentée (branche `feature/abonnements-webhook`), sans migration.

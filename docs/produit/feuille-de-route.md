@@ -453,6 +453,7 @@ Source (archivée le 2026-11-17, plan entièrement livré) : `docs/archives/spec
 - [x] **Formules, PR 4 — fonctions réservées à Collectif** (2026-12-10, migration `tenants/0027` : `extra_artist_accesses`) : Paratge, Bòrd Artiste, frais déclarés par l'équipe, quota de 5 accès (accès artistes supplémentaires saisis dans l'admin).
 - [ ] Intégrer Stripe (Checkout + webhooks), gestion de la facturation des abonnés, résiliation.
   - [x] PR 1 sur 5 : le socle (abonnement enregistré sur la structure, limite de Découverte sur les dates à venir), 2026-12-16. Suivi : `docs/fonctionnalites/abonnements.md`.
+  - [x] PR 2 sur 5 : le webhook Stripe (messages signés, abonnement relu chez Stripe), 2026-12-16.
 - [x] Appliquer le quota : fait par les limites de Découverte (formules, PR 2 ; 10 dates et non plus 3).
 - [ ] Conditions générales de vente.
 
