@@ -8,14 +8,14 @@ from decimal import Decimal
 from math import ceil
 
 from django.db import models, transaction
-from django.db.models import Q, Sum, prefetch_related_objects
+from django.db.models import Count, Q, Sum, prefetch_related_objects
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.models import Show, ShowFunding
 from apps.documents import invoicing
 from apps.documents.models import Invoice
-from apps.gigs.models import Gig, GigMember
+from apps.gigs.models import PLANNED_EXCL_TAX, Gig, GigMember
 
 from .models import Expense, ExpenseClaim, Payment
 
@@ -254,6 +254,64 @@ def estimated_employer_cost(gross, rate):
     if gross is None:
         return None
     return invoicing.money(Decimal(gross) * (1 + Decimal(rate)))
+
+
+# --- figures per show -------------------------------------------------------
+
+SHOW_FIGURES = ("dates", "planned", "received", "gross", "employer_cost", "spent", "result")
+
+
+def show_totals(tenant, show_ids):
+    """The money of each show over all its dates (owner only: team pay is private), in a fixed
+    number of queries: `(rows by show id, total row)`.
+
+    Planned (excl. tax): confirmed and signed dates. A cancelled date is not counted and costs
+    no team, but keeps the money received and the expenses, as in `gig_balance`.
+    """
+    rows = {
+        pk: dict.fromkeys(SHOW_FIGURES, ZERO) | {"dates": 0, "estimated": False} for pk in show_ids
+    }
+    gigs = Gig.objects.filter(tenant=tenant, show_id__in=rows)
+    for row in (
+        gigs.order_by()
+        .values("show_id")
+        .annotate(
+            dates=Count("pk", filter=~Q(status=Gig.Status.CANCELLED)),
+            planned=Sum(
+                PLANNED_EXCL_TAX,
+                filter=Q(status__in=(Gig.Status.CONFIRMED, Gig.Status.SIGNED)),
+            ),
+        )
+    ):
+        rows[row["show_id"]].update(dates=row["dates"], planned=row["planned"] or ZERO)
+    for model, path, key in (
+        (Payment, "invoice__gig", "received"),
+        (Expense, "gig", "spent"),
+    ):
+        totals = (
+            model.objects.filter(tenant=tenant, **{f"{path}__in": gigs})
+            .order_by()
+            .values(f"{path}__show_id")
+            .annotate(total=Sum("amount"))
+        )
+        for row in totals:
+            rows[row[f"{path}__show_id"]][key] = row["total"]
+    members = (
+        GigMember.objects.filter(tenant=tenant, gig__in=gigs)
+        .exclude(gig__status=Gig.Status.CANCELLED)
+        .select_related("gig")
+    )
+    for member in members:
+        row = rows[member.gig.show_id]
+        cost = member_cost(member, tenant.employer_cost_rate)
+        row["gross"] += member.cachet_amount or ZERO
+        row["employer_cost"] += cost or ZERO
+        row["estimated"] |= bool(cost) and member.actual_employer_cost is None
+    for row in rows.values():
+        row["result"] = remaining_real(row["received"], row["spent"] + row["employer_cost"])
+    total = {key: sum(row[key] for row in rows.values()) for key in SHOW_FIGURES}
+    total["estimated"] = any(row["estimated"] for row in rows.values())
+    return rows, total
 
 
 # --- what is left to invoice and to collect ---------------------------------

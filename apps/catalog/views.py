@@ -18,7 +18,7 @@ from apps.core.views import (
     TenantScopedMixin,
     wants_fragment,
 )
-from apps.finance.services import show_funding, show_paratge
+from apps.finance.services import show_funding, show_paratge, show_totals
 from apps.tenants.plans import has_feature
 
 from .forms import ShowForm, ShowFundingForm, SurplusForm
@@ -32,7 +32,26 @@ class ShowListView(TenantScopedMixin, SearchListMixin, ListView):
     search_fields = ["title", "group_name"]
 
     def get_queryset(self):
-        return super().get_queryset().order_by("title")
+        queryset = super().get_queryset().order_by("title")
+        artist = self.request.GET.get("artiste", "")
+        return queryset.filter(group_name=artist) if artist else queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        tenant = self.request.tenant
+        context["artist"] = self.request.GET.get("artiste", "")
+        context["artists"] = (
+            Show.objects.filter(tenant=tenant)
+            .exclude(group_name="")
+            .values_list("group_name", flat=True)
+            .distinct()
+            .order_by("group_name")
+        )
+        shows = list(context["object_list"])
+        if shows and is_tenant_owner(self.request.user, tenant):
+            rows, context["totals"] = show_totals(tenant, [show.pk for show in shows])
+            context["figures"] = [(show, rows[show.pk]) for show in shows]
+        return context
 
 
 def _funding_form(show, funding=None, data=None):

@@ -1,0 +1,7 @@
+{% load i18n %}
+<td class="data text-right">{{ row.dates }}</td>
+<td class="data whitespace-nowrap text-right">{{ row.planned|floatformat:"2g" }} €</td>
+<td class="data whitespace-nowrap text-right">{{ row.received|floatformat:"2g" }} €</td>
+<td class="data whitespace-nowrap text-right">{{ row.gross|floatformat:"2g" }} €</td>
+<td class="data whitespace-nowrap text-right">{{ row.employer_cost|floatformat:"2g" }} €{% if row.estimated %}<span class="block text-xs text-gray-600">{% translate "estimation" %}</span>{% endif %}</td>
+<td class="data whitespace-nowrap text-right">{{ row.result|floatformat:"2g" }} €</td>

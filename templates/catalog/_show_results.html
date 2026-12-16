@@ -3,6 +3,8 @@
   <div class="card">
     {% if q %}
       <p>{% blocktranslate %}Aucun spectacle ne correspond à « {{ q }} ».{% endblocktranslate %}</p>
+    {% elif artist %}
+      <p>{% blocktranslate %}Aucun spectacle pour « {{ artist }} ».{% endblocktranslate %}</p>
     {% else %}
       <p>{% translate "Vous n'avez pas encore de spectacle." %}</p>
       <a href="{% url 'catalog:show-create' %}" class="btn btn-secondary mt-4">
@@ -54,4 +56,39 @@
       </tbody>
     </table>
   </div>
+  {% if figures %}
+    <section class="card mt-5 overflow-x-auto !p-0" aria-labelledby="show-figures">
+      <div class="px-5 pt-4 pb-3">
+        <h2 id="show-figures" class="!mb-1 !text-xl">{% translate "Chiffres par spectacle" %}</h2>
+        <p class="!mb-0 text-sm text-gray-600">{% translate "Toutes les dates. Résultat : encaissé moins les dépenses et le coût employeur." %}</p>
+      </div>
+      <table class="data-table wrap-normal [&_td]:!px-2 [&_th]:!px-2">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Spectacle" %}</th>
+            <th scope="col" class="text-right">{% translate "Dates" %}</th>
+            <th scope="col" class="text-right">{% translate "Prévu" %} (HT)</th>
+            <th scope="col" class="text-right">{% translate "Encaissé" %} (TTC)</th>
+            <th scope="col" class="text-right">{% translate "Cachets bruts" %}</th>
+            <th scope="col" class="text-right">{% translate "Coût employeur" %}</th>
+            <th scope="col" class="text-right">{% translate "Résultat" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for show, row in figures %}
+            <tr>
+              <td class="min-w-32"><a href="{% url 'catalog:show-detail' show.pk %}" class="font-semibold text-gray-900">{{ show.title }}</a></td>
+              {% include "catalog/_show_figures_cells.html" %}
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="font-semibold">
+            <td>{% translate "Total" %}</td>
+            {% include "catalog/_show_figures_cells.html" with row=totals %}
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  {% endif %}
 {% endif %}
