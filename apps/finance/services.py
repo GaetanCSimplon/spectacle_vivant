@@ -8,7 +8,7 @@ from decimal import Decimal
 from math import ceil
 
 from django.db import models, transaction
-from django.db.models import Q, Sum
+from django.db.models import Q, Sum, prefetch_related_objects
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -489,6 +489,27 @@ def gig_paratge(gig, *, price=None, without=(), free_costs=(), pending_obtained=
     )
     incomplete = not from_team and any(amount is not None for amount in amounts)
     return GigParatge(result, missing, from_team, incomplete)
+
+
+# What `gig_paratge` reads, to prefetch for a whole list of dates.
+PARATGE_READS = ("members", "show__fundings", "show__tenant")
+
+
+def gig_light(gig):
+    """The traffic light of a date (owner only): its Paratge, or None for a cancelled, free or
+    unpriced date."""
+    if gig.status == Gig.Status.CANCELLED or gig.is_free or gig.price <= 0:
+        return None
+    return gig_paratge(gig)
+
+
+def attach_lights(gigs):
+    """Set `gig.light` on every date of a list, in a fixed number of queries."""
+    gigs = list(gigs)
+    prefetch_related_objects(gigs, *PARATGE_READS)
+    for gig in gigs:
+        gig.light = gig_light(gig)
+    return gigs
 
 
 def date_costs(gig):

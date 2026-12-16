@@ -33,6 +33,7 @@ and the progress of the four volets. Needs: gig, price_changes, progress, overal
           <span><span class="text-blue-200">{% translate "Solde" %}</span> {{ gig.balance_due_display|default:"—" }}</span>
           {% if gig.payment_method %}<span>{{ gig.get_payment_method_display }}</span>{% endif %}
         </p>
+        {% if is_owner %}{% include "gigs/_paratge_light.html" %}{% endif %}
         <p class="flex flex-wrap gap-2">
           <a href="{% url 'gigs:price' gig.pk %}" class="btn btn-sm btn-light">{% translate "Modifier le prix" %}</a>
           <a href="{% url 'gigs:terms' gig.pk %}" class="btn btn-sm btn-light">{% translate "Modifier les échéances" %}</a>

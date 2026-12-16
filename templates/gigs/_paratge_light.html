@@ -1,0 +1,17 @@
+{% load i18n %}{% comment %}The light in the header of a date (owner only). Context: gig, light, paratge_locked, oob.{% endcomment %}
+<div id="paratge-light"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if light %}
+    <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {% if light.result %}
+        {% include "gigs/_paratge_pill.html" with result=light.result %}
+        {% if not paratge_locked %}
+          <span><span class="text-blue-200">{% translate "Solde estimé" %}</span> <span class="data">{{ light.result.balance }} €</span></span>
+          <a href="#paratge" x-data @click="document.querySelector('#paratge-levers')?.setAttribute('open', '')">{% translate "Et si…" %}</a>
+        {% endif %}
+      {% else %}
+        <span class="pill pill-neutral">{% translate "Paratge : non calculé" %}</span>
+        <a href="{{ gig.show.get_absolute_url }}">{% translate "Compléter le spectacle" %}</a>
+      {% endif %}
+    </p>
+  {% endif %}
+</div>

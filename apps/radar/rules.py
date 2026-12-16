@@ -21,7 +21,7 @@ from apps.documents import checks
 from apps.documents.models import Invoice, Quote
 from apps.documents.services import contract_key_facts
 from apps.finance.models import Expense
-from apps.finance.services import Verdict, gig_paratge, show_funding
+from apps.finance.services import PARATGE_READS, Verdict, gig_paratge, show_funding
 from apps.gigs.models import Gig
 from apps.tenants import social
 from apps.tenants.models import SocialMonthFollow
@@ -436,10 +436,6 @@ def rad_65_social_month(tenant, today):
     }
     url = reverse("tenants:social") + f"?mois={first:%Y-%m}"
     return Finding("RAD-65", FIX, message, url)
-
-
-# What `gig_paratge` reads, loaded once for a whole list of dates.
-PARATGE_READS = ("members", "show__fundings", "show__tenant")
 
 
 def paratge_findings(gig):

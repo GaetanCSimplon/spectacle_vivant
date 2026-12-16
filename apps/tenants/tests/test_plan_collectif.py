@@ -43,7 +43,8 @@ def test_paratge_is_refused_and_hidden_below_collectif(client, plan):
         reverse("tenants:paratge")
         not in client.get(reverse("tenants:person-list")).content.decode()
     )
-    assert 'id="paratge"' not in client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
+    page = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
+    assert "paratge-levers" not in page and "Solde prévisionnel" not in page
     assert 'id="model-card"' not in client.get(show.get_absolute_url()).content.decode()
 
 
