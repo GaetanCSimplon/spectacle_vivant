@@ -27,4 +27,8 @@ def _scrub(value):
 
 def scrub_event(event, hint=None):
     """`before_send` / `before_breadcrumb` hook: hide the roadmap token everywhere."""
+    request = event.get("request", {})
+    # A Stripe message holds the subscriber's name and e-mail.
+    if "/stripe/webhook/" in request.get("url", ""):
+        request.pop("data", None)
     return _scrub(event)

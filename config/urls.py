@@ -44,6 +44,7 @@ from apps.roadmaps import public_views as roadmap_public_views
 from apps.roadmaps import views as roadmap_views
 from apps.tenants import public_views as tenants_public_views
 from apps.tenants.views import OnboardingView
+from apps.tenants.webhooks import stripe_webhook
 
 
 def team_space_urls(space, base):
@@ -98,6 +99,7 @@ urlpatterns = [
     ),
     path("favicon.ico", favicon, name="favicon"),
     path("apple-touch-icon.png", apple_touch_icon, name="apple-touch-icon"),
+    path("stripe/webhook/", stripe_webhook, name="stripe-webhook"),
     path("bienvenue/", OnboardingView.as_view(), name="tenants-onboarding"),
     path(
         "invitation/<str:token>/",
