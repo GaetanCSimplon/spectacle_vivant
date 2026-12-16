@@ -7,6 +7,7 @@ still due. Refused outside development (`DJANGO_DEBUG` must be on) unless `--for
 """
 
 import datetime
+import unicodedata
 from decimal import Decimal
 
 from allauth.account.models import EmailAddress
@@ -36,6 +37,11 @@ PASSWORD = "demo-bordpro-2026"
 
 T = datetime.time
 D = Decimal
+
+
+def ascii_name(name):
+    # Strip accents so the demo e-mail addresses work as logins.
+    return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
 
 
 def day(offset):
@@ -239,7 +245,7 @@ class Command(BaseCommand):
                 is_technician=tech,
                 birth_date=born,
                 phone=phone,
-                email=f"{first.lower().replace('è', 'e')}.{last.lower()}@example.org",
+                email=f"{ascii_name(first)}.{ascii_name(last)}@example.org",
                 average_fee="150.00" if artist else "120.00",
             )
         casts = [
