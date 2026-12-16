@@ -282,7 +282,11 @@ class DeleteTenantView(OwnerRequiredMixin, FormView):
         return {**kwargs, "user": self.request.user, "tenant": self.request.tenant}
 
     def form_valid(self, form):
-        request_deletion(self.request.tenant)
+        if not request_deletion(self.request.tenant):
+            messages.warning(
+                self.request,
+                _("Votre abonnement n'a pas pu être arrêté. Contactez-nous avant son échéance."),
+            )
         messages.success(
             self.request,
             _("La suppression est demandée. Vous pouvez l'annuler jusqu'au %(date)s.")
@@ -293,7 +297,11 @@ class DeleteTenantView(OwnerRequiredMixin, FormView):
 
 class CancelDeletionView(OwnerRequiredMixin, View):
     def post(self, request):
-        cancel_deletion(request.tenant)
+        if not cancel_deletion(request.tenant):
+            messages.warning(
+                request,
+                _("Votre abonnement n'a pas pu être réactivé. Contactez-nous avant son échéance."),
+            )
         messages.success(request, _("La suppression est annulée."))
         return redirect("tenants:settings")
 
