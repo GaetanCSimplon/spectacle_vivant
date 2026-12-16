@@ -3,6 +3,8 @@
 import logging
 from datetime import UTC, datetime
 
+import stripe
+from django.conf import settings
 from django.utils import timezone
 
 from .models import Tenant
@@ -12,6 +14,12 @@ logger = logging.getLogger(__name__)
 # past_due keeps the access while Stripe retries the payment.
 _PAYING = {"active", "trialing", "past_due"}
 _STOPPED = {"canceled", "unpaid", "paused"}
+
+DISCOVERY_PRICE = "pilotage_mensuel"
+DISCOVERY_DAYS = 365
+
+# Stripe waits 80 s by default: longer than a web request may last.
+stripe.default_http_client = stripe.RequestsClient(timeout=10)
 
 
 def _day(timestamp):
@@ -67,3 +75,86 @@ def sync_subscription(tenant, subscription):
     for field, value in changes.items():
         setattr(tenant, field, value)
     tenant.save(update_fields=list(changes))
+
+
+def start_discovery(tenant, email):
+    """Create the free year at Stripe (a trial without a card). Safe to run again."""
+    if tenant.plan_offered or tenant.stripe_subscription_id:
+        return
+    key = settings.STRIPE_SECRET_KEY
+    if tenant.stripe_customer_id:  # a former attempt may have got as far as the subscription
+        former = stripe.Subscription.list(
+            customer=tenant.stripe_customer_id, status="all", limit=1, api_key=key
+        )["data"]
+        if former:
+            sync_subscription(tenant, former[0])
+            return
+    else:
+        customer = stripe.Customer.create(
+            name=tenant.name, email=email, metadata={"tenant_id": str(tenant.pk)}, api_key=key
+        )
+        # Saved before the subscription: this is how the webhook finds the structure.
+        tenant.stripe_customer_id = customer["id"]
+        tenant.save(update_fields=["stripe_customer_id"])
+    prices = stripe.Price.list(lookup_keys=[DISCOVERY_PRICE], api_key=key)["data"]
+    if not prices:
+        raise stripe.StripeError(f"No price with the lookup key {DISCOVERY_PRICE}.")
+    subscription = stripe.Subscription.create(
+        customer=tenant.stripe_customer_id,
+        items=[{"price": prices[0]["id"]}],
+        trial_period_days=DISCOVERY_DAYS,
+        trial_settings={"end_behavior": {"missing_payment_method": "cancel"}},
+        metadata={"offre": "decouverte"},
+        idempotency_key=f"discovery-{tenant.stripe_customer_id}",
+        api_key=key,
+    )
+    sync_subscription(tenant, subscription)
+
+
+def stop_renewal(tenant):
+    """The structure asked to be deleted: nothing more is charged after the paid period."""
+    if not tenant.stripe_subscription_id:
+        return
+    key = settings.STRIPE_SECRET_KEY
+    subscription = stripe.Subscription.retrieve(tenant.stripe_subscription_id, api_key=key)
+    # Already stopped by the subscriber: left unmarked, so that we never restart it.
+    if subscription["status"] == "canceled" or subscription["cancel_at_period_end"]:
+        return
+    stripe.Subscription.modify(
+        tenant.stripe_subscription_id,
+        cancel_at_period_end=True,
+        metadata={"stopped_by": "deletion"},
+        api_key=key,
+    )
+
+
+def resume_renewal(tenant):
+    """The deletion is cancelled: undo stop_renewal, and only that."""
+    if not tenant.stripe_subscription_id:
+        return
+    key = settings.STRIPE_SECRET_KEY
+    subscription = stripe.Subscription.retrieve(tenant.stripe_subscription_id, api_key=key)
+    metadata = subscription["metadata"]
+    if subscription["status"] == "canceled" or "stopped_by" not in metadata:
+        return
+    stripe.Subscription.modify(
+        tenant.stripe_subscription_id,
+        cancel_at_period_end=False,
+        metadata={"stopped_by": ""},
+        api_key=key,
+    )
+
+
+def cancel_subscription(tenant):
+    """End the subscription now, before the structure is purged."""
+    if not tenant.stripe_subscription_id:
+        return
+    key = settings.STRIPE_SECRET_KEY
+    try:
+        subscription = stripe.Subscription.retrieve(tenant.stripe_subscription_id, api_key=key)
+    except stripe.InvalidRequestError as error:
+        if error.code == "resource_missing":  # e.g. left over from test mode
+            return
+        raise
+    if subscription["status"] != "canceled":
+        stripe.Subscription.cancel(tenant.stripe_subscription_id, api_key=key)

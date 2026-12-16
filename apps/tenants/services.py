@@ -2,6 +2,7 @@ import logging
 import secrets
 from datetime import timedelta
 
+import stripe
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.core.mail import EmailMessage
@@ -19,6 +20,7 @@ from apps.documents.models import Contract, Invoice, Quote
 from apps.finance.models import Expense, Payment
 from apps.gigs.models import Gig
 
+from .billing import cancel_subscription, resume_renewal, start_discovery, stop_renewal
 from .data_export import stored_files
 from .models import Person, PersonInvitation, Tenant
 
@@ -28,11 +30,28 @@ DELETION_GRACE_DAYS = 30
 
 
 def create_tenant_for_user(user, **tenant_fields):
-    """Create a Tenant and make `user` its owner, atomically."""
+    """Create a Tenant and make `user` its owner, atomically.
+
+    With subscriptions on, it starts in Découverte; Stripe being down never stops the sign-up.
+    """
+    if settings.SUBSCRIPTIONS_ENABLED:
+        tenant_fields |= {"plan": Tenant.Plan.DECOUVERTE, "plan_offered": False}
     with transaction.atomic():
         tenant = Tenant.objects.create(**tenant_fields)
         Membership.objects.create(user=user, tenant=tenant, role=Membership.Role.OWNER)
+    if settings.SUBSCRIPTIONS_ENABLED:
+        _call_stripe(start_discovery, tenant, user.email)
     return tenant
+
+
+def _call_stripe(action, tenant, *args):
+    """Run a billing action; False if Stripe failed. Only the type is logged (no personal data)."""
+    try:
+        action(tenant, *args)
+    except stripe.StripeError as error:
+        logger.error("Stripe %s failed (%s).", action.__name__, type(error).__name__)
+        return False
+    return True
 
 
 def invoice_gaps(tenant):
@@ -193,15 +212,21 @@ class CannotLeave(Exception):
 
 
 def request_deletion(tenant):
-    """Start the grace period. Asking twice keeps the first date."""
+    """Start the grace period. Asking twice keeps the first date.
+
+    False if Stripe could not be told to stop the renewal.
+    """
     if tenant.deletion_requested_at is None:
         tenant.deletion_requested_at = timezone.now()
         tenant.save(update_fields=["deletion_requested_at"])
+    return _call_stripe(stop_renewal, tenant)
 
 
 def cancel_deletion(tenant):
+    """False if Stripe could not be told to renew again."""
     tenant.deletion_requested_at = None
     tenant.save(update_fields=["deletion_requested_at"])
+    return _call_stripe(resume_renewal, tenant)
 
 
 def deletion_date(tenant):
@@ -251,7 +276,10 @@ def purge_tenant(tenant):
     querysets: the model-level `delete()` guards on issued invoices are not involved.
     Files are removed only once the database change is committed. Users who belonged to no
     other tenant are deleted too (staff accounts are kept).
+
+    The subscription is cancelled first: if Stripe fails, nothing is deleted.
     """
+    cancel_subscription(tenant)
     files = [(field.storage, field.name) for _path, field in stored_files(tenant)]
     # The copies of the logo kept by the issued quotes and invoices.
     snapshots = [*Quote.objects.filter(tenant=tenant), *Invoice.objects.filter(tenant=tenant)]
@@ -279,9 +307,15 @@ def purge_due_tenants():
     """Purge the tenants whose grace period is over. Returns how many were deleted."""
     limit = timezone.now() - timedelta(days=DELETION_GRACE_DAYS)
     due = list(Tenant.objects.filter(deletion_requested_at__lte=limit))
+    purged = 0
     for tenant in due:
-        purge_tenant(tenant)
-    return len(due)
+        try:
+            purge_tenant(tenant)
+        except stripe.StripeError as error:  # tried again the next day
+            logger.error("A purge was postponed (%s).", type(error).__name__)
+        else:
+            purged += 1
+    return purged
 
 
 # --- team (F-06) ---------------------------------------------------------------------

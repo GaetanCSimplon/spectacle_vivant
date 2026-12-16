@@ -23,7 +23,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
   - Tests : signature absente ou fausse → 400 ; message valide → formule mise à jour ; même message deux fois → même résultat ; abonnement inconnu → aucune structure touchée ; un message de la structure A ne modifie jamais la structure B.
   - Documents à relire : spécification Stripe §4 (tableau des événements), CLAUDE.md §6.3.
   - Risques : sécurité (signature, exemption CSRF limitée à cette vue) ; aucune donnée personnelle dans les logs ni Sentry.
-- [ ] PR 3 — Découverte à la création de la structure
+- [x] PR 3 — Découverte à la création de la structure
   - Objectif : interrupteur `SUBSCRIPTIONS_ENABLED` allumé → `create_tenant_for_user` crée chez Stripe le client et l'abonnement `pilotage_mensuel` avec 365 jours d'essai, sans carte (`trial_settings.end_behavior.missing_payment_method = cancel`, `metadata.offre = decouverte`) ; la structure démarre en Découverte. Interrupteur éteint → Collectif offert, comme aujourd'hui.
   - Fichiers : `apps/tenants/services.py`, `apps/tenants/billing.py`.
   - Tests : interrupteur allumé → Stripe appelé avec les bons paramètres, structure en Découverte ; éteint → aucun appel ; Stripe en panne → structure créée quand même en Découverte, à relancer depuis l'admin.
@@ -55,9 +55,12 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-16 — Pas de livraison en production avant ce chantier : la prochaine livraison comprendra les abonnements, avec les formules et les retours de la recette du 10/12 restés sur `main`.
 - 2026-12-16 — Un paiement terminé depuis l'app (`checkout.session.completed`) décoche « Formule offerte » : la personne a choisi de payer. Les autres messages n'y touchent pas.
 - 2026-12-16 — Webhook : la structure est retrouvée par `client_reference_id` (paiement) puis par le client Stripe ; l'app relit toujours l'abonnement chez Stripe, structure verrouillée.
+- 2026-12-16 — Suppression demandée : l'abonnement s'arrête à la fin de la période payée, reprend si la demande est annulée (sauf s'il avait été résilié par l'abonné), et est résilié à la purge ; si Stripe ne répond pas, la purge est retentée le lendemain.
 
 ## Points en suspens
-- La suppression d'une structure ne résilie pas son abonnement Stripe (facturation qui continuerait) : à faire en PR 3.
+- Avant d'allumer `SUBSCRIPTIONS_ENABLED` : la page de confidentialité doit citer Stripe (nom de la structure et e-mail du propriétaire transmis).
+- Essai réel en mode test Stripe pas encore fait : attend de l'associé un accès au compte en mode test et le catalogue (`lookup_key`). À faire avant d'allumer l'interrupteur.
+- Découverte sans abonnement (Stripe en panne à l'inscription) : aucune relance automatique ; tant que l'action admin n'est pas lancée, l'année gratuite n'a pas de fin.
 - Découverte : repousser une date passée dans le futur peut dépasser les 10 dates actives (non bloqué).
 - Passage en Collectif par le portail pendant l'essai : l'essai continue chez Stripe, donc Collectif gratuit jusqu'à l'échéance. Voulu ? À voir avec l'associé.
 - Double rappel de fin d'essai : réglage du Dashboard Stripe (§5) et e-mail Brevo de l'app. N'en garder qu'un.
@@ -74,3 +77,4 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-16 — Prochain chantier : PR 1. Migrations déjà en attente de livraison : `catalog/0011`, `gigs/0019`, `tenants/0026` à `0028`.
 - 2026-12-16 — PR 1 implémentée (branche `feature/abonnements-socle`), migration `tenants/0029`.
 - 2026-12-16 — PR 2 implémentée (branche `feature/abonnements-webhook`), sans migration.
+- 2026-12-16 — PR 3 implémentée (branche `feature/abonnements-decouverte`), sans migration.
