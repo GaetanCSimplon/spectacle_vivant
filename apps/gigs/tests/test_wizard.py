@@ -282,7 +282,8 @@ def test_the_organiser_form_is_offered_once_after_the_creation(client):
     assert "Envoyer le formulaire à l&#x27;organisateur ?" in first or (
         "Envoyer le formulaire à l'organisateur ?" in first
     )
-    assert "Plus tard" in first
+    # "Plus tard" holds the focus: a reflex Enter sends nothing (DAT-10).
+    assert 'autofocus class="btn btn-primary btn-block"' in first
     assert "Plus tard" not in second
 
 

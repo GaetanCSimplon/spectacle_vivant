@@ -1,0 +1,10 @@
+{% load i18n %}
+{% comment %}Paratge at the price being typed (owner only). Context: estimate_show, estimate, missing.{% endcomment %}
+{% if estimate %}
+  {% include "finance/_paratge_figures.html" with result=estimate creation_cost=estimate_show.creation_cost %}
+  <p class="mt-2 text-gray-600">{% translate "D'après le modèle du spectacle. Rien n'est enregistré." %}</p>
+{% elif missing %}
+  <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ missing|join:", " }}.</p>
+{% else %}
+  <p class="text-gray-600">{% translate "Saisissez un prix pour voir ce que vaut la date." %}</p>
+{% endif %}

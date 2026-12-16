@@ -415,8 +415,8 @@ def _surplus(show, creation_funding):
     return max(ZERO, creation_funding - (show.creation_cost or ZERO))
 
 
-def show_paratge(show, funding=None):
-    """The "date type" of a show, at its indicative price: `(result, missing)`.
+def show_paratge(show, funding=None, *, price=None):
+    """The "date type" of a show, at its indicative price or at `price`: `(result, missing)`.
 
     `result` is None while `missing` (field labels) is not empty: no figure on unknown data.
     An empty cost counts for nothing.
@@ -424,7 +424,7 @@ def show_paratge(show, funding=None):
     return _model_paratge(
         show,
         funding or show_funding(show),
-        price=show.default_price,
+        price=show.default_price if price is None else price,
         artists=show.artists_count,
         fee=show.artist_fee,
         costs={name: getattr(show, name) for name in Gig.COST_FIELDS},
@@ -529,8 +529,8 @@ def _model_paratge(show, funding, *, price, artists, fee, costs, from_team=False
         touring_funding=funding["touring"],
         carry_surplus=carry,
         planned_dates=show.planned_dates or 0,
-        contingency_rate=tenant.contingency_rate,
-        safety_rate=tenant.safety_rate,
+        contingency_rate=show.effective_contingency_rate,
+        safety_rate=show.effective_safety_rate,
         stage_cost=stage_cost,
     )
     return result, []

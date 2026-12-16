@@ -132,6 +132,12 @@ class GigDetailsStepForm(forms.ModelForm):
             "option_expires_on": forms.DateInput(attrs={"type": "date"}),
         }
 
+    def clean_price(self):
+        price = self.cleaned_data["price"]
+        if price < 0:
+            raise forms.ValidationError(_("Le prix ne peut pas être négatif."))
+        return price
+
     def clean(self):
         cleaned = super().clean()
         date, expires_on = cleaned.get("date"), cleaned.get("option_expires_on")

@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.core.validators import FileExtensionValidator, MinValueValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -19,6 +19,18 @@ def cost_field(label, **kwargs):
         blank=True,
         validators=[MinValueValidator(0)],
         **kwargs,
+    )
+
+
+def rate_field(label):
+    """A fraction (0.05 = 5 %) that replaces the rate of the structure; empty = keep it."""
+    return models.DecimalField(
+        label,
+        max_digits=3,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(1)],
     )
 
 
@@ -90,8 +102,20 @@ class Show(TenantOwnedModel):
         default=SurplusChoice.LATER,
     )
 
+    contingency_rate = rate_field(_("provision pour imprévus"))
+    safety_rate = rate_field(_("marge de sécurité"))
+
     def __str__(self):
         return self.title
+
+    @property
+    def effective_contingency_rate(self):
+        rate = self.contingency_rate
+        return self.tenant.contingency_rate if rate is None else rate
+
+    @property
+    def effective_safety_rate(self):
+        return self.tenant.safety_rate if self.safety_rate is None else self.safety_rate
 
     @property
     def distribution_text(self):

@@ -4,12 +4,12 @@
   <div class="space-y-3 p-5">
     <h2 id="offer-form-title" class="!text-lg">{% translate "Envoyer le formulaire à l'organisateur ?" %}</h2>
     <p class="text-sm text-stone-600">{% translate "Il remplit lui-même ses informations (SIRET, adresse, représentant, contacts) et vous vérifiez avant de les enregistrer. Vous pourrez le faire plus tard depuis cette page." %}</p>
+    <button type="button" autofocus class="btn btn-primary btn-block" onclick="this.closest('dialog').close()">{% translate "Plus tard" %}</button>
     <form method="post" action="{% url 'addressbook:promoter-invite' gig.promoter.pk %}">
       {% csrf_token %}
       <input type="hidden" name="gig" value="{{ gig.pk }}">
       <input type="hidden" name="back" value="detail">
-      <button type="submit" class="btn btn-primary btn-block">{% translate "Envoyer" %}</button>
+      <button type="submit" class="btn btn-secondary btn-block">{% translate "Envoyer" %}</button>
     </form>
-    <button type="button" class="btn btn-secondary btn-block" onclick="this.closest('dialog').close()">{% translate "Plus tard" %}</button>
   </div>
 </dialog>
