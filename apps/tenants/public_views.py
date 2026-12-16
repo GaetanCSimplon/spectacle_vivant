@@ -25,7 +25,7 @@ from apps.roadmaps.models import Roadmap
 from apps.roadmaps.views import document_response, file_response, pdf_response
 
 from . import calendar_file, services, social
-from .models import Person, PersonInvitation
+from .models import ArtistNotice, Person, PersonInvitation
 from .plans import has_feature
 
 
@@ -65,11 +65,19 @@ class TeamSpaceView(TeamSpaceMixin, View):
         person = self.person(key)
         coming, recent = services.team_space_dates(person, timezone.localdate())
         gig, rendezvous = next_date(coming)
+        notices = ArtistNotice.objects.filter(
+            tenant=person.tenant,
+            person=person,
+            read_at=None,
+            gig__date__gte=timezone.localdate(),
+            gig__members__person=person,  # taken off the date: nothing more to tell
+        )
         response = render(
             request,
             "tenants/team_space.html",
             {
                 "person": person,
+                "notices": notices.select_related("gig__show", "gig__venue").distinct(),
                 "coming": coming,
                 "recent": recent,
                 "key": key,
@@ -81,6 +89,17 @@ class TeamSpaceView(TeamSpaceMixin, View):
             },
         )
         return protect_secret_page(response)
+
+
+class TeamSpaceNoticeView(TeamSpaceMixin, View):
+    """ "J'ai lu": close one of my banners."""
+
+    def post(self, request, key, pk):
+        person = self.person(key)
+        notice = get_object_or_404(ArtistNotice, pk=pk, person=person, tenant=person.tenant)
+        notice.read_at = notice.read_at or timezone.now()
+        notice.save(update_fields=["read_at"])
+        return redirect(self.url("space", key))
 
 
 class MyFeesView(TeamSpaceMixin, View):

@@ -64,6 +64,7 @@ def team_space_urls(space, base):
             public.TeamSpaceDocumentView,
             "space-document",
         ),
+        ("changements/<int:pk>/lu/", public.TeamSpaceNoticeView, "space-notice"),
         ("depenses/", money.TeamExpensesView, "expenses"),
         ("depenses/<int:pk>/modifier/", money.TeamExpenseEditView, "expense-edit"),
         (

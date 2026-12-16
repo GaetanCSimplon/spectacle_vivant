@@ -15,6 +15,20 @@
     <p class="mb-6 text-sm text-gray-600">{% blocktranslate with name=person.tenant.name %}Voici vos dates avec {{ name }}. Gardez ce lien pour vous : il donne accès à vos feuilles de route.{% endblocktranslate %}</p>
   {% endif %}
 
+  {% for notice in notices %}
+    <section class="card card-cream mb-4 space-y-2 text-sm">
+      <h2 class="!text-lg">{{ notice.get_kind_display }}</h2>
+      <p>{{ notice.gig.show.title }} · {{ notice.gig.date|date:"l j F Y" }} · {{ notice.gig.venue.name }}</p>
+      <div class="flex flex-wrap gap-3">
+        {% if notice.gig.status != 'cancelled' %}<a href="{% url space|add:'-space-gig' key notice.gig.pk %}" class="btn btn-secondary">{% translate "Voir la feuille de route" %}</a>{% endif %}
+        <form method="post" action="{% url space|add:'-space-notice' key notice.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-light">{% translate "J'ai lu" %}</button>
+        </form>
+      </div>
+    </section>
+  {% endfor %}
+
   {% if next_gig %}
     <section class="card card-navy mb-4 space-y-2">
       <h2 class="!text-lg">{% translate "Ma prochaine date" %}</h2>

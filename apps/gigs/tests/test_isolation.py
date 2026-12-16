@@ -1,7 +1,8 @@
 import pytest
 
 from apps.core.tests.isolation_registry import mark_isolation_tested
-from apps.tenants.factories import TenantFactory
+from apps.tenants.factories import PersonFactory, TenantFactory
+from apps.tenants.models import ArtistNotice
 
 from .. import services
 from ..factories import GigFactory
@@ -31,6 +32,16 @@ def test_gig_related_objects_belong_to_the_same_tenant():
 
 mark_isolation_tested(PriceChange)
 mark_isolation_tested(GigChecklist)
+mark_isolation_tested(ArtistNotice)
+
+
+def test_artist_notices_do_not_mix_between_tenants():
+    gig_a, gig_b = GigFactory(), GigFactory()
+    for gig in (gig_a, gig_b):
+        person = PersonFactory(tenant=gig.tenant)
+        ArtistNotice.objects.create(tenant=gig.tenant, gig=gig, person=person, kind="cancelled")
+
+    assert [n.gig for n in ArtistNotice.objects.filter(tenant=gig_a.tenant)] == [gig_a]
 
 
 def test_price_changes_do_not_mix_between_tenants():

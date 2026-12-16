@@ -16,6 +16,7 @@ from apps.accounts.services import is_tenant_owner
 from apps.core.views import TenantScopedMixin, protect_secret_page, wants_fragment
 from apps.gigs.models import Gig, GigMember
 from apps.radar import rules as radar_rules
+from apps.tenants import notices
 from apps.tenants.models import Person
 from apps.tenants.plans import has_feature
 
@@ -258,7 +259,8 @@ class ItemAddView(RoadmapMixin, View):
         item = form.save(commit=False)
         item.tenant = request.tenant
         setattr(item, self.section.parent, self.parent_of(self.section))
-        item.save()
+        with notices.watching(self.gig):
+            item.save()
         services.sync_gig_times(self.gig, services.concert_day_kinds(self.gig, item))
         return self.done(_("L'élément est ajouté."))
 
@@ -300,7 +302,8 @@ class ItemEditView(RoadmapMixin, View):
         form = self.section_form(self.section, request.POST, instance=item)
         if not form.is_valid():
             return self.render_body_or_page(forms={section: form}, editing=(section, item.pk))
-        form.save()
+        with notices.watching(self.gig):
+            form.save()
         services.sync_gig_times(self.gig, kinds | services.concert_day_kinds(self.gig, item))
         return self.done(_("L'élément est modifié."))
 
@@ -350,7 +353,8 @@ class ItemDeleteView(RoadmapMixin, View):
         self.load(gig_id, section)
         item = self.get_item(pk)
         kinds = services.concert_day_kinds(self.gig, item)
-        item.delete()
+        with notices.watching(self.gig):
+            item.delete()
         services.sync_gig_times(self.gig, kinds)
         return self.done(_("L'élément est supprimé."))
 

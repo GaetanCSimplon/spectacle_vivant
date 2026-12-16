@@ -49,7 +49,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
   - Tests : totaux au centime ; filtre ; chiffres réservés au propriétaire ; isolation.
   - Documents à relire : CLAUDE.md §6.2 (F-58, arrondi d'affichage).
   - Risques : sens de « groupe / artiste » à préciser ; nombre de requêtes.
-- [ ] PR 7 — Bòrd Artiste : « Ouvrir dans… » et bandeaux de changements (ART-01, ART-04)
+- [x] PR 7 — Bòrd Artiste : « Ouvrir dans… » et bandeaux de changements (ART-01, ART-04)
   - Objectif : liens « Ouvrir dans… » Waze, Apple Plans, OpenStreetMap et Google Maps avec l'adresse complète du lieu (et de l'hébergement), sur la feuille de route publique et dans l'espace équipe ; aucun calcul d'itinéraire. Nouveau modèle `ArtistNotice` (TenantOwnedModel : personne, date, type, créé le, lu le) créé à l'annulation d'une date, au changement d'horaire et au changement d'hébergement ; bandeau sur l'accueil de l'artiste jusqu'à fermeture. Mention de l'accord Google Maps dans CLAUDE.md (signalée avant).
   - Fichiers : templates/roadmaps/public.html, _body.html, gabarits de l'espace équipe et de `/mon-espace/` ; apps/tenants ou apps/roadmaps (modèle + migration, services) ; apps/gigs/services.py (annulation) ; export et suppression de compte ; CLAUDE.md.
   - Tests : adresse encodée dans chaque lien ; affichage à 375 px ; annulation → bandeau visible, fermeture → disparu ; un artiste ne ferme pas le bandeau d'un autre ; isolation et test de couverture ; accès par lien secret et par compte.
@@ -76,8 +76,12 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 4 : le solde estimé est un chiffre détaillé, réservé à Collectif ; hors Collectif, seul le feu (fiche, listes, Accueil, création d'une date). Le feu reste réservé au propriétaire ; aucun pour une date annulée, gratuite ou à 0 € ; « non calculé » seulement dans l'en-tête de la fiche. L'ordre Budget, Contrats s'applique aussi au Bord ; le contrat bloquant reste en tête de « À faire ».
 - 2026-12-16 — PR 5 : la contre-proposition est au prix saisi dans « Autre prix », sinon au prix conseillé s'il dépasse le prix de la date, sinon au prix de la date (montant écrit sur le bouton) ; le rappel du prix plancher compare le total HT du devis et reste réservé au propriétaire en Collectif ; bouton corail de « Devis et factures » = prochaine étape (devis, acompte ou totale, solde) ; « Prix prévu (HT) » y inclut les frais annexes.
 - 2026-12-16 — PR 6 : filtre sur « nom du groupe / de l'artiste » du spectacle ; chiffres sur tout l'historique, dans un second tableau réservé au propriétaire, visibles dans toutes les offres.
+- 2026-12-16 — PR 7 : un seul bandeau non lu par date et par type, même pendant la préparation de la feuille de route ; les horaires sont tous les créneaux du programme ; une date passée ne prévient personne ; une réactivation retire le bandeau « Date annulée » non lu.
+- 2026-12-16 — PR 7 : les bandeaux ne sont pas dans l'export des données (notifications temporaires, supprimées avec la date, la personne ou la structure) ; simples liens « Ouvrir dans… » ajoutés à CLAUDE.md §10.
 
 ## Points en suspens
+- PR 7 : les quatre liens « Ouvrir dans… » sont à essayer sur un vrai téléphone ; un lieu sans rue ouvre la carte sur la ville seule.
+- PR 7 : aucun e-mail n'est envoyé, l'artiste voit le changement en ouvrant son espace.
 - PR 5 : des frais annexes dans un devis peuvent le faire passer au-dessus du plancher alors que la cession seule est en dessous.
 - PR 5 : chaque clic sur « contre-proposition » crée un nouveau devis brouillon.
 - PR 4 : les dates passées ont un feu calculé avec les repères actuels.
@@ -103,3 +107,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 4 faite (branche `feature/retours-recette-10-12-feu-volets`), sans migration.
 - 2026-12-16 — PR 5 faite (branche `feature/retours-recette-10-12-devis-factures`), sans migration.
 - 2026-12-16 — PR 6 faite (branche `feature/retours-recette-10-12-spectacles`), sans migration.
+- 2026-12-16 — PR 7 faite (branche `feature/retours-recette-10-12-artiste`), migration `tenants/0028`. Toutes les PR du plan sont faites.
