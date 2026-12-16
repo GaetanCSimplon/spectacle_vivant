@@ -589,7 +589,7 @@ Suivi et découpage : `docs/fonctionnalites/retours-recette-2.md` (PR 1 à 7, pu
 
 ## Retours de la recette du 10/12/2026
 
-Suivi et découpage : `docs/fonctionnalites/retours-recette-10-12.md` (7 PR).
+Suivi et découpage : `docs/fonctionnalites/retours-recette-10-12.md` (7 PR). Livraison reportée (2026-12-16) : elle se fera avec les abonnements (`docs/fonctionnalites/abonnements.md`, 5 PR).
 
 - [x] PR 1 (DAT-08, migration `gigs/0019`) : le résultat d'une date compte le coût employeur (coût réel saisi sur l'écran Social, sinon estimation) ; Paratge utilise le même coût d'équipe.
 - [x] PR 2 (CTR-11, BRD-05, BRD-06, sans migration) : un devis accepté propose de mettre à jour le prix (cession et frais annexes) ; Bord et Accueil montrent une ligne HT et une ligne TTC, avec la liste des dates à facturer et à encaisser.

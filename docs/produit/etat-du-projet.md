@@ -1,6 +1,6 @@
 # État du projet — Bòrd Pro
 
-**Mis à jour le 2026-12-09 (recette n°2, contrat personnalisable, Paratge V0, profils utilisateurs et Bòrd Artiste livrés en production, `v2026-12-09`).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
+**Mis à jour le 2026-12-16 (formules et retours de la recette du 10/12 faits, pas encore livrés ; prochain chantier : les abonnements).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
 
 **Règle de tenue** : je mets cette page à jour à chaque PR fusionnée qui change une ligne ci-dessous (la date en tête fait foi).
 
@@ -10,6 +10,9 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 ## 1. En cours
 | Sujet | État | Qui agit |
 |---|---|---|
+| **Abonnements Stripe** (`docs/fonctionnalites/abonnements.md`) | Plan validé (2026-12-11), cinq PR à faire. **La prochaine livraison les inclura** (décision du 2026-12-16) | Moi, puis utilisateur |
+| **Formules** (`docs/fonctionnalites/formules.md`) | Quatre PR faites et fusionnées, pas encore livrées | — |
+| **Retours de la recette du 10/12** (`docs/fonctionnalites/retours-recette-10-12.md`) | Sept PR fusionnées, pas encore livrées. Reste : les liens « Ouvrir dans… » sur un vrai téléphone, les points en suspens du fichier de suivi | Utilisateur et associé |
 | **Bòrd Artiste** (`docs/fonctionnalites/application-artiste.md`) | Livré (`v2026-12-09`, #484 à #486) : espace équipe enrichi, compte personnel par invitation, « Mes cachets / Mes heures », icône sur l'écran d'accueil. Reste : tester l'e-mail d'invitation par Brevo, essayer sur un vrai téléphone (iPhone surtout), faire relire le paragraphe de confidentialité sur les comptes artistes, vérifier la règle « 1 cachet = 12 h » | Utilisateur |
 | **Profils utilisateurs** (propriétaire et gestionnaire, `docs/fonctionnalites/profils-utilisateurs.md`) | Livrés (`v2026-12-09`) : limites du gestionnaire, « Ma structure › Accès » (invitation par e-mail, retrait). Reste : tester l'e-mail d'invitation par Brevo, relire la page de confidentialité (adresses invitées), faire valider à l'associé les actions interdites au gestionnaire. | Utilisateur, associé |
 | **Contrat personnalisable** (F-95, `docs/fonctionnalites/contrat-personnalisable.md`) | PR 1 à 3 fusionnées (#468 à #470) : clauses libres de la structure dans le PDF du contrat, mentions libres des devis et factures. Aperçu du contrat et icônes « Social » et « Contacts » (#471). **Livré** (`v2026-12-09`). Reste : regarder à l'œil la carte « Mentions », les PDF avec mention ou clause longue ; relecture juridique des clauses libres | Utilisateur, juriste |
@@ -36,7 +39,7 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 
 
 ## 2. Déploiement (Scalingo, app `bordpro`)
-Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-12-09`** (recette n°2, contrat personnalisable, Paratge V0, profils utilisateurs, Bòrd Artiste ; 14 migrations), après `v2026-11-30`, `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **Rien en attente de livraison** (`production` = `main` au 2026-12-09).
+Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-12-09`** (recette n°2, contrat personnalisable, Paratge V0, profils utilisateurs, Bòrd Artiste ; 14 migrations), après `v2026-11-30`, `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **En attente de livraison** : les formules (#490 à #495) et les retours de la recette du 10/12 (#499 à #506), migrations `catalog/0011`, `gigs/0019`, `tenants/0026` à `0028`. Décision du 2026-12-16 : pas de livraison avant les abonnements, la prochaine les inclura (`docs/fonctionnalites/abonnements.md`).
 Guide pas à pas pour toutes les étapes ci-dessous : `docs/technique/guide-mise-en-ligne.md`. Ce que la mise en place a appris : `docs/technique/services-production.md`.
 
 Adresse de l'application : **`https://app.bordpro.fr`** (début novembre 2026). `bordpro.fr` reste libre pour le futur site vitrine. L'ancienne adresse `bordpro.osc-fr1.scalingo.io` répond encore.
