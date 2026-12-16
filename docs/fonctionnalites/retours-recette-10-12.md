@@ -43,7 +43,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
   - Tests : bouton présent sur une date en option, absent sur une date signée ; devis brouillon créé (POST, propriétaire seul) ; devis sous le plancher → message et émission possible ; ordre et bouton principal ; un seul message ; isolation.
   - Documents à relire : 03-PARATGE-agent.md (contre-proposition) ; CLAUDE.md §6.2.
   - Risques : aucune modification d'un prix ou d'un document sans action explicite ; numérotation inchangée (brouillon sans numéro).
-- [ ] PR 6 — Chiffres par spectacle (SPE-04)
+- [x] PR 6 — Chiffres par spectacle (SPE-04)
   - Objectif : sur « Ma structure › Spectacles », par spectacle : nombre de dates, recette prévue et encaissée, cachets bruts, coût employeur, résultat (fonction de la PR 1) ; filtre par artiste.
   - Fichiers : apps/catalog/views.py ; apps/finance/services.py (agrégation) ; gabarit de la liste des spectacles.
   - Tests : totaux au centime ; filtre ; chiffres réservés au propriétaire ; isolation.
@@ -75,6 +75,7 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 3 : le lieu habituel n'est présélectionné que s'il n'y en a qu'un ; le panneau Paratge de la création reste réservé à Collectif (le feu pour toutes les offres arrive en PR 4) ; provision et marge du spectacle saisies en %, vides = repères de la structure ; la création d'une date refuse un prix négatif, 0 € reste accepté.
 - 2026-12-16 — PR 4 : le solde estimé est un chiffre détaillé, réservé à Collectif ; hors Collectif, seul le feu (fiche, listes, Accueil, création d'une date). Le feu reste réservé au propriétaire ; aucun pour une date annulée, gratuite ou à 0 € ; « non calculé » seulement dans l'en-tête de la fiche. L'ordre Budget, Contrats s'applique aussi au Bord ; le contrat bloquant reste en tête de « À faire ».
 - 2026-12-16 — PR 5 : la contre-proposition est au prix saisi dans « Autre prix », sinon au prix conseillé s'il dépasse le prix de la date, sinon au prix de la date (montant écrit sur le bouton) ; le rappel du prix plancher compare le total HT du devis et reste réservé au propriétaire en Collectif ; bouton corail de « Devis et factures » = prochaine étape (devis, acompte ou totale, solde) ; « Prix prévu (HT) » y inclut les frais annexes.
+- 2026-12-16 — PR 6 : filtre sur « nom du groupe / de l'artiste » du spectacle ; chiffres sur tout l'historique, dans un second tableau réservé au propriétaire, visibles dans toutes les offres.
 
 ## Points en suspens
 - PR 5 : des frais annexes dans un devis peuvent le faire passer au-dessus du plancher alors que la cession seule est en dessous.
@@ -90,7 +91,8 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - PAR-06 (libellé ou formule du « prix conseillé ») : décision de Jeff.
 - ART-02 (récapitulatif mensuel, jauge 507 h) : vérifier avec Jeff ; PR seulement s'il veut un récap mensuel.
 - ART-03 (vue mois et abonnement agenda secret) : chantier séparé.
-- SPE-04 : sens de « groupe / artiste » pour le filtre.
+- PR 6 : le résultat compte les coûts des dates en option et pas encore payées, il peut donc être négatif avant l'encaissement.
+- PR 6 : en ordinateur étroit (1024 px), de très grands montants peuvent obliger à faire défiler le tableau pour voir « Résultat ».
 - Retours de la recette n°3 (14/12, CTR-15, DAT-11, STR-10, PAR-08, FDR-05) : à planifier à part.
 
 ## Journal
@@ -100,3 +102,4 @@ Corriger les chiffres d'une date et du Bord (un seul résultat, coût employeur 
 - 2026-12-16 — PR 3 faite (branche `feature/retours-recette-10-12-paratge-creation`), migration `catalog/0011`.
 - 2026-12-16 — PR 4 faite (branche `feature/retours-recette-10-12-feu-volets`), sans migration.
 - 2026-12-16 — PR 5 faite (branche `feature/retours-recette-10-12-devis-factures`), sans migration.
+- 2026-12-16 — PR 6 faite (branche `feature/retours-recette-10-12-spectacles`), sans migration.

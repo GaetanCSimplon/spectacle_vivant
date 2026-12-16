@@ -13,8 +13,22 @@
 
   {% url 'catalog:show-list' as list_url %}
   {% translate "Rechercher un spectacle" as search_placeholder %}
-  <section class="card mb-5 [&_form]:!mb-0">
-    {% include "components/_search.html" with url=list_url placeholder=search_placeholder %}
+  <section class="card mb-5">
+    <form method="get" action="{{ list_url }}" role="search" class="flex flex-col gap-3 sm:flex-row sm:items-end [&>*]:!mb-0"
+          hx-get="{{ list_url }}" hx-target="#results" hx-swap="innerHTML"
+          hx-trigger="input changed delay:300ms from:find input, search from:find input, change from:find select">
+      <input type="search" name="q" value="{{ q }}" placeholder="{{ search_placeholder }}" aria-label="{{ search_placeholder }}" autocomplete="off" class="sm:flex-1">
+      {% if artists %}
+        <label class="flex items-center gap-2">
+          <span class="whitespace-nowrap">{% translate "Artiste / groupe" %}</span>
+          <select name="artiste">
+            <option value="">{% translate "Tous" %}</option>
+            {% for name in artists %}<option value="{{ name }}"{% if name == artist %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+        <noscript><button type="submit" class="btn btn-secondary">{% translate "Filtrer" %}</button></noscript>
+      {% endif %}
+    </form>
   </section>
 
   <div id="results">
