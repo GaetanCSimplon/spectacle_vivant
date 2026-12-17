@@ -4,6 +4,12 @@
     <section class="card" role="status">
       <h2 class="mb-2 !text-lg">{% translate "Contrat signé" %}</h2>
       <p>{% blocktranslate with name=sig_request.signed_name|default:name %}Merci {{ name }}, votre signature est enregistrée.{% endblocktranslate %}</p>
+      <p class="mt-2">{% translate "Le contrat signé et le certificat vous sont aussi envoyés par e-mail." %}</p>
+      <ul class="mt-2 list-disc pl-5">
+        <li><a href="{% url 'signature-pdf' token %}" target="_blank" rel="noopener">{% translate "Contrat (PDF)" %}</a></li>
+        {% if sig_request.certificate_file %}<li><a href="{% url 'signature-certificate' token %}">{% translate "Certificat de signature (PDF)" %}</a></li>{% endif %}
+      </ul>
+      <p class="mt-2 text-xs text-stone-500">{% translate "Ces liens restent valables 30 jours après la signature." %}</p>
     </section>
   {% else %}
     <form method="post" class="card space-y-4">

@@ -101,6 +101,19 @@ class PublicSignaturePdfView(SignatureLinkMixin, View):
         return protect_secret_page(response)
 
 
+class PublicSignatureCertificateView(SignatureLinkMixin, View):
+    def get(self, request, token):
+        if not self.sig_request.certificate_file:
+            raise Http404
+        response = FileResponse(
+            self.sig_request.certificate_file.open("rb"),
+            content_type="application/pdf",
+            as_attachment=True,
+            filename=f"certificat-{self.sig_request.contract.reference or 'contrat'}.pdf",
+        )
+        return protect_secret_page(response)
+
+
 def _mask(email):
     local, _, domain = email.partition("@")
     return f"{local[:1]}***@{domain}"

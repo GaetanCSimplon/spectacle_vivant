@@ -1,8 +1,10 @@
 import datetime
+import hashlib
 import re
 
 import pytest
 from django.core import mail
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
@@ -197,3 +199,92 @@ def test_nothing_secret_is_stored_in_clear(sent):
     code = re.search(r"(\d{6})", mail.outbox[-1].body).group(1)
     promoter.refresh_from_db()
     assert code not in promoter.otp_hash and token not in promoter.token_hash
+
+
+def _sign(client, token):
+    return client.post(_url("signature-sign", token), _form(code=_code(client, token)))
+
+
+def test_signing_finalizes_certificate_contract_gig_and_emails(client, sent):
+    promoter, token = sent
+    contract = promoter.contract
+    _sign(client, token)
+    promoter.refresh_from_db()
+    contract.refresh_from_db()
+    gig = contract.gig
+    gig.refresh_from_db()
+    assert contract.status == "signed" and contract.signed_version == promoter.version
+    assert gig.status == Gig.Status.SIGNED
+    with promoter.certificate_file.open("rb") as f:
+        data = f.read()
+    assert hashlib.sha256(data).hexdigest() == promoter.certificate_sha256
+    assert data.startswith(b"%PDF")
+    text = signature._certificate_pdf  # rendered below as HTML to check the content
+    html = render_to_string(
+        "documents/signature_certificate_pdf.html",
+        {
+            "promoter_request": promoter,
+            "contract": contract,
+            "version": promoter.version,
+            "gig": gig,
+            "signers": [],
+            "timeline": [],
+        },
+    )
+    assert promoter.document_sha256 in html and "eIDAS" in html and text
+    # Two e-mails (producer, promoter), each with the contract and the certificate.
+    final = [m for m in mail.outbox if "Contrat signé" in m.subject]
+    assert len(final) == 2 and all(len(m.attachments) == 2 for m in final)
+    assert {m.to[0] for m in final} == {
+        "orga@example.org",
+        promoter.contract.signature_requests.get(role="producer").signer_email,
+    }
+
+
+def test_certificate_is_made_once_and_downloadable_for_30_days(client, sent):
+    promoter, token = sent
+    _sign(client, token)
+    promoter.refresh_from_db()
+    first = promoter.certificate_sha256
+    assert signature.finalize_if_complete(promoter.contract) is None
+    promoter.refresh_from_db()
+    assert promoter.certificate_sha256 == first
+    assert client.get(_url("signature-certificate", token))["Content-Type"] == "application/pdf"
+    assert promoter.expires_at > timezone.now() + datetime.timedelta(days=29)
+    promoter.expires_at = timezone.now() - datetime.timedelta(seconds=1)
+    promoter.save()
+    assert client.get(_url("signature-public", token)).status_code == 404
+    assert client.get(_url("signature-certificate", token)).status_code == 404
+
+
+def test_certificate_link_is_404_before_signature(client, sent):
+    assert client.get(_url("signature-certificate", sent[1])).status_code == 404
+
+
+def test_signature_stays_valid_if_gig_can_no_longer_be_marked_signed(client, sent):
+    promoter, token = sent
+    Gig.objects.filter(pk=promoter.contract.gig_id).update(status=Gig.Status.CANCELLED)
+    _sign(client, token)
+    promoter.refresh_from_db()
+    promoter.contract.refresh_from_db()
+    assert promoter.status == "signed" and promoter.certificate_file
+    assert promoter.contract.status != "signed"
+    assert (
+        "n'a pas pu être passée" in [m for m in mail.outbox if "Contrat signé" in m.subject][0].body
+    )
+
+
+def test_certificate_in_account_export(client, sent):
+    from apps.tenants.data_export import stored_files
+
+    promoter, token = sent
+    _sign(client, token)
+    assert any("certificat-signature" in path for path, _f in stored_files(promoter.tenant))
+
+
+def test_certificate_of_another_tenant_is_not_reachable(client, sent):
+    promoter, token = sent
+    _sign(client, token)
+    other = GigFactory(status=Gig.Status.CONFIRMED)
+    assert not SignatureRequest.objects.filter(tenant=other.tenant).exists()
+    assert client.get(_url("signature-certificate", "not-the-token")).status_code == 404

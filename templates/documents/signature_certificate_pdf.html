@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <style>
+      @page { size: A4; margin: 2cm; @bottom-center { content: "Page " counter(page) " / " counter(pages); font-size: 9px; color: #666; } }
+      body { font-family: sans-serif; font-size: 11px; color: #111; line-height: 1.45; }
+      h1 { font-size: 20px; margin: 0 0 2px; }
+      h2 { font-size: 10px; text-transform: uppercase; color: #555; margin: 18px 0 4px; }
+      p { margin: 0 0 4px; }
+      .hash { font-family: monospace; font-size: 10px; word-break: break-all; }
+      table { width: 100%; border-collapse: collapse; }
+      td { border-top: 1px solid #ddd; padding: 3px 4px; vertical-align: top; }
+      td.k { width: 30%; color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Certificat de signature électronique</h1>
+    <p>Référence Bòrd Pro de la demande : SIG-{{ promoter_request.pk }}</p>
+
+    <h2>Contrat signé</h2>
+    <table>
+      <tr><td class="k">Document</td><td>Contrat de cession {{ contract.reference }}, version {{ version.number }}</td></tr>
+      <tr><td class="k">Spectacle</td><td>{{ gig.show.title }}</td></tr>
+      <tr><td class="k">Date et lieu</td><td>{{ gig.date|date:"j F Y" }}, {{ gig.venue.name }}</td></tr>
+      <tr><td class="k">Nom du fichier</td><td>{{ contract.reference }}-v{{ version.number }}.pdf</td></tr>
+      <tr><td class="k">Empreinte SHA-256</td><td class="hash">{{ promoter_request.document_sha256 }}</td></tr>
+    </table>
+
+    <h2>Signataires</h2>
+    {% for s in signers %}
+      <table style="margin-bottom: 8px;">
+        <tr><td class="k">Nom saisi</td><td>{{ s.request.signed_name }}</td></tr>
+        <tr><td class="k">Qualité</td><td>{{ s.request.signed_capacity|default:"—" }}</td></tr>
+        <tr><td class="k">Structure</td><td>{{ s.structure }}</td></tr>
+        <tr><td class="k">Adresse e-mail</td><td>{{ s.request.signer_email }} ({{ s.verified }})</td></tr>
+        <tr><td class="k">Date et heure</td><td>{{ s.when }}</td></tr>
+        <tr><td class="k">Adresse IP</td><td>{{ s.request.signed_ip|default:"—" }}</td></tr>
+        <tr><td class="k">Navigateur</td><td>{{ s.request.signed_user_agent|default:"—" }}</td></tr>
+      </table>
+    {% endfor %}
+
+    <h2>Chronologie</h2>
+    <table>
+      {% for when, label in timeline %}<tr><td class="k">{{ when }}</td><td>{{ label }}</td></tr>{% endfor %}
+    </table>
+
+    <h2>Méthode</h2>
+    <p>Signature électronique simple au sens de l'article 3.10 du règlement (UE) n° 910/2014 (eIDAS). Identification du signataire par code à usage unique envoyé à son adresse e-mail. Intégrité du document garantie par son empreinte SHA-256.</p>
+
+    <h2>Vérification</h2>
+    <p>Pour vérifier que votre exemplaire est bien celui qui a été signé, calculez son empreinte SHA-256 et comparez-la à celle indiquée ci-dessus.</p>
+  </body>
+</html>

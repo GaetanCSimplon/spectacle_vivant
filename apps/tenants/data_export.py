@@ -15,7 +15,14 @@ from pathlib import PurePosixPath
 
 from apps.addressbook.models import Contact, Promoter, Venue
 from apps.catalog.models import Show, ShowFunding
-from apps.documents.models import Contract, ContractClause, ContractVersion, Invoice, Quote
+from apps.documents.models import (
+    Contract,
+    ContractClause,
+    ContractVersion,
+    Invoice,
+    Quote,
+    SignatureRequest,
+)
 from apps.finance import exports as finance_exports
 from apps.finance.models import Expense, ExpenseClaim
 from apps.gigs import checklist as gig_checklist
@@ -489,6 +496,8 @@ def stored_files(tenant):
                 f"contrats/{contract.gig.date}-date{contract.gig_id}-signe.pdf",
                 (contract.signed_pdf),
             )
+    for sig in SignatureRequest.objects.filter(tenant=tenant).exclude(certificate_file=""):
+        yield f"contrats/certificat-signature-{sig.pk}.pdf", sig.certificate_file
     for model, folder in ((Quote, "devis"), (Invoice, "factures")):
         for doc in model.objects.filter(tenant=tenant).exclude(pdf_file=""):
             yield f"{folder}/{_safe(doc.number or f'brouillon-{doc.pk}')}.pdf", doc.pdf_file
