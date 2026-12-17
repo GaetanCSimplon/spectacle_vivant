@@ -35,7 +35,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
   - Tests : Checkout créé avec les bons prix (option seulement en Collectif, même périodicité) ; gestionnaire refusé ; impossible d'ouvrir le portail d'une autre structure (isolation).
   - Documents à relire : spécification Stripe §2 et §3, DESIGN.md, charte.
   - Risques : accessibilité, charte (corail réservé à l'action principale).
-- [ ] PR 5 — Fin de l'année gratuite et blocage
+- [x] PR 5 — Fin de l'année gratuite et blocage
   - Objectif : `customer.subscription.trial_will_end` → e-mail de rappel (Brevo) avec lien vers « Compte et offre ». Structure bloquée → toutes les pages connectées renvoient vers « Compte et offre », sauf export et suppression du compte et déconnexion ; les liens secrets ne répondent plus (feuille de route, formulaires organisateur, téléchargement du contrat, espace équipe, `/mon-espace/`, invitations). Une structure offerte n'est jamais bloquée.
   - Fichiers : `apps/tenants/billing.py`, middleware dans `apps/core/`, vues publiques concernées, gabarit de l'e-mail.
   - Tests : structure bloquée → redirection partout sauf export et suppression ; chaque lien secret répond « indisponible » ; données intactes ; structure offerte jamais bloquée.
@@ -58,6 +58,8 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-16 — Suppression demandée : l'abonnement s'arrête à la fin de la période payée, reprend si la demande est annulée (sauf s'il avait été résilié par l'abonné), et est résilié à la purge ; si Stripe ne répond pas, la purge est retentée le lendemain.
 - 2026-12-17 — Accès artistes en plus : quantité (0 à 20) saisie sur la page « Compte et offre », envoyée comme ligne du Checkout ; pas d'`optional_items`. Option ignorée hors Collectif, même périodicité que la formule.
 - 2026-12-17 — Un abonné qui paie déjà (actif, en retard de paiement, ou essai de Pilotage/Collectif) ne relance pas de Checkout : il passe par le portail. Découverte et structures offertes ou bloquées peuvent choisir une formule.
+- 2026-12-17 — Blocage : structure non offerte dont l'abonnement est `canceled`, `unpaid` ou `paused`. Propriétaire renvoyé vers « Compte et offre » ; gestionnaire : page d'explication (403) ; liens secrets : 404. Découverte sans abonnement (Stripe en panne) : jamais bloquée.
+- 2026-12-17 — Au paiement depuis l'app, l'ancien abonnement (essai Découverte) est résilié chez Stripe.
 
 ## Points en suspens
 - Avant d'allumer `SUBSCRIPTIONS_ENABLED` : la page de confidentialité doit citer Stripe (nom de la structure et e-mail du propriétaire transmis).
@@ -73,7 +75,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - Un ancien message de paiement renvoyé à la main depuis Stripe redécocherait « Formule offerte » (cas rare).
 - Mise en ligne : déclarer `/stripe/webhook/` dans Stripe avec `checkout.session.completed` et `customer.subscription.created`, `updated`, `deleted` (PR 5 : `trial_will_end`) ; renseigner `STRIPE_WEBHOOK_SECRET`. Essai réel avec `stripe listen` pas encore fait.
 - Les prix affichés sur la page sont écrits en dur (`PRICES` dans `billing.py`) : à garder alignés avec Stripe.
-- Passer de Découverte à une formule payante crée un nouvel abonnement ; l'ancien essai reste chez Stripe jusqu'à son terme (le résilier au paiement ? à décider en PR 5).
+- PR 5 (fait) : au paiement, l'ancien abonnement (essai Découverte) est résilié chez Stripe. Désactiver le rappel du Dashboard Stripe au lancement : l'app envoie le sien. Déclarer aussi `customer.subscription.trial_will_end` dans le webhook.
 - Checkout et portail pas encore essayés en mode test Stripe.
 - Hors chantier : sur les autres pages, Sentry peut recevoir le contenu d'un formulaire en cas d'erreur (CLAUDE.md §6.3) : correctif séparé à faire.
 
@@ -84,3 +86,4 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-16 — PR 2 implémentée (branche `feature/abonnements-webhook`), sans migration.
 - 2026-12-16 — PR 3 implémentée (branche `feature/abonnements-decouverte`), sans migration.
 - 2026-12-17 — PR 4 implémentée (branche `feature/abonnements-compte-offre`), sans migration. Accès artistes en plus : quantité saisie sur notre page (0 à 20), pas `optional_items`. Choisir une formule depuis Découverte crée un nouvel abonnement ; l'essai de Découverte reste chez Stripe jusqu'à son terme (à résilier ? voir PR 5).
+- 2026-12-17 — PR 5 implémentée (branche `feature/abonnements-blocage`), sans migration. Blocage = `is_blocked` (non offerte, abonnement `canceled`/`unpaid`/`paused`) ; liens secrets fermés dans leurs fonctions de recherche ; middleware `BlockedTenantMiddleware`.

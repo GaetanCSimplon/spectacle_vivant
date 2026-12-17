@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.addressbook.models import Contact
 from apps.gigs.models import Gig
 from apps.tenants import notices
+from apps.tenants.billing import open_link
 
 from .models import Lodging, Meal, Roadmap, RoadmapRequest, RoadmapSlot
 from .services import SLOT_KINDS, bump_version, get_or_create_roadmap
@@ -118,7 +119,7 @@ def latest_request(gig):
 
 def find_request(token):
     """The request of a link, or None for an unknown token. Its status says if it is usable."""
-    return (
+    return open_link(
         RoadmapRequest.objects.select_related("gig__show", "gig__venue", "tenant")
         .filter(token=token)
         .first()

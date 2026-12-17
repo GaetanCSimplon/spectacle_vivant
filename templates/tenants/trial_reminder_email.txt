@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour,
+
+L'année gratuite de {{ tenant.name }} sur Bòrd Pro se termine bientôt.
+
+Pour continuer sans interruption, choisissez une formule (Pilotage ou Collectif) :
+{{ url }}
+
+Sans abonnement à l'échéance, l'accès est fermé. Vos données restent conservées et vous pouvez les exporter à tout moment.
+{% endautoescape %}

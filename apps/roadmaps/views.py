@@ -17,6 +17,7 @@ from apps.core.views import TenantScopedMixin, protect_secret_page, wants_fragme
 from apps.gigs.models import Gig, GigMember
 from apps.radar import rules as radar_rules
 from apps.tenants import notices
+from apps.tenants.billing import is_blocked
 from apps.tenants.models import Person
 from apps.tenants.plans import has_feature
 
@@ -396,7 +397,10 @@ def pdf_response(roadmap):
 def _shared_roadmap(token):
     """A roadmap reached by its secret link; unknown token or sharing off = 404 (same answer)."""
     queryset = Roadmap.objects.select_related("gig__show", "gig__venue", "gig__promoter")
-    return get_object_or_404(queryset, token=token, is_published=True)
+    roadmap = get_object_or_404(queryset, token=token, is_published=True)
+    if is_blocked(roadmap.tenant):
+        raise Http404
+    return roadmap
 
 
 class PublicRoadmapView(View):

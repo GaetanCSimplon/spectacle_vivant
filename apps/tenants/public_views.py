@@ -25,6 +25,7 @@ from apps.roadmaps.models import Roadmap
 from apps.roadmaps.views import document_response, file_response, pdf_response
 
 from . import calendar_file, services, social
+from .billing import is_blocked
 from .models import ArtistNotice, Person, PersonInvitation
 from .plans import has_feature
 
@@ -44,6 +45,8 @@ class TeamSpaceMixin:
             cards = Person.objects.select_related("tenant")
             person = get_object_or_404(cards, pk=key, user=self.request.user)
             # Bòrd Artiste is Collectif's: the account stays, the space is closed meanwhile.
+            if is_blocked(person.tenant):
+                raise Http404
             if not has_feature(person.tenant, "artist_space"):
                 raise PermissionDenied
             return person
@@ -253,7 +256,9 @@ class MySpacesView(LoginRequiredMixin, View):
 
     def get(self, request):
         cards = request.user.artist_cards.select_related("tenant").order_by("tenant__name")
-        cards = [c for c in cards if has_feature(c.tenant, "artist_space")]
+        cards = [
+            c for c in cards if has_feature(c.tenant, "artist_space") and not is_blocked(c.tenant)
+        ]
         if len(cards) == 1:
             return redirect("my-space", cards[0].pk)
         return render(request, "tenants/my_spaces.html", {"cards": cards, "space": "my"})

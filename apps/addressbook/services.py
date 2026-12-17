@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.addresses import DEPARTMENT_CHOICES
+from apps.tenants.billing import open_link
 from apps.tenants.plans import limit_reached
 
 from .models import Contact, PromoterInvitation
@@ -98,7 +99,7 @@ def latest_invitation(promoter):
 
 def find_invitation(token):
     """The invitation of a link, or None for an unknown token. Its status says if it is usable."""
-    return (
+    return open_link(
         PromoterInvitation.objects.select_related("promoter", "tenant").filter(token=token).first()
     )
 

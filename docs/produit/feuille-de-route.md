@@ -456,6 +456,7 @@ Source (archivée le 2026-11-17, plan entièrement livré) : `docs/archives/spec
   - [x] PR 2 sur 5 : le webhook Stripe (messages signés, abonnement relu chez Stripe), 2026-12-16.
   - [x] PR 3 sur 5 : Découverte à la création de la structure (essai Stripe de 365 jours), résiliation à la suppression, 2026-12-16.
   - [x] PR 4 sur 5 : page « Compte et offre » (portail client, Checkout Pilotage / Collectif et accès artistes), 2026-12-17.
+  - [x] PR 5 sur 5 : fin de l'année gratuite (e-mail de rappel, blocage des pages et des liens secrets, résiliation de l'ancien essai), 2026-12-17.
 - [x] Appliquer le quota : fait par les limites de Découverte (formules, PR 2 ; 10 dates et non plus 3).
 - [ ] Conditions générales de vente.
 

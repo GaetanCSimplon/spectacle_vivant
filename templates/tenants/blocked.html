@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Abonnement terminé — Bòrd Pro{% endblock %}
+{% block main_width %}max-w-3xl{% endblock %}
+
+{% block page_content %}
+  <div class="card">
+  <h1>{% translate "L'abonnement de la structure est terminé" %}</h1>
+  <p class="mb-4">{% translate "Seul le propriétaire de la structure peut choisir une formule. Vos données sont conservées. Contactez-le pour rouvrir l'accès." %}</p>
+  {% include "tenants/_logout.html" %}
+  </div>
+{% endblock %}
