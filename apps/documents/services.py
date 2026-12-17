@@ -15,6 +15,7 @@ from apps.gigs import hospitality
 from apps.gigs import services as gig_services
 from apps.gigs.models import Gig
 from apps.tenants import logo as logo_files
+from apps.tenants.billing import open_link
 from apps.tenants.models import Tenant
 
 from . import annexes as annex_files
@@ -508,7 +509,7 @@ def active_share_link(contract):
 
 
 def find_share_link(token):
-    return (
+    return open_link(
         ContractShareLink.objects.select_related("version", "contract", "tenant")
         .filter(token=token)
         .first()

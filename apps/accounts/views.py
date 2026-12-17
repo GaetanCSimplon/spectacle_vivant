@@ -12,6 +12,7 @@ from django.views import View
 from django.views.generic import FormView
 
 from apps.core.views import OwnerRequiredMixin, protect_secret_page
+from apps.tenants.billing import is_blocked
 from apps.tenants.plans import limit_reached
 
 from . import services
@@ -114,7 +115,7 @@ class AccessInvitationView(View):
 
     def handle(self, request, token):
         invitation = self.model.objects.select_related("tenant").filter(token=token).first()
-        if invitation is None:
+        if invitation is None or is_blocked(invitation.tenant):
             raise Http404
         if not invitation.is_usable:
             return self.page(

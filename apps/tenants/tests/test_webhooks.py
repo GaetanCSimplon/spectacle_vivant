@@ -168,3 +168,40 @@ def test_when_stripe_does_not_answer_nothing_changes(client, monkeypatch):
     assert _send(client, "checkout.session.completed", _checkout(tenant)).status_code == 500
     tenant.refresh_from_db()
     assert (tenant.plan_offered, tenant.stripe_customer_id) == (True, "")
+
+
+def test_the_trial_reminder_goes_to_the_right_owner(client, at_stripe):
+    from django.core import mail
+
+    from apps.accounts.factories import UserFactory
+    from apps.accounts.models import Membership
+
+    tenant = TenantFactory(plan_offered=False, stripe_customer_id="cus_1")
+    other = TenantFactory(plan_offered=False, stripe_customer_id="cus_2")
+    offered = TenantFactory(stripe_customer_id="cus_3")
+    users = [UserFactory() for _ in range(3)]
+    for user, structure in zip(users, (tenant, other, offered), strict=True):
+        Membership.objects.create(user=user, tenant=structure, role="owner")
+    for customer in ("cus_1", "cus_3", "cus_unknown"):
+        obj = _subscription(customer=customer)
+        assert _send(client, "customer.subscription.trial_will_end", obj).status_code == 200
+    assert [m.to for m in mail.outbox] == [[users[0].email]]
+
+
+def test_paying_ends_the_former_free_year_trial(client, at_stripe, monkeypatch):
+    cancelled = []
+    monkeypatch.setattr(
+        stripe.Subscription, "cancel", lambda sub_id, **kw: cancelled.append(sub_id)
+    )
+    tenant = TenantFactory(
+        plan_offered=False, stripe_customer_id="cus_1", stripe_subscription_id="sub_old"
+    )
+    at_stripe["sub_new"] = _subscription("pilotage_annuel", sub_id="sub_new")
+    assert (
+        _send(client, "checkout.session.completed", _checkout(tenant, "sub_new")).status_code == 200
+    )
+    tenant.refresh_from_db()
+    assert (tenant.stripe_subscription_id, cancelled) == ("sub_new", ["sub_old"])
+    # The same message again: nothing more to end.
+    _send(client, "checkout.session.completed", _checkout(tenant, "sub_new"))
+    assert cancelled == ["sub_old"]

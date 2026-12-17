@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy
 
 from apps.core.addresses import DEPARTMENT_CHOICES
 from apps.tenants import message_templates
+from apps.tenants.billing import open_link
 from apps.tenants.models import Person
 from apps.tenants.validators import normalize_social_security_number
 
@@ -98,7 +99,7 @@ def revoke_invitation(target):
 
 
 def find_invitation(token):
-    return (
+    return open_link(
         InfoInvitation.objects.select_related("contact", "person", "tenant")
         .filter(token=token)
         .first()

@@ -60,6 +60,7 @@ MIDDLEWARE = [
     "apps.core.middleware.NoStoreMiddleware",
     "apps.core.middleware.TenantMiddleware",
     "apps.core.middleware.OnboardingRequiredMiddleware",
+    "apps.core.middleware.BlockedTenantMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",

@@ -1,5 +1,8 @@
 from django.conf import settings
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
+
+from apps.accounts.services import is_tenant_owner
+from apps.tenants.billing import is_blocked
 
 
 class NoStoreMiddleware:
@@ -79,3 +82,33 @@ class OnboardingRequiredMiddleware:
         ):
             return redirect(self.ONBOARDING_PATH)
         return self.get_response(request)
+
+
+class BlockedTenantMiddleware:
+    """A structure whose subscription ended only sees "Compte et offre" and its data exit.
+
+    The data stays. The owner is sent to choose a formula; a manager gets an explanation.
+    Must run after TenantMiddleware. Secret links are closed where they are looked up.
+    """
+
+    EXEMPT_PREFIXES = (
+        "/structure/compte/",  # account page, Stripe portal and checkout, export, deletion
+        "/admin/",
+        "/accounts/",  # sign out
+        "/infos/",
+        "/stripe/",
+        settings.STATIC_URL,
+        settings.MEDIA_URL,
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        tenant = request.tenant
+        exempt = request.path.startswith(self.EXEMPT_PREFIXES)
+        if tenant is None or exempt or not is_blocked(tenant):
+            return self.get_response(request)
+        if is_tenant_owner(request.user, tenant):
+            return redirect("tenants:account")
+        return render(request, "tenants/blocked.html", status=403)

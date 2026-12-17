@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 
 import stripe
 from django.conf import settings
+from django.core.mail import EmailMessage
+from django.template.loader import render_to_string
 from django.utils import timezone
 
 from .models import Tenant
@@ -20,6 +22,16 @@ DISCOVERY_DAYS = 365
 
 # Stripe waits 80 s by default: longer than a web request may last.
 stripe.default_http_client = stripe.RequestsClient(timeout=10)
+
+
+def is_blocked(tenant):
+    """The subscription ended without a new one: the data stays, the access is closed."""
+    return not tenant.plan_offered and tenant.subscription_status in _STOPPED
+
+
+def open_link(link):
+    """A secret link (or None) of a blocked structure answers like an unknown one."""
+    return None if link is not None and is_blocked(link.tenant) else link
 
 
 def _day(timestamp):
@@ -109,6 +121,25 @@ def start_discovery(tenant, email):
         api_key=key,
     )
     sync_subscription(tenant, subscription)
+
+
+def send_trial_reminder(tenant, url):
+    """E-mail the owner before the end of the trial. False if it could not be sent."""
+    owner = tenant.memberships.filter(role="owner").select_related("user").first()
+    if owner is None:
+        return False
+    mail = EmailMessage(
+        subject="[Bòrd Pro] Votre essai gratuit se termine bientôt",
+        body=render_to_string("tenants/trial_reminder_email.txt", {"tenant": tenant, "url": url}),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[owner.user.email],
+    )
+    try:
+        mail.send()
+    except OSError as error:  # never log the address (CLAUDE.md §6.3)
+        logger.error("A trial reminder could not be sent (%s).", type(error).__name__)
+        return False
+    return True
 
 
 def stop_renewal(tenant):

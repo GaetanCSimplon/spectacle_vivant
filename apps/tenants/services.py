@@ -20,7 +20,7 @@ from apps.documents.models import Contract, Invoice, Quote
 from apps.finance.models import Expense, Payment
 from apps.gigs.models import Gig
 
-from .billing import cancel_subscription, resume_renewal, start_discovery, stop_renewal
+from .billing import cancel_subscription, open_link, resume_renewal, start_discovery, stop_renewal
 from .data_export import stored_files
 from .models import Person, PersonInvitation, Tenant
 
@@ -90,7 +90,7 @@ def person_for_token(token):
     """The person a personal link belongs to, or None. An empty token never matches anybody."""
     if not token:
         return None
-    return Person.objects.filter(access_token=token).select_related("tenant").first()
+    return open_link(Person.objects.filter(access_token=token).select_related("tenant").first())
 
 
 def _gigs_of(person):
