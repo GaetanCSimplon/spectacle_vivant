@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+Le contrat de cession du spectacle « {{ gig.show.title }} » ({{ gig.date|date:"j F Y" }}, {{ gig.venue.name }}) est signé par les deux parties :
+- {{ tenant.name }} : {{ producer.signed_name }}, le {{ producer.signed_at|date:"j F Y à H:i" }}
+- {{ gig.promoter.name }} : {{ promoter.signed_name }}, le {{ promoter.signed_at|date:"j F Y à H:i" }}
+
+Vous trouverez en pièces jointes le contrat et son certificat de signature. Conservez-les : ils servent de preuve.
+{% if not marked %}
+Attention : la date n'a pas pu être passée en « signée » dans Bòrd Pro (son statut a changé depuis l'envoi). La signature reste valable ; vérifiez la date dans Bòrd Pro.
+{% endif %}{% endautoescape %}

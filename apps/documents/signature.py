@@ -7,6 +7,7 @@ import logging
 import secrets
 
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.core.mail import EmailMessage
 from django.db import transaction
 from django.template.loader import render_to_string
@@ -14,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.services import render_pdf
 from apps.tenants.billing import open_link
 
 from . import services
@@ -133,6 +135,9 @@ def get_request_by_token(raw_token):
     refresh_expiry(sig_request)
     if sig_request.status not in (SignatureRequest.Status.PENDING, SignatureRequest.Status.SIGNED):
         return None
+    # A signed request stays readable until 30 days after the signature (see `sign`).
+    if sig_request.expires_at <= timezone.now():
+        return None
     return sig_request
 
 
@@ -157,7 +162,7 @@ def revoke(contract, user):
             log_event(sig_request, SignatureEvent.Kind.REVOKED, by=user.pk)
 
 
-def _mail(to, subject, template, context):
+def _mail(to, subject, template, context, attachments=()):
     """Send one text e-mail. False if it could not leave (never log the address: §6.3)."""
     mail = EmailMessage(
         subject=subject,
@@ -165,6 +170,8 @@ def _mail(to, subject, template, context):
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[to],
     )
+    for name, content in attachments:
+        mail.attach(name, content, "application/pdf")
     try:
         mail.send()
     except OSError:
@@ -235,7 +242,7 @@ def sign(sig_request, raw_code, typed_name, capacity, accepted, ip=None, user_ag
     typed_name, capacity = typed_name.strip(), capacity.strip()
     if not typed_name or not accepted:
         raise SignatureError(_("Saisissez votre nom et cochez « Bon pour accord »."))
-    error = None
+    error = finalized = None
     with transaction.atomic():
         locked = SignatureRequest.objects.select_for_update().get(pk=sig_request.pk)
         refresh_expiry(locked)
@@ -268,10 +275,120 @@ def sign(sig_request, raw_code, typed_name, capacity, accepted, ip=None, user_ag
                 locked.signed_at, locked.signed_ip = now, ip
                 locked.signed_user_agent = user_agent
                 locked.otp_hash, locked.otp_expires_at = "", None
+                # The link stays readable (contract and certificate) for 30 days after signing.
+                locked.expires_at = now + datetime.timedelta(days=SIGNATURE_DAYS)
                 locked.save()
                 log_event(locked, SignatureEvent.Kind.OTP_VERIFIED, ip, user_agent)
                 log_event(locked, SignatureEvent.Kind.SIGNED, ip, user_agent)
-                # PR 3: finalize_if_complete(contract) (certificate, "signed" status, e-mails).
+                finalized = finalize_if_complete(locked.contract)
     if error:
         raise SignatureError(error)
+    if finalized:
+        send_confirmation(locked.contract, *finalized)
     return locked
+
+
+EVENT_LABELS = {
+    "sent": _("Contrat envoyé pour signature"),
+    "opened": _("Lien ouvert par l'organisateur"),
+    "otp_sent": _("Code de vérification envoyé par e-mail"),
+    "otp_failed": _("Code refusé"),
+    "otp_locked": _("Code bloqué après trop d'essais"),
+    "otp_verified": _("Code de vérification validé"),
+    "signed": _("Signature enregistrée"),
+}
+
+
+def _utc_and_paris(moment):
+    paris = timezone.localtime(moment).strftime("%d/%m/%Y à %H:%M:%S")
+    return f"{paris} (Paris) · {moment.astimezone(datetime.UTC):%H:%M:%S} UTC"
+
+
+def _certificate_pdf(contract, requests):
+    """The certificate is a separate file: adding a page to the contract would change its hash."""
+    promoter = next(r for r in requests if r.role == SignatureRequest.Role.PROMOTER)
+    gig = contract.gig
+    signers = [
+        {
+            "request": r,
+            "structure": contract.tenant.name
+            if r.role == SignatureRequest.Role.PRODUCER
+            else gig.promoter.name,
+            "verified": _("compte Bòrd Pro (connecté)")
+            if r.role == SignatureRequest.Role.PRODUCER
+            else _("code à usage unique envoyé à cette adresse"),
+            "when": _utc_and_paris(r.signed_at),
+        }
+        for r in requests
+    ]
+    events = SignatureEvent.objects.filter(request__in=requests).order_by("at", "pk")
+    return render_pdf(
+        "documents/signature_certificate_pdf.html",
+        {
+            "promoter_request": promoter,
+            "contract": contract,
+            "version": promoter.version,
+            "gig": gig,
+            "signers": signers,
+            "timeline": [
+                (_utc_and_paris(e.at), EVENT_LABELS.get(e.kind, e.kind))
+                for e in events
+                if e.kind in EVENT_LABELS
+            ],
+        },
+    )
+
+
+def finalize_if_complete(contract):
+    """Once everyone has signed: certificate, then the contract and the gig become "signed".
+
+    Called inside the signing transaction. Returns `(contract_pdf, certificate_pdf, marked)`
+    for the confirmation e-mail, or None while a signature is missing or if already done.
+    """
+    promoter = contract.signature_requests.filter(
+        role=SignatureRequest.Role.PROMOTER, status=SignatureRequest.Status.SIGNED
+    ).first()
+    if promoter is None or promoter.certificate_file:
+        return None
+    requests = list(
+        contract.signature_requests.filter(version=promoter.version).order_by("role", "pk")
+    )
+    if any(r.status != SignatureRequest.Status.SIGNED for r in requests):
+        return None
+    pdf = _certificate_pdf(contract, requests)
+    promoter.certificate_sha256 = hashlib.sha256(pdf).hexdigest()
+    promoter.certificate_file.save(f"certificat-{contract.reference}.pdf", ContentFile(pdf))
+    try:
+        services.mark_contract_signed(contract.gig)
+        marked = True
+    except services.ContractSigningError:
+        # E.g. the gig was cancelled meanwhile: the signature stays valid, the status is not forced.
+        logger.warning("Signed contract could not be marked signed")
+        marked = False
+    with promoter.version.pdf_file.open("rb") as contract_pdf:
+        return contract_pdf.read(), pdf, marked
+
+
+def send_confirmation(contract, contract_pdf, certificate_pdf, marked):
+    """Both parties get the contract and the certificate by e-mail."""
+    promoter = contract.signature_requests.get(role=SignatureRequest.Role.PROMOTER)
+    producer = contract.signature_requests.get(role=SignatureRequest.Role.PRODUCER)
+    context = {
+        "tenant": contract.tenant,
+        "gig": contract.gig,
+        "producer": producer,
+        "promoter": promoter,
+        "marked": marked,
+    }
+    attachments = [
+        (f"{contract.reference}.pdf", contract_pdf),
+        (f"certificat-{contract.reference}.pdf", certificate_pdf),
+    ]
+    for to in {producer.signer_email, promoter.signer_email}:
+        _mail(
+            to,
+            f"[Bòrd Pro] Contrat signé : {contract.gig.show.title}",
+            "documents/signature/signed_email.txt",
+            context,
+            attachments,
+        )

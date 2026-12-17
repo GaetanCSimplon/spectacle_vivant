@@ -183,6 +183,11 @@ urlpatterns = [
         name="signature-pdf",
     ),
     path(
+        "signer/<str:token>/certificat.pdf",
+        documents_public_views.PublicSignatureCertificateView.as_view(),
+        name="signature-certificate",
+    ),
+    path(
         "signer/<str:token>/code/",
         documents_public_views.PublicSignatureCodeView.as_view(),
         name="signature-code",

@@ -24,7 +24,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
   - Tests : parcours complet ; lien inconnu, annulé, expiré ; code faux 5 fois ; code expiré ; 6e envoi refusé ; case non cochée, nom vide ; PDF modifié après envoi ; deux signatures simultanées ; 429 ; structure bloquée ; en-têtes `noindex` et `no-referrer` ; rien de personnel envoyé à Sentry.
   - Documents à relire : spec §6.2, §7, §9 ; DESIGN.md.
   - Risques : sécurité (page sans connexion) ; lisibilité à 375 px (vérifier dans Chromium) ; délivrabilité des codes (SPF, DKIM, DMARC).
-- [ ] PR 3 — Certificat et finalisation (`feature/signature-certificate`)
+- [x] PR 3 — Certificat et finalisation (`feature/signature-certificate`)
   - Objectif : `finalize_if_complete` : certificat WeasyPrint (fichier séparé), SHA-256 stocké, `mark_contract_signed(gig)`, e-mail aux deux parties avec contrat et certificat joints ; lien en lecture seule 30 jours après signature.
   - Fichiers : signature.py, templates/documents/pdf/signature_certificate.html, e-mail de confirmation.
   - Tests : certificat généré une fois, empreinte du contrat citée, chronologie complète ; contrat et date passés en « signé » avec la version envoyée ; e-mail avec deux pièces jointes ; texte eIDAS présent.
@@ -48,7 +48,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - 2026-12-17 — Pas de statut `awaiting_signature` : une demande `pending` bloque les nouvelles versions ; le Radar, la checklist et les filtres ne changent pas.
 - 2026-12-17 — La demande pointe vers la `ContractVersion` envoyée, sans copie du PDF. 2026-12-17 (PR 1) : `RESTRICT` et non `PROTECT`, pour que la suppression d'une date ou d'une structure passe quand la demande part avec.
 - 2026-12-17 — Adresse IP : dernière valeur de `X-Forwarded-For` (la première peut être inventée par le navigateur). `signature.py` à côté de `services.py`. L'e-mail d'invitation est envoyé en PR 2. « Marquer comme signé » à la main et « Retirer la mention envoyé » sont bloqués pendant une demande.
-- À faire en PR 3 : ajouter le certificat à l'export de compte (`stored_files`) et à la purge.
+- 2026-12-17 (PR 3) — Certificat ajouté à l'export de compte et à la purge (`stored_files`). Si la date ne peut plus passer en « signée » (annulée entre-temps), la signature et le certificat restent valables, le contrat n'est pas forcé et l'e-mail le signale. Le lien de l'organisateur vaut 30 jours après la signature (`expires_at` repoussé).
 - 2026-12-17 — Formule Collectif seulement ; propriétaire seulement (le gestionnaire ne marque pas un contrat signé).
 - 2026-12-17 — Lien valable 30 jours ; un seul signataire côté organisateur.
 - 2026-12-17 — Preuves supprimées avec le compte du producteur ; les deux parties ont leurs exemplaires par e-mail.
@@ -61,6 +61,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - Réglage de l'IP : dernière valeur de `X-Forwarded-For` à confirmer en production (déjà listé).
 - `test_tenant_coverage` échoue seul sur `main` (ordre de chargement) : il passe dans la suite complète.
 - Pas de livraison avant les abonnements (décision du 2026-12-16).
+- Rendu visuel du PDF du certificat à relire à l'œil (PR 3) ; l'e-mail de confirmation et le texte eIDAS aussi (bp14).
 
 - 2026-12-17 — PR 2 : `sign` marque seulement la demande « signée » ; le passage du contrat en « signé » et le certificat viennent en PR 3 (`finalize_if_complete`). `send_invitation` existe mais n'est appelée qu'en PR 4. Les 20 POST par heure comptent les codes envoyés et refusés (pas les formulaires incomplets). La page publique exige JavaScript (HTMX), sans repli.
 
@@ -68,3 +69,4 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - 2026-12-17 — Spec relue contre le code (v2), plan en 5 PR enregistré.
 - 2026-12-17 — PR 1 faite : modèles, migration `documents/0020`, `signature.py`, verrou, `get_client_ip`, 18 tests.
 - 2026-12-17 — PR 2 faite : page publique, code par e-mail, signature, 13 tests ; rendu vérifié dans Chromium à 375 px.
+- 2026-12-17 — PR 3 faite : `finalize_if_complete`, certificat WeasyPrint, e-mail aux deux parties, téléchargements publics, export de compte ; 6 tests. Rendu du PDF du certificat à relire à l'œil.

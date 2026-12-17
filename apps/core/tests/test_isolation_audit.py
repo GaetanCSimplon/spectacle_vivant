@@ -83,6 +83,7 @@ PUBLIC = {
     "contract-share-public",  # the secret link is the access right (gigs/test_mail.py)
     "signature-public",  # the secret link is the access right (documents/test_signature_public.py)
     "signature-pdf",
+    "signature-certificate",
     "signature-code",
     "signature-sign",
     "tour-form-public",  # the secret link is the access right (roadmaps/test_tour_form.py)
