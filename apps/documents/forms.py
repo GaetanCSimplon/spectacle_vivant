@@ -310,6 +310,19 @@ class SignedPdfForm(forms.Form):
         return file
 
 
+class SendForSignatureForm(forms.Form):
+    """Who signs for the organiser, and who signs now for the structure ("Bon pour accord")."""
+
+    signer_name = forms.CharField(label=_("Nom du signataire (organisateur)"), max_length=255)
+    signer_email = forms.EmailField(label=_("Son adresse e-mail"))
+    producer_name = forms.CharField(label=_("Votre nom"), max_length=255)
+    producer_capacity = forms.CharField(label=_("Votre qualité"), max_length=255)
+    accept = forms.BooleanField(
+        label=_("Bon pour accord : je signe ce contrat au nom de ma structure."),
+        error_messages={"required": _("Cochez la case pour signer le contrat.")},
+    )
+
+
 class QuoteAcceptForm(SignedPdfForm):
     """ "Devis signé reçu": the day it came back, and its scan when there is one."""
 

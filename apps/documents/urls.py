@@ -37,6 +37,26 @@ urlpatterns = [
     path("contrat/apercu/", views.ContractPreviewView.as_view(), name="contract-preview"),
     path("contrat/versions/", views.ContractHistoryView.as_view(), name="contract-history"),
     path("contrat/signer/", views.ContractSignView.as_view(), name="contract-sign"),
+    path(
+        "contrat/signature/envoyer/",
+        views.SendForSignatureView.as_view(),
+        name="signature-send",
+    ),
+    path(
+        "contrat/signature/relancer/",
+        views.SignatureReminderView.as_view(),
+        name="signature-remind",
+    ),
+    path(
+        "contrat/signature/annuler/",
+        views.SignatureCancelView.as_view(),
+        name="signature-cancel",
+    ),
+    path(
+        "contrat/signature/certificat/",
+        views.SignatureCertificateView.as_view(),
+        name="signature-certificate",
+    ),
     path("contrat/pdf-signe/", views.ContractSignedPdfView.as_view(), name="contract-signed-pdf"),
     path(
         "contrat/<sentaction:action>/",

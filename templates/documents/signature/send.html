@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Envoyer pour signature — Bòrd Pro{% endblock %}
+{% block main_width %}max-w-3xl{% endblock %}
+
+{% block breadcrumb %}{% include "components/_breadcrumb.html" with current=_("Envoyer pour signature") %}{% endblock %}
+
+{% block page_content %}
+  <h1 class="mb-1">{% translate "Envoyer le contrat pour signature" %}</h1>
+  <p class="mb-3">{% include "components/_volet_chip.html" with volet="contrats" %}</p>
+  <p class="mb-4 text-sm text-gray-600">{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }} · {{ contract.reference }}</p>
+  {% if alerts %}{% include "radar/_action_alerts.html" %}{% endif %}
+  {% include "documents/signature/_send_form.html" %}
+{% endblock %}

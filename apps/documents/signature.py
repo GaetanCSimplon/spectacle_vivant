@@ -197,6 +197,45 @@ def send_invitation(sig_request, raw_token, request):
     )
 
 
+REMINDER_HOURS = 24
+
+
+def send_reminder(contract, user, request):
+    """Remind the promoter, at most once a day. Only the hash of a link is stored, so the
+    reminder carries a NEW link and the previous one stops working."""
+    with transaction.atomic():
+        contract = Contract.objects.select_for_update().get(pk=contract.pk, tenant=contract.tenant)
+        for stale in contract.signature_requests.filter(status=SignatureRequest.Status.PENDING):
+            refresh_expiry(stale)
+        sig_request = contract.pending_signature
+        if sig_request is None:
+            raise SignatureError(_("Aucune demande de signature en cours."))
+        since = timezone.now() - datetime.timedelta(hours=REMINDER_HOURS)
+        if sig_request.events.filter(
+            kind=SignatureEvent.Kind.REMINDER_SENT, at__gte=since
+        ).exists():
+            raise SignatureError(_("Une relance a déjà été envoyée depuis moins de 24 heures."))
+        raw_token = secrets.token_urlsafe(32)
+        sig_request.token_hash = hash_token(raw_token)
+        sig_request.save(update_fields=["token_hash"])
+        log_event(sig_request, SignatureEvent.Kind.REMINDER_SENT, by=user.pk)
+    gig = contract.gig
+    sent = _mail(
+        sig_request.signer_email,
+        f"[Bòrd Pro] Rappel : contrat à signer : {gig.show.title}",
+        "documents/signature/reminder_email.txt",
+        {
+            "tenant": contract.tenant,
+            "gig": gig,
+            "url": request.build_absolute_uri(reverse("signature-public", args=[raw_token])),
+            "expires_at": sig_request.expires_at,
+        },
+    )
+    if not sent:
+        raise SignatureError(_("Le message n'a pas pu partir. Réessayez dans un instant."))
+    return sig_request
+
+
 def _otp_hash(sig_request, code):
     key = settings.SECRET_KEY.encode()
     return hmac.new(key, f"{sig_request.pk}:{code}".encode(), hashlib.sha256).hexdigest()

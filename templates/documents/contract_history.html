@@ -40,6 +40,38 @@
     <aside class="lg:order-last">{% include "documents/_contract_checks.html" %}</aside>
   {% endif %}
   <div class="min-w-0">
+  {% if e_signature and structure_is_owner %}
+    {% if sig_request.status == 'pending' or sig_request.status == 'signed' or sig_request.status == 'expired' or can_sign %}
+    <div class="card mb-5 space-y-2 text-sm">
+      <p class="font-semibold">{% translate "Signature électronique" %}</p>
+      {% if sig_request.status == 'pending' %}
+        <p>
+          {% blocktranslate with date=sig_request.created_at|date:"j F" name=sig_request.signer_name_expected email=sig_request.signer_email %}En attente de la signature de {{ name }} ({{ email }}) depuis le {{ date }}.{% endblocktranslate %}
+          {% if sig_opened %}{% blocktranslate with date=sig_opened.at|date:"j F" %}Lien ouvert le {{ date }}.{% endblocktranslate %}{% else %}{% translate "Lien pas encore ouvert." %}{% endif %}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <form method="post" action="{% url 'documents:signature-remind' gig.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">{% translate "Relancer" %}</button>
+          </form>
+          <a href="{% url 'documents:signature-cancel' gig.pk %}" class="btn btn-secondary">{% translate "Annuler la demande" %}</a>
+        </div>
+        <p class="text-gray-600">{% translate "Relancer envoie un nouveau lien : le précédent ne fonctionne plus." %}</p>
+      {% elif sig_request.status == 'signed' %}
+        <p>{% blocktranslate with date=sig_request.signed_at|date:"j F Y" name=sig_request.signed_name capacity=sig_request.signed_capacity %}Signé par l'organisateur le {{ date }} : {{ name }}, {{ capacity }}.{% endblocktranslate %}</p>
+        {% if sig_certificate %}
+          <a href="{% url 'documents:signature-certificate' gig.pk %}" class="btn btn-secondary btn-download">{% translate "Télécharger le certificat" %}</a>
+        {% endif %}
+      {% else %}
+        {% if sig_request.status == 'expired' %}<p>{% translate "La dernière demande a expiré sans être signée." %}</p>{% endif %}
+        {% if can_sign %}
+          <p>{% translate "Vous signez en premier (« Bon pour accord »), puis l'organisateur reçoit un lien et un code par e-mail." %}</p>
+          <a href="{% url 'documents:signature-send' gig.pk %}" hx-get="{% url 'documents:signature-send' gig.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Envoyer pour signature" %}</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  {% endif %}
   <div class="mb-5 flex flex-wrap items-start gap-3">
     {% if can_mark_sent %}
       <div class="card w-full space-y-2 text-sm">
@@ -66,7 +98,7 @@
     {% endif %}
     {% if can_sign %}
       {% if structure_is_owner %}
-      <a href="{% url 'documents:contract-sign' gig.pk %}" hx-get="{% url 'documents:contract-sign' gig.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">
+      <a href="{% url 'documents:contract-sign' gig.pk %}" hx-get="{% url 'documents:contract-sign' gig.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn {% if e_signature and not sig_request.status == 'signed' %}btn-secondary{% else %}btn-primary{% endif %}">
         {% translate "Marquer comme signé" %}
       </a>
       {% else %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Annuler la demande de signature — Bòrd Pro{% endblock %}
+{% block main_width %}max-w-3xl{% endblock %}
+
+{% block breadcrumb %}{% include "components/_breadcrumb.html" with current=_("Annuler la demande de signature") %}{% endblock %}
+
+{% block page_content %}
+  <h1 class="mb-1">{% translate "Annuler la demande de signature ?" %}</h1>
+  <p class="mb-4 text-sm text-gray-600">{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }} · {{ contract.reference }}</p>
+  <div class="card mb-6 text-sm">
+    <p>{% translate "Le lien envoyé à l'organisateur ne fonctionnera plus et votre propre signature sera annulée avec lui. Vous pourrez ensuite générer une nouvelle version du contrat et l'envoyer à signer." %}</p>
+  </div>
+  <form method="post" class="confirm-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-block">{% translate "Oui, annuler la demande" %}</button>
+    <a href="{% url 'documents:contract-history' gig.pk %}" class="btn btn-light">{% translate "Garder la demande" %}</a>
+  </form>
+{% endblock %}
