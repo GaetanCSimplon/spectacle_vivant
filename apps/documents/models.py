@@ -23,6 +23,15 @@ def signed_upload_to(instance, filename):
     return f"contracts/{uuid.uuid4().hex}/contrat-signe.pdf"
 
 
+def document_upload_to(instance, filename):
+    # Same idea as contracts: an unguessable folder per file.
+    return f"{instance._meta.model_name}s/{uuid.uuid4().hex}/{filename}"
+
+
+class ImmutableDocument(Exception):
+    """Raised when someone tries to change or delete an issued quote, invoice or line."""
+
+
 class ContractVariant(models.TextChoices):
     """The two wordings of article 5, chosen by the VAT regime of the structure (spec 03, D1)."""
 
@@ -72,6 +81,17 @@ class Contract(TenantOwnedModel):
     @property
     def latest_version(self):
         return self.versions.order_by("-number").first()
+
+    @property
+    def pending_signature(self):
+        """The promoter's open signature request, or None. An overdue one no longer counts."""
+        if self.pk is None:
+            return None
+        return self.signature_requests.filter(
+            role=SignatureRequest.Role.PROMOTER,
+            status=SignatureRequest.Status.PENDING,
+            expires_at__gt=timezone.now(),
+        ).first()
 
 
 class ContractVersion(TenantOwnedModel):
@@ -163,6 +183,93 @@ class ContractShareLink(TenantOwnedModel):
         return self.revoked_at is None and self.expires_at > timezone.now()
 
 
+class SignatureRequest(TenantOwnedModel):
+    """One signer of one contract version (F-46). The raw token is never stored, only its hash."""
+
+    class Role(models.TextChoices):
+        PRODUCER = "producer", _("Producteur")
+        PROMOTER = "promoter", _("Organisateur")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("En attente")
+        SIGNED = "signed", _("Signé")
+        REVOKED = "revoked", _("Annulé")
+        EXPIRED = "expired", _("Expiré")
+
+    contract = models.ForeignKey(
+        Contract, on_delete=models.CASCADE, related_name="signature_requests"
+    )
+    role = models.CharField(max_length=10, choices=Role.choices)
+    signer_email = models.EmailField(blank=True)
+    signer_name_expected = models.CharField(max_length=255, blank=True)
+    token_hash = models.CharField(max_length=64, unique=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    # RESTRICT, not PROTECT: deleting the contract removes the request in the same operation.
+    version = models.ForeignKey(
+        ContractVersion, on_delete=models.RESTRICT, related_name="signature_requests"
+    )
+    document_sha256 = models.CharField(max_length=64)
+    signed_name = models.CharField(max_length=255, blank=True)
+    signed_capacity = models.CharField(max_length=255, blank=True)
+    signed_at = models.DateTimeField(null=True, blank=True)
+    signed_ip = models.GenericIPAddressField(null=True, blank=True)
+    signed_user_agent = models.TextField(blank=True)
+    otp_hash = models.CharField(max_length=64, blank=True)
+    otp_expires_at = models.DateTimeField(null=True, blank=True)
+    otp_attempts = models.PositiveSmallIntegerField(default=0)
+    otp_sent_count = models.PositiveSmallIntegerField(default=0)
+    certificate_file = models.FileField(upload_to=document_upload_to, blank=True)
+    certificate_sha256 = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["contract", "role"],
+                condition=models.Q(status="pending"),
+                name="one_pending_signature_per_contract_and_role",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Signature {self.role} — {self.contract}"
+
+
+class SignatureEvent(TenantOwnedModel):
+    """Append-only journal of a signature request: a row is never updated or deleted."""
+
+    class Kind(models.TextChoices):
+        SENT = "sent"
+        OPENED = "opened"
+        OTP_SENT = "otp_sent"
+        OTP_FAILED = "otp_failed"
+        OTP_LOCKED = "otp_locked"
+        OTP_VERIFIED = "otp_verified"
+        SIGNED = "signed"
+        REMINDER_SENT = "reminder_sent"
+        REVOKED = "revoked"
+        EXPIRED = "expired"
+
+    request = models.ForeignKey(SignatureRequest, on_delete=models.CASCADE, related_name="events")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    at = models.DateTimeField(auto_now_add=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    details = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["at", "pk"]
+
+    def save(self, *args, **kwargs):
+        if self.pk and not self._state.adding:
+            raise ImmutableDocument(_("Le journal de signature ne peut pas être modifié."))
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableDocument(_("Le journal de signature ne peut pas être supprimé."))
+
+
 class ContractSequence(TenantOwnedModel):
     """Last contract number handed out for a tenant and a year (no gaps, see services)."""
 
@@ -192,15 +299,6 @@ class ContractClause(TenantOwnedModel):
 
     def __str__(self):
         return self.title
-
-
-def document_upload_to(instance, filename):
-    # Same idea as contracts: an unguessable folder per file.
-    return f"{instance._meta.model_name}s/{uuid.uuid4().hex}/{filename}"
-
-
-class ImmutableDocument(Exception):
-    """Raised when someone tries to change or delete an issued quote, invoice or line."""
 
 
 class DocumentSequence(TenantOwnedModel):

@@ -237,7 +237,7 @@ class ContractGenerateView(TenantScopedMixin, View):
             contract = services.generate_contract_pdf(gig, user=request.user)
         except services.ContractNotAvailable:
             return no_contract_response(request, gig)
-        except services.ContractAnnexError as error:
+        except (services.ContractAnnexError, services.ContractSigningError) as error:
             messages.error(request, error.args[0])
             return redirect("documents:contract-history", gig_id=gig.pk)
         if contract.status == Contract.Status.SIGNED:
@@ -339,7 +339,9 @@ class ContractCompleteView(TenantScopedMixin, View):
         )
 
     def is_frozen(self):
-        return self.contract.status == Contract.Status.SIGNED
+        return self.contract.status == Contract.Status.SIGNED or bool(
+            self.contract.pending_signature
+        )
 
     def build_forms(self, data=None):
         return {
@@ -368,10 +370,11 @@ class ContractCompleteView(TenantScopedMixin, View):
         return render(self.request, self.template_name, context)
 
     def frozen_response(self):
-        messages.error(
-            self.request,
-            _("Ce contrat est signé : ses informations ne peuvent plus être modifiées."),
-        )
+        if self.contract.status == Contract.Status.SIGNED:
+            text = _("Ce contrat est signé : ses informations ne peuvent plus être modifiées.")
+        else:
+            text = services.PENDING_SIGNATURE
+        messages.error(self.request, text)
         return redirect("gigs:detail", pk=self.gig.pk)
 
     def get(self, request, gig_id):

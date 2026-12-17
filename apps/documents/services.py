@@ -48,6 +48,11 @@ ContractAnnexError = annex_files.ContractAnnexError
 NO_ANNEXES = _("Régénérez le contrat : cette version ne contient pas ses annexes.")
 
 
+PENDING_SIGNATURE = _(
+    "Une signature est en cours : annulez la demande de signature pour modifier le contrat."
+)
+
+
 class ContractNotAvailable(Exception):
     """A contract cannot be produced for a cancelled gig."""
 
@@ -371,6 +376,8 @@ def generate_contract_pdf(gig, user=None):
             raise ContractNotAvailable
         if contract is None:
             contract = Contract.objects.create(gig=gig, tenant=gig.tenant)
+        if contract.pending_signature:
+            raise ContractSigningError(PENDING_SIGNATURE)
         if not contract.reference:
             contract.reference = next_contract_reference(gig.tenant)
             contract.save(update_fields=["reference"])
@@ -424,6 +431,8 @@ def unmark_contract_sent(gig):
             raise ContractSigningError(_("Contrat introuvable."))
         if contract.status == Contract.Status.SIGNED:
             raise ContractSigningError(_("Ce contrat est signé : il ne peut plus être modifié."))
+        if contract.pending_signature:
+            raise ContractSigningError(PENDING_SIGNATURE)
         contract.sent_at = None
         contract.save(update_fields=["sent_at"])
     return contract
@@ -442,6 +451,8 @@ def mark_contract_signed(gig, signed_pdf=None):
             raise ContractSigningError(_("Générez d'abord le contrat avant de le marquer signé."))
         if contract.status == Contract.Status.SIGNED:
             raise ContractSigningError(_("Ce contrat est déjà signé."))
+        if contract.pending_signature:
+            raise ContractSigningError(PENDING_SIGNATURE)
         if gig.status != Gig.Status.CONFIRMED:
             raise ContractSigningError(
                 _("La date doit être confirmée avant de marquer le contrat signé.")

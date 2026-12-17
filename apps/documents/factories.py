@@ -1,9 +1,12 @@
+import datetime
+
 import factory
+from django.utils import timezone
 
 from apps.gigs.factories import GigFactory
 from apps.tenants.factories import TenantFactory
 
-from .models import Contract, ContractClause
+from .models import Contract, ContractClause, SignatureRequest
 
 
 class ContractFactory(factory.django.DjangoModelFactory):
@@ -22,6 +25,22 @@ class ContractClauseFactory(factory.django.DjangoModelFactory):
     title = factory.Sequence(lambda n: f"Clause {n}")
     text = "Le texte de la clause."
     position = factory.Sequence(lambda n: n)
+
+
+class SignatureRequestFactory(factory.django.DjangoModelFactory):
+    """A pending promoter request on a contract that already has a generated version."""
+
+    class Meta:
+        model = SignatureRequest
+
+    contract = factory.SubFactory(ContractFactory)
+    tenant = factory.SelfAttribute("contract.tenant")
+    version = factory.LazyAttribute(lambda o: o.contract.latest_version)
+    role = SignatureRequest.Role.PROMOTER
+    signer_email = "signataire@example.org"
+    token_hash = factory.Sequence(lambda n: f"{n:064d}")
+    document_sha256 = "0" * 64
+    expires_at = factory.LazyFunction(lambda: timezone.now() + datetime.timedelta(days=30))
 
 
 def make_contract_ready(gig):

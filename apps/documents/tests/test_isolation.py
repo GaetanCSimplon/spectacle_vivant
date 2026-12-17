@@ -4,7 +4,13 @@ from apps.core.tests.isolation_registry import mark_isolation_tested
 from apps.tenants.factories import TenantFactory
 
 from ..factories import ContractFactory
-from ..models import Contract, ContractConfirmation, ContractShareLink
+from ..models import (
+    Contract,
+    ContractConfirmation,
+    ContractShareLink,
+    SignatureEvent,
+    SignatureRequest,
+)
 
 mark_isolation_tested(Contract)
 mark_isolation_tested(ContractShareLink)
@@ -41,3 +47,26 @@ def test_share_links_do_not_mix_between_tenants():
 
 
 mark_isolation_tested(ContractConfirmation)  # see test_contract_checks.py
+
+
+def test_signature_requests_and_events_do_not_mix_between_tenants():
+    from ..factories import SignatureRequestFactory
+    from ..models import SignatureEvent, SignatureRequest
+    from ..services import generate_contract_pdf
+
+    tenant_a, tenant_b = TenantFactory(), TenantFactory()
+    contract_a = ContractFactory(tenant=tenant_a, gig__tenant=tenant_a)
+    contract_b = ContractFactory(tenant=tenant_b, gig__tenant=tenant_b)
+    generate_contract_pdf(contract_a.gig)
+    generate_contract_pdf(contract_b.gig)
+    request_a = SignatureRequestFactory(contract=contract_a)
+    SignatureRequestFactory(contract=contract_b)
+    event_a = SignatureEvent.objects.create(tenant=tenant_a, request=request_a, kind="sent")
+
+    assert list(SignatureRequest.objects.filter(tenant=tenant_a)) == [request_a]
+    assert list(SignatureEvent.objects.filter(tenant=tenant_a)) == [event_a]
+    assert not SignatureEvent.objects.filter(tenant=tenant_b).exists()
+
+
+mark_isolation_tested(SignatureRequest)
+mark_isolation_tested(SignatureEvent)
