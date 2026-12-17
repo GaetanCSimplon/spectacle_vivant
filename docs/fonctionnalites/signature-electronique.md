@@ -12,7 +12,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - DESIGN.md et docs/marque/charte-graphique.md (PR 2 et 4)
 
 ## Découpage en PR
-- [ ] PR 1 — Modèles, verrou et envoi (`feature/signature-models`)
+- [x] PR 1 — Modèles, verrou et envoi (`feature/signature-models`)
   - Objectif : `SignatureRequest` et `SignatureEvent` (`TenantOwnedModel`), une migration `documents/00xx` additive ; `Contract.pending_signature` ; `generate_contract_pdf` et « Compléter le contrat » refusés pendant une demande `pending` ; services `send_for_signature`, `get_request_by_token`, `refresh_expiry`, `revoke` dans `apps/documents/services/signature.py` (ou `signature.py` à côté de `services.py`, à trancher au plan) ; `get_client_ip` dans `core`.
   - Fichiers : apps/documents/models.py, migrations, signature.py, services.py (verrou), admin.py (lecture seule), factories.py, apps/core (IP), tests.
   - Tests : isolation des deux modèles (et `test_tenant_coverage.py`) ; token en clair absent de la base ; SHA-256 calculé sur la version envoyée ; une seule demande `pending` par contrat et par rôle ; nouvelle version refusée pendant la demande, permise après `revoke` ; expiration à 30 jours calculée à l'affichage ; `SignatureEvent` : mise à jour et suppression refusées.
@@ -46,7 +46,9 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 ## Décisions prises
 - 2026-12-17 — Fonctionnalité retenue (F-46) : signature simple sans prestataire ; `CLAUDE.md` §6.3 et cahier des charges mis à jour.
 - 2026-12-17 — Pas de statut `awaiting_signature` : une demande `pending` bloque les nouvelles versions ; le Radar, la checklist et les filtres ne changent pas.
-- 2026-12-17 — La demande pointe vers la `ContractVersion` envoyée (PROTECT), sans copie du PDF.
+- 2026-12-17 — La demande pointe vers la `ContractVersion` envoyée, sans copie du PDF. 2026-12-17 (PR 1) : `RESTRICT` et non `PROTECT`, pour que la suppression d'une date ou d'une structure passe quand la demande part avec.
+- 2026-12-17 — Adresse IP : dernière valeur de `X-Forwarded-For` (la première peut être inventée par le navigateur). `signature.py` à côté de `services.py`. L'e-mail d'invitation est envoyé en PR 2. « Marquer comme signé » à la main et « Retirer la mention envoyé » sont bloqués pendant une demande.
+- À faire en PR 3 : ajouter le certificat à l'export de compte (`stored_files`) et à la purge.
 - 2026-12-17 — Formule Collectif seulement ; propriétaire seulement (le gestionnaire ne marque pas un contrat signé).
 - 2026-12-17 — Lien valable 30 jours ; un seul signataire côté organisateur.
 - 2026-12-17 — Preuves supprimées avec le compte du producteur ; les deux parties ont leurs exemplaires par e-mail.
@@ -56,7 +58,10 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - Juriste (bp14) : texte du certificat (§8, point 5), mention « Bon pour accord », durée maximale de conservation.
 - SPF, DKIM et DMARC du domaine d'envoi Brevo à vérifier avant la PR 2.
 - Première valeur de `X-Forwarded-For` derrière le routeur Scalingo : à vérifier en production.
+- Réglage de l'IP : dernière valeur de `X-Forwarded-For` à confirmer en production (déjà listé).
+- `test_tenant_coverage` échoue seul sur `main` (ordre de chargement) : il passe dans la suite complète.
 - Pas de livraison avant les abonnements (décision du 2026-12-16).
 
 ## Journal
 - 2026-12-17 — Spec relue contre le code (v2), plan en 5 PR enregistré.
+- 2026-12-17 — PR 1 faite : modèles, migration `documents/0020`, `signature.py`, verrou, `get_client_ip`, 18 tests.
