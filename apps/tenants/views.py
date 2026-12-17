@@ -1,6 +1,8 @@
 from urllib.parse import parse_qsl, urlencode
 
+import stripe
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -43,7 +45,7 @@ from apps.finance.models import Expense
 from apps.gigs import services as gig_services
 from apps.gigs.models import Gig, GigMember
 
-from . import message_templates, social
+from . import billing, message_templates, social
 from .data_export import build_export_zip
 from .forms import (
     BordFilterForm,
@@ -199,7 +201,70 @@ class AccountView(OwnerRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["plan_rows"] = plan_rows(self.request.tenant)
         context["plan_table"] = plan_table()
+        tenant = self.request.tenant
+        context["billing_on"] = settings.SUBSCRIPTIONS_ENABLED
+        context["can_choose"] = settings.SUBSCRIPTIONS_ENABLED and not billing.is_subscribed(tenant)
+        context["has_portal"] = (
+            settings.SUBSCRIPTIONS_ENABLED
+            and bool(tenant.stripe_customer_id)
+            and not tenant.plan_offered
+        )
+        context["prices"] = billing.PRICES
+        context["max_extra"] = billing.MAX_EXTRA_ACCESSES
         return context
+
+
+class _BillingRedirectView(OwnerRequiredMixin, View):
+    """POST only: sends the owner to a Stripe page. Stripe down: back here, with a message."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        if not settings.SUBSCRIPTIONS_ENABLED:
+            raise Http404
+        try:
+            url = self.stripe_url(request)
+        except stripe.StripeError:
+            messages.error(
+                request, _("Le paiement en ligne ne répond pas. Réessayez dans un instant.")
+            )
+            return redirect("tenants:account")
+        return redirect(url)
+
+
+class BillingPortalView(_BillingRedirectView):
+    """The Stripe customer portal of the current structure (never another one)."""
+
+    def stripe_url(self, request):
+        if not request.tenant.stripe_customer_id or request.tenant.plan_offered:
+            raise Http404
+        return billing.portal_url(
+            request.tenant, request.build_absolute_uri(reverse("tenants:account"))
+        )
+
+
+class CheckoutForm(forms.Form):
+    plan = forms.ChoiceField(choices=[("pilotage", "Pilotage"), ("collectif", "Collectif")])
+    period = forms.ChoiceField(choices=[("mensuel", "Mensuel"), ("annuel", "Annuel")])
+    extra = forms.IntegerField(min_value=0, max_value=billing.MAX_EXTRA_ACCESSES, required=False)
+
+
+class CheckoutView(_BillingRedirectView):
+    def stripe_url(self, request):
+        form = CheckoutForm(request.POST)
+        if billing.is_subscribed(request.tenant) or not form.is_valid():
+            raise Http404
+        data = form.cleaned_data
+        account = request.build_absolute_uri(reverse("tenants:account"))
+        return billing.checkout_url(
+            request.tenant,
+            request.user.email,
+            data["plan"],
+            data["period"],
+            data["extra"] or 0,
+            account,
+            account,
+        )
 
 
 class ParatgeView(PlanFeatureRequiredMixin, OwnerRequiredMixin, UpdateView):

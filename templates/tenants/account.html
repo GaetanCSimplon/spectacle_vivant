@@ -13,7 +13,23 @@
 
   <section class="card mb-5">
     <h2 class="mb-1 !text-xl">{% blocktranslate %}Votre formule : {{ plan_name }}{% endblocktranslate %}</h2>
-    <p class="mb-3 text-sm text-gray-600">{% translate "Pour changer de formule, écrivez-nous : le changement se fait pour l'instant à la main, sans paiement en ligne." %}</p>
+    {% if request.tenant.plan_offered %}
+      <p class="mb-3 text-sm text-gray-600">{% translate "Formule offerte : aucun paiement." %}</p>
+    {% elif request.tenant.trial_ends_on %}
+      <p class="mb-3 text-sm text-gray-600">{% blocktranslate with date=request.tenant.trial_ends_on|date:"d/m/Y" %}Gratuit jusqu'au {{ date }}.{% endblocktranslate %}</p>
+    {% elif request.tenant.current_period_ends_on %}
+      <p class="mb-3 text-sm text-gray-600">{% blocktranslate with date=request.tenant.current_period_ends_on|date:"d/m/Y" %}Prochaine échéance le {{ date }}.{% endblocktranslate %}</p>
+    {% endif %}
+    {% if request.tenant.extra_artist_accesses %}
+      <p class="mb-3 text-sm text-gray-600">{% blocktranslate count n=request.tenant.extra_artist_accesses %}{{ n }} accès artiste en plus.{% plural %}{{ n }} accès artistes en plus.{% endblocktranslate %}</p>
+    {% endif %}
+    {% if has_portal %}
+      <form method="post" action="{% url 'tenants:billing-portal' %}" class="mb-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">{% translate "Gérer mon abonnement" %}</button>
+        <span class="ml-2 text-sm text-gray-600">{% translate "Changer de formule, de carte, d'accès artistes ou résilier." %}</span>
+      </form>
+    {% endif %}
     <ul class="mb-4 text-sm">
       {% for label, used, maximum in plan_rows %}
         <li>{{ label }} : {{ used }}{% if maximum %} / {{ maximum }}{% else %} ({% translate "sans limite" %}){% endif %}</li>
@@ -36,6 +52,31 @@
     </div>
     <p class="mt-3 text-sm text-gray-600">{% translate "Signature électronique : à l'étude." %}</p>
   </section>
+
+  {% if can_choose %}
+  <section class="card mb-5">
+    <h2 class="mb-1 !text-xl">{% translate "Choisir une formule" %}</h2>
+    <p class="mb-3 text-sm text-gray-600">{% translate "Prix TTC. Le paiement se fait sur la page sécurisée de Stripe." %}</p>
+    <form method="post" action="{% url 'tenants:billing-checkout' %}" class="space-y-3 text-sm" x-data="{ plan: 'pilotage' }">
+      {% csrf_token %}
+      <fieldset>
+        <legend class="mb-1 font-medium">{% translate "Formule" %}</legend>
+        <label class="mr-4"><input type="radio" name="plan" value="pilotage" x-model="plan" checked> Pilotage ({{ prices.pilotage.0 }} €/mois ou {{ prices.pilotage.1 }} €/an)</label>
+        <label><input type="radio" name="plan" value="collectif" x-model="plan"> Collectif ({{ prices.collectif.0 }} €/mois ou {{ prices.collectif.1 }} €/an)</label>
+      </fieldset>
+      <fieldset>
+        <legend class="mb-1 font-medium">{% translate "Paiement" %}</legend>
+        <label class="mr-4"><input type="radio" name="period" value="mensuel" checked> {% translate "Mensuel" %}</label>
+        <label><input type="radio" name="period" value="annuel"> {% translate "Annuel" %}</label>
+      </fieldset>
+      <div x-show="plan === 'collectif'" x-cloak>
+        <label for="id_extra" class="font-medium">{% translate "Accès artistes en plus (5 €/mois ou 54 €/an chacun)" %}</label>
+        <input type="number" id="id_extra" name="extra" min="0" max="{{ max_extra }}" value="0" class="ml-2 w-20">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">{% translate "Continuer vers le paiement" %}</button>
+    </form>
+  </section>
+  {% endif %}
 
   <section class="card mb-5">
     <h2 class="mb-3 !text-xl">{% translate "Exports et données" %}</h2>

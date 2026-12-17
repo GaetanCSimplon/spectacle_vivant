@@ -14,6 +14,8 @@ urlpatterns = [
     path("bord/dates/<int:pk>/statut/", views.BordStatusView.as_view(), name="bord-status"),
     path("structure/", views.TenantSettingsView.as_view(), name="settings"),
     path("structure/compte/", views.AccountView.as_view(), name="account"),
+    path("structure/compte/abonnement/", views.BillingPortalView.as_view(), name="billing-portal"),
+    path("structure/compte/choisir/", views.CheckoutView.as_view(), name="billing-checkout"),
     path("structure/acces/", account_views.AccessView.as_view(), name="access"),
     path(
         "structure/acces/<int:pk>/annuler/",

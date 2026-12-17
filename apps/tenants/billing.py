@@ -158,3 +158,60 @@ def cancel_subscription(tenant):
         raise
     if subscription["status"] != "canceled":
         stripe.Subscription.cancel(tenant.stripe_subscription_id, api_key=key)
+
+
+# Shown on the account page only: Stripe charges its own prices, found by lookup key.
+PRICES = {"pilotage": (20, 216), "collectif": (30, 324)}
+MAX_EXTRA_ACCESSES = 20
+
+
+def is_subscribed(tenant):
+    """A paying subscription runs: changes go through the Stripe portal, not a new Checkout."""
+    status = tenant.subscription_status
+    return status in {"active", "past_due"} or (
+        status == "trialing" and tenant.plan != "decouverte"
+    )
+
+
+def portal_url(tenant, return_url):
+    session = stripe.billing_portal.Session.create(
+        customer=tenant.stripe_customer_id,
+        return_url=return_url,
+        api_key=settings.STRIPE_SECRET_KEY,
+    )
+    return session["url"]
+
+
+def checkout_url(tenant, email, plan, period, extra, success_url, cancel_url):
+    """Stripe Checkout for `plan` (pilotage or collectif) and `period` (mensuel or annuel).
+
+    The artist option only goes with Collectif, in the same period (a Stripe rule).
+    """
+    key = settings.STRIPE_SECRET_KEY
+    wanted = {f"{plan}_{period}": 1}
+    if extra and plan == "collectif":
+        wanted[f"acces_sup_{period}"] = extra
+    prices = {
+        price["lookup_key"]: price["id"]
+        for price in stripe.Price.list(lookup_keys=list(wanted), api_key=key)["data"]
+    }
+    if set(prices) != set(wanted):
+        raise stripe.StripeError(f"Missing prices: {set(wanted) - set(prices)}.")
+    who = (
+        {"customer": tenant.stripe_customer_id}
+        if tenant.stripe_customer_id
+        else {"customer_email": email}
+    )
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        line_items=[
+            {"price": prices[name], "quantity": quantity} for name, quantity in wanted.items()
+        ],
+        client_reference_id=str(tenant.pk),
+        subscription_data={"metadata": {"offre": plan}},
+        success_url=success_url,
+        cancel_url=cancel_url,
+        api_key=key,
+        **who,
+    )
+    return session["url"]
