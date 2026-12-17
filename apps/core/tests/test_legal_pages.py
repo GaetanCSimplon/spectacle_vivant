@@ -34,3 +34,7 @@ def test_footer_links_are_on_every_kind_of_page(client, name):
 
     for html in (anonymous, logged_in):
         assert reverse(name) in html
+
+
+def test_the_privacy_page_names_stripe(client):
+    assert "Stripe" in client.get(reverse("legal-privacy")).content.decode()
