@@ -1,0 +1,62 @@
+# Fonctionnalité : Signature électronique intégrée (F-46)
+
+## Objectif
+Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en le signant lui-même (« Bon pour accord »). L'organisateur signe par un lien secret et un code reçu par e-mail. Bòrd Pro garde un dossier de preuve, génère un certificat PDF, marque le contrat signé et envoie les deux PDF aux deux parties. Signature électronique simple (eIDAS art. 3.10), sans prestataire, formule Collectif.
+
+## Documents de référence
+- docs/produit/spec-signature-electronique-DEV.md (v2 du 17/12, fait foi)
+- docs/produit/cahier-des-charges.md (F-43, F-44, F-46, §6.3)
+- CLAUDE.md §6.1, §6.2, §6.3
+- docs/fonctionnalites/profils-utilisateurs.md (propriétaire seul pour signer)
+- docs/fonctionnalites/formules.md et abonnements.md (`has_feature`, `is_blocked`)
+- DESIGN.md et docs/marque/charte-graphique.md (PR 2 et 4)
+
+## Découpage en PR
+- [ ] PR 1 — Modèles, verrou et envoi (`feature/signature-models`)
+  - Objectif : `SignatureRequest` et `SignatureEvent` (`TenantOwnedModel`), une migration `documents/00xx` additive ; `Contract.pending_signature` ; `generate_contract_pdf` et « Compléter le contrat » refusés pendant une demande `pending` ; services `send_for_signature`, `get_request_by_token`, `refresh_expiry`, `revoke` dans `apps/documents/services/signature.py` (ou `signature.py` à côté de `services.py`, à trancher au plan) ; `get_client_ip` dans `core`.
+  - Fichiers : apps/documents/models.py, migrations, signature.py, services.py (verrou), admin.py (lecture seule), factories.py, apps/core (IP), tests.
+  - Tests : isolation des deux modèles (et `test_tenant_coverage.py`) ; token en clair absent de la base ; SHA-256 calculé sur la version envoyée ; une seule demande `pending` par contrat et par rôle ; nouvelle version refusée pendant la demande, permise après `revoke` ; expiration à 30 jours calculée à l'affichage ; `SignatureEvent` : mise à jour et suppression refusées.
+  - Documents à relire : spec §4, §5, §9.
+  - Risques : migration (plan à valider avant de coder) ; isolation ; `on_delete` vers `ContractVersion` : PROTECT bloquerait la suppression en cascade d’une date ou du compte ; RESTRICT la laisse passer quand la demande part avec. À trancher au plan avec un test.
+- [ ] PR 2 — Page publique et code par e-mail (`feature/signature-public-page`)
+  - Objectif : `signer/<token>/` (résumé, PDF intégré, formulaire), `document.pdf` servi après contrôle, `code/` et `valider/` en HTMX ; `send_otp` et `sign` (HMAC, 10 min, 5 essais, 5 envois, `select_for_update`, empreinte recontrôlée) ; limite de 20 POST par heure en comptant les événements ; 404 si structure bloquée ; e-mails d'invitation et de code (Brevo, français, jamais le code dans l'objet).
+  - Fichiers : apps/documents/public_views.py, urls (publiques), signature.py, templates/documents/signature/*, templates d'e-mail.
+  - Tests : parcours complet ; lien inconnu, annulé, expiré ; code faux 5 fois ; code expiré ; 6e envoi refusé ; case non cochée, nom vide ; PDF modifié après envoi ; deux signatures simultanées ; 429 ; structure bloquée ; en-têtes `noindex` et `no-referrer` ; rien de personnel envoyé à Sentry.
+  - Documents à relire : spec §6.2, §7, §9 ; DESIGN.md.
+  - Risques : sécurité (page sans connexion) ; lisibilité à 375 px (vérifier dans Chromium) ; délivrabilité des codes (SPF, DKIM, DMARC).
+- [ ] PR 3 — Certificat et finalisation (`feature/signature-certificate`)
+  - Objectif : `finalize_if_complete` : certificat WeasyPrint (fichier séparé), SHA-256 stocké, `mark_contract_signed(gig)`, e-mail aux deux parties avec contrat et certificat joints ; lien en lecture seule 30 jours après signature.
+  - Fichiers : signature.py, templates/documents/pdf/signature_certificate.html, e-mail de confirmation.
+  - Tests : certificat généré une fois, empreinte du contrat citée, chronologie complète ; contrat et date passés en « signé » avec la version envoyée ; e-mail avec deux pièces jointes ; texte eIDAS présent.
+  - Documents à relire : spec §8.
+  - Risques : PDF (plan à valider avant de coder) ; texte du certificat à relire par le juriste (bp14).
+- [ ] PR 4 — Côté producteur (`feature/signature-producer-ui`)
+  - Objectif : fonction `e_signature` dans `tenants/plans.py` (Collectif) ; onglet Contrat : « Envoyer pour signature » (modale HTMX, modale Radar avant), statut lisible, Relancer (1 par 24 h), Annuler, Télécharger le certificat ; vues propriétaire seulement ; mention « à l'étude » retirée de « Compte et offre ».
+  - Fichiers : apps/documents/views.py, urls.py, forms.py, apps/tenants/plans.py, templates de l'onglet Contrat, apps/radar/rules.py (action).
+  - Tests : isolation des vues connectées (404) ; gestionnaire 403 ; Pilotage et Découverte : bouton absent et POST refusé ; relance limitée ; annulation remet la nouvelle version possible.
+  - Documents à relire : spec §6.1 ; DESIGN.md ; profils-utilisateurs.md.
+  - Risques : droits (propriétaire, formule) ; corail réservé à l'action principale.
+- [ ] PR 5 — Durcissement et documentation (`feature/signature-hardening`)
+  - Objectif : tests manquants de la spec §10, relecture sécurité, politique de confidentialité (finalité « preuve de signature »), rappel sur l'écran de suppression de compte, site vitrine si la signature y est annoncée, `docs/produit/feuille-de-route.md` et `CLAUDE.md` §11 à jour.
+  - Fichiers : tests, templates légaux, écran de suppression de compte, docs.
+  - Tests : suite complète ; `check --deploy`.
+  - Documents à relire : spec §9, §10.
+  - Risques : textes juridiques à valider avant la mise en production.
+
+## Décisions prises
+- 2026-12-17 — Fonctionnalité retenue (F-46) : signature simple sans prestataire ; `CLAUDE.md` §6.3 et cahier des charges mis à jour.
+- 2026-12-17 — Pas de statut `awaiting_signature` : une demande `pending` bloque les nouvelles versions ; le Radar, la checklist et les filtres ne changent pas.
+- 2026-12-17 — La demande pointe vers la `ContractVersion` envoyée (PROTECT), sans copie du PDF.
+- 2026-12-17 — Formule Collectif seulement ; propriétaire seulement (le gestionnaire ne marque pas un contrat signé).
+- 2026-12-17 — Lien valable 30 jours ; un seul signataire côté organisateur.
+- 2026-12-17 — Preuves supprimées avec le compte du producteur ; les deux parties ont leurs exemplaires par e-mail.
+- 2026-12-17 — Case « Bon pour accord » (et non « Lu et approuvé »), comme le contrat depuis le 2026-11-16.
+
+## Points en suspens
+- Juriste (bp14) : texte du certificat (§8, point 5), mention « Bon pour accord », durée maximale de conservation.
+- SPF, DKIM et DMARC du domaine d'envoi Brevo à vérifier avant la PR 2.
+- Première valeur de `X-Forwarded-For` derrière le routeur Scalingo : à vérifier en production.
+- Pas de livraison avant les abonnements (décision du 2026-12-16).
+
+## Journal
+- 2026-12-17 — Spec relue contre le code (v2), plan en 5 PR enregistré.

@@ -40,6 +40,7 @@ Donner à chaque structure une formule (Découverte gratuite, Pilotage, Collecti
 
 ## Décisions prises
 - 2026-12-10 — « Tournée Connectée » s'appelle désormais **Collectif** ; Paratge est dans Collectif seulement, Pilotage a Radar sans Paratge.
+- 2026-12-17 — Signature électronique simple intégrée retenue pour Collectif (F-46, `signature-electronique.md`) ; la mention « à l'étude » sera retirée par la PR 4 de ce chantier.
 - 2026-12-10 — Signature électronique : prestataire en discussion ; affichée « à l'étude » (et non plus « à venir ») dans Collectif, rien n'est codé (offre du 2026-12-10).
 - 2026-12-10 — Au-delà d'une limite ou après un passage à une formule inférieure : lecture seule de l'existant et blocage de la création ; aucune donnée supprimée.
 - 2026-12-10 — Découverte : 10 dates au plus, quel que soit leur statut ; on compte les dates existantes (en supprimer une libère une place).

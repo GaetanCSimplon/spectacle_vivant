@@ -67,7 +67,7 @@ Fournir une application web **radicalement simple**, mobile-first, permettant à
 | M9 | Pages légales, RGPD de base |
 
 ### 2.2 Version 1
-Paiement d'abonnement (Stripe) et quotas ; signature électronique (prestataire) ; facture électronique conforme (Factur-X, avant 09/2027) ; relances automatiques ; rappels d'échéances ; export iCal ; PWA de la feuille de route (hors-ligne) ; comptes « invités en lecture » ; bibliothèque de documents types ; **espace artiste / technicien** (demandé le 2026-11-05 : Accueil avec résumé des dates et du social, Profil modifiable, Dates avec accès aux feuilles de route, Social ; comptes artistes distincts des gestionnaires).
+Paiement d'abonnement (Stripe) et quotas ; signature électronique simple intégrée (F-46, formule Collectif, retenue le 2026-12-17) ; facture électronique conforme (Factur-X, avant 09/2027) ; relances automatiques ; rappels d'échéances ; export iCal ; PWA de la feuille de route (hors-ligne) ; comptes « invités en lecture » ; bibliothèque de documents types ; **espace artiste / technicien** (demandé le 2026-11-05 : Accueil avec résumé des dates et du social, Profil modifiable, Dates avec accès aux feuilles de route, Social ; comptes artistes distincts des gestionnaires).
 
 ### 2.3 Version 2
 Carte des dates avec distances et temps de trajet ; import de données ; statistiques avancées.
@@ -129,6 +129,7 @@ Un utilisateur = une structure en MVP (modèle `Membership` prêt pour plusieurs
 - **F-42** Numéro de contrat unique par structure. Historique des versions générées.
 - **F-43** Marquage « signé » (manuel en MVP) : fige un PDF, fait passer la date à `signed`.
 - **F-44** *(2026-10-12)* Guide « Faire signer le contrat » : la signature électronique se fait **avec le compte de l'utilisateur** chez le service de son choix ; l'application explique la marche à suivre puis récupère le PDF signé (F-43). Branchement automatique par clé d'accès de l'utilisateur : seulement si demandé ; compte partagé par l'éditeur : seulement si l'application génère du revenu.
+- **F-46** *(retenue le 2026-12-17, spec `docs/produit/spec-signature-electronique-DEV.md`, suivi `docs/fonctionnalites/signature-electronique.md`)* **Signature électronique intégrée**, formule Collectif, réservée au propriétaire. Signature électronique **simple** (eIDAS art. 3.10), sans prestataire : le propriétaire signe en envoyant (« Bon pour accord ») ; l'organisateur reçoit un lien secret (30 jours, annulable), lit le PDF de la version envoyée, saisit nom et qualité, confirme par un code à 6 chiffres reçu par e-mail. Un seul signataire côté organisateur. Bòrd Pro garde un dossier de preuve (empreinte SHA-256 du PDF, date, adresse IP, navigateur, journal en ajout seul), génère un certificat PDF séparé, marque le contrat signé (F-43) et envoie contrat et certificat aux deux parties. Pendant la demande, le contrat reste « brouillon » mais aucune nouvelle version n'est possible ; pour corriger, on annule puis on renvoie. Les preuves sont supprimées avec le compte (les deux parties ont leurs exemplaires). Le guide F-44 et « Marquer comme signé » restent pour les autres formules et les signatures sur papier. Hors périmètre : signature avancée ou qualifiée, SMS, plusieurs signataires, prestataire. *CA : un code faux 5 fois bloque la demande ; un PDF modifié après l'envoi bloque la signature ; une structure ne voit jamais les demandes d'une autre ; le token en clair n'est jamais stocké.*
 - **F-45** *(2026-10-13, remplacé le 2026-11-17)* Contrat de cession : les quatre modèles au choix sont remplacés par **un seul contrat à deux variantes de l'article 5** (avec ou sans TVA), choisies par le régime de TVA de la structure (spécification `docs/metier/sources-associees/03`, décisions D1 à D9). Chaque version générée garde le régime fiscal et l'identité des parties, et est livrée en un PDF unique (contrat, fiche technique, fiche d'accueil). Un contrat signé ne change plus.
 - *CA : le PDF est lisible, paginé, contient toutes les mentions prévues par le modèle validé.*
 
@@ -216,6 +217,7 @@ Un utilisateur = une structure en MVP (modèle `Membership` prêt pour plusieurs
 - Hébergement des données en **France/UE**, sous-traitants UE ou clauses adaptées.
 - Registre des traitements, politique de confidentialité, procédure d'export et suppression.
 - Minimisation : ne collecter que ce qui est nécessaire.
+- *(2026-12-17, F-46)* Finalité « preuve de signature » : adresse IP, navigateur et e-mail du signataire de l'organisateur, à ajouter à la politique de confidentialité avant la mise en ligne de la signature.
 
 ### 6.4 Conservation
 - ⚠️ Les documents comptables (factures) doivent être conservés plusieurs années (10 ans en pratique courante) : la suppression d'un compte doit tenir compte de cette obligation. *À valider.*

@@ -471,7 +471,8 @@ Décision du 2026-10-12 (budget serré) : la signature reste **à la charge de l
 - [x] Niveau 1 : guide « Faire signer le contrat » sur la page du contrat, puis « Marquer comme signé » avec le PDF signé. — Fait (2026-10-12) : aucun coût, aucune donnée transmise à un tiers.
 - [ ] Niveau 2, seulement si les utilisateurs le demandent : l'utilisateur renseigne la clé d'accès de **son** compte (DocuSeal d'abord, offre Pro ≈ 20 $/mois), le bouton « Envoyer pour signature » et le retour automatique du PDF signé et du certificat. Demande une route publique protégée par un secret, une clé chiffrée par structure, et une mention dans la politique de confidentialité.
 - [ ] Niveau 3, plus tard et si l'application génère du revenu : un compte de signature partagé par BÒRD PRO.
-- [ ] Passage automatique de la date à `signed`.
+- [ ] **Signature simple intégrée** (F-46, retenue le 2026-12-17, remplace le niveau 2 pour la formule Collectif) : sans prestataire, code par e-mail, dossier de preuve et certificat. Spec : `docs/produit/spec-signature-electronique-DEV.md` ; 5 PR suivies dans `docs/fonctionnalites/signature-electronique.md`.
+- [ ] Passage automatique de la date à `signed` (fait par F-46 pour la formule Collectif).
 
 ### 5.4 Relances et rappels
 - [ ] Tâches planifiées (cron Scalingo ou `procrastinate`) : options qui expirent, contrats non signés, factures en retard.
