@@ -455,6 +455,7 @@ Source (archivée le 2026-11-17, plan entièrement livré) : `docs/archives/spec
   - [x] PR 1 sur 5 : le socle (abonnement enregistré sur la structure, limite de Découverte sur les dates à venir), 2026-12-16. Suivi : `docs/fonctionnalites/abonnements.md`.
   - [x] PR 2 sur 5 : le webhook Stripe (messages signés, abonnement relu chez Stripe), 2026-12-16.
   - [x] PR 3 sur 5 : Découverte à la création de la structure (essai Stripe de 365 jours), résiliation à la suppression, 2026-12-16.
+  - [x] PR 4 sur 5 : page « Compte et offre » (portail client, Checkout Pilotage / Collectif et accès artistes), 2026-12-17.
 - [x] Appliquer le quota : fait par les limites de Découverte (formules, PR 2 ; 10 dates et non plus 3).
 - [ ] Conditions générales de vente.
 
