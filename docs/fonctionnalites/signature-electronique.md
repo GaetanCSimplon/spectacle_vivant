@@ -18,7 +18,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
   - Tests : isolation des deux modèles (et `test_tenant_coverage.py`) ; token en clair absent de la base ; SHA-256 calculé sur la version envoyée ; une seule demande `pending` par contrat et par rôle ; nouvelle version refusée pendant la demande, permise après `revoke` ; expiration à 30 jours calculée à l'affichage ; `SignatureEvent` : mise à jour et suppression refusées.
   - Documents à relire : spec §4, §5, §9.
   - Risques : migration (plan à valider avant de coder) ; isolation ; `on_delete` vers `ContractVersion` : PROTECT bloquerait la suppression en cascade d’une date ou du compte ; RESTRICT la laisse passer quand la demande part avec. À trancher au plan avec un test.
-- [ ] PR 2 — Page publique et code par e-mail (`feature/signature-public-page`)
+- [x] PR 2 — Page publique et code par e-mail (`feature/signature-public-page`)
   - Objectif : `signer/<token>/` (résumé, PDF intégré, formulaire), `document.pdf` servi après contrôle, `code/` et `valider/` en HTMX ; `send_otp` et `sign` (HMAC, 10 min, 5 essais, 5 envois, `select_for_update`, empreinte recontrôlée) ; limite de 20 POST par heure en comptant les événements ; 404 si structure bloquée ; e-mails d'invitation et de code (Brevo, français, jamais le code dans l'objet).
   - Fichiers : apps/documents/public_views.py, urls (publiques), signature.py, templates/documents/signature/*, templates d'e-mail.
   - Tests : parcours complet ; lien inconnu, annulé, expiré ; code faux 5 fois ; code expiré ; 6e envoi refusé ; case non cochée, nom vide ; PDF modifié après envoi ; deux signatures simultanées ; 429 ; structure bloquée ; en-têtes `noindex` et `no-referrer` ; rien de personnel envoyé à Sentry.
@@ -62,6 +62,9 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - `test_tenant_coverage` échoue seul sur `main` (ordre de chargement) : il passe dans la suite complète.
 - Pas de livraison avant les abonnements (décision du 2026-12-16).
 
+- 2026-12-17 — PR 2 : `sign` marque seulement la demande « signée » ; le passage du contrat en « signé » et le certificat viennent en PR 3 (`finalize_if_complete`). `send_invitation` existe mais n'est appelée qu'en PR 4. Les 20 POST par heure comptent les codes envoyés et refusés (pas les formulaires incomplets). La page publique exige JavaScript (HTMX), sans repli.
+
 ## Journal
 - 2026-12-17 — Spec relue contre le code (v2), plan en 5 PR enregistré.
 - 2026-12-17 — PR 1 faite : modèles, migration `documents/0020`, `signature.py`, verrou, `get_client_ip`, 18 tests.
+- 2026-12-17 — PR 2 faite : page publique, code par e-mail, signature, 13 tests ; rendu vérifié dans Chromium à 375 px.
