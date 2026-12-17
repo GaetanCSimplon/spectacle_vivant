@@ -173,6 +173,26 @@ urlpatterns = [
         name="contract-share-public",
     ),
     path(
+        "signer/<str:token>/",
+        documents_public_views.PublicSignatureView.as_view(),
+        name="signature-public",
+    ),
+    path(
+        "signer/<str:token>/document.pdf",
+        documents_public_views.PublicSignaturePdfView.as_view(),
+        name="signature-pdf",
+    ),
+    path(
+        "signer/<str:token>/code/",
+        documents_public_views.PublicSignatureCodeView.as_view(),
+        name="signature-code",
+    ),
+    path(
+        "signer/<str:token>/valider/",
+        documents_public_views.PublicSignatureSignView.as_view(),
+        name="signature-sign",
+    ),
+    path(
         "regie-de-tournee/merci/",
         roadmap_public_views.PublicTourFormThanksView.as_view(),
         name="tour-form-thanks",

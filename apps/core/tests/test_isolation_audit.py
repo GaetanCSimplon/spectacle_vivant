@@ -81,6 +81,10 @@ PUBLIC = {
     "promoter-form-thanks",
     "info-form-public",  # the secret link is the access right (addressbook/test_info_form.py)
     "contract-share-public",  # the secret link is the access right (gigs/test_mail.py)
+    "signature-public",  # the secret link is the access right (documents/test_signature_public.py)
+    "signature-pdf",
+    "signature-code",
+    "signature-sign",
     "tour-form-public",  # the secret link is the access right (roadmaps/test_tour_form.py)
     "tour-form-thanks",
     "access-invitation",  # the secret link is the access right (accounts/test_access.py)

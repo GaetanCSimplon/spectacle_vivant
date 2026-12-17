@@ -1,0 +1,40 @@
+{% load i18n %}
+<div id="sign-step">
+  {% if step == "done" %}
+    <section class="card" role="status">
+      <h2 class="mb-2 !text-lg">{% translate "Contrat signé" %}</h2>
+      <p>{% blocktranslate with name=sig_request.signed_name|default:name %}Merci {{ name }}, votre signature est enregistrée.{% endblocktranslate %}</p>
+    </section>
+  {% else %}
+    <form method="post" class="card space-y-4">
+      {% csrf_token %}
+      {% if error %}<p class="font-semibold text-red-800" role="alert">{{ error }}</p>{% endif %}
+      <div class="field">
+        <label for="sig-name">{% translate "Votre nom et prénom" %}</label>
+        <input type="text" id="sig-name" name="name" value="{{ name }}" maxlength="255" required autocomplete="name"{% if step == "code" %} readonly{% endif %}>
+      </div>
+      <div class="field">
+        <label for="sig-capacity">{% translate "Votre qualité (président, directrice…)" %}</label>
+        <input type="text" id="sig-capacity" name="capacity" value="{{ capacity }}" maxlength="255"{% if step == "code" %} readonly{% endif %}>
+      </div>
+      <label class="flex items-start gap-2">
+        <input type="checkbox" name="accept" value="1" class="mt-1"{% if accepted %} checked{% endif %}{% if step == "code" %} onclick="return false"{% endif %} required>
+        <span>{% translate "Bon pour accord : j'ai lu le contrat et je l'accepte." %}</span>
+      </label>
+      {% if step == "code" %}
+        <div class="field">
+          <label for="sig-code">{% blocktranslate with email=masked_email %}Code reçu à {{ email }}{% endblocktranslate %}</label>
+          <input type="text" id="sig-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" autofocus>
+          <span class="helptext">{% translate "Valable 10 minutes. Rien reçu ? Regardez dans vos courriers indésirables." %}</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"
+                hx-post="{% url 'signature-sign' token %}" hx-target="#sign-step" hx-swap="outerHTML">{% translate "Signer le contrat" %}</button>
+        <button type="submit" class="btn btn-secondary btn-block"
+                hx-post="{% url 'signature-code' token %}" hx-target="#sign-step" hx-swap="outerHTML" formnovalidate>{% translate "Recevoir un nouveau code" %}</button>
+      {% else %}
+        <button type="submit" class="btn btn-primary btn-block"
+                hx-post="{% url 'signature-code' token %}" hx-target="#sign-step" hx-swap="outerHTML">{% translate "Recevoir mon code par e-mail" %}</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</div>

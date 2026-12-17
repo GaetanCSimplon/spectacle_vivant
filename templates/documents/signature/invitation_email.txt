@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+{{ tenant.name }} vous envoie le contrat de cession du spectacle « {{ gig.show.title }} » ({{ gig.date|date:"j F Y" }}, {{ gig.venue.name }}) à signer en ligne.
+
+Lire et signer le contrat :
+{{ url }}
+
+Le lien est valable jusqu'au {{ expires_at|date:"j F Y" }}. Il est personnel : ne le transmettez pas.
+Si vous n'attendiez pas ce message, ignorez-le.
+{% endautoescape %}

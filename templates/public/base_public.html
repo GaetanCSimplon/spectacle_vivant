@@ -16,6 +16,7 @@
     {% if space == "my" %}<link rel="manifest" href="{% static 'brand/app.webmanifest' %}">{% endif %}
     {% tailwind_css %}
     <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+    {% block head_extra %}{% endblock %}
   </head>
   <body class="min-h-screen bg-page text-stone-900">
     <header class="border-b border-page-line bg-white">

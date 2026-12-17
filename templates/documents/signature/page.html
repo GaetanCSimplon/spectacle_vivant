@@ -1,0 +1,31 @@
+{% extends "public/base_public.html" %}
+{% load static i18n l10n %}
+
+{% block title %}Signer le contrat — Bòrd Pro{% endblock %}
+
+{% block head_extra %}<script defer src="{% static 'vendor/htmx.min.js' %}"></script>{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Contrat à signer" %}</h1>
+  <p class="mb-3">
+    {% blocktranslate with tenant=sig_request.tenant.name %}<strong>{{ tenant }}</strong> vous envoie le contrat de cession ci-dessous. Lisez-le, puis signez en trois gestes : votre nom, la case « Bon pour accord », le code reçu par e-mail.{% endblocktranslate %}
+  </p>
+  <dl class="card-context mb-4 rounded-xl px-4 py-3 text-sm">
+    <div><dt class="inline font-semibold">{% translate "Spectacle" %} :</dt> <dd class="inline">{{ gig.show.title }}</dd></div>
+    <div><dt class="inline font-semibold">{% translate "Date" %} :</dt> <dd class="inline">{{ gig.date|date:"l j F Y" }}</dd></div>
+    <div><dt class="inline font-semibold">{% translate "Lieu" %} :</dt> <dd class="inline">{{ gig.venue.name }}</dd></div>
+    <div><dt class="inline font-semibold">{% translate "Prix" %} :</dt> <dd class="inline">{{ gig.price|localize }} € HT</dd></div>
+  </dl>
+
+  <iframe src="{% url 'signature-pdf' token %}" title="{% translate 'Contrat de cession' %}"
+          class="mb-2 h-[28rem] w-full rounded-lg border border-page-line"></iframe>
+  <p class="mb-5 text-sm">
+    <a href="{% url 'signature-pdf' token %}" target="_blank" rel="noopener">{% translate "Ouvrir le contrat dans un nouvel onglet (PDF)" %}</a>
+  </p>
+
+  {% include "documents/signature/_form.html" %}
+
+  <p class="mt-4 text-xs text-stone-500">
+    {% translate "Pour prouver votre signature, Bòrd Pro conserve votre nom, votre adresse e-mail, votre adresse IP et votre navigateur avec le contrat. Le lien est valable jusqu'au" %} {{ sig_request.expires_at|date:"j F Y" }}.
+  </p>
+{% endblock %}
