@@ -30,7 +30,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
   - Tests : certificat généré une fois, empreinte du contrat citée, chronologie complète ; contrat et date passés en « signé » avec la version envoyée ; e-mail avec deux pièces jointes ; texte eIDAS présent.
   - Documents à relire : spec §8.
   - Risques : PDF (plan à valider avant de coder) ; texte du certificat à relire par le juriste (bp14).
-- [ ] PR 4 — Côté producteur (`feature/signature-producer-ui`)
+- [x] PR 4 — Côté producteur (`feature/signature-producer-ui`)
   - Objectif : fonction `e_signature` dans `tenants/plans.py` (Collectif) ; onglet Contrat : « Envoyer pour signature » (modale HTMX, modale Radar avant), statut lisible, Relancer (1 par 24 h), Annuler, Télécharger le certificat ; vues propriétaire seulement ; mention « à l'étude » retirée de « Compte et offre ».
   - Fichiers : apps/documents/views.py, urls.py, forms.py, apps/tenants/plans.py, templates de l'onglet Contrat, apps/radar/rules.py (action).
   - Tests : isolation des vues connectées (404) ; gestionnaire 403 ; Pilotage et Découverte : bouton absent et POST refusé ; relance limitée ; annulation remet la nouvelle version possible.
@@ -64,9 +64,12 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - Rendu visuel du PDF du certificat à relire à l'œil (PR 3) ; l'e-mail de confirmation et le texte eIDAS aussi (bp14).
 
 - 2026-12-17 — PR 2 : `sign` marque seulement la demande « signée » ; le passage du contrat en « signé » et le certificat viennent en PR 3 (`finalize_if_complete`). `send_invitation` existe mais n'est appelée qu'en PR 4. Les 20 POST par heure comptent les codes envoyés et refusés (pas les formulaires incomplets). La page publique exige JavaScript (HTMX), sans repli.
+- 2026-12-17 (PR 4) — La relance envoie un **nouveau lien** (seul le hash du jeton est en base) : l'ancien lien cesse de marcher. URLs sous la date (`contrat/signature/...`). L'envoi exige une date confirmée. Le bouton « Marquer comme signé » passe en secondaire quand la signature intégrée est offerte.
+- PR 4 : rendu de la modale et de l'onglet Contrat à vérifier dans le navigateur ; texte de l'e-mail de relance à relire (bp14). Si l'e-mail d'invitation ne part pas, le lien est perdu : « Relancer » en crée un nouveau.
 
 ## Journal
 - 2026-12-17 — Spec relue contre le code (v2), plan en 5 PR enregistré.
 - 2026-12-17 — PR 1 faite : modèles, migration `documents/0020`, `signature.py`, verrou, `get_client_ip`, 18 tests.
 - 2026-12-17 — PR 2 faite : page publique, code par e-mail, signature, 13 tests ; rendu vérifié dans Chromium à 375 px.
 - 2026-12-17 — PR 3 faite : `finalize_if_complete`, certificat WeasyPrint, e-mail aux deux parties, téléchargements publics, export de compte ; 6 tests. Rendu du PDF du certificat à relire à l'œil.
+- 2026-12-17 — PR 4 faite : envoi (modale Radar), statut, relance, annulation, certificat, formule `e_signature` ; 19 tests. Rendu à vérifier dans le navigateur.

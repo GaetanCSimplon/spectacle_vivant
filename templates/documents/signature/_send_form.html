@@ -1,0 +1,16 @@
+{% load i18n %}
+<p class="mb-3 text-sm">
+  {% blocktranslate with number=contract.latest_version.number %}Vous signez la <strong>version {{ number }}</strong> du contrat, puis l'organisateur reçoit un lien et signe avec un code reçu par e-mail. Le contrat ne pourra plus être régénéré tant que la demande est en cours.{% endblocktranslate %}
+</p>
+<form method="post" action="{% url 'documents:signature-send' gig.pk %}" class="space-y-4">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="{% if dialog %}flex flex-col gap-3{% else %}confirm-actions{% endif %}">
+    <button type="submit" class="btn btn-primary btn-block">{% if alerts %}{% translate "Continuer quand même : signer et envoyer" %}{% else %}{% translate "Signer et envoyer" %}{% endif %}</button>
+    {% if dialog %}
+      <button type="button" class="btn btn-secondary btn-block" onclick="this.closest('dialog').close()">{% translate "Annuler" %}</button>
+    {% else %}
+      <a href="{% url 'documents:contract-history' gig.pk %}" class="btn btn-light">{% translate "Annuler" %}</a>
+    {% endif %}
+  </div>
+</form>

@@ -213,6 +213,10 @@ ROUTES = [
     ("documents:contract-history", {"gig_id": "gig"}),
     ("documents:contract-sign", {"gig_id": "gig"}),
     ("documents:contract-signed-pdf", {"gig_id": "gig"}),
+    ("documents:signature-send", {"gig_id": "gig"}),
+    ("documents:signature-remind", {"gig_id": "gig"}),
+    ("documents:signature-cancel", {"gig_id": "gig"}),
+    ("documents:signature-certificate", {"gig_id": "gig"}),
     ("documents:contract-confirm", {"gig_id": "gig"}),
     ("documents:contract-generate", {"gig_id": "gig"}),
     ("documents:contract-share", {"gig_id": "gig"}),
@@ -467,6 +471,7 @@ def test_a_user_of_tenant_a_reaches_the_same_urls(client, world):
         if "GET" not in _methods(view) or name in {
             "catalog:show-file",
             "documents:contract-sign",
+            "documents:signature-certificate",  # 404 until a certificate exists
             "documents:quote-scan",
         }:
             continue

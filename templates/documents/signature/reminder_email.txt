@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+Rappel : {{ tenant.name }} attend votre signature du contrat de cession du spectacle « {{ gig.show.title }} » ({{ gig.date|date:"j F Y" }}, {{ gig.venue.name }}).
+
+Lire et signer le contrat :
+{{ url }}
+
+Ce lien remplace celui du message précédent, qui ne fonctionne plus. Il est valable jusqu'au {{ expires_at|date:"j F Y" }} et il est personnel : ne le transmettez pas.
+Si vous n'attendiez pas ce message, ignorez-le.
+{% endautoescape %}

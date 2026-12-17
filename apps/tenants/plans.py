@@ -23,7 +23,7 @@ _PILOTAGE = {
     "budget_detail",
     "contract_clauses",
 }
-_COLLECTIF = _PILOTAGE | {"paratge", "artist_space"}
+_COLLECTIF = _PILOTAGE | {"paratge", "artist_space", "e_signature"}
 
 PLANS = {
     Plan.DECOUVERTE: {
@@ -58,6 +58,7 @@ FEATURE_LABELS = {
     "contract_clauses": _("Clauses libres du contrat"),
     "paratge": _("Paratge"),
     "artist_space": _("Bòrd Artiste"),
+    "e_signature": _("Signature électronique du contrat"),
 }
 
 

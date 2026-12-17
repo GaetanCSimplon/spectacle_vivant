@@ -9,22 +9,30 @@ from django.views import View
 
 from apps.accounts.services import is_tenant_owner
 from apps.addressbook import services as addressbook_services
-from apps.core.views import OwnerRequiredMixin, TenantScopedMixin, wants_fragment
+from apps.core.services import get_client_ip
+from apps.core.views import (
+    OwnerRequiredMixin,
+    PlanFeatureRequiredMixin,
+    TenantScopedMixin,
+    wants_fragment,
+)
 from apps.gigs import mail as gig_mail
 from apps.gigs.models import Gig
 from apps.radar import rules as radar_rules
+from apps.tenants.plans import has_feature
 
-from . import checks, invoicing, services
+from . import checks, invoicing, services, signature
 from .forms import (
     ContractCompletionForm,
     DocumentFilterForm,
     GigCompletionForm,
     PromoterCompletionForm,
+    SendForSignatureForm,
     ShowCompletionForm,
     SignedPdfForm,
     VenueCompletionForm,
 )
-from .models import Contract, ContractVersion
+from .models import Contract, ContractVersion, SignatureRequest
 
 
 class ContractPreviewView(TenantScopedMixin, View):
@@ -69,6 +77,16 @@ class ContractHistoryView(TenantScopedMixin, View):
         signed = bool(contract and contract.status == Contract.Status.SIGNED)
         anomalies = checks.check_contract(gig, contract)
         latest = contract.latest_version if contract else None
+        sig_request = None
+        if contract:
+            sig_request = (
+                contract.signature_requests.filter(role=SignatureRequest.Role.PROMOTER)
+                .exclude(status=SignatureRequest.Status.REVOKED)
+                .order_by("-pk")
+                .first()
+            )
+            if sig_request:
+                signature.refresh_expiry(sig_request)
         context = {
             "anomalies": anomalies,
             "anomaly_groups": checks.grouped(anomalies),
@@ -97,6 +115,12 @@ class ContractHistoryView(TenantScopedMixin, View):
             else [],
             "mail": self.contract_mail(gig, contract),
             "can_add_signed_pdf": signed and not contract.signed_pdf,
+            "e_signature": has_feature(request.tenant, "e_signature"),
+            "sig_request": sig_request,
+            "sig_opened": sig_request.events.filter(kind="opened").first() if sig_request else None,
+            "sig_certificate": bool(
+                contract and contract.signature_requests.exclude(certificate_file="").exists()
+            ),
             "signed_pdf_form": SignedPdfForm(),
         }
         return render(request, self.template_name, context)
@@ -182,6 +206,158 @@ class ContractSignView(OwnerRequiredMixin, View):
             extra_tags="moment-signed",
         )
         return redirect("documents:contract-history", gig_id=self.gig.pk)
+
+
+class SignatureOwnerMixin(PlanFeatureRequiredMixin, OwnerRequiredMixin):
+    """Electronic signature: the owner of a Collectif structure only."""
+
+    required_feature = "e_signature"
+
+    def load(self, gig_id):
+        self.gig = get_object_or_404(Gig, pk=gig_id, tenant=self.request.tenant)
+        self.contract = Contract.objects.filter(gig=self.gig, tenant=self.request.tenant).first()
+
+    def back(self):
+        url = reverse("documents:contract-history", args=[self.gig.pk])
+        if self.request.htmx:  # a modal must not receive a whole page
+            return HttpResponse(headers={"HX-Redirect": url})
+        return redirect(url)
+
+
+class SendForSignatureView(SignatureOwnerMixin, View):
+    """Radar's modal (or page), then sign for the structure and e-mail the organiser's link."""
+
+    template_name = "documents/signature/send.html"
+
+    def render_form(self, form):
+        context = {
+            "gig": self.gig,
+            "contract": self.contract,
+            "form": form,
+            "alerts": radar_rules.for_action("contract_send", self.gig, owner=True),
+        }
+        template = (
+            "documents/signature/_send_dialog.html"
+            if self.request.htmx and self.request.method == "GET"
+            else self.template_name
+        )
+        return render(self.request, template, context)
+
+    def refuse(self, error):
+        messages.error(self.request, error)
+        return self.back()
+
+    def load_checked(self, gig_id):
+        self.load(gig_id)
+        if self.gig.status != Gig.Status.CONFIRMED:
+            return _("La date doit être confirmée avant d'envoyer le contrat à signer.")
+        if not (self.contract and self.contract.latest_version):
+            return _("Générez d'abord le contrat avant de l'envoyer à signer.")
+        return None
+
+    def get(self, request, gig_id):
+        error = self.load_checked(gig_id)
+        if error:
+            return self.refuse(error)
+        promoter = self.gig.promoter
+        tenant = request.tenant
+        return self.render_form(
+            SendForSignatureForm(
+                initial={
+                    "signer_name": promoter.signatory_name or promoter.representative_name,
+                    "signer_email": promoter.email,
+                    "producer_name": tenant.representative_name,
+                    "producer_capacity": tenant.representative_role,
+                }
+            )
+        )
+
+    def post(self, request, gig_id):
+        error = self.load_checked(gig_id)
+        if error:
+            return self.refuse(error)
+        form = SendForSignatureForm(request.POST)
+        if not form.is_valid():
+            return self.render_form(form)
+        data = form.cleaned_data
+        try:
+            promoter_request, raw_token = signature.send_for_signature(
+                self.contract,
+                data["signer_email"],
+                data["signer_name"],
+                data["producer_name"],
+                data["producer_capacity"],
+                request.user,
+                get_client_ip(request),
+                request.META.get("HTTP_USER_AGENT", "")[:500],
+            )
+        except signature.SignatureError as error:
+            return self.refuse(error.args[0])
+        if signature.send_invitation(promoter_request, raw_token, request):
+            messages.success(request, _("Le contrat est signé de votre côté et envoyé à signer."))
+        else:
+            # The link only exists in that e-mail: a new one is made by "Relancer".
+            messages.error(
+                request,
+                _("Le message n'a pas pu partir. Cliquez sur « Relancer » pour renvoyer le lien."),
+            )
+        return self.back()
+
+
+class SignatureReminderView(SignatureOwnerMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, gig_id):
+        self.load(gig_id)
+        try:
+            if self.contract is None:
+                raise signature.SignatureError(_("Aucune demande de signature en cours."))
+            signature.send_reminder(self.contract, request.user, request)
+            messages.success(request, _("La relance est partie, avec un nouveau lien."))
+        except signature.SignatureError as error:
+            messages.error(request, error.args[0])
+        return self.back()
+
+
+class SignatureCancelView(SignatureOwnerMixin, View):
+    """Confirmation page (GET), then cancel the request in progress (POST)."""
+
+    def get(self, request, gig_id):
+        self.load(gig_id)
+        if not (self.contract and self.contract.pending_signature):
+            return self.back()
+        return render(
+            request, "documents/signature/cancel.html", {"gig": self.gig, "contract": self.contract}
+        )
+
+    def post(self, request, gig_id):
+        self.load(gig_id)
+        try:
+            if self.contract is None:
+                raise signature.SignatureError(_("Aucune demande de signature en cours."))
+            signature.revoke(self.contract, request.user)
+            messages.success(request, _("La demande de signature est annulée."))
+        except signature.SignatureError as error:
+            messages.error(request, error.args[0])
+        return self.back()
+
+
+class SignatureCertificateView(SignatureOwnerMixin, View):
+    def get(self, request, gig_id):
+        self.load(gig_id)
+        sig_request = (
+            self.contract.signature_requests.exclude(certificate_file="").order_by("-pk").first()
+            if self.contract
+            else None
+        )
+        if sig_request is None:
+            raise Http404
+        return FileResponse(
+            sig_request.certificate_file.open("rb"),
+            content_type="application/pdf",
+            as_attachment=True,
+            filename=f"certificat-{self.contract.reference or 'contrat'}.pdf",
+        )
 
 
 class ContractSignedPdfView(TenantScopedMixin, View):
