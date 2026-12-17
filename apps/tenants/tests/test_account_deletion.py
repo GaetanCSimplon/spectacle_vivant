@@ -315,3 +315,11 @@ def test_asking_for_deletion_only_affects_the_current_tenant(client):
     other.refresh_from_db()
     assert mine.deletion_requested_at is not None
     assert other.deletion_requested_at is None
+
+
+def test_delete_page_and_privacy_policy_mention_signature_proofs(client):
+    membership = MembershipFactory(role="owner")
+    client.force_login(membership.user)
+
+    assert "preuves de signature" in client.get(reverse("tenants:delete")).content.decode()
+    assert "Preuves de signature" in client.get(reverse("legal-privacy")).content.decode()

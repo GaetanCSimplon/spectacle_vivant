@@ -64,6 +64,8 @@ def test_full_journey(client, sent):
     assert page["Referrer-Policy"] == "same-origin"
     pdf = client.get(_url("signature-pdf", token))
     assert pdf["Content-Type"] == "application/pdf" and pdf["Cache-Control"] == "no-store"
+    # No form on the PDF: it can send no Referer at all (the page keeps "same-origin" for CSRF).
+    assert pdf["Referrer-Policy"] == "no-referrer" and pdf["X-Robots-Tag"] == "noindex, nofollow"
 
     code = _code(client, token)
     assert code not in mail.outbox[-1].subject

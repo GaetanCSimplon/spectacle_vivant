@@ -36,7 +36,7 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
   - Tests : isolation des vues connectées (404) ; gestionnaire 403 ; Pilotage et Découverte : bouton absent et POST refusé ; relance limitée ; annulation remet la nouvelle version possible.
   - Documents à relire : spec §6.1 ; DESIGN.md ; profils-utilisateurs.md.
   - Risques : droits (propriétaire, formule) ; corail réservé à l'action principale.
-- [ ] PR 5 — Durcissement et documentation (`feature/signature-hardening`)
+- [x] PR 5 — Durcissement et documentation (`feature/signature-hardening`)
   - Objectif : tests manquants de la spec §10, relecture sécurité, politique de confidentialité (finalité « preuve de signature »), rappel sur l'écran de suppression de compte, site vitrine si la signature y est annoncée, `docs/produit/feuille-de-route.md` et `CLAUDE.md` §11 à jour.
   - Fichiers : tests, templates légaux, écran de suppression de compte, docs.
   - Tests : suite complète ; `check --deploy`.
@@ -67,9 +67,12 @@ Le propriétaire envoie le contrat de cession à signer depuis la fiche date, en
 - 2026-12-17 (PR 4) — La relance envoie un **nouveau lien** (seul le hash du jeton est en base) : l'ancien lien cesse de marcher. URLs sous la date (`contrat/signature/...`). L'envoi exige une date confirmée. Le bouton « Marquer comme signé » passe en secondaire quand la signature intégrée est offerte.
 - PR 4 : rendu de la modale et de l'onglet Contrat à vérifier dans le navigateur ; texte de l'e-mail de relance à relire (bp14). Si l'e-mail d'invitation ne part pas, le lien est perdu : « Relancer » en crée un nouveau.
 
+- 2026-12-17 (PR 5) — La page de signature garde `Referrer-Policy: same-origin` (`no-referrer` fait échouer le contrôle CSRF du formulaire) ; le PDF et le certificat sont en `no-referrer`. Le site vitrine garde « En cours de développement » jusqu'à la livraison.
+
 ## Journal
 - 2026-12-17 — Spec relue contre le code (v2), plan en 5 PR enregistré.
 - 2026-12-17 — PR 1 faite : modèles, migration `documents/0020`, `signature.py`, verrou, `get_client_ip`, 18 tests.
 - 2026-12-17 — PR 2 faite : page publique, code par e-mail, signature, 13 tests ; rendu vérifié dans Chromium à 375 px.
 - 2026-12-17 — PR 3 faite : `finalize_if_complete`, certificat WeasyPrint, e-mail aux deux parties, téléchargements publics, export de compte ; 6 tests. Rendu du PDF du certificat à relire à l'œil.
 - 2026-12-17 — PR 4 faite : envoi (modale Radar), statut, relance, annulation, certificat, formule `e_signature` ; 19 tests. Rendu à vérifier dans le navigateur.
+- 2026-12-17 — PR 5 faite : confidentialité (finalité « preuve de signature » et conservation, durée à valider par le juriste), rappel sur l'écran de suppression, Sentry masque désormais `/signer/<jeton>/`, `/contrat-partage/<jeton>/` et `/mes-informations/<jeton>/` (le jeton partait en clair), en-têtes du PDF testés. `check --deploy` : à relancer avec les réglages de production.
