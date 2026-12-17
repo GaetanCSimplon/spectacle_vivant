@@ -191,3 +191,16 @@ def test_the_owner_team_pages_keep_their_readable_address_in_sentry():
     event = {"transaction": "/bord/equipe/12/modifier/", "message": "GET /bord/equipe/nouveau/"}
 
     assert scrub_event(event) == event
+
+
+def test_signature_and_contract_links_are_masked():
+    event = {
+        "request": {"url": f"https://exemple.fr/signer/{TOKEN}/document.pdf"},
+        "transaction": f"/contrat-partage/{TOKEN}/",
+        "message": f"POST /signer/{TOKEN}/valider/ and /mes-informations/{TOKEN}/",
+    }
+
+    cleaned = scrub_event(event)
+
+    assert TOKEN not in str(cleaned)
+    assert cleaned["request"]["url"] == f"https://exemple.fr/signer/{MASK}/document.pdf"
