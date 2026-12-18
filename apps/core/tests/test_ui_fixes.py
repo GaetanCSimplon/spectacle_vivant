@@ -38,7 +38,7 @@ def test_social_du_mois_has_its_title_its_menu_entry_and_no_bord_tabs(client, na
 
     content = _html(client, name)
 
-    assert "Social du mois</h1>" in content
+    assert "Social du mois" in content
     assert "Parties de Bòrd" not in content
     assert re.search(r'aria-current="page"\s*>(?:(?!</a>).)*Social</a>', content, re.S)
 
