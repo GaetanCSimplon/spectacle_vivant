@@ -45,7 +45,7 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : l'exemple égale le résultat du service ; mention « estimation » ; réservé au propriétaire.
   - Documents à relire : paratge.md ; CLAUDE.md §6.2.
   - Risques : ne jamais recopier la formule ; montant toujours marqué estimation.
-- [ ] PR 6 — « Compte et offre »
+- [x] PR 6 — « Compte et offre »
   - Objectif : bloc de synthèse nuit (formule et état) ; utilisation en jauges avec texte (« 8 / 10 dates à venir ») ; comparatif avec la colonne « Votre formule » mise en avant ; textes par état — Découverte : « Votre année gratuite se termine le {date}. Sans formule choisie à cette date, l'accès sera suspendu ; vos données restent conservées. » (corail : « Continuer vers le paiement ») ; payant : « Prochaine échéance le {date}. » (corail : « Gérer mon abonnement ») ; bloqué : encadré bordeaux « Votre abonnement est terminé. Vos données sont conservées : choisissez une formule pour reprendre. » (corail : « Continuer vers le paiement ») ; offerte : aucune action corail.
   - Fichiers : templates/tenants/account.html, éventuellement le contexte de la vue (jauges).
   - Tests : pour chacun des quatre états, le bon texte et au plus un `btn-primary` ; captures des quatre états.
@@ -86,11 +86,17 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — PR 4, à la demande de l'utilisateur (bloc jugé trop sobre) : solde, plancher et conseillé en trois tuiles Archivo 800 (crème, bleu clair, nuit) via `tiles=True` de `_paratge_figures.html`, sans corail ni couleur d'état décorative.
 - 2026-12-18 — PR 5 : exemple fixe à 200 € brut (un artiste, aucun autre frais), calculé avec les taux enregistrés par `paratge_example` (appelle `paratge()`) ; il change après « Enregistrer », pas pendant la saisie. Le bouton « Enregistrer » n'a pas changé : il était déjà dans le formulaire.
 
+- 2026-12-18 — PR 6 : état de la page (`account_state` : bloqué, offerte, Découverte, payant) calculé dans la vue ; corail = « Continuer vers le paiement » (Découverte, bloqué), « Gérer mon abonnement » (payant, ou Découverte déjà liée à Stripe : alors le paiement reste secondaire) ; offerte : paiement en secondaire. Jauges en texte + barre (`widthratio`, plafonnée à 100 %) ; colonne « Votre formule » via `plan_index`.
+
+- 2026-12-18 — PR 6, à la demande de l'utilisateur (pages sans volet trop ternes) : « Ce que vous utilisez » en bleu clair (`card-context`), « Exports et données » en crème (`card-cream`), pastille « Votre formule » en nuit. Règle générale pour les pages hors volet : non décidée (voir points en suspens).
+
 ## Points en suspens
 - Encyclopédie : recherche des titres (option de la PR 8, non faite) ; libellé accessible des liens « 01 », « 02 » des cartes du sommaire ; capture de la page vue par un utilisateur connecté.
 - Contrôler dans Chromium le bouton « Voir ce qui débloque » (Paratge, propriétaire) avec la nouvelle taille.
 - Les boutons de 32 px de Radar s'écartent des 44 px du reste de l'application : à confirmer pour les autres PR.
-- Relecture par l'associé des textes de « Compte et offre » (PR 6).
+- Relecture par l'associé des textes de « Compte et offre » (PR 6) ; captures « offerte » et « Découverte » à 1440 px non relues après la retouche de couleurs.
+- Pages hors volet sans couleur (Ma structure, listes, fiches) : règle à écrire dans `DESIGN.md` (un bloc de synthèse par page : nuit, bleu clair ou crème selon son rôle ; corail et couleurs d'état inchangés), puis PR 9 ou après la PR 7.
+- `test_tenant_coverage` échoue quand on ne lance pas la suite complète (comportement ancien, sans lien avec la PR).
 - Aperçu du PDF sur la page publique de signature : blanc dans le Chromium de test, à vérifier sur un vrai téléphone (iPhone surtout).
 - Espaces insécables : le libellé du formulaire Python `apps/documents/forms.py:321` (« Bon pour accord : je signe… ») garde des espaces normales ; captures Chromium de la PR 3 et page Contrat vue par un gestionnaire non vérifiées.
 - PR 4 : captures Chromium (1440 et 375 px) non faites ; contraste du texte « estimation » sur la tuile nuit à contrôler ; « Modèle du spectacle » et « Mes repères » restent des boutons clairs (le plan disait liens).
@@ -105,3 +111,4 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — PR 3 (Page Contrat pendant une signature) terminée : `signature_pending` dans le contexte, Relancer principal, Générer inactif avec explication, blocs d'envoi masqués, espaces insécables sur « Bon pour accord » ; pytest apps/documents et ruff verts.
 - 2026-12-18 — PR 4 (Date : « À faire » et bloc Paratge) terminée : `todo.py`, `_paratge_card.html`, `_paratge_figures.html` (tuiles) ; pytest apps/gigs, radar, finance, catalog et ruff verts.
 - 2026-12-18 — PR 5 (« Ma structure › Paratge » avec exemple chiffré) terminée : `paratge_example`, encadré bleu clair « estimation », test sur 305,26 € puis 300,00 € ; pytest apps/tenants, apps/finance et ruff verts ; captures Chromium non faites.
+- 2026-12-18 — PR 6 (« Compte et offre ») terminée : synthèse nuit, jauges, comparatif en `.data-table` défilant à 375 px, textes par état ; captures Chromium des quatre états faites (1440 et 375 px) ; pytest apps/tenants et ruff verts.
