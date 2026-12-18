@@ -1,6 +1,5 @@
 # 09. Piloter l'économie de mes tournées
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 **De quoi parle cette fiche ?** De l'économie de vos tournées : ce que coûtent et rapportent vos spectacles et vos dates. Bòrd Pro n'est pas une application de gestion de toute votre structure : il ne tient pas votre comptabilité et ne suit pas votre budget général (loyer, salaires permanents, subventions de fonctionnement…).
 

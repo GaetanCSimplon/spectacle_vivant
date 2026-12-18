@@ -1,6 +1,5 @@
 # 05. Devis et contrat de cession
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Comment je fais un devis ?
 

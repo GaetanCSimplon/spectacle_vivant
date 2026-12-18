@@ -84,8 +84,9 @@ Quand une limite est atteinte, vous gardez tout ce qui existe et pouvez le modif
 
 ## Deux pièges à connaître avant de commencer
 
-1. **Indiquez le pourcentage d'acompte avant de faire la facture d'acompte.** Sinon Bòrd Pro crée une facture à 0,00 €, et elle peut être émise. Voir la fiche 06.
-2. **On ne peut pas changer le jour, le lieu, l'organisateur ou le spectacle d'une date créée.** Relisez le récapitulatif avant de valider. Voir la fiche 04.
+> **Piège** Indiquez le pourcentage d'acompte avant de faire la facture d'acompte. Sinon Bòrd Pro crée une facture à 0,00 €, et elle peut être émise. Voir la fiche 06.
+
+> **Piège** On ne peut pas changer le jour, le lieu, l'organisateur ou le spectacle d'une date créée. Relisez le récapitulatif avant de valider. Voir la fiche 04.
 
 ## Ce que Bòrd Pro ne fait pas aujourd'hui
 

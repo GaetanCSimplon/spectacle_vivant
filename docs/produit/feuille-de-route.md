@@ -730,9 +730,10 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 Écrans restés rudimentaires, présentation seulement, sans migration. Une PR par écran, captures Chromium avant/après.
 
 - [x] **PR 1 — Radar** (2026-12-18) : page « Ce qui coince » regroupée par date (« Ma structure » en tête, puis dates chronologiques), messages courts, un seul bouton corail, bandeau de synthèse ; modale refaite (en-tête nuit, cartes par alerte, boutons compacts `.btn-xs`) ; texte de RAD-22 corrigé.
-- [ ] PR 2 — Encyclopédie sur téléphone.
+- [x] **PR 2 — Encyclopédie sur téléphone** (2026-12-18) : ombre de défilement sur les tableaux, barre « Sommaire » + « Me connecter » / « Retour à l’application ».
 - [ ] PR 3 — Page Contrat pendant une signature.
 - [ ] PR 4 — Date : « À faire » et bloc Paratge.
 - [ ] PR 5 — « Ma structure › Paratge » avec exemple chiffré.
 - [ ] PR 6 — « Compte et offre ».
 - [ ] PR 7 — « Accès ».
+- [x] **PR 8 — Encyclopédie : navigation et apparence** (2026-12-18) : menu des fiches, table des matières, bandeau nuit, encadrés Piège/Astuce, pastilles de formule, sommaire en cartes.

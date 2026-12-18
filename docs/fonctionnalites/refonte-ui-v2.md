@@ -21,7 +21,7 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : ordre des groupes (structure puis dates chronologiques) ; message sans préfixe dans une carte de date ; un seul `btn-primary` ; texte de RAD-22 ; état vide ; rôle `member` ; tests d'isolation Radar existants toujours verts.
   - Documents à relire : DESIGN.md ; RADAR-PARATGE 02 et 03 ; verification-visuelle.md.
   - Risques : faibles ; captures à 1440 et 375 px (modale).
-- [ ] PR 2 — Encyclopédie sur téléphone
+- [x] PR 2 — Encyclopédie sur téléphone
   - Objectif : les tableaux de `.help-content` défilent dans leur cadre au lieu d'être coupés ; en haut des fiches, logo + « Sommaire » + « Me connecter » ou « Retour à l'application ».
   - Fichiers : css/source.css, templates/help/page.html, éventuellement apps/core/help.py (envelopper les tableaux au rendu).
   - Tests : tableau enveloppé dans le HTML rendu ; test des ancres toujours vert ; Chromium à 375 px (aucune colonne coupée, pas de défilement de la page entière).
@@ -57,6 +57,12 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : invitation en attente affichée ; « Retirer » et « Annuler l'invitation » toujours présents.
   - Documents à relire : profils-utilisateurs.md.
   - Risques : faibles.
+- [x] PR 8 — Encyclopédie : navigation et apparence
+  - Objectif : maquette `.impeccable/mocks/aide.html` validée avant le code. Ordinateur : sommaire latéral des 11 fiches (fiche courante surlignée) et table des matières de la fiche (titres `h2`) ; téléphone : menu déroulant. Sommaire : cartes par thème au lieu du gros tableau. Apparence : en-tête nuit avec le titre de la fiche, encadrés « Piège » / « Astuce » (citations Markdown `> **Piège**` rendues par `help.py`), pastilles « Pilotage » / « Collectif », bleu de l'aide, jamais de corail. Recherche des titres (Alpine) : option, en dernier, à décider après la maquette.
+  - Fichiers : templates/help/page.html, css/source.css, apps/core/help.py (table des matières, encadrés), éventuellement apps/core/aide/*.md (convention des encadrés), .impeccable/mocks/aide.html.
+  - Tests : table des matières issue des `h2` ; encadré rendu pour une citation « Piège » ; fiche courante marquée `aria-current` ; test des ancres et page publique sans donnée de structure toujours verts ; Chromium à 1440 et 375 px.
+  - Documents à relire : DESIGN.md (bleu réservé à l'aide) ; encyclopedie-du-bord.md ; charte-graphique.md.
+  - Risques : page publique, aucune donnée sur la structure ; le texte reste corrigeable dans le Markdown seul.
 
 Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` et `ruff`.
 
@@ -70,7 +76,12 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — Radar : boutons compacts `.btn-xs` (32 px, au-dessus du minimum de 24 px) pour les alertes, plutôt que les 44 px de `.btn-sm` ; « Pourquoi cette alerte ? » est un bouton clair avec chevron, pas un lien discret (demande de l'utilisateur).
 - 2026-12-18 — Radar : dans la modale, le message n'est raccourci que pour une date précise ; la modale globale garde « Organisateur, date : » faute de carte par date.
 
+- 2026-12-18 — PR 8 ajoutée à la demande de l'utilisateur (aide jugée impersonnelle, navigation rudimentaire) : maquette d'abord ; recherche des titres en option.
+- 2026-12-18 — Encyclopédie : bleu nuit de l'aide, jamais de corail ; l'ambre du « Piège » est gardé car il signale un vrai risque (couleur d'état, pas décorative).
+- 2026-12-18 — Encyclopédie : conventions Markdown `> **Piège** …` et `> **Astuce** …` pour les encadrés ; « (Pilotage) » et « (Collectif) » deviennent des pastilles ; le sommaire en cartes est repéré par l'en-tête « Fonctionnalité ».
+
 ## Points en suspens
+- Encyclopédie : recherche des titres (option de la PR 8, non faite) ; libellé accessible des liens « 01 », « 02 » des cartes du sommaire ; capture de la page vue par un utilisateur connecté.
 - Contrôler dans Chromium le bouton « Voir ce qui débloque » (Paratge, propriétaire) avec la nouvelle taille.
 - Les boutons de 32 px de Radar s'écartent des 44 px du reste de l'application : à confirmer pour les autres PR.
 - Relecture par l'associé des textes de « Compte et offre » (PR 6).
@@ -80,3 +91,5 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 ## Journal
 - 2026-12-18 — Inventaire visuel (Chromium, données de démo) puis plan validé.
 - 2026-12-18 — PR 1 (Radar) terminée : regroupement par date, modale refaite, RAD-22 corrigé ; pytest apps/radar et ruff verts.
+- 2026-12-18 — PR 2 (Encyclopédie sur téléphone) terminée : les tableaux défilaient déjà dans leur cadre, ajout d'une ombre de défilement et du `tabindex` ; barre « Sommaire » / « Me connecter » ou « Retour à l'application » ; pytest apps/core et ruff verts.
+- 2026-12-18 — PR 8 (Encyclopédie : navigation et apparence) terminée d'après la maquette validée : menu des fiches et table des matières (repliés sur téléphone), bandeau nuit, encadrés Piège/Astuce, pastilles Pilotage/Collectif, sommaire en cartes ; recherche des titres non faite (option). Le lien « Retour au sommaire » est retiré des fiches (la barre du haut le remplace) ; les « Deux pièges » du sommaire deviennent deux encadrés.

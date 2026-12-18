@@ -57,6 +57,8 @@ def _markdown():
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
 
     def wrap_table(self, tokens, idx, options, env):
+        if tokens[idx].meta.get("cards"):  # the summary's feature table, shown as tiles
+            return '<div class="help-cards">\n<table>\n'
         return '<div class="help-table" tabindex="0">\n<table>\n'
 
     def unwrap_table(self, tokens, idx, options, env):
@@ -67,30 +69,67 @@ def _markdown():
     return md
 
 
+CALLOUTS = {"Piège": "trap", "Astuce": "tip"}
+_PLAN_PILL = re.compile(r"\((Pilotage|Collectif)\)")
+
+
 def _prepare(tokens):
-    """Give titles an anchor and point the links between sheets to the help pages."""
+    """Give titles an anchor, point links between sheets to the help pages, mark the callouts
+    (a quote starting with **Piège** or **Astuce**) and the summary's feature table. Return the
+    level-2 titles as (id, text) for the table of contents."""
     seen = {}
+    toc = []
     for i, token in enumerate(tokens):
         if token.type == "heading_open":
             base = heading_id(tokens[i + 1].content) or "section"
             seen[base] = seen.get(base, 0) + 1
             token.attrSet("id", base if seen[base] == 1 else f"{base}-{seen[base]}")
+            if token.tag == "h2":
+                toc.append((token.attrGet("id"), tokens[i + 1].content))
+        elif token.type == "blockquote_open":
+            kids = [c for c in tokens[i + 2].children or [] if c.content or c.type != "text"]
+            label = kids[1].content if kids[:1] and kids[0].type == "strong_open" else ""
+            if label in CALLOUTS:
+                token.attrSet("class", f"help-callout help-callout-{CALLOUTS[label]}")
+        elif token.type == "table_open" and tokens[i + 4].content == "Fonctionnalité":
+            token.meta["cards"] = True
         for child in token.children or []:
             if child.type == "link_open" and (url := _internal_href(child.attrGet("href"))):
                 child.attrSet("href", url)
+    return toc
 
 
 @cache
-def render_sheet(slug):
-    """Return (title, html) of a sheet, or None when the slug is not a listed sheet."""
+def _build(slug):
     sheet = next((s for s in SHEETS if s[1] == slug), None)
     if sheet is None:
         return None
     md = _markdown()
     tokens = md.parse((AIDE_DIR / sheet[2]).read_text(encoding="utf-8"))
-    _prepare(tokens)
+    toc = _prepare(tokens)
     title = tokens[1].content  # the first token pair is the single level-1 heading
-    return title, md.renderer.render(tokens, md.options, {})
+    html = md.renderer.render(tokens[3:], md.options, {})  # the page shows the h1 in its own banner
+    html = _PLAN_PILL.sub(r'<span class="help-pill">\1</span>', html)
+    return title, html, toc
+
+
+def render_sheet(slug):
+    """Return (title, html) of a sheet, or None when the slug is not a listed sheet."""
+    built = _build(slug)
+    return built and built[:2]
+
+
+def toc(slug):
+    """The level-2 titles of a sheet as (anchor, text)."""
+    return _build(slug)[2]
+
+
+def sheet_list():
+    """Every sheet as (number, slug, name, url) for the side menu; the name has no « 04. »."""
+    return [
+        (number, slug, re.sub(r"^\d+\.\s*", "", render_sheet(slug)[0]), sheet_url(slug))
+        for number, slug, _ in SHEETS
+    ]
 
 
 def neighbours(slug):

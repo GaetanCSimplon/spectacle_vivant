@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% comment %}A help sheet rendered from Markdown (apps/core/help.py). Public: same layout as the legal pages.
-`content` is HTML produced with raw HTML disabled, so it is safe to print as is.{% endcomment %}
+`content` is HTML produced with raw HTML disabled, so it is safe to print as is.
+Layout: a banner, then the list of sheets (left), the sheet, its table of contents (right). Below `lg` (sheets) and `xl` (contents) the two
+menus fold into <details>, open without JavaScript. Blue only: the help colour.{% endcomment %}
 
 {% block title %}{{ title }} — {% translate "Aide" %} — Bòrd Pro{% endblock %}
-{% block main_width %}max-w-3xl{% endblock %}
+{% block main_width %}max-w-6xl{% endblock %}
 
 {% block page_content %}
   <nav aria-label="{% translate 'Fil d’Ariane' %}" class="mb-3 flex items-center justify-between gap-4 text-sm">
@@ -19,13 +21,42 @@
       <a href="{% url 'account_login' %}" class="inline-flex min-h-11 items-center underline">{% translate "Me connecter" %}</a>
     {% endif %}
   </nav>
-  <article class="card help-content">
-    {{ content|safe }}
-  </article>
-  {% if previous or following %}
-    <nav aria-label="{% translate 'Autres fiches' %}" class="mt-4 flex justify-between gap-4 text-sm">
-      {% if previous %}<a href="{{ previous.1 }}" class="underline">← {{ previous.0 }}</a>{% else %}<span></span>{% endif %}
-      {% if following %}<a href="{{ following.1 }}" class="text-right underline">{{ following.0 }} →</a>{% endif %}
-    </nav>
-  {% endif %}
+
+  <div class="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[14rem_minmax(0,1fr)_12rem]">
+    <details class="help-menu mb-3 lg:mb-0" open x-data x-init="if (!matchMedia('(min-width: 1024px)').matches) $el.removeAttribute('open')">
+      <summary class="help-menu-summary lg:hidden">{% translate "Les fiches" %} <span aria-hidden="true">▾</span></summary>
+      <nav aria-label="{% translate 'Les fiches' %}" class="help-sheets">
+        <p class="help-menu-label hidden lg:block">{% translate "Les fiches" %}</p>
+        {% for n, s, sheet_name, url in sheets %}
+          <a href="{{ url }}"{% if s == slug %} aria-current="page"{% endif %}><i>{{ n }}</i>{{ sheet_name }}</a>
+        {% endfor %}
+      </nav>
+    </details>
+
+    <div class="min-w-0">
+      <header class="help-hero card-navy">
+        <p>{% if slug == "sommaire" %}{% translate "Aide" %}{% else %}{% blocktranslate %}Fiche {{ number }}{% endblocktranslate %}{% endif %}</p>
+        <h1>{{ name }}</h1>
+      </header>
+      <article class="card help-content">
+        {{ content|safe }}
+      </article>
+      {% if previous or following %}
+        <nav aria-label="{% translate 'Autres fiches' %}" class="mt-4 flex justify-between gap-4 text-sm">
+          {% if previous %}<a href="{{ previous.1 }}" class="btn btn-sm btn-light">← {{ previous.0 }}</a>{% else %}<span></span>{% endif %}
+          {% if following %}<a href="{{ following.1 }}" class="btn btn-sm btn-light text-right">{{ following.0 }} →</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+
+    {% if toc %}
+      <details class="help-toc mt-3 xl:mt-0" open x-data x-init="if (!matchMedia('(min-width: 1280px)').matches) $el.removeAttribute('open')">
+        <summary class="help-menu-summary xl:hidden">{% translate "Dans cette fiche" %} <span aria-hidden="true">▾</span></summary>
+        <nav aria-label="{% translate 'Dans cette fiche' %}" class="help-toc-list">
+          <p class="help-menu-label hidden xl:block">{% translate "Dans cette fiche" %}</p>
+          {% for anchor, text in toc %}<a href="#{{ anchor }}">{{ text }}</a>{% endfor %}
+        </nav>
+      </details>
+    {% endif %}
+  </div>
 {% endblock %}

@@ -1,6 +1,5 @@
 # 04. Les dates
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Les états d'une date
 

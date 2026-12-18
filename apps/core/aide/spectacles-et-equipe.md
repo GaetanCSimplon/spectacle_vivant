@@ -1,6 +1,5 @@
 # 02. Mes spectacles et mon équipe
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Comment je crée un spectacle ?
 
