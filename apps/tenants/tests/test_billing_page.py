@@ -138,5 +138,50 @@ def test_the_page_shows_the_free_year_and_the_choice(client, api):
         trial_ends_on=date(2027, 12, 1),
     )
     page = client.get(reverse("tenants:account")).content.decode()
-    assert "Gratuit jusqu&#x27;au 01/12/2027" in page or "Gratuit jusqu'au 01/12/2027" in page
+    assert "Votre année gratuite se termine le 01/12/2027" in page
+    assert page.count("btn-primary") == 1
     assert "Choisir une formule" in page and "Gérer mon abonnement" in page
+
+
+def _account(client, **fields):
+    _login(client, **fields)
+    return client.get(reverse("tenants:account")).content.decode()
+
+
+@pytest.mark.parametrize(
+    ("fields", "text", "primary"),
+    [
+        (
+            {"plan": "decouverte", "plan_offered": False, "trial_ends_on": "2027-03-01"},
+            "Votre année gratuite se termine le 01/03/2027",
+            1,
+        ),
+        (
+            {
+                "plan": "pilotage",
+                "plan_offered": False,
+                "stripe_customer_id": "cus_1",
+                "subscription_status": "active",
+                "current_period_ends_on": "2027-01-15",
+            },
+            "Prochaine échéance le 15/01/2027",
+            1,
+        ),
+        (
+            {"plan": "decouverte", "plan_offered": False, "subscription_status": "canceled"},
+            "Votre abonnement est terminé. Vos données sont conservées",
+            1,
+        ),
+        ({"plan_offered": True}, "Formule offerte : aucun paiement.", 0),
+    ],
+)
+def test_each_state_has_its_text_and_at_most_one_coral_button(client, api, fields, text, primary):
+    html = _account(client, **fields)
+    assert text in html
+    assert html.count("btn-primary") == primary
+
+
+def test_usage_is_shown_as_text_and_a_gauge(client, api):
+    html = _account(client, plan="decouverte", plan_offered=False)
+    assert "0 / 10" in html and "width: 0%" in html
+    assert "Votre formule" in html

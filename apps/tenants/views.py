@@ -60,7 +60,7 @@ from .forms import (
     TenantProfileForm,
 )
 from .models import MessageTemplate, Person, SocialMonthFollow
-from .plans import has_feature, limit_reached, plan_rows, plan_table
+from .plans import PLANS, has_feature, limit_reached, plan_rows, plan_table
 from .services import (
     CannotLeave,
     cancel_deletion,
@@ -202,6 +202,7 @@ class AccountView(OwnerRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["plan_rows"] = plan_rows(self.request.tenant)
         context["plan_table"] = plan_table()
+        context["plan_index"] = list(PLANS).index(self.request.tenant.plan)
         tenant = self.request.tenant
         context["billing_on"] = settings.SUBSCRIPTIONS_ENABLED
         context["can_choose"] = settings.SUBSCRIPTIONS_ENABLED and not billing.is_subscribed(tenant)
@@ -210,6 +211,14 @@ class AccountView(OwnerRequiredMixin, TemplateView):
             and bool(tenant.stripe_customer_id)
             and not tenant.plan_offered
         )
+        if billing.is_blocked(tenant):
+            context["account_state"] = "blocked"
+        elif tenant.plan_offered:
+            context["account_state"] = "offered"
+        elif tenant.plan == tenant.Plan.DECOUVERTE:
+            context["account_state"] = "discovery"
+        else:
+            context["account_state"] = "paid"
         context["prices"] = billing.PRICES
         context["max_extra"] = billing.MAX_EXTRA_ACCESSES
         return context
