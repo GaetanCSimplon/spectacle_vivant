@@ -73,7 +73,7 @@ def gig_todo(gig, progress=None, today=None, owner=False):
             if letter == "C" and gaps:
                 # The gaps are the detail of the contract step, not a second line.
                 findings = [f for f in findings if f is not gaps]
-                task = Task(letter, step["todo"], step["url"], gaps.message, gaps.severity)
+                task = Task(letter, step["todo"], step["url"], gaps.short_message, gaps.severity)
             else:
                 task = Task(letter, step["todo"], step["url"])
             steps.append(task)
@@ -81,7 +81,7 @@ def gig_todo(gig, progress=None, today=None, owner=False):
     alerts = [
         Task(
             VOLET_OF_RULE[f.code],
-            f.message,
+            f.short_message,
             f.fix_url,
             severity=f.severity,
             action_label=f.action_label,

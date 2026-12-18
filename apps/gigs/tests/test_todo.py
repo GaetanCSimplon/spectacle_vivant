@@ -69,8 +69,9 @@ def test_the_contract_gaps_are_the_detail_of_the_contract_step_not_a_second_line
 
     tasks = gig_todo(gig)
 
-    assert tasks[0].detail == gap.message
+    assert tasks[0].detail == gap.short_message
     assert gap.message not in _titles(tasks)
+    assert not tasks[0].detail.startswith(gap.message.split(" : ")[0])
     assert [t.letter for t in tasks].count("C") == 1
 
 
@@ -163,3 +164,15 @@ def test_no_cachet_amount_ever_appears_so_a_member_can_read_the_list():
 
     assert "Compléter les infos de paie" in text
     assert "987" not in text
+
+
+def test_a_radar_task_title_has_no_organiser_and_date_prefix():
+    venue = VenueFactory(address="", city="")
+    gig = _gig(tenant=venue.tenant, venue=venue, date=_day(3))
+    finding = next(f for f in rules.for_gig(gig, _day(0), False) if f.gig)
+    prefix = str(finding.message).split(" : ")[0]
+
+    titles = _titles(gig_todo(gig))
+
+    assert str(finding.short_message) in titles + [str(t.detail) for t in gig_todo(gig)]
+    assert not any(t.startswith(prefix + " :") for t in titles)

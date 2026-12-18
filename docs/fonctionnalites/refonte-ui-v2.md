@@ -33,7 +33,7 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : avec demande en cours (pas de corail sur Générer, bloc d'envoi absent, Relancer principal) ; sans demande (inchangé).
   - Documents à relire : signature-electronique.md ; spec-signature-electronique-DEV.md.
   - Risques : n'agir que sur l'affichage (le blocage serveur existe déjà) ; ne masquer aucune action qui doit rester possible.
-- [ ] PR 4 — Date : « À faire » et bloc Paratge
+- [x] PR 4 — Date : « À faire » et bloc Paratge
   - Objectif : les tâches issues de Radar utilisent le message court ; le bloc Paratge prend la forme d'un volet (chiffres s'ils sont calculés, sinon ce qui manque et un seul lien pour compléter).
   - Fichiers : apps/gigs/todo.py, templates/gigs/_date_todo.html, gabarit du bloc Paratge de la date.
   - Tests : titre de tâche sans préfixe ; bloc Paratge calculé et non calculé ; bloc absent pour le gestionnaire.
@@ -82,6 +82,9 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 
 - 2026-12-18 — Page Contrat : pendant une demande de signature, « Compléter le contrat », « Envoyer à l'organisateur » et « Marquer comme envoyé » sont masqués ; « Aperçu avant génération » et « Marquer comme signé » restent.
 
+- 2026-12-18 — PR 4 : tâches « À faire » en message court (`short_message`, « Ma structure : » conservé) ; bloc Paratge en volet (bandeau nuit, chiffres à gauche, « Et si… » et frais à droite sur fond bleu clair) ; non calculé : ce qui manque et un seul lien « Compléter le spectacle » (fiche du spectacle).
+- 2026-12-18 — PR 4, à la demande de l'utilisateur (bloc jugé trop sobre) : solde, plancher et conseillé en trois tuiles Archivo 800 (crème, bleu clair, nuit) via `tiles=True` de `_paratge_figures.html`, sans corail ni couleur d'état décorative.
+
 ## Points en suspens
 - Encyclopédie : recherche des titres (option de la PR 8, non faite) ; libellé accessible des liens « 01 », « 02 » des cartes du sommaire ; capture de la page vue par un utilisateur connecté.
 - Contrôler dans Chromium le bouton « Voir ce qui débloque » (Paratge, propriétaire) avec la nouvelle taille.
@@ -89,6 +92,7 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - Relecture par l'associé des textes de « Compte et offre » (PR 6).
 - Aperçu du PDF sur la page publique de signature : blanc dans le Chromium de test, à vérifier sur un vrai téléphone (iPhone surtout).
 - Espaces insécables : le libellé du formulaire Python `apps/documents/forms.py:321` (« Bon pour accord : je signe… ») garde des espaces normales ; captures Chromium de la PR 3 et page Contrat vue par un gestionnaire non vérifiées.
+- PR 4 : captures Chromium (1440 et 375 px) non faites ; contraste du texte « estimation » sur la tuile nuit à contrôler ; « Modèle du spectacle » et « Mes repères » restent des boutons clairs (le plan disait liens).
 - Non inventoriés : « Mon espace » d'un artiste connecté, e-mails ; audit axe-core à refaire en fin de chantier.
 
 ## Journal
@@ -97,3 +101,4 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — PR 2 (Encyclopédie sur téléphone) terminée : les tableaux défilaient déjà dans leur cadre, ajout d'une ombre de défilement et du `tabindex` ; barre « Sommaire » / « Me connecter » ou « Retour à l'application » ; pytest apps/core et ruff verts.
 - 2026-12-18 — PR 8 (Encyclopédie : navigation et apparence) terminée d'après la maquette validée : menu des fiches et table des matières (repliés sur téléphone), bandeau nuit, encadrés Piège/Astuce, pastilles Pilotage/Collectif, sommaire en cartes ; recherche des titres non faite (option). Le lien « Retour au sommaire » est retiré des fiches (la barre du haut le remplace) ; les « Deux pièges » du sommaire deviennent deux encadrés.
 - 2026-12-18 — PR 3 (Page Contrat pendant une signature) terminée : `signature_pending` dans le contexte, Relancer principal, Générer inactif avec explication, blocs d'envoi masqués, espaces insécables sur « Bon pour accord » ; pytest apps/documents et ruff verts.
+- 2026-12-18 — PR 4 (Date : « À faire » et bloc Paratge) terminée : `todo.py`, `_paratge_card.html`, `_paratge_figures.html` (tuiles) ; pytest apps/gigs, radar, finance, catalog et ruff verts.

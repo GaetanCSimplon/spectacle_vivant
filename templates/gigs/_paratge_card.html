@@ -1,24 +1,28 @@
 {% load i18n %}
 {% comment %}Paratge on the page of a date (owner only), swapped as a whole by HTMX. Context: gig, paratge, costs_form, saved, sim_form, simulation.{% endcomment %}
-<section id="paratge" class="card scroll-mt-4 text-sm" aria-labelledby="paratge-title">
-  <h2 id="paratge-title" class="mb-2 !text-xl">{% translate "Paratge" %}</h2>
+<section id="paratge" class="scroll-mt-4 overflow-hidden rounded-xl border border-page-line bg-white text-sm" aria-labelledby="paratge-title">
+  <div class="flex items-center gap-3 bg-[var(--bord-brand-navy)] px-5 py-3 text-white">
+    <h2 id="paratge-title" class="flex-1 !text-lg font-bold !text-inherit">{% translate "Paratge" %}</h2>
+    {% if paratge_locked and paratge.result %}{% include "gigs/_paratge_pill.html" with result=paratge.result %}{% endif %}
+  </div>
+  <div class="p-5">
   {% if paratge_locked %}
-    {% if paratge.result %}<p class="mb-2">{% include "gigs/_paratge_pill.html" with result=paratge.result %}</p>
-    {% else %}<p class="mb-2">{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>{% endif %}
+    {% if not paratge.result %}<p class="mb-2">{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>{% endif %}
     {% translate "Solde estimé, prix plancher, prix conseillé et « Et si… »." as locked_text %}
     {% include "components/_plan_locked.html" with text=locked_text collectif=True %}
   {% else %}
   {% if paratge.result %}
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+  <div>
     <p class="mb-2 text-gray-600">
       {% blocktranslate with price=gig.price %}Date à {{ price }} € HT. Estimation à partir de vos repères.{% endblocktranslate %}
       {% if paratge.from_team %}{% translate "Plateau : cachets de l'équipe de la date." %}{% else %}{% translate "Plateau : modèle du spectacle." %}{% endif %}
       {% if paratge.team_incomplete %}{% translate "Les cachets de l'équipe sont incomplets : ils ne sont pas comptés." %}{% endif %}
     </p>
-    {% include "finance/_paratge_figures.html" with result=paratge.result creation_cost=gig.show.creation_cost per_person=paratge.from_team %}
-    <p class="mt-2 text-gray-600">{% widthratio gig.show.effective_contingency_rate 1 100 as contingency %}{% blocktranslate %}Ce solde diffère des « restes » de la date : il part des frais prévus, et retire une provision pour imprévus de {{ contingency }} % et la part de la création à amortir.{% endblocktranslate %}</p>
-  {% else %}
-    <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>
-  {% endif %}
+    {% include "finance/_paratge_figures.html" with result=paratge.result creation_cost=gig.show.creation_cost per_person=paratge.from_team tiles=True %}
+    <p class="mt-2 text-xs text-gray-600">{% widthratio gig.show.effective_contingency_rate 1 100 as contingency %}{% blocktranslate %}Ce solde diffère des « restes » de la date : il part des frais prévus, et retire une provision pour imprévus de {{ contingency }} % et la part de la création à amortir.{% endblocktranslate %}</p>
+  </div>
+  <div class="card-context space-y-3 !rounded-xl !p-4">
   {% if sim_form %}
     <details id="paratge-levers" class="fold mt-3"{% if sim_form.is_bound or paratge.result and paratge.result.verdict != 'healthy' %} open{% endif %}>
       <summary class="font-semibold">{% translate "Et si…" %}</summary>
@@ -51,10 +55,17 @@
       <button type="submit" class="btn btn-secondary btn-sm">{% translate "Enregistrer les frais" %}</button>
     </form>
   </details>
-  <p class="mt-3 flex flex-wrap gap-2">
+  </div>
+  </div>
+  <p class="mt-4 flex flex-wrap gap-2 border-t border-page-line pt-3">
     <a href="{{ gig.show.get_absolute_url }}" class="btn btn-light btn-sm">{% translate "Modèle du spectacle" %}</a>
     <a href="{% url 'tenants:paratge' %}" class="btn btn-light btn-sm">{% translate "Mes repères" %}</a>
   </p>
+  {% else %}
+    <p>{% translate "Pour estimer cette date, il manque sur le spectacle :" %} {{ paratge.missing|join:", " }}.</p>
+    <p class="mt-3"><a href="{{ gig.show.get_absolute_url }}" class="btn btn-secondary btn-sm">{% translate "Compléter le spectacle" %}</a></p>
   {% endif %}
+  {% endif %}
+  </div>
 </section>
 {% if oob %}{% include "gigs/_paratge_light.html" %}{% endif %}
