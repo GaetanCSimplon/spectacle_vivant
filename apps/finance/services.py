@@ -452,6 +452,27 @@ def paratge(
     )
 
 
+def paratge_example(tenant, fee=Decimal("200")):
+    """Floor and advised price of one artist paid `fee` gross, no other cost (settings screen)."""
+    return paratge(
+        price=ZERO,
+        artists=1,
+        fee=fee,
+        charge_rate=tenant.employer_cost_rate,
+        technical=ZERO,
+        travel=ZERO,
+        admin=ZERO,
+        other=ZERO,
+        creation=ZERO,
+        creation_funding=ZERO,
+        touring_funding=ZERO,
+        carry_surplus=False,
+        planned_dates=1,
+        contingency_rate=tenant.contingency_rate,
+        safety_rate=tenant.safety_rate,
+    )
+
+
 def show_funding(show):
     """The funding of a show: what is acquired (by use), what is still waiting, the surplus."""
     totals = {"creation": ZERO, "touring": ZERO, "pending_creation": ZERO, "pending_touring": ZERO}
