@@ -9,7 +9,7 @@
 {% block page_content %}
   <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div class="min-w-0">
-      <h1 class="!mb-1">{% translate "Compléter le contrat" %}</h1>
+      <h1 class="!mb-1">{% translate "Compléter le contrat" %}{% include "components/_page_help.html" with uid="contract" text=_("Le contrat se complète en trois étapes : compléter, vérifier, générer. Vous pouvez enregistrer et revenir plus tard.") sheet="devis-et-contrat" anchor="comment-je-fais-un-contrat-de-cession" %}</h1>
       <p class="!mb-1">{% include "components/_volet_chip.html" with volet="contrats" %}</p>
       <p class="text-sm text-gray-600">
         {% blocktranslate with show=gig.show.title date=gig.date|date:"d/m/Y" %}

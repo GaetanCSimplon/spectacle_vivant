@@ -4,7 +4,7 @@
 {% block title %}Informations de la structure — Bòrd Pro{% endblock %}
 
 {% block structure_header %}
-  <h1 class="!mb-1">{% translate "Ma structure" %}</h1>
+  <h1 class="!mb-1">{% translate "Ma structure" %}{% include "components/_page_help.html" with uid="structure" text=_("Ces informations servent à vos contrats, devis et factures. Complétez-les avant d'émettre un document.") sheet="bien-demarrer" anchor="comment-je-remplis-la-fiche-de-ma-structure" %}</h1>
   <p class="mb-4 text-sm text-gray-600">
     {% translate "Ces informations apparaissent dans vos contrats. Tout champ laissé vide s'affiche en pointillés à compléter à la main." %}
   </p>

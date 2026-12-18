@@ -4,7 +4,7 @@
 {% block title %}Social du mois — Bòrd Pro{% endblock %}
 
 {% block page_content %}
-  <h1 class="mb-2">{% translate "Social du mois" %}</h1>
+  <h1 class="mb-2">{% translate "Social du mois" %}{% include "components/_page_help.html" with uid="social" text=_("Vérifiez les cachets du mois puis transmettez-les à la personne qui fait la paie. Bòrd Pro ne calcule pas les bulletins.") sheet="paie-et-social" anchor="comment-je-prepare-la-paie-du-mois" %}</h1>
   <p class="mb-4 text-sm text-gray-600">{% translate "Vérifiez les paies de vos dates, puis transmettez-les à la personne qui fait la paie. Bòrd Pro ne calcule ni bulletins ni déclarations." %}</p>
 
   {% include "tenants/_social_month.html" %}

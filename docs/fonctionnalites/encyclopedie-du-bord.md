@@ -19,7 +19,7 @@ Rendre le mode d'emploi de Bòrd Pro (fiches 00 à 10 écrites en Markdown) lisi
   - Tests : sommaire et fiche en 200 sans connexion ; fiche inconnue et chemin avec `../` en 404 ; HTML brut du Markdown échappé ; liens `.md` réécrits et ancres présentes ; une personne connectée sans structure n'est pas renvoyée vers l'onboarding ; une structure bloquée lit l'aide ; le sitemap contient les pages d'aide.
   - Documents à relire : DESIGN.md, docs/marque/charte-graphique.md, docs/technique/verification-visuelle.md
   - Risques : sécurité (chemin de fichier : liste fermée de fiches, jamais un chemin reçu tel quel ; HTML injecté : rendu sans HTML brut) ; accessibilité (un seul titre de niveau 1, tableaux lisibles à 375 px) ; pas de modèle, donc pas d'isolation des tenants à tester.
-- [ ] PR 2 — Bulles d'aide contextuelles
+- [x] PR 2 — Bulles d'aide contextuelles
   - Objectif : un bouton « ? » près du titre de six écrans (nouvelle date, contrat, facture, Ma structure, Mon modèle, Social), qui ouvre une ou deux phrases et un lien « Lire la fiche » vers la bonne section (ex. `/aide/devis-et-contrat/#comment-je-fais-un-contrat-de-cession`).
   - Fichiers : `templates/components/_page_help.html` (sur le modèle de `_format_help.html`) ; les six gabarits concernés.
   - Tests : chaque écran contient le bon lien ; chaque ancre visée existe vraiment dans la fiche (un titre renommé fait échouer le test).
@@ -43,14 +43,17 @@ Rendre le mode d'emploi de Bòrd Pro (fiches 00 à 10 écrites en Markdown) lisi
 - 2026-12-18 — Les pages d'aide entrent au `sitemap.xml` (classe `HelpSitemap`) et `robots.txt` autorise `/aide/` quand le site est indexable (option A).
 - 2026-12-18 — Routes `/aide/` dans `config/urls.py` (`apps/core/urls.py` est monté sous `/infos/`) ; un seul gabarit `templates/help/page.html`.
 - 2026-12-18 — Exception « pages d'aide publiques » ajoutée à CLAUDE.md §6.3 avec l'accord de l'utilisateur.
+- 2026-12-18 — Bulle « Mon modèle » dans la carte du spectacle (pas de page propre) ; une seule bulle pour tout le wizard « Nouvelle date ».
 
 ## Points en suspens
 - Si les bugs P1 (facture d'acompte à 0 €, report d'une date) sont corrigés avant la livraison, retirer ou réécrire les « Deux pièges » du sommaire et les fiches 04 et 06.
+- Bulles : vérifier dans un navigateur (ouverture, Échap, 375 px) ; le « ? » est dans le `<h1>`, donc dans son nom accessible : à sortir du titre si cela gêne.
 - Relecture des fiches en cliquant dans l'application, sur ordinateur et sur téléphone, avant livraison.
 - `apps/core/tests/test_tenant_coverage.py` échoue déjà sur `main` (13 modèles sans test d'isolation) : à traiter à part.
-- PR 2 : renommer ou retirer `test_the_summary_is_not_served_twice` (`/aide/sommaire/` répond 200, même contenu que `/aide/`).
 
 ## Journal
 - 2026-12-18 — Plan validé.
 - 2026-12-18 — PR 1 implémentée sur `feature/encyclopedie-du-bord-pages` (routes dans `config/urls.py`, `HelpSitemap` séparé, `Allow: /aide/` dans robots.txt ; ligne « fiche 11 » retirée du sommaire).
 - 2026-12-18 — PR 1 terminée : tests de `apps/core` verts (hors `test_tenant_coverage`, déjà en échec sur `main`), rendu vérifié dans Chromium à 1440 et 375 px.
+- 2026-12-18 — PR 2 implémentée sur `feature/encyclopedie-du-bord-bulles` : composant `_page_help.html`, six bulles (« Mon modèle » dans `catalog/_model_card.html`, une seule bulle dans `wizard_base.html`), test `test_page_help.py` (ancres vérifiées sur les fiches rendues).
+- 2026-12-18 — PR 2 terminée : `ruff` propre, tests des applications touchées verts ; suite complète au push.

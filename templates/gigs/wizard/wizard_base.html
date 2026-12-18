@@ -13,6 +13,7 @@
         </li>
       {% endfor %}
     </ol>
+    <p class="mb-2 text-right text-sm text-gray-600">{% translate "Besoin d'aide pour créer une date ?" %}{% include "components/_page_help.html" with uid="wizard" text=_("Une date relie un spectacle, un organisateur, un lieu, un jour et un prix. Vous pourrez tout modifier ensuite.") sheet="les-dates" anchor="comment-je-cree-une-date" %}</p>
     {% block wizard_content %}{% endblock %}
   </div>
 {% endblock %}

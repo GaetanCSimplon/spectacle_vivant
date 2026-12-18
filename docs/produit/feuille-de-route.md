@@ -722,5 +722,5 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 ## Encyclopédie du Bòrd (suivi : `docs/fonctionnalites/encyclopedie-du-bord.md`)
 
 - [x] PR 1 : pages d'aide publiques sous `/aide/` (fiches Markdown, lien « Aide », sitemap).
-- [ ] PR 2 : bulles d'aide « ? » sur six écrans.
+- [x] PR 2 : bulles d'aide « ? » sur six écrans.
 - [ ] PR 3 : fiches alignées sur `main` (formules, signature).
