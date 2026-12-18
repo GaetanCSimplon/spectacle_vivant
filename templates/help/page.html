@@ -7,11 +7,16 @@
 {% block main_width %}max-w-3xl{% endblock %}
 
 {% block page_content %}
-  <nav aria-label="{% translate 'Fil d’Ariane' %}" class="mb-3 text-sm">
+  <nav aria-label="{% translate 'Fil d’Ariane' %}" class="mb-3 flex items-center justify-between gap-4 text-sm">
     {% if slug == "sommaire" %}
-      <span aria-current="page">{% translate "Aide" %}</span>
+      <span aria-current="page" class="inline-flex min-h-11 items-center font-semibold">{% translate "Sommaire" %}</span>
     {% else %}
-      <a href="{% url 'help-index' %}" class="underline">{% translate "Aide" %}</a>
+      <a href="{% url 'help-index' %}" class="inline-flex min-h-11 items-center underline">{% translate "Sommaire" %}</a>
+    {% endif %}
+    {% if user.is_authenticated %}
+      <a href="{% url 'home' %}" class="inline-flex min-h-11 items-center underline">{% translate "Retour à l’application" %}</a>
+    {% else %}
+      <a href="{% url 'account_login' %}" class="inline-flex min-h-11 items-center underline">{% translate "Me connecter" %}</a>
     {% endif %}
   </nav>
   <article class="card help-content">

@@ -57,7 +57,7 @@ def _markdown():
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
 
     def wrap_table(self, tokens, idx, options, env):
-        return '<div class="help-table">\n<table>\n'
+        return '<div class="help-table" tabindex="0">\n<table>\n'
 
     def unwrap_table(self, tokens, idx, options, env):
         return "</table>\n</div>\n"
