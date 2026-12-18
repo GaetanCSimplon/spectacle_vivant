@@ -118,3 +118,38 @@ def test_a_logged_in_user_sees_the_return_link(client):
 
     assert "Retour à l’application" in html
     assert "Me connecter" not in html
+
+
+def test_a_quote_starting_with_a_label_becomes_a_callout():
+    _, html = help_pages.render_sheet("sommaire")
+
+    assert 'class="help-callout help-callout-trap"' in html
+    assert "<blockquote>" not in html  # every plain quote of the sheets is still a quote
+
+
+def test_the_summary_feature_table_is_shown_as_tiles_and_the_others_scroll():
+    _, summary = help_pages.render_sheet("sommaire")
+
+    assert summary.count('<div class="help-cards">') == 1
+    assert '<div class="help-table" tabindex="0">' in summary
+
+
+def test_plan_names_in_brackets_become_pills():
+    _, html = help_pages.render_sheet("devis-et-contrat")
+
+    assert '<span class="help-pill">Collectif</span>' in html
+
+
+def test_the_table_of_contents_lists_the_level_2_titles():
+    assert (
+        "comment-je-fais-un-contrat-de-cession",
+        "Comment je fais un contrat de cession ?",
+    ) in help_pages.toc("devis-et-contrat")
+
+
+def test_the_page_marks_the_current_sheet_and_lists_all_of_them(client):
+    html = client.get(reverse("help-page", args=["les-dates"])).content.decode()
+
+    assert html.count('aria-current="page"') == 1
+    assert html.count("<i>") == len(help_pages.SHEETS)
+    assert 'href="#' in html  # the table of contents

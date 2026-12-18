@@ -1,6 +1,5 @@
 # 10. Glossaire
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 | Mot | En clair |
 |---|---|

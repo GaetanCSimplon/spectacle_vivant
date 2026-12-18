@@ -1,6 +1,5 @@
 # 03. Mon carnet d'adresses
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Qui est qui ?
 

@@ -1,6 +1,5 @@
 # 08. Paie et social
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 **Social** est réservé à Pilotage et Collectif.
 

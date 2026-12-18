@@ -1,6 +1,5 @@
 # 07. Feuille de route et espace artiste
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Comment je prépare la feuille de route ?
 

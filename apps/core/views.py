@@ -262,12 +262,18 @@ class HelpView(TemplateView):
             raise Http404
         previous, following = help_pages.neighbours(slug)
         title, content = sheet
+        sheets = help_pages.sheet_list()
+        number, _, name, _ = next(s for s in sheets if s[1] == slug)
         return super().get_context_data(
             title=title,
+            name=name,
+            number=number,
             content=content,
             previous=previous,
             following=following,
             slug=slug,
+            sheets=sheets,
+            toc=help_pages.toc(slug),
             **kwargs,
         )
 

@@ -1,6 +1,5 @@
 # 06. Factures, paiements et dépenses
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Quelle facture choisir ?
 

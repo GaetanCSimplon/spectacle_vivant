@@ -1,6 +1,5 @@
 # 01. Bien démarrer
 
-[Retour au sommaire](00%20-%20Sommaire.md)
 
 ## Comment je crée mon compte ?
 
