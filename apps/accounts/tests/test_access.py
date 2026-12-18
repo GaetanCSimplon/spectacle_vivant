@@ -225,3 +225,17 @@ def test_removed_manager_loses_access_and_cannot_create_a_structure(client, owne
 def test_sentry_masks_the_token():
     event = {"url": "https://app.bordpro.fr/invitation/SECRET/"}
     assert "SECRET" not in scrub_event(event)["url"]
+
+
+def test_access_page_is_one_table_with_actions(client, owner):
+    manager = MembershipFactory(tenant=owner.tenant, role=Membership.Role.MEMBER)
+    _invite(owner)
+    client.force_login(owner.user)
+    page = client.get(reverse("tenants:access")).content.decode()
+    assert page.count("data-table") == 1
+    assert manager.user.email in page and EMAIL in page
+    assert "Invitation envoyée, valable jusqu" in page
+    assert reverse("tenants:access-remove", args=[manager.pk]) in page
+    assert reverse("tenants:access-remove", args=[owner.pk]) not in page
+    assert "Annuler l'invitation" in page
+    assert page.count("btn-primary") == 1  # only « Envoyer l'invitation »

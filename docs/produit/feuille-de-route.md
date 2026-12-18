@@ -735,5 +735,5 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 - [x] PR 4 — Date : « À faire » et bloc Paratge.
 - [x] PR 5 — « Ma structure › Paratge » avec exemple chiffré.
 - [x] PR 6 — « Compte et offre ».
-- [ ] PR 7 — « Accès ».
+- [x] PR 7 — « Accès » (2026-12-18) : un seul tableau (personne, rôle, statut, action), invitations en attente incluses.
 - [x] **PR 8 — Encyclopédie : navigation et apparence** (2026-12-18) : menu des fiches, table des matières, bandeau nuit, encadrés Piège/Astuce, pastilles de formule, sommaire en cartes.

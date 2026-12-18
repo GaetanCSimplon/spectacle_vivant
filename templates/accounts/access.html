@@ -7,38 +7,56 @@
   <h1 class="!mb-1">{% translate "Accès" %}</h1>
   <p class="mb-6 text-sm text-gray-600">{% translate "Un gestionnaire vous assiste sur vos dates. Il ne peut pas supprimer une date, une fiche ou un spectacle, émettre une facture, ni marquer un contrat signé." %}</p>
 
-  <section class="card mb-5 max-w-3xl">
-    <h2 class="mb-3 !text-xl">{% translate "Personnes qui ont accès" %}</h2>
-    <ul class="divide-y text-sm">
-      {% for membership in memberships %}
-        <li class="flex items-center justify-between gap-3 py-2">
-          <span>{{ membership.user.email }} — <strong>{{ membership.get_role_display }}</strong></span>
-          {% if membership.role == "member" %}
-            <a href="{% url 'tenants:access-remove' membership.pk %}" class="btn btn-light btn-sm text-red-700">{% translate "Retirer" %}</a>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
+  <section class="card mb-5 max-w-4xl" aria-labelledby="people-title">
+    <h2 id="people-title" class="mb-3 !text-xl">{% translate "Personnes qui ont accès" %}</h2>
+    <div class="relative overflow-x-auto">
+      <table class="data-table min-w-[44rem]">
+        <thead>
+          <tr>
+            <th>{% translate "Personne" %}</th>
+            <th>{% translate "Rôle" %}</th>
+            <th>{% translate "Statut" %}</th>
+            <th><span class="sr-only">{% translate "Action" %}</span></th>
+          </tr>
+        </thead>
+        <tbody class="whitespace-nowrap [&_td]:align-middle [&>tr]:border-t [&>tr]:border-page-line">
+          {% for membership in memberships %}
+            <tr>
+              <td class="py-3">{{ membership.user.email }}</td>
+              <td>
+                {% if membership.role == "owner" %}
+                  <span class="pill bg-[var(--bord-brand-navy)] text-white">{{ membership.get_role_display }}</span>
+                {% else %}
+                  <span class="pill bg-blue-50 text-[var(--bord-text)]">{{ membership.get_role_display }}</span>
+                {% endif %}
+              </td>
+              <td class="text-stone-600">{% translate "Accès actif" %}</td>
+              <td class="text-right">
+                {% if membership.role == "member" %}
+                  <a href="{% url 'tenants:access-remove' membership.pk %}" class="btn btn-light btn-sm text-red-700">{% translate "Retirer" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          {% for invitation in invitations %}
+            <tr>
+              <td class="py-3">{{ invitation.email }}</td>
+              <td><span class="pill bg-blue-50 text-[var(--bord-text)]">{% translate "Gestionnaire" %}</span></td>
+              <td><span class="pill pill-warn">{% blocktranslate with date=invitation.expires_at|date:"d/m/Y" %}Invitation envoyée, valable jusqu'au {{ date }}{% endblocktranslate %}</span></td>
+              <td class="text-right">
+                <form method="post" action="{% url 'tenants:access-revoke' invitation.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-light btn-sm">{% translate "Annuler l'invitation" %}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
 
-  {% if invitations %}
-    <section class="card mb-5 max-w-3xl">
-      <h2 class="mb-3 !text-xl">{% translate "Invitations en attente" %}</h2>
-      <ul class="divide-y text-sm">
-        {% for invitation in invitations %}
-          <li class="flex items-center justify-between gap-3 py-2">
-            <span>{{ invitation.email }} — {% blocktranslate with date=invitation.expires_at|date:"d/m/Y" %}valable jusqu'au {{ date }}{% endblocktranslate %}</span>
-            <form method="post" action="{% url 'tenants:access-revoke' invitation.pk %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-light btn-sm">{% translate "Annuler l'invitation" %}</button>
-            </form>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-
-  <section class="card max-w-3xl">
+  <section class="card max-w-4xl">
     <h2 class="mb-3 !text-xl">{% translate "Inviter un gestionnaire" %}</h2>
     <form method="post">
       {% csrf_token %}
