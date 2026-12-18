@@ -14,13 +14,29 @@ Bòrd Pro vous aide à vendre, organiser et chiffrer vos dates de tournée.
 | **Spectacles et équipe** | Vos spectacles, leurs fiches techniques, vos artistes et techniciens | [02](02%20-%20Spectacles%20et%20equipe.md) |
 | **Contacts** | Organisateurs, lieux, personnes, import et export | [03](03%20-%20Carnet%20d%20adresses.md) |
 | **Dates** | Options, confirmations, calendrier, suivi de chaque date | [04](04%20-%20Les%20dates.md) |
-| **Devis et contrats de cession** | Créer, envoyer, suivre la signature | [05](05%20-%20Devis%20et%20contrat.md) |
+| **Devis et contrats de cession** | Créer, envoyer, faire signer en ligne (Collectif), suivre la signature | [05](05%20-%20Devis%20et%20contrat.md) |
 | **Factures, paiements, dépenses** | Acompte, solde, avoir, encaissements, notes de frais | [06](06%20-%20Factures%20paiements%20depenses.md) |
 | **Feuille de route et espace artiste** | Horaires, hébergement, contacts, partage sur téléphone | [07](07%20-%20Feuille%20de%20route%20et%20espace%20artiste.md) |
 | **Social** | Cachets et heures du mois, à transmettre pour la paie | [08](08%20-%20Paie%20et%20social.md) |
 | **Modèle économique** (Mon modèle et Paratge) | Coût plateau, cotisations estimées, frais, prix à demander | [09](09%20-%20Piloter%20son%20activite.md) |
 | **Bòrd et exports** | Chiffre d'affaires, trésorerie, fichiers pour le comptable | [09](09%20-%20Piloter%20son%20activite.md) |
 | **Radar** | Ce qui manque ou ne colle pas avant qu'il soit trop tard | [09](09%20-%20Piloter%20son%20activite.md) |
+
+## Les formules
+
+Bòrd Pro existe en trois formules. Votre formule et ce qu'elle comprend se lisent dans **Ma structure → Compte et offre**.
+
+| | Découverte | Pilotage | Collectif |
+|---|---|---|---|
+| Dates | 10 au plus | Sans limite | Sans limite |
+| Contacts | 30 au plus | Sans limite | Sans limite |
+| Spectacles | 1 | Sans limite | Sans limite |
+| Accès (vous compris) | 1 | 1 | 5 |
+| Contrat de cession, devis, factures, paiements, dépenses | ✓ | ✓ | ✓ |
+| Radar, feuilles de route, documents de tournée, Social, exports pour le comptable, agenda, bilan détaillé, clauses libres du contrat | | ✓ | ✓ |
+| Paratge, Bòrd Artiste, signature en ligne du contrat | | | ✓ |
+
+Quand une limite est atteinte, vous gardez tout ce qui existe et pouvez le modifier : seule la création est bloquée. Les fiches indiquent **(Pilotage)** ou **(Collectif)** à côté d'une fonction réservée.
 
 ## Comment lire ces fiches
 
@@ -42,7 +58,7 @@ Bòrd Pro vous aide à vendre, organiser et chiffrer vos dates de tournée.
 | Créer une date | [04](04%20-%20Les%20dates.md) |
 | Confirmer, modifier, annuler ou reporter une date | [04](04%20-%20Les%20dates.md) |
 | Faire un devis | [05](05%20-%20Devis%20et%20contrat.md) |
-| Faire un contrat de cession et le faire signer | [05](05%20-%20Devis%20et%20contrat.md) |
+| Faire un contrat de cession et le faire signer (en ligne avec Collectif) | [05](05%20-%20Devis%20et%20contrat.md) |
 | Faire une facture d'acompte, de solde, un avoir | [06](06%20-%20Factures%20paiements%20depenses.md) |
 | Noter un paiement, une dépense, une note de frais | [06](06%20-%20Factures%20paiements%20depenses.md) |
 | Préparer et partager la feuille de route | [07](07%20-%20Feuille%20de%20route%20et%20espace%20artiste.md) |
@@ -74,7 +90,7 @@ Bòrd Pro vous aide à vendre, organiser et chiffrer vos dates de tournée.
 ## Ce que Bòrd Pro ne fait pas aujourd'hui
 
 - Il n'envoie pas vos devis, contrats et factures à votre place : vous les envoyez depuis votre messagerie.
-- Il ne fait pas signer le contrat en ligne : vous utilisez le service de votre choix, ou une signature à la main.
+- Il ne signe en ligne que le contrat de cession, et seulement avec la formule Collectif : pour un autre document, ou avec une autre formule, utilisez le service de votre choix ou une signature à la main.
 - Il ne calcule pas les bulletins de paie et ne fait pas les déclarations (DPAE…).
 - Il suit l'économie de vos tournées : ce n'est pas un logiciel de gestion de toute votre structure.
 - Il ne remplace pas un conseil juridique, social ou comptable.

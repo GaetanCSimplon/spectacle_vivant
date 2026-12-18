@@ -58,12 +58,14 @@ Le bouton **?** à côté d'un champ donne le format attendu.
 Elles s'ajoutent à tous vos contrats. Faites-les relire si elles engagent votre responsabilité.
 
 **Vos messages** (**Ma structure → Documents**)
-Vous pouvez réécrire les e-mails types (formulaire de l'organisateur, envoi du contrat, relance, fiche d'un contact) et les mentions des devis et factures. Les mots entre crochets, comme [Contact], sont remplacés automatiquement. Cliquez sur **Enregistrer** sous chaque bloc.
+Les mentions des devis et factures sont libres ; les clauses libres du contrat sont réservées à Pilotage et Collectif. Vous pouvez réécrire les e-mails types (formulaire de l'organisateur, envoi du contrat, relance, fiche d'un contact) et les mentions des devis et factures. Les mots entre crochets, comme [Contact], sont remplacés automatiquement. Cliquez sur **Enregistrer** sous chaque bloc.
 
 ## Comment je donne accès à quelqu'un qui m'aide ?
 
 1. **Ma structure → Accès**.
 2. Saisissez son adresse e-mail et cliquez sur **Envoyer l'invitation**.
+
+Les invitations sont réservées à la formule Collectif, qui compte 5 accès (vous compris) ; Découverte et Pilotage n'ont que le vôtre.
 
 Ce gestionnaire ne peut pas : supprimer une date, une fiche ou un spectacle, émettre une facture, marquer un contrat signé.
 Pour lui retirer l'accès : **Retirer**.
@@ -71,5 +73,6 @@ Pour lui retirer l'accès : **Retirer**.
 ## Comment je récupère ou supprime mes données ?
 
 **Ma structure → Compte et offre**
+- Votre formule (Découverte, Pilotage ou Collectif), ce que vous avez utilisé et le tableau des formules.
 - **Télécharger toutes mes données (ZIP)** : tout le contenu de votre compte.
 - **Supprimer ma structure et mes données** : demande le nom de la structure et votre mot de passe. Vous avez 30 jours pour annuler. Téléchargez d'abord vos données : les factures se conservent en principe 10 ans.

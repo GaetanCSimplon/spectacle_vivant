@@ -4,6 +4,8 @@
 
 ## Comment je prépare la feuille de route ?
 
+La feuille de route est réservée à Pilotage et Collectif. Si votre structure repasse en Découverte, vos feuilles existantes restent lisibles et leurs liens actifs, mais on ne les modifie plus.
+
 1. Sur la date, ouvrez la feuille de route (volet **R**, Régie).
 2. **Programme** : **+ Ajouter un créneau** : type (arrivée, balances, repas, concert, départ, autre), jour, **heure**, intitulé, note.
 3. Complétez **Hébergement**, **Repas**, **Contacts** et **Équipe** (**+ Ajouter une personne**).
@@ -28,6 +30,8 @@ Dans **Documents pour l'équipe** : titre, fichier (PDF, JPEG, PNG, 10 Mo maximu
 Dans **Régie de tournée**, cliquez sur **Envoyer une demande de régie à l'organisateur**.
 
 ## Côté artiste : que puis-je faire depuis mon téléphone ?
+
+Le compte personnel de l'artiste (Bòrd Artiste), et la déclaration de dépenses par l'équipe, sont réservés à Collectif. Le lien de la feuille de route, lui, fonctionne avec Pilotage.
 
 Avec le lien reçu, ou avec votre compte :
 - voir **Ma prochaine date** (heure, rendez-vous, lieu) ;

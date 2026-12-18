@@ -6,6 +6,8 @@
 
 ## Mon modèle économique : à quoi ça sert ?
 
+Mon modèle et Paratge sont réservés à la formule Collectif.
+
 Avant de donner un prix à un organisateur, il faut savoir ce que la date vous coûte. Dans Bòrd Pro, deux écrans travaillent ensemble :
 
 - **Mon modèle**, sur chaque spectacle : vos coûts ;
@@ -96,7 +98,7 @@ La commission d'un chargé de diffusion ou d'un agent n'est pas prévue : si vou
 
 **Accueil** : solde de trésorerie de l'année, **Reste à encaisser**, **Alertes et rappels**, **Prochaines dates**.
 
-**Bòrd** : trois onglets, **Tableau de bord**, **Dépenses**, **Documents émis**.
+**Bòrd** (le bilan détaillé, avec le prévu et le réel, est réservé à Pilotage et Collectif) : trois onglets, **Tableau de bord**, **Dépenses**, **Documents émis**.
 1. Choisissez **Mon chiffre d'affaires** ou **Ma trésorerie**.
 2. Filtrez par période, spectacle, statut, chiffres à afficher (prévisionnel, signé, facturé HT).
 3. **Filtrer**.
@@ -105,11 +107,15 @@ En clair : le chiffre d'affaires, c'est ce que vous vendez ; la trésorerie, c'e
 
 ## Comment j'exporte pour mon comptable ?
 
+Pilotage et Collectif.
+
 1. **Exporter mes chiffres (CSV)** (Accueil ou **Ma structure → Compte et offre**).
 2. Choisissez les dates **Du** et **Au**.
 3. Téléchargez : **Factures et avoirs émis**, **Recettes (paiements reçus)**, **Dépenses**.
 
 ## C'est quoi, Radar ?
+
+Radar est réservé à Pilotage et Collectif.
 
 Radar relit vos dates et votre structure et signale ce qui manque ou ne colle pas. Il ne modifie rien et ne bloque rien.
 

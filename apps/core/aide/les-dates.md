@@ -13,6 +13,8 @@
 
 ## Comment je crée une date ?
 
+Avec la formule Découverte, vous pouvez avoir 10 dates au plus : au-delà, la création est refusée (supprimer une date libère une place). Les dates existantes restent modifiables.
+
 Cliquez sur **+ Nouvelle date**. Cinq étapes :
 
 1. **Spectacle** : **Choisir un spectacle existant** ou **Créer un nouveau spectacle** (titre, durée, prix indicatif, puis **Créer et continuer**).
@@ -76,7 +78,7 @@ Impossible si un devis, une facture ou un avoir a été émis : annulez la date 
 
 ## Comment je la mets dans mon agenda ?
 
-**Autres actions → Ajouter à mon agenda** : un fichier s'ouvre dans votre agenda. Si la date change ensuite d'état, l'agenda ne se met pas à jour tout seul.
+(Pilotage) **Autres actions → Ajouter à mon agenda** : un fichier s'ouvre dans votre agenda. Si la date change ensuite d'état, l'agenda ne se met pas à jour tout seul.
 
 ## Comment je suis l'avancement et je clôture ?
 
