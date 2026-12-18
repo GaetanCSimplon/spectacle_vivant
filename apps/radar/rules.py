@@ -70,6 +70,12 @@ class Finding:
         return text[:1].upper() + text[1:]
 
     @property
+    def bare_message(self):
+        """Inside a card titled with its date or "Ma structure", neither prefix is repeated."""
+        text = self.short_message.removeprefix("Ma structure : ")
+        return text[:1].upper() + text[1:]
+
+    @property
     def severity_label(self):
         return SEVERITIES[self.severity]
 
@@ -300,14 +306,14 @@ def rad_20_roadmap_times(gig, today, horizon=ROADMAP_DAYS):
 
 def rad_22_times_out_of_order(gig):
     times = [
-        (_("l'arrivée"), gig.get_in_time),
-        (_("les balances"), gig.soundcheck_time),
-        (_("le concert"), gig.performance_time),
+        (_("l'heure de l'arrivée"), _("celle de l'arrivée"), gig.get_in_time),
+        (_("l'heure des balances"), _("celle des balances"), gig.soundcheck_time),
+        (_("l'heure du concert"), _("celle du concert"), gig.performance_time),
     ]
-    given = [(label, value) for label, value in times if value is not None]
-    for (before, first), (after, second) in zip(given, given[1:], strict=False):
+    given = [(heard, other, value) for heard, other, value in times if value is not None]
+    for (before, _x, first), (_y, after, second) in zip(given, given[1:], strict=False):
         if first > second:
-            message = _("%(gig)s : %(before)s est prévue après %(after)s.") % {
+            message = _("%(gig)s : %(before)s est après %(after)s.") % {
                 "gig": _label(gig),
                 "before": before,
                 "after": after,

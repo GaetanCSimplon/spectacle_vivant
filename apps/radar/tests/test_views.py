@@ -24,7 +24,9 @@ def test_the_page_lists_the_findings_with_a_way_to_correct(client):
 
     assert "Ce qui coince" in content
     assert "Important" in content  # the structure has no SIRET
-    assert "le prix de cession n&#x27;est pas renseigné" in content
+    assert "Le prix de cession n&#x27;est pas renseigné" in content
+    assert f"{gig.date:%d/%m/%Y} : " not in content  # the date is in the card title, not repeated
+    assert "Ma structure : le SIRET" not in content  # the card title says it
     assert reverse("gigs:price", args=[gig.pk]) in content
     assert "Pourquoi cette alerte ?" in content
 
@@ -88,15 +90,32 @@ def test_the_list_marks_a_date_with_points_to_look_at(client):
     assert "n&#x27;a ni adresse ni ville" in content
 
 
-def test_the_page_groups_by_severity_with_one_main_button(client):
+def test_the_page_groups_by_date_with_the_structure_first_and_one_main_button(client):
     membership = MembershipFactory()  # no SIRET nor bank details: several findings
     client.force_login(membership.user)
-    GigFactory(tenant=membership.tenant, price="0.00")
+    late = GigFactory(
+        tenant=membership.tenant,
+        price="0.00",
+        date=datetime.date.today() + datetime.timedelta(days=60),
+    )
+    soon = GigFactory(
+        tenant=membership.tenant,
+        price="0.00",
+        date=datetime.date.today() + datetime.timedelta(days=30),
+    )
 
     response = client.get(reverse("radar:radar"))
     content = response.content.decode()
-    counts = response.context["counts"]
+    groups = response.context["groups"]
 
-    assert 'id="radar-important"' in content
-    assert counts["important"] + counts["fix"] + counts["know"] == len(response.context["findings"])
+    assert [g for g, _found in groups] == [None, soon, late]
+    assert response.context["dates_count"] == 2
+    assert response.context["primary"].severity == "important"
     assert content.count("btn-primary") == 1
+
+
+def test_a_member_sees_the_page_too(client):
+    membership = MembershipFactory(role="member")
+    client.force_login(membership.user)
+
+    assert client.get(reverse("radar:radar")).status_code == 200

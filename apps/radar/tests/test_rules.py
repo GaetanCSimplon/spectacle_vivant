@@ -104,6 +104,8 @@ def test_rad_22_flags_times_in_the_wrong_order_and_ignores_empty_ones():
     gap = _gig(get_in_time=T(16), performance_time=T(21))
 
     assert _codes(rules.gig_findings(wrong, TODAY)) == ["RAD-22"]
+    message = str(rules.gig_findings(wrong, TODAY)[0].message)
+    assert message.endswith("l'heure de l'arrivée est après celle des balances.")
     assert rules.gig_findings(gap, TODAY) == []
 
 
