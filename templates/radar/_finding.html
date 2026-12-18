@@ -1,6 +1,6 @@
 {% load i18n %}
 {% comment %}One alert: severity pill, message, "Corriger" button, "Pourquoi" disclosure. `bare` = also without "Ma structure : " (the page); `short` = message without the date prefix; `primary` = the one main-action button (page only); `card` = boxed, for the modal.{% endcomment %}
-<li x-data="{ why: false }" class="flex flex-wrap items-center gap-x-3 gap-y-2 {% if card %}rounded-xl border border-page-line border-l-4 bg-white px-4 py-3 shadow-sm {% if finding.severity == 'important' %}border-l-red-700{% elif finding.severity == 'fix' %}border-l-amber-700{% else %}border-l-gray-400{% endif %}{% else %}px-4 py-3{% endif %}">
+<li x-data="{ why: false }" class="flex flex-wrap items-center gap-x-3 gap-y-2 {% if card %}rounded-xl border border-page-line border-l-4 bg-white px-4 py-3 {% if finding.severity == 'important' %}border-l-red-700{% elif finding.severity == 'fix' %}border-l-amber-700{% else %}border-l-gray-400{% endif %}{% else %}px-4 py-3{% endif %}">
   <span class="pill shrink-0 {% if finding.severity == 'important' %}pill-bad{% elif finding.severity == 'fix' %}pill-warn{% else %}pill-neutral{% endif %}">{{ finding.severity_label }}</span>
   <p class="!m-0 w-full text-sm text-stone-800 sm:w-auto sm:min-w-0 sm:flex-1">{% if bare %}{{ finding.bare_message }}{% elif short %}{{ finding.short_message }}{% else %}{{ finding.message }}{% endif %}</p>
   <div class="flex w-full flex-wrap items-center gap-2">
