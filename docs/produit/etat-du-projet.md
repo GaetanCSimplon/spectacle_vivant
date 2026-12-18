@@ -1,6 +1,6 @@
 # État du projet — Bòrd Pro
 
-**Mis à jour le 2026-12-16 (formules et retours de la recette du 10/12 faits, pas encore livrés ; prochain chantier : les abonnements).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
+**Mis à jour le 2026-12-18 (encyclopédie du Bòrd faite, pas encore livrée ; formules, retours de la recette du 10/12 et signature en ligne faits, pas encore livrés).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
 
 **Règle de tenue** : je mets cette page à jour à chaque PR fusionnée qui change une ligne ci-dessous (la date en tête fait foi).
 
@@ -11,6 +11,7 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 | Sujet | État | Qui agit |
 |---|---|---|
 | **Abonnements Stripe** (`docs/fonctionnalites/abonnements.md`) | Plan validé (2026-12-11), cinq PR à faire. **La prochaine livraison les inclura** (décision du 2026-12-16) | Moi, puis utilisateur |
+| **Encyclopédie du Bòrd** (aide intégrée, `docs/fonctionnalites/encyclopedie-du-bord.md`) | Trois PR faites : pages publiques `/aide/` (fiches Markdown dans `apps/core/aide/`), bulles « ? » sur six écrans, fiches alignées sur `main` (formules, signature). Pas encore livrée (avec les abonnements). Reste : relire les fiches dans l'application (ordinateur et téléphone), essayer les bulles dans un navigateur, texte de la signature en ligne à valider par le juriste | Utilisateur |
 | **Formules** (`docs/fonctionnalites/formules.md`) | Quatre PR faites et fusionnées, pas encore livrées | — |
 | **Retours de la recette du 10/12** (`docs/fonctionnalites/retours-recette-10-12.md`) | Sept PR fusionnées, pas encore livrées. Reste : les liens « Ouvrir dans… » sur un vrai téléphone, les points en suspens du fichier de suivi | Utilisateur et associé |
 | **Bòrd Artiste** (`docs/fonctionnalites/application-artiste.md`) | Livré (`v2026-12-09`, #484 à #486) : espace équipe enrichi, compte personnel par invitation, « Mes cachets / Mes heures », icône sur l'écran d'accueil. Reste : tester l'e-mail d'invitation par Brevo, essayer sur un vrai téléphone (iPhone surtout), faire relire le paragraphe de confidentialité sur les comptes artistes, vérifier la règle « 1 cachet = 12 h » | Utilisateur |

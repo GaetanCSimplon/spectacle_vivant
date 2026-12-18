@@ -69,13 +69,14 @@ Une migration qui a ajouté des colonnes ne se défait pas automatiquement : rev
 - **Retours de la recette du 10/12** (#499 à #506) : un seul résultat par date (coût employeur inclus), coût réel saisi à la main, frais annexes, provision et marge par spectacle, « Contre-proposition », Bord en deux lignes (HT / TTC), bandeaux de changement dans l'espace artiste, liens « Ouvrir dans… ».
 - **Abonnements Stripe** (#508 à #515) : « Compte et offre », webhook `/stripe/webhook/`, Découverte gratuite 1 an, accès artistes en plus, blocage à la résiliation, suppression de compte qui résilie. Derrière `SUBSCRIPTIONS_ENABLED` (éteint : rien ne change, Stripe jamais appelé).
 - **Signature électronique intégrée, F-46** (#516 à #521) : envoi depuis l'onglet Contrat, code par e-mail, dossier de preuve, certificat PDF, contrat marqué « signé » ; Collectif et propriétaire seulement. Sentry masque les liens `/signer/…`, `/contrat-partage/…`, `/mes-informations/…`.
+- **Encyclopédie du Bòrd** (#523, #525 et la PR des fiches) : aide publique `/aide/` (sans connexion, dans le sitemap), bulles « ? » sur six écrans, fiches alignées sur les formules et la signature. Aucune migration ; nouvelle dépendance `markdown-it-py`.
 - Django 5.2.20 (#509), e-mails de démonstration en ASCII (#500).
 
 ### Migrations (7, toutes additives : ni suppression ni transformation de données)
 `catalog/0011`, `gigs/0019`, `tenants/0026`, `0027`, `0028`, `0029`, `documents/0020`.
 
 ### Dépendances et variables d'environnement
-- Nouvelle dépendance : `stripe==17.1.0`.
+- Nouvelles dépendances : `stripe==17.1.0`, `markdown-it-py`.
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (facultatives tant que l'interrupteur est éteint) ; `SUBSCRIPTIONS_ENABLED` : laisser à `False`.
 
 ### Décisions structurantes
@@ -86,7 +87,7 @@ Une migration qui a ajouté des colonnes ne se défait pas automatiquement : rev
 
 ### À vérifier
 **Avant de livrer** : CI et `audit` verts ; sauvegarde manuelle de la base ; après déploiement, structures existantes bien en Collectif offert ; `check --deploy` avec les variables de production.
-**Navigateur** : onglet Contrat (modale d'envoi, statut, relance, annulation) ; page de signature à 375 px et certificat PDF à l'œil ; confidentialité et « Supprimer ma structure » ; liens « Ouvrir dans… » sur un vrai téléphone ; Bord, fiche date, « Et si… ».
+**Navigateur** : pages `/aide/` et bulles « ? » (ouverture, Échap, 375 px) ; onglet Contrat (modale d'envoi, statut, relance, annulation) ; page de signature à 375 px et certificat PDF à l'œil ; confidentialité et « Supprimer ma structure » ; liens « Ouvrir dans… » sur un vrai téléphone ; Bord, fiche date, « Et si… ».
 **Avant d'allumer `SUBSCRIPTIONS_ENABLED`** : essai réel en mode test Stripe (Checkout, portail, `stripe listen`, accès de l'associé au compte test et catalogue) ; webhook déclaré avec `checkout.session.completed`, `customer.subscription.created`, `updated`, `deleted`, `trial_will_end` ; rappel de fin d'essai du Dashboard Stripe désactivé ; portail sans accès artiste sur Pilotage ; prix de `PRICES` (`billing.py`) alignés sur Stripe ; mentions légales des factures d'abonnement (associé et comptable).
 **Juriste (bp14)** : texte du certificat, mention « Bon pour accord », durée maximale de conservation des preuves (`[À compléter]` dans la confidentialité), CTR-14 (exonération de TVA).
 
