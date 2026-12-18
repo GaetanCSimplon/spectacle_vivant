@@ -52,7 +52,7 @@
         <div class="flex flex-wrap gap-3">
           <form method="post" action="{% url 'documents:signature-remind' gig.pk %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-secondary">{% translate "Relancer" %}</button>
+            <button type="submit" class="btn btn-primary">{% translate "Relancer" %}</button>
           </form>
           <a href="{% url 'documents:signature-cancel' gig.pk %}" class="btn btn-secondary">{% translate "Annuler la demande" %}</a>
         </div>
@@ -65,7 +65,7 @@
       {% else %}
         {% if sig_request.status == 'expired' %}<p>{% translate "La dernière demande a expiré sans être signée." %}</p>{% endif %}
         {% if can_sign %}
-          <p>{% translate "Vous signez en premier (« Bon pour accord »), puis l'organisateur reçoit un lien et un code par e-mail." %}</p>
+          <p>{% translate "Vous signez en premier (« Bon pour accord »), puis l'organisateur reçoit un lien et un code par e-mail." %}</p>
           <a href="{% url 'documents:signature-send' gig.pk %}" hx-get="{% url 'documents:signature-send' gig.pk %}" hx-target="#radar-modal" hx-swap="innerHTML" class="btn btn-primary">{% translate "Envoyer pour signature" %}</a>
         {% endif %}
       {% endif %}
@@ -73,7 +73,7 @@
     {% endif %}
   {% endif %}
   <div class="mb-5 flex flex-wrap items-start gap-3">
-    {% if can_mark_sent %}
+    {% if can_mark_sent and not signature_pending %}
       <div class="card w-full space-y-2 text-sm">
         <p class="font-semibold">{% translate "Envoyer à l'organisateur" %}</p>
         {% if mail %}
@@ -108,16 +108,19 @@
     {% if can_generate %}
       <form method="post" action="{% url 'documents:contract-generate' gig.pk %}" >
         {% csrf_token %}
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn {% if signature_pending %}btn-secondary{% else %}btn-primary{% endif %}"{% if signature_pending %} disabled aria-describedby="generate-blocked"{% endif %}>
           {% if versions %}{% translate "Générer une nouvelle version" %}{% else %}{% translate "Générer le contrat" %}{% endif %}
         </button>
       </form>
+      {% if signature_pending %}<p id="generate-blocked" class="w-full text-sm text-gray-600">{% translate "Annulez la demande de signature pour générer une nouvelle version." %}</p>{% endif %}
       <a href="{% url 'documents:contract-preview' gig.pk %}" target="_blank" class="btn btn-secondary">
         {% translate "Aperçu avant génération" %}
       </a>
+      {% if not signature_pending %}
       <a href="{% url 'documents:contract-complete' gig.pk %}" class="btn btn-secondary">
         {% translate "Compléter le contrat" %}
       </a>
+      {% endif %}
     {% endif %}
   </div>
 

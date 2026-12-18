@@ -8,7 +8,7 @@
 {% block content %}
   <h1>{% translate "Contrat à signer" %}</h1>
   <p class="mb-3">
-    {% blocktranslate with tenant=sig_request.tenant.name %}<strong>{{ tenant }}</strong> vous envoie le contrat de cession ci-dessous. Lisez-le, puis signez en trois gestes : votre nom, la case « Bon pour accord », le code reçu par e-mail.{% endblocktranslate %}
+    {% blocktranslate with tenant=sig_request.tenant.name %}<strong>{{ tenant }}</strong> vous envoie le contrat de cession ci-dessous. Lisez-le, puis signez en trois gestes : votre nom, la case « Bon pour accord », le code reçu par e-mail.{% endblocktranslate %}
   </p>
   <dl class="card-context mb-4 rounded-xl px-4 py-3 text-sm">
     <div><dt class="inline font-semibold">{% translate "Spectacle" %} :</dt> <dd class="inline">{{ gig.show.title }}</dd></div>

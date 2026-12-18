@@ -27,7 +27,7 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : tableau enveloppé dans le HTML rendu ; test des ancres toujours vert ; Chromium à 375 px (aucune colonne coupée, pas de défilement de la page entière).
   - Documents à relire : encyclopedie-du-bord.md ; CLAUDE.md §6.3 (pages d'aide publiques, sans donnée).
   - Risques : page publique sans connexion : rien sur la structure ne doit y apparaître.
-- [ ] PR 3 — Page Contrat pendant une signature
+- [x] PR 3 — Page Contrat pendant une signature
   - Objectif : demande en cours → « Générer une nouvelle version » n'est plus corail (inactif, avec « Annulez la demande de signature pour générer une nouvelle version »), bloc « Envoyer à l'organisateur » masqué, « Relancer » devient l'action principale. Page publique de signature : espaces insécables dans « « Bon pour accord » ».
   - Fichiers : templates/documents/contract_history.html, templates/documents/signature/_send_form.html, gabarit public de signature (templates/documents/signature/).
   - Tests : avec demande en cours (pas de corail sur Générer, bloc d'envoi absent, Relancer principal) ; sans demande (inchangé).
@@ -80,12 +80,15 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — Encyclopédie : bleu nuit de l'aide, jamais de corail ; l'ambre du « Piège » est gardé car il signale un vrai risque (couleur d'état, pas décorative).
 - 2026-12-18 — Encyclopédie : conventions Markdown `> **Piège** …` et `> **Astuce** …` pour les encadrés ; « (Pilotage) » et « (Collectif) » deviennent des pastilles ; le sommaire en cartes est repéré par l'en-tête « Fonctionnalité ».
 
+- 2026-12-18 — Page Contrat : pendant une demande de signature, « Compléter le contrat », « Envoyer à l'organisateur » et « Marquer comme envoyé » sont masqués ; « Aperçu avant génération » et « Marquer comme signé » restent.
+
 ## Points en suspens
 - Encyclopédie : recherche des titres (option de la PR 8, non faite) ; libellé accessible des liens « 01 », « 02 » des cartes du sommaire ; capture de la page vue par un utilisateur connecté.
 - Contrôler dans Chromium le bouton « Voir ce qui débloque » (Paratge, propriétaire) avec la nouvelle taille.
 - Les boutons de 32 px de Radar s'écartent des 44 px du reste de l'application : à confirmer pour les autres PR.
 - Relecture par l'associé des textes de « Compte et offre » (PR 6).
 - Aperçu du PDF sur la page publique de signature : blanc dans le Chromium de test, à vérifier sur un vrai téléphone (iPhone surtout).
+- Espaces insécables : le libellé du formulaire Python `apps/documents/forms.py:321` (« Bon pour accord : je signe… ») garde des espaces normales ; captures Chromium de la PR 3 et page Contrat vue par un gestionnaire non vérifiées.
 - Non inventoriés : « Mon espace » d'un artiste connecté, e-mails ; audit axe-core à refaire en fin de chantier.
 
 ## Journal
@@ -93,3 +96,4 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — PR 1 (Radar) terminée : regroupement par date, modale refaite, RAD-22 corrigé ; pytest apps/radar et ruff verts.
 - 2026-12-18 — PR 2 (Encyclopédie sur téléphone) terminée : les tableaux défilaient déjà dans leur cadre, ajout d'une ombre de défilement et du `tabindex` ; barre « Sommaire » / « Me connecter » ou « Retour à l'application » ; pytest apps/core et ruff verts.
 - 2026-12-18 — PR 8 (Encyclopédie : navigation et apparence) terminée d'après la maquette validée : menu des fiches et table des matières (repliés sur téléphone), bandeau nuit, encadrés Piège/Astuce, pastilles Pilotage/Collectif, sommaire en cartes ; recherche des titres non faite (option). Le lien « Retour au sommaire » est retiré des fiches (la barre du haut le remplace) ; les « Deux pièges » du sommaire deviennent deux encadrés.
+- 2026-12-18 — PR 3 (Page Contrat pendant une signature) terminée : `signature_pending` dans le contexte, Relancer principal, Générer inactif avec explication, blocs d'envoi masqués, espaces insécables sur « Bon pour accord » ; pytest apps/documents et ruff verts.
