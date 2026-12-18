@@ -61,7 +61,23 @@ Après une modification : **Générer une nouvelle version**.
 
 L'application ne joint pas de fichier : le message contient un lien de téléchargement **valable 7 jours**. Vous pouvez aussi **Télécharger** le contrat et le joindre vous-même.
 
-## Comment je fais signer le contrat ?
+## Comment je fais signer le contrat en ligne ? (Collectif)
+
+Réservé au propriétaire, avec la formule Collectif, sur une date confirmée.
+
+1. Sur la date, ouvrez l'onglet **Contrat**, puis cliquez sur **Envoyer pour signature**.
+2. Vérifiez la version annoncée, puis **Signer et envoyer** : vous signez d'abord (« Bon pour accord »), l'organisateur reçoit ensuite un lien par e-mail.
+3. L'organisateur lit le contrat, coche **Bon pour accord**, reçoit un code par e-mail (valable 10 minutes) et signe.
+4. Le contrat passe en **signé**, et vous recevez, comme l'organisateur, le contrat et un **certificat de signature** (PDF) par e-mail. Le certificat se télécharge aussi dans l'onglet **Contrat**.
+
+Le lien de l'organisateur est valable 30 jours. En attendant sa signature :
+- **Relancer** envoie un nouveau lien (l'ancien ne marche plus) ;
+- **Annuler la demande** vous permet de modifier le contrat et de le régénérer ;
+- le contrat ne peut pas être régénéré, et on ne peut pas le marquer signé à la main.
+
+## Comment je fais signer le contrat à la main, ou avec un autre service ?
+
+Sans Collectif, ou si vous préférez.
 
 1. **Télécharger** la dernière version.
 2. Faites-la signer avec le service de signature de votre choix, ou à la main puis scannée.

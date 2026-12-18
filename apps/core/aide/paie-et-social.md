@@ -2,6 +2,8 @@
 
 [Retour au sommaire](00%20-%20Sommaire.md)
 
+**Social** est réservé à Pilotage et Collectif.
+
 ⚠️ Bòrd Pro **prépare** les informations de paie. Il ne calcule pas les bulletins et ne déclare rien. La DPAE et les contrats de travail restent à faire par vous ou par votre prestataire.
 
 ## Comment je saisis les cachets d'une date ?

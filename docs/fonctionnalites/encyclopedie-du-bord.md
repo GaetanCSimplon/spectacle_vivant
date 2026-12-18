@@ -25,7 +25,7 @@ Rendre le mode d'emploi de Bòrd Pro (fiches 00 à 10 écrites en Markdown) lisi
   - Tests : chaque écran contient le bon lien ; chaque ancre visée existe vraiment dans la fiche (un titre renommé fait échouer le test).
   - Documents à relire : DESIGN.md (bleu réservé à l'aide, jamais de corail)
   - Risques : accessibilité (`aria-expanded`, Échap, focus, pas de débordement à 375 px) ; les textes courts sont dans les gabarits et doivent rester cohérents avec les fiches.
-- [ ] PR 3 — Fiches alignées sur `main`
+- [x] PR 3 — Fiches alignées sur `main`
   - Objectif : mettre à jour le sommaire (signature en ligne F-46, « Deux pièges »), les fiches 01, 04, 07, 08 et 09 (formules) et la fiche 05 (signature). Claude rédige les corrections à partir du code ; l'utilisateur valide le texte avant le commit.
   - Fichiers : `apps/core/aide/*.md` uniquement.
   - Tests : le test des ancres de la PR 2 reste vert.
@@ -45,7 +45,11 @@ Rendre le mode d'emploi de Bòrd Pro (fiches 00 à 10 écrites en Markdown) lisi
 - 2026-12-18 — Exception « pages d'aide publiques » ajoutée à CLAUDE.md §6.3 avec l'accord de l'utilisateur.
 - 2026-12-18 — Bulle « Mon modèle » dans la carte du spectacle (pas de page propre) ; une seule bulle pour tout le wizard « Nouvelle date ».
 
+- 2026-12-18 — PR 3 : les « Deux pièges » du sommaire sont gardés (bugs P1 non corrigés) ; la fiche 06 n'est pas modifiée. Les fiches indiquent « Pilotage » ou « Collectif » à côté des fonctions réservées ; le sommaire a un tableau « Les formules » tiré de `plans.py`.
+
 ## Points en suspens
+- Le tableau « Les formules » et les mentions de formule sont écrits à la main : à remettre à jour si `apps/tenants/plans.py` change.
+- Parcours de signature en ligne (fiche 05) écrit d'après les gabarits, pas essayé dans un navigateur ; textes du certificat et de l'e-mail à valider par le juriste (bp14).
 - Si les bugs P1 (facture d'acompte à 0 €, report d'une date) sont corrigés avant la livraison, retirer ou réécrire les « Deux pièges » du sommaire et les fiches 04 et 06.
 - Bulles : vérifier dans un navigateur (ouverture, Échap, 375 px) ; le « ? » est dans le `<h1>`, donc dans son nom accessible : à sortir du titre si cela gêne.
 - Relecture des fiches en cliquant dans l'application, sur ordinateur et sur téléphone, avant livraison.
@@ -57,3 +61,4 @@ Rendre le mode d'emploi de Bòrd Pro (fiches 00 à 10 écrites en Markdown) lisi
 - 2026-12-18 — PR 1 terminée : tests de `apps/core` verts (hors `test_tenant_coverage`, déjà en échec sur `main`), rendu vérifié dans Chromium à 1440 et 375 px.
 - 2026-12-18 — PR 2 implémentée sur `feature/encyclopedie-du-bord-bulles` : composant `_page_help.html`, six bulles (« Mon modèle » dans `catalog/_model_card.html`, une seule bulle dans `wizard_base.html`), test `test_page_help.py` (ancres vérifiées sur les fiches rendues).
 - 2026-12-18 — PR 2 terminée : `ruff` propre, tests des applications touchées verts ; suite complète au push.
+- 2026-12-18 — PR 3 terminée sur `feature/encyclopedie-du-bord-fiches` : sommaire, fiches 01, 04, 05, 07, 08, 09 alignées ; `ruff` propre, tests de `apps/core` verts (hors `test_tenant_coverage`, déjà en échec sur `main`).
