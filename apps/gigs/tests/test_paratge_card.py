@@ -103,7 +103,7 @@ def test_the_owner_sees_the_card_and_no_figure_on_missing_data(client):
     _login(client, gig.tenant)
     url = reverse("gigs:detail", args=[gig.pk])
 
-    assert "Solde prévisionnel (estimation)" in client.get(url).content.decode()
+    assert "Solde prévisionnel</p>" in client.get(url).content.decode()
 
     gig.show.artist_fee = None
     gig.show.save()
@@ -195,3 +195,36 @@ def test_the_card_explains_why_its_balance_differs(client):
 
     assert "Ce solde diffère des « restes » de la date" in text
     assert "provision pour imprévus de 5 %" in text
+
+
+def test_a_date_without_paratge_figures_says_what_is_missing_and_links_the_show(client):
+    tenant = TenantFactory()
+    gig = GigFactory(
+        tenant=tenant,
+        show=ShowFactory(tenant=tenant, artists_count=None, artist_fee=None),
+        price=D("2500"),
+    )
+    _login(client, tenant)
+
+    html = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
+
+    assert "il manque sur le spectacle" in html
+    assert "Compléter le spectacle" in html
+    assert "Et si…" not in html
+
+
+def test_the_calculated_paratge_volet_shows_estimated_figures(client):
+    gig = _gig()
+    _login(client, gig.tenant)
+
+    html = client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
+
+    assert "Prix plancher" in html and "estimation" in html
+    assert "Compléter le spectacle" not in html
+
+
+def test_a_manager_does_not_see_the_paratge_volet(client):
+    gig = _gig()
+    _login(client, gig.tenant, Membership.Role.MEMBER)
+
+    assert 'id="paratge"' not in client.get(reverse("gigs:detail", args=[gig.pk])).content.decode()
