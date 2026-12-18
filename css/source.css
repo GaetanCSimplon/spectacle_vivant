@@ -557,6 +557,47 @@
   }
 
   /* min-w-0: in a grid or flex row a card never grows past its column because of a long word. */
+  /* Help sheets (templates/help/page.html): the text comes from Markdown, so its raw elements are
+     styled here. Tables scroll sideways inside their own box on a phone. */
+  .help-content {
+    @apply space-y-3 text-sm leading-relaxed text-gray-800;
+    overflow-wrap: normal; /* undo the card's wrap-anywhere: it cut « Fiche » and « 09 » in two */
+  }
+  .help-content h1 {
+    @apply text-2xl;
+  }
+  .help-content h2 {
+    @apply pt-3 text-lg font-semibold text-gray-900;
+  }
+  .help-content h3 {
+    @apply pt-2 text-base font-semibold text-gray-900;
+  }
+  .help-content a {
+    @apply text-blue-700 underline;
+  }
+  .help-content ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+  .help-content ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
+  .help-content blockquote {
+    @apply border-l-4 border-gray-300 pl-3 text-gray-700;
+  }
+  .help-content .help-table {
+    @apply overflow-x-auto;
+  }
+  .help-content table {
+    @apply w-full border-collapse text-left;
+  }
+  .help-content th,
+  .help-content td {
+    @apply border border-gray-300 px-2 py-1 align-top;
+  }
+  .help-content th {
+    @apply bg-gray-50 font-semibold whitespace-nowrap;
+  }
+
   .card {
     @apply wrap-anywhere min-w-0 rounded-xl border bg-white p-4;
     border-color: var(--bord-card-line);

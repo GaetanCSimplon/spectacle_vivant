@@ -122,14 +122,16 @@ def test_robots_txt_opens_only_the_presentation_pages_when_indexable(client, set
     body = client.get(reverse("robots")).content.decode()
 
     assert "Allow: /$" in body and "Allow: /fonctionnalites/" in body
+    assert "Allow: /aide/" in body
     assert "Disallow: /" in body
     assert "Sitemap: http://testserver/sitemap.xml" in body
 
 
-def test_the_sitemap_lists_only_the_presentation_pages(client):
+def test_the_sitemap_lists_only_the_presentation_and_help_pages(client):
     body = client.get(reverse("sitemap")).content.decode()
 
-    assert body.count("<loc>") == 3
+    assert body.count("<loc>") == 3 + 11  # presentation pages + help sheets
+    assert "/aide/" in body
     assert "/fonctionnalites/" in body and "/contact/" in body
     assert "/dates/" not in body and "/accounts/" not in body
 

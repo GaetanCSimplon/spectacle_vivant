@@ -240,7 +240,7 @@ Un utilisateur = une structure en MVP (modèle `Membership` prêt pour plusieurs
 
 - Navigation principale : **Accueil · Bòrd · Dates · Social · Contacts** (5 entrées), plus **Ma structure** en pied de menu pour tout le paramétrage (fiche, équipe, spectacles, documents, compte).
 - Wizards pour les créations complexes (date, onboarding).
-- Tooltips contextuels ; textes d'aide courts. Messages d'erreur en français, compréhensibles.
+- Aide intégrée publique sous `/aide/` (l'Encyclopédie du Bòrd, fiches en Markdown dans `apps/core/aide/`). Tooltips contextuels ; textes d'aide courts. Messages d'erreur en français, compréhensibles.
 - Actions primaires évidentes (un bouton principal par écran).
 - Tous les écrans utilisables à une main sur smartphone.
 
