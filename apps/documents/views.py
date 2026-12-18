@@ -117,6 +117,7 @@ class ContractHistoryView(TenantScopedMixin, View):
             "can_add_signed_pdf": signed and not contract.signed_pdf,
             "e_signature": has_feature(request.tenant, "e_signature"),
             "sig_request": sig_request,
+            "signature_pending": bool(contract and contract.pending_signature),
             "sig_opened": sig_request.events.filter(kind="opened").first() if sig_request else None,
             "sig_certificate": bool(
                 contract and contract.signature_requests.exclude(certificate_file="").exists()

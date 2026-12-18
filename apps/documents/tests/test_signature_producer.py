@@ -165,3 +165,16 @@ def test_login_is_required(client, owner):
     _, gig, _ = owner
     client.logout()
     assert _send(client, gig).status_code == 302
+
+
+def test_contract_page_while_a_signature_is_pending(client, owner):
+    _, gig, _ = owner
+    before = client.get(_url("contract-history", gig)).content.decode()
+    assert "Envoyer à l'organisateur" in before and "Compléter le contrat" in before
+    assert "Annulez la demande de signature" not in before
+    _send(client, gig)
+    page = client.get(_url("contract-history", gig)).content.decode()
+    assert "Annulez la demande de signature pour générer une nouvelle version" in page
+    assert "Envoyer à l'organisateur" not in page and "Compléter le contrat" not in page
+    assert 'btn btn-secondary" disabled' in page
+    assert page.count("btn-primary") == 1  # only "Relancer"

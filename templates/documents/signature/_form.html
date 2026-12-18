@@ -25,7 +25,7 @@
       </div>
       <label class="flex items-start gap-2">
         <input type="checkbox" name="accept" value="1" class="mt-1"{% if accepted %} checked{% endif %}{% if step == "code" %} onclick="return false"{% endif %} required>
-        <span>{% translate "Bon pour accord : j'ai lu le contrat et je l'accepte." %}</span>
+        <span>{% translate "Bon pour accord : j'ai lu le contrat et je l'accepte." %}</span>
       </label>
       {% if step == "code" %}
         <div class="field">

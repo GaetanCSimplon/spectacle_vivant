@@ -290,3 +290,10 @@ def test_certificate_of_another_tenant_is_not_reachable(client, sent):
     other = GigFactory(status=Gig.Status.CONFIRMED)
     assert not SignatureRequest.objects.filter(tenant=other.tenant).exists()
     assert client.get(_url("signature-certificate", "not-the-token")).status_code == 404
+
+
+def test_public_page_keeps_bon_pour_accord_on_one_line(client, sent):
+    _, token = sent
+    page = client.get(_url("signature-public", token)).content.decode()
+    assert "« Bon pour accord »" in page
+    assert "Bon pour accord : j'ai lu" in page
