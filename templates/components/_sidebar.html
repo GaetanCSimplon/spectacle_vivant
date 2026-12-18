@@ -15,6 +15,7 @@ Below that, the top bar with the burger menu (_header.html) is used instead.{% e
         <span class="min-w-0"><span class="block truncate text-xs text-blue-200">{% translate "Ma structure" %}</span><span class="block truncate text-sm">{{ request.tenant.name }}</span></span>
       </a>
     {% endif %}
+    <a href="{% url 'help-index' %}" class="nav-link flex min-h-11 items-center">{% translate "Aide" %}</a>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
       <button type="submit" class="nav-link flex min-h-11 w-full items-center text-left">{% translate "Se déconnecter" %}</button>

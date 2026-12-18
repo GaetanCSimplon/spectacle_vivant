@@ -25,11 +25,12 @@ from apps.accounts import views as account_views
 from apps.addressbook import info_public_views
 from apps.addressbook import public_views as addressbook_public_views
 from apps.core.lookup_views import CommuneSearchView, CompanySearchView
-from apps.core.sitemaps import SitePagesSitemap
+from apps.core.sitemaps import HelpSitemap, SitePagesSitemap
 from apps.core.views import (
     ContactThanksView,
     ContactView,
     FeaturesView,
+    HelpView,
     PrefixRedirectView,
     apple_touch_icon,
     favicon,
@@ -90,11 +91,13 @@ urlpatterns = [
     path("fonctionnalites/", FeaturesView.as_view(), name="site-features"),
     path("contact/", ContactView.as_view(), name="site-contact"),
     path("contact/merci/", ContactThanksView.as_view(), name="site-contact-thanks"),
+    path("aide/", HelpView.as_view(), name="help-index"),
+    path("aide/<slug:slug>/", HelpView.as_view(), name="help-page"),
     path("robots.txt", robots_txt, name="robots"),
     path(
         "sitemap.xml",
         sitemap_view,
-        {"sitemaps": {"site": SitePagesSitemap}},
+        {"sitemaps": {"site": SitePagesSitemap, "help": HelpSitemap}},
         name="sitemap",
     ),
     path("favicon.ico", favicon, name="favicon"),

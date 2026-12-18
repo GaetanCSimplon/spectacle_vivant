@@ -60,6 +60,7 @@ class OnboardingRequiredMiddleware:
         "/admin/",
         "/accounts/",
         "/infos/",  # legal pages: public
+        "/aide/",  # help pages: public text
         "/feuille-de-route/",  # public roadmap link: it needs no account nor tenant
         "/invitation/",  # joining a structure: the person has none yet
         "/invitation-artiste/",
@@ -96,6 +97,7 @@ class BlockedTenantMiddleware:
         "/admin/",
         "/accounts/",  # sign out
         "/infos/",
+        "/aide/",
         "/stripe/",
         settings.STATIC_URL,
         settings.MEDIA_URL,

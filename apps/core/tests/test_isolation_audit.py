@@ -66,6 +66,8 @@ PUBLIC = {
     "legal-notice",
     "legal-terms",
     "legal-privacy",
+    "help-index",  # help sheets: public text, no data (tests: core/test_help.py)
+    "help-page",
     "roadmap-public",  # the secret link is the access right
     "roadmap-public-pdf",
     "team-space",  # the personal link is the access right (tests: tenants/test_team_space.py)

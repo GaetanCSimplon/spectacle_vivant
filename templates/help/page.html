@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}A help sheet rendered from Markdown (apps/core/help.py). Public: same layout as the legal pages.
+`content` is HTML produced with raw HTML disabled, so it is safe to print as is.{% endcomment %}
+
+{% block title %}{{ title }} — {% translate "Aide" %} — Bòrd Pro{% endblock %}
+{% block main_width %}max-w-3xl{% endblock %}
+
+{% block page_content %}
+  <nav aria-label="{% translate 'Fil d’Ariane' %}" class="mb-3 text-sm">
+    {% if slug == "sommaire" %}
+      <span aria-current="page">{% translate "Aide" %}</span>
+    {% else %}
+      <a href="{% url 'help-index' %}" class="underline">{% translate "Aide" %}</a>
+    {% endif %}
+  </nav>
+  <article class="card help-content">
+    {{ content|safe }}
+  </article>
+  {% if previous or following %}
+    <nav aria-label="{% translate 'Autres fiches' %}" class="mt-4 flex justify-between gap-4 text-sm">
+      {% if previous %}<a href="{{ previous.1 }}" class="underline">← {{ previous.0 }}</a>{% else %}<span></span>{% endif %}
+      {% if following %}<a href="{{ following.1 }}" class="text-right underline">{{ following.0 }} →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

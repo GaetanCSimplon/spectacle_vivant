@@ -10,3 +10,4 @@ pypdf
 stripe
 whitenoise
 django-storages[s3]
+markdown-it-py

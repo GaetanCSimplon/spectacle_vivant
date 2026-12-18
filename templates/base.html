@@ -40,7 +40,8 @@
 
         {% block page_content %}{% endblock %}
         <footer class="mt-8 text-xs text-gray-500">
-          <a href="{% url 'legal-notice' %}" class="underline">{% translate "Mentions légales" %}</a>
+          <a href="{% url 'help-index' %}" class="underline">{% translate "Aide" %}</a>
+          · <a href="{% url 'legal-notice' %}" class="underline">{% translate "Mentions légales" %}</a>
           · <a href="{% url 'legal-terms' %}" class="underline">{% translate "Conditions d'utilisation" %}</a>
           · <a href="{% url 'legal-privacy' %}" class="underline">{% translate "Confidentialité" %}</a>
         </footer>

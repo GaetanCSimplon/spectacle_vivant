@@ -20,6 +20,7 @@ from apps.finance.dashboard import build_dashboard
 from apps.gigs import services as gig_services
 from apps.tenants.plans import has_feature, limit_reached
 
+from . import help as help_pages
 from .forms import ContactForm
 from .services import contact_quota_left, send_contact_message
 
@@ -250,11 +251,38 @@ class ContactThanksView(SitePageView):
     template_name = "site/contact_thanks.html"
 
 
+class HelpView(TemplateView):
+    """A help sheet (/aide/ is the summary): public text, no login, no tenant, no data."""
+
+    template_name = "help/page.html"
+
+    def get_context_data(self, slug="sommaire", **kwargs):
+        sheet = help_pages.render_sheet(slug)
+        if sheet is None:
+            raise Http404
+        previous, following = help_pages.neighbours(slug)
+        title, content = sheet
+        return super().get_context_data(
+            title=title,
+            content=content,
+            previous=previous,
+            following=following,
+            slug=slug,
+            **kwargs,
+        )
+
+
 def robots_txt(request):
     """Keep crawlers out of the app, and out of everything while the site is not indexable."""
     if settings.SITE_INDEXABLE:
         sitemap = request.build_absolute_uri("/sitemap.xml")
-        lines = ["User-agent: *", "Allow: /$", "Allow: /fonctionnalites/", "Allow: /contact/"]
+        lines = [
+            "User-agent: *",
+            "Allow: /$",
+            "Allow: /fonctionnalites/",
+            "Allow: /contact/",
+            "Allow: /aide/",
+        ]
         lines += ["Disallow: /", f"Sitemap: {sitemap}"]
     else:
         lines = ["User-agent: *", "Disallow: /"]
