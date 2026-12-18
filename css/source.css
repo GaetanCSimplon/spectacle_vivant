@@ -539,6 +539,11 @@
     @apply min-h-11 px-4 py-2 text-sm;
   }
 
+  /* Compact, in line with a sentence of text-sm (Radar alerts): 32 px high, above the 24 px minimum. */
+  .btn-xs {
+    @apply min-h-8 gap-1.5 px-3 py-1 text-[13px];
+  }
+
   /* Download / upload arrow before the label: with the word, never the only signal. */
   .btn-download::before,
   .btn-upload::before {

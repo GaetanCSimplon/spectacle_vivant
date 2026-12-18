@@ -724,3 +724,15 @@ Sources : `docs/metier/sources-associees/01` et `02` (modèles avec et sans TVA)
 - [x] PR 1 : pages d'aide publiques sous `/aide/` (fiches Markdown, lien « Aide », sitemap).
 - [x] PR 2 : bulles d'aide « ? » sur six écrans.
 - [x] PR 3 : fiches alignées sur `main` (formules, signature).
+
+## Refonte de l'interface, deuxième passe (suivi : `docs/fonctionnalites/refonte-ui-v2.md`)
+
+Écrans restés rudimentaires, présentation seulement, sans migration. Une PR par écran, captures Chromium avant/après.
+
+- [x] **PR 1 — Radar** (2026-12-18) : page « Ce qui coince » regroupée par date (« Ma structure » en tête, puis dates chronologiques), messages courts, un seul bouton corail, bandeau de synthèse ; modale refaite (en-tête nuit, cartes par alerte, boutons compacts `.btn-xs`) ; texte de RAD-22 corrigé.
+- [ ] PR 2 — Encyclopédie sur téléphone.
+- [ ] PR 3 — Page Contrat pendant une signature.
+- [ ] PR 4 — Date : « À faire » et bloc Paratge.
+- [ ] PR 5 — « Ma structure › Paratge » avec exemple chiffré.
+- [ ] PR 6 — « Compte et offre ».
+- [ ] PR 7 — « Accès ».

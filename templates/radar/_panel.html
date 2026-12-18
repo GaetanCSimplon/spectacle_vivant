@@ -1,35 +1,31 @@
-{% load i18n %}
+{% load i18n static %}
 {% comment %}The content of the Radar modal. Same list as the Radar page, for one date or for everything.{% endcomment %}
 <dialog id="radar-dialog" x-data x-init="$el.showModal()" aria-labelledby="radar-title"
-        class="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-page-line bg-white p-0 backdrop:bg-black/50">
-  <div class="p-5">
-    <h2 id="radar-title" class="!text-lg">{% translate "Radar" %}</h2>
-<p class="mb-3 text-sm text-gray-600">
-  {% if gig %}{% blocktranslate with title=gig.display_title date=gig.date|date:"d/m/Y" %}Ce qui coince sur « {{ title }} » ({{ date }}) et sur votre structure.{% endblocktranslate %}{% else %}{% translate "Ce qui coince sur votre structure et vos prochaines dates." %}{% endif %}
-</p>
-{% if findings %}
-  <ul class="divide-y divide-page-line">
-    {% for finding in findings %}
-      <li class="py-3">
-        <div class="flex flex-wrap items-start gap-3">
-          <span class="pill shrink-0 {% if finding.severity == 'important' %}pill-bad{% elif finding.severity == 'fix' %}pill-warn{% else %}pill-neutral{% endif %}">{{ finding.severity_label }}</span>
-          <p class="order-2 w-full text-sm text-stone-800 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">{{ finding.message }}</p>
-          <a href="{{ finding.fix_url }}" class="btn btn-secondary btn-sm order-1 ml-auto shrink-0 sm:order-none sm:ml-0">{{ finding.action_label }}</a>
-        </div>
-        <details class="mt-2 text-sm text-stone-700">
-          <summary class="cursor-pointer">{% translate "Pourquoi cette alerte ?" %}</summary>
-          <p class="mt-1">{{ finding.explanation.why }}</p>
-          <p class="mt-1"><strong>{% translate "Ce que ferait un administrateur :" %}</strong> {{ finding.explanation.admin }}</p>
-        </details>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p class="text-sm text-stone-700">{% translate "Rien ne coince : tout est en ordre pour le moment." %}</p>
-{% endif %}
-<p class="mt-3 text-sm"><a href="{% url 'radar:radar' %}" class="underline">{% translate "Voir tout ce qui coince" %}</a></p>
-    <div class="mt-4">
-      <button type="button" class="btn btn-secondary btn-block" onclick="this.closest('dialog').close()">{% translate "Fermer" %}</button>
+        class="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl bg-white p-0 border border-page-line backdrop:bg-black/50">
+  <div class="flex max-h-[90vh] flex-col">
+    <header class="flex items-start gap-3 bg-blue-700 px-5 py-4 text-white">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white"><img src="{% static 'brand/radar.svg' %}" alt="" width="30" height="30" class="size-7"></span>
+      <div class="min-w-0 flex-1">
+        <h2 id="radar-title" class="!m-0 !text-lg !text-white">{% translate "Radar" %}</h2>
+        <p class="!m-0 text-sm text-blue-100">
+          {% if gig %}{% blocktranslate with title=gig.display_title date=gig.date|date:"d/m/Y" %}Ce qui coince sur « {{ title }} » ({{ date }}) et sur votre structure.{% endblocktranslate %}{% else %}{% translate "Ce qui coince sur votre structure et vos prochaines dates." %}{% endif %}
+        </p>
+      </div>
+      <button type="button" class="flex size-9 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-white hover:bg-white/15" aria-label="{% translate 'Fermer' %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">×</span></button>
+    </header>
+    <div class="overflow-y-auto bg-gray-50 p-4">
+      {% if findings %}
+        <p class="!mt-0 mb-3 text-sm font-semibold text-stone-700">{% blocktranslate with important=counts.important fix=counts.fix %}{{ important }} importants · {{ fix }} à corriger{% endblocktranslate %}</p>
+        <ul class="space-y-2">
+          {% for finding in findings %}{% include "radar/_finding.html" with short=gig card=True %}{% endfor %}
+        </ul>
+      {% else %}
+        <p class="!m-0 flex items-center gap-2 text-sm text-stone-700"><span class="pill pill-good">{% translate "Rien ne coince" %}</span> {% translate "Tout est en ordre pour le moment." %}</p>
+      {% endif %}
     </div>
+    <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-page-line bg-white px-4 py-3">
+      <a href="{% url 'radar:radar' %}" class="btn btn-xs btn-light">{% translate "Voir tout ce qui coince" %}</a>
+      <button type="button" class="btn btn-xs btn-secondary" onclick="this.closest('dialog').close()">{% translate "Fermer" %}</button>
+    </footer>
   </div>
 </dialog>

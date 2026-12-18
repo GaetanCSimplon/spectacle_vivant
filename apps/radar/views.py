@@ -8,6 +8,16 @@ from apps.gigs.models import Gig
 from . import rules
 
 
+def group_findings(findings):
+    """[(gig or None, findings)]: the structure first, then one group per date, nearest first.
+    The most serious alert comes first inside a group (`findings` is already sorted by that)."""
+    groups = {}
+    for finding in findings:
+        groups.setdefault(finding.gig, []).append(finding)
+    dated = sorted((g for g in groups if g), key=lambda g: (g.date, g.pk))
+    return [(g, groups[g]) for g in [None, *dated] if g in groups]
+
+
 class RadarView(PlanFeatureRequiredMixin, TemplateView):
     """« Ce qui coince » : everything Radar sees for the structure, most serious first."""
 
@@ -19,6 +29,12 @@ class RadarView(PlanFeatureRequiredMixin, TemplateView):
         owner = is_tenant_owner(self.request.user, self.request.tenant)
         findings = rules.all_findings(self.request.tenant, owner=owner)
         context["findings"] = findings
+        context["groups"] = groups = group_findings(findings)
+        context["dates_count"] = sum(1 for gig, _found in groups if gig)
+        # The only coral button of the page: the first important alert, in display order.
+        context["primary"] = next(
+            (f for _gig, found in groups for f in found if f.severity == rules.IMPORTANT), None
+        )
         context["counts"] = {
             key: sum(1 for f in findings if f.severity == key) for key in rules.SEVERITIES
         }
