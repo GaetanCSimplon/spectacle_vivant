@@ -51,7 +51,7 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : pour chacun des quatre états, le bon texte et au plus un `btn-primary` ; captures des quatre états.
   - Documents à relire : abonnements.md ; formules.md ; apps/tenants/plans.py.
   - Risques : aucun appel à Stripe ; formulaire de paiement inchangé côté serveur ; textes à faire relire par l'associé.
-- [ ] PR 7 — « Accès »
+- [x] PR 7 — « Accès »
   - Objectif : un seul `.data-table` (personne, rôle en pastille, statut « invitation envoyée, valable jusqu'au… », action) ; filet épais corrigé.
   - Fichiers : templates/accounts/access.html.
   - Tests : invitation en attente affichée ; « Retirer » et « Annuler l'invitation » toujours présents.
@@ -72,6 +72,7 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — « Compte et offre » : textes et actions par état proposés par Claude (PR 6), à faire relire par l'associé.
 - 2026-12-18 — « Ma structure › Paratge » : exemple chiffré accepté, calculé par le service unique, marqué « estimation ».
 - 2026-12-18 — « Accès » : invitations en attente déjà affichées ; la PR 7 ne touche que la mise en forme.
+- 2026-12-18 — PR 7 : les invitations en attente sont dans le même tableau que les accès actifs (rôle « Gestionnaire », statut en pastille `pill-warn`) ; cellules du tableau sans retour à la ligne (`whitespace-nowrap`), le cadre défile à 375 px.
 
 - 2026-12-18 — Radar : boutons compacts `.btn-xs` (32 px, au-dessus du minimum de 24 px) pour les alertes, plutôt que les 44 px de `.btn-sm` ; « Pourquoi cette alerte ? » est un bouton clair avec chevron, pas un lien discret (demande de l'utilisateur).
 - 2026-12-18 — Radar : dans la modale, le message n'est raccourci que pour une date précise ; la modale globale garde « Organisateur, date : » faute de carte par date.
@@ -101,6 +102,7 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - Espaces insécables : le libellé du formulaire Python `apps/documents/forms.py:321` (« Bon pour accord : je signe… ») garde des espaces normales ; captures Chromium de la PR 3 et page Contrat vue par un gestionnaire non vérifiées.
 - PR 4 : captures Chromium (1440 et 375 px) non faites ; contraste du texte « estimation » sur la tuile nuit à contrôler ; « Modèle du spectacle » et « Mes repères » restent des boutons clairs (le plan disait liens).
 - PR 5 : captures Chromium (1440 et 375 px) non faites ; exemple recalculé seulement après enregistrement.
+- PR 7 : un `sr-only` en dernière colonne d'un tableau défilant exige `relative` sur le cadre, sinon la page déborde ; « Accès » vu par un gestionnaire non applicable (page réservée au propriétaire).
 - Non inventoriés : « Mon espace » d'un artiste connecté, e-mails ; audit axe-core à refaire en fin de chantier.
 
 ## Journal
@@ -112,3 +114,4 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — PR 4 (Date : « À faire » et bloc Paratge) terminée : `todo.py`, `_paratge_card.html`, `_paratge_figures.html` (tuiles) ; pytest apps/gigs, radar, finance, catalog et ruff verts.
 - 2026-12-18 — PR 5 (« Ma structure › Paratge » avec exemple chiffré) terminée : `paratge_example`, encadré bleu clair « estimation », test sur 305,26 € puis 300,00 € ; pytest apps/tenants, apps/finance et ruff verts ; captures Chromium non faites.
 - 2026-12-18 — PR 6 (« Compte et offre ») terminée : synthèse nuit, jauges, comparatif en `.data-table` défilant à 375 px, textes par état ; captures Chromium des quatre états faites (1440 et 375 px) ; pytest apps/tenants et ruff verts.
+- 2026-12-18 — PR 7 (« Accès ») terminée : un seul `.data-table` (personne, rôle en pastille, statut, action), invitations en attente dans le même tableau avec la pastille « Invitation envoyée, valable jusqu'au… » ; le filet épais venait du `divide-y` (noir par défaut), supprimé avec les listes ; `relative` sur le cadre défilant (le `sr-only` de la dernière colonne le faisait déborder à 375 px) ; captures Chromium 1440 et 375 px faites ; pytest apps/accounts, apps/tenants et ruff verts.
