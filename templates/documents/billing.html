@@ -6,7 +6,7 @@
 {% block breadcrumb %}{% include "components/_breadcrumb.html" with current=_("Devis et factures") %}{% endblock %}
 
 {% block page_content %}
-  <h1 class="mb-1">{% translate "Devis et factures" %}</h1>
+  <h1 class="mb-1">{% translate "Devis et factures" %}{% include "components/_page_help.html" with uid="billing" text=_("Acompte, solde ou facture complète : la fiche explique laquelle choisir. Une facture émise ne se modifie plus, on la corrige par un avoir.") sheet="factures-paiements-depenses" anchor="quelle-facture-choisir" %}</h1>
   <p class="mb-3">{% include "components/_volet_chip.html" with volet="budget" %}</p>
   <p class="mb-4 text-sm text-gray-600">{{ gig.show.title }} — {{ gig.date|date:"d/m/Y" }}</p>
 

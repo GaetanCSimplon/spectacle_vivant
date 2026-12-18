@@ -25,7 +25,7 @@ def test_an_unlisted_sheet_is_a_404(client, path):
     assert client.get(f"/aide/{path}/").status_code == 404
 
 
-def test_the_summary_is_not_served_twice(client):
+def test_the_summary_slug_also_answers(client):
     # /aide/sommaire/ is a listed slug but the summary lives at /aide/
     assert client.get("/aide/sommaire/").status_code == 200  # same content, harmless
 

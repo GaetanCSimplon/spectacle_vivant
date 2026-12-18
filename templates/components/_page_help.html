@@ -1,0 +1,5 @@
+{% load i18n %}{% comment %}The « ? » button of a screen: opens a short text and a link to the section of the help sheet. Needs `uid` (unique on the page), `text`, `sheet` (help slug) and `anchor` (title id in the sheet; a test checks it exists).{% endcomment %}
+<span class="relative inline-block align-middle" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
+  <button type="button" class="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-blue-700 text-sm font-bold text-blue-700" :aria-expanded="open" aria-controls="page-help-{{ uid }}" aria-label="{% translate 'Aide pour cet écran' %}" @click="open = !open">?</button>
+  <span id="page-help-{{ uid }}" x-show="open" x-cloak role="note" class="absolute left-0 top-8 z-10 w-72 max-w-[calc(100vw-2rem)] rounded border border-blue-700 bg-white p-3 text-sm font-normal text-gray-900 shadow">{{ text }} <a href="{% url 'help-page' sheet %}#{{ anchor }}" class="font-semibold text-blue-700 underline">{% translate "Lire la fiche" %}</a></span>
+</span>

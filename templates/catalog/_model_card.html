@@ -1,7 +1,7 @@
 {% load i18n %}
 {% comment %}"Mon modèle" of a show (owner only), swapped as a whole by HTMX so the figures follow the funding.{% endcomment %}
 <section id="model-card" class="card" aria-labelledby="model-title">
-  <h2 id="model-title" class="mb-2 !text-xl">{% translate "Mon modèle" %}</h2>
+  <h2 id="model-title" class="mb-2 !text-xl">{% translate "Mon modèle" %}{% include "components/_page_help.html" with uid="model" text=_("Une estimation de ce que vaut une date type de ce spectacle, à partir de vos repères et de ses financements.") sheet="piloter-son-activite" anchor="comment-je-construis-mon-modele" %}</h2>
   {% if typical %}
     <p class="mb-2 text-sm text-gray-600">{% blocktranslate with price=show.default_price %}Date type à {{ price }} € HT. Estimation à partir de vos repères.{% endblocktranslate %}</p>
     {% include "finance/_paratge_figures.html" with result=typical creation_cost=show.creation_cost %}
