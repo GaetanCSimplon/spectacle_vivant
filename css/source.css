@@ -589,8 +589,14 @@
   .help-content blockquote {
     @apply border-l-4 border-gray-300 pl-3 text-gray-700;
   }
+  /* The shade on the right edge shows there is more to scroll; it goes away at the end (CSS only). */
   .help-content .help-table {
     @apply overflow-x-auto;
+    background:
+      linear-gradient(to right, #fff 30%, transparent) left / 2rem 100% no-repeat local,
+      linear-gradient(to left, #fff 30%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) left / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) right / 0.75rem 100% no-repeat scroll;
   }
   .help-content table {
     @apply w-full border-collapse text-left;

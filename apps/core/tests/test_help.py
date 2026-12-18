@@ -47,7 +47,7 @@ def test_titles_have_an_anchor():
 def test_tables_are_wrapped_to_scroll_on_a_phone():
     _, html = help_pages.render_sheet("sommaire")
 
-    assert '<div class="help-table">' in html
+    assert '<div class="help-table" tabindex="0">' in html
 
 
 @pytest.mark.parametrize("slug", help_pages.SLUGS)
@@ -103,3 +103,18 @@ def test_the_sitemap_lists_the_sheets(client):
 
     for url in PAGES:
         assert url in body
+
+
+def test_a_visitor_sees_the_login_link_not_the_return_link(client):
+    html = client.get(reverse("help-page", args=["les-dates"])).content.decode()
+
+    assert reverse("account_login") in html
+    assert "Retour à l’application" not in html
+
+
+def test_a_logged_in_user_sees_the_return_link(client):
+    client.force_login(UserFactory())
+    html = client.get(reverse("help-page", args=["les-dates"])).content.decode()
+
+    assert "Retour à l’application" in html
+    assert "Me connecter" not in html
