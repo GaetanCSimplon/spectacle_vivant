@@ -42,6 +42,7 @@ from apps.documents.models import ContractClause, Invoice
 from apps.documents.services import render_sample_contract_pdf
 from apps.finance import bord
 from apps.finance.models import Expense
+from apps.finance.services import paratge_example
 from apps.gigs import services as gig_services
 from apps.gigs.models import Gig, GigMember
 
@@ -277,6 +278,12 @@ class ParatgeView(PlanFeatureRequiredMixin, OwnerRequiredMixin, UpdateView):
 
     def get_object(self, queryset=None):
         return self.request.tenant
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Computed from the saved rates; nothing typed in the form is stored by this.
+        context["example"] = paratge_example(self.request.tenant)
+        return context
 
     def form_valid(self, form):
         response = super().form_valid(form)

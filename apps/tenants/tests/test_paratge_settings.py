@@ -56,3 +56,23 @@ def test_a_member_gets_a_403(client):
     assert client.post(url, DATA).status_code == 403
     tenant.refresh_from_db()
     assert tenant.employer_cost_rate == Decimal("0.45")
+
+
+def test_the_example_comes_from_the_single_formula_and_is_an_estimation(client):
+    from apps.finance.services import paratge_example
+
+    tenant = TenantFactory()
+    _login(client, tenant)
+    url = reverse("tenants:paratge")
+
+    result = paratge_example(tenant)
+    # Default rates: 200 x 1.45 / 0.95 and the safety margin of 10 %.
+    assert result.floor_price == Decimal("305.26")
+    page = client.get(url).content.decode()
+    assert "200 € brut" in page and "estimation" in page
+    assert "305,26" in page and f"{result.advised_price}".replace(".", ",") in page
+
+    client.post(url, DATA)
+    tenant.refresh_from_db()
+    assert paratge_example(tenant).floor_price == Decimal("300.00")
+    assert "300,00" in client.get(url).content.decode()

@@ -16,6 +16,13 @@
         {% for field in form %}{% include "components/_field_p.html" %}{% endfor %}
       </div>
     </fieldset>
+    <section class="card mb-6 bg-blue-50" aria-labelledby="paratge-example">
+      <h2 id="paratge-example" class="font-heading text-lg font-extrabold text-blue-700">{% translate "Un exemple chiffré" %}</h2>
+      <p class="mt-1 text-sm text-gray-700">
+        {% blocktranslate with floor=example.floor_price|floatformat:2 advised=example.advised_price|floatformat:2 %}Pour un cachet de 200 € brut : prix plancher ≈ {{ floor }} €, prix conseillé ≈ {{ advised }} € (estimation).{% endblocktranslate %}
+      </p>
+      <p class="mt-1 text-xs text-gray-600">{% translate "Un artiste, aucun autre frais. Calculé avec vos repères enregistrés ; il change après « Enregistrer »." %}</p>
+    </section>
     <div class="save-bar">
       <button type="submit" class="btn btn-primary btn-block">{% translate "Enregistrer" %}</button>
     </div>

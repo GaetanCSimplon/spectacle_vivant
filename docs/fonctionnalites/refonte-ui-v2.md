@@ -39,7 +39,7 @@ Remettre au niveau du système de design (`DESIGN.md`) les écrans livrés depui
   - Tests : titre de tâche sans préfixe ; bloc Paratge calculé et non calculé ; bloc absent pour le gestionnaire.
   - Documents à relire : paratge.md ; RADAR-PARATGE 03.
   - Risques : Paratge reste réservé au propriétaire.
-- [ ] PR 5 — « Ma structure › Paratge » avec exemple chiffré
+- [x] PR 5 — « Ma structure › Paratge » avec exemple chiffré
   - Objectif : sous les trois repères, un exemple « Pour un cachet de 200 € brut : prix plancher ≈ …, prix conseillé ≈ … », marqué « estimation », calculé par la fonction unique de apps/finance/services.py ; rien n'est enregistré ; le bouton « Enregistrer » rattaché au formulaire.
   - Fichiers : vue Paratge de apps/tenants, templates/tenants/paratge.html.
   - Tests : l'exemple égale le résultat du service ; mention « estimation » ; réservé au propriétaire.
@@ -84,6 +84,7 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 
 - 2026-12-18 — PR 4 : tâches « À faire » en message court (`short_message`, « Ma structure : » conservé) ; bloc Paratge en volet (bandeau nuit, chiffres à gauche, « Et si… » et frais à droite sur fond bleu clair) ; non calculé : ce qui manque et un seul lien « Compléter le spectacle » (fiche du spectacle).
 - 2026-12-18 — PR 4, à la demande de l'utilisateur (bloc jugé trop sobre) : solde, plancher et conseillé en trois tuiles Archivo 800 (crème, bleu clair, nuit) via `tiles=True` de `_paratge_figures.html`, sans corail ni couleur d'état décorative.
+- 2026-12-18 — PR 5 : exemple fixe à 200 € brut (un artiste, aucun autre frais), calculé avec les taux enregistrés par `paratge_example` (appelle `paratge()`) ; il change après « Enregistrer », pas pendant la saisie. Le bouton « Enregistrer » n'a pas changé : il était déjà dans le formulaire.
 
 ## Points en suspens
 - Encyclopédie : recherche des titres (option de la PR 8, non faite) ; libellé accessible des liens « 01 », « 02 » des cartes du sommaire ; capture de la page vue par un utilisateur connecté.
@@ -93,6 +94,7 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - Aperçu du PDF sur la page publique de signature : blanc dans le Chromium de test, à vérifier sur un vrai téléphone (iPhone surtout).
 - Espaces insécables : le libellé du formulaire Python `apps/documents/forms.py:321` (« Bon pour accord : je signe… ») garde des espaces normales ; captures Chromium de la PR 3 et page Contrat vue par un gestionnaire non vérifiées.
 - PR 4 : captures Chromium (1440 et 375 px) non faites ; contraste du texte « estimation » sur la tuile nuit à contrôler ; « Modèle du spectacle » et « Mes repères » restent des boutons clairs (le plan disait liens).
+- PR 5 : captures Chromium (1440 et 375 px) non faites ; exemple recalculé seulement après enregistrement.
 - Non inventoriés : « Mon espace » d'un artiste connecté, e-mails ; audit axe-core à refaire en fin de chantier.
 
 ## Journal
@@ -102,3 +104,4 @@ Pour chaque PR : captures avant/après dans Chromium (1440 et 375 px), `pytest` 
 - 2026-12-18 — PR 8 (Encyclopédie : navigation et apparence) terminée d'après la maquette validée : menu des fiches et table des matières (repliés sur téléphone), bandeau nuit, encadrés Piège/Astuce, pastilles Pilotage/Collectif, sommaire en cartes ; recherche des titres non faite (option). Le lien « Retour au sommaire » est retiré des fiches (la barre du haut le remplace) ; les « Deux pièges » du sommaire deviennent deux encadrés.
 - 2026-12-18 — PR 3 (Page Contrat pendant une signature) terminée : `signature_pending` dans le contexte, Relancer principal, Générer inactif avec explication, blocs d'envoi masqués, espaces insécables sur « Bon pour accord » ; pytest apps/documents et ruff verts.
 - 2026-12-18 — PR 4 (Date : « À faire » et bloc Paratge) terminée : `todo.py`, `_paratge_card.html`, `_paratge_figures.html` (tuiles) ; pytest apps/gigs, radar, finance, catalog et ruff verts.
+- 2026-12-18 — PR 5 (« Ma structure › Paratge » avec exemple chiffré) terminée : `paratge_example`, encadré bleu clair « estimation », test sur 305,26 € puis 300,00 € ; pytest apps/tenants, apps/finance et ruff verts ; captures Chromium non faites.
