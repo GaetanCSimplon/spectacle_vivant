@@ -15,6 +15,7 @@
     {% tailwind_css %}
     <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
     <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+    {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
     {% block extra_head %}{% endblock %}
   </head>
   <body class="min-h-screen bg-page text-stone-900">

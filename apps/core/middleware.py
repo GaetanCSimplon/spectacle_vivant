@@ -1,8 +1,45 @@
 from django.conf import settings
+from django.http import HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.shortcuts import redirect, render
 
 from apps.accounts.services import is_tenant_owner
 from apps.tenants.billing import is_blocked
+
+from .hosts import SHARED_PREFIXES, VITRINE_PATHS, split_hosts
+
+
+class HostMiddleware:
+    """Send each address to its own pages once the site and the application are split.
+
+    Bare domain -> www; on www only the presentation pages are served; on the application's
+    address they are not. Any other host (the Scalingo one) keeps serving everything.
+    Temporary redirects between www and app, so that a wrong setting is not remembered.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        hosts = split_hosts()
+        if hosts is None:
+            return self.get_response(request)
+        vitrine, app = hosts
+        host = request.get_host()
+        path = request.path
+        # Never the application's own host, even set to the bare domain: that would loop.
+        if host != app and host == vitrine.removeprefix("www.") != vitrine:
+            return HttpResponsePermanentRedirect(self.url(request, vitrine))
+        shared = path.startswith((*SHARED_PREFIXES, "/" + settings.STATIC_URL.lstrip("/")))
+        if host == vitrine and path not in VITRINE_PATHS and not shared:
+            return HttpResponseRedirect(self.url(request, app))
+        # "/" stays: it is the dashboard of a logged-in user (see views.home).
+        if host == app and path in VITRINE_PATHS and path != "/":
+            return HttpResponseRedirect(self.url(request, vitrine))
+        return self.get_response(request)
+
+    @staticmethod
+    def url(request, host):
+        return f"{request.scheme}://{host}{request.get_full_path()}"
 
 
 class NoStoreMiddleware:

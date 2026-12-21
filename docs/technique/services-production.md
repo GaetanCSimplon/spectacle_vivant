@@ -133,7 +133,8 @@ La suppression d'une structure est effective 30 jours après la demande. Il faut
 | `S3_BUCKET_NAME`, `S3_ENDPOINT_URL`, `S3_REGION_NAME`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | prestataire S3 (noms définis, voir `.env.example`) |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | identifiants SMTP du prestataire d'e-mails (Brevo : `EMAIL_HOST` vaut `smtp-relay.brevo.com` par défaut, port 587) |
 | `DEFAULT_FROM_EMAIL` | adresse d'envoi sur ton domaine, ex. `Bòrd Pro <contact@bordpro.fr>` |
-| `DJANGO_SITE_DOMAIN` | ton domaine sans `https://` (ex. `bordpro.fr`) : sert aux liens des e-mails |
+| `DJANGO_SITE_DOMAIN` | adresse de l'application, sans `https://` (`app.bordpro.fr`) : sert aux liens des e-mails |
+| `DJANGO_VITRINE_HOST` | facultatif (`www.bordpro.fr`) : la vitrine est servie à cette adresse, l'application à `DJANGO_SITE_DOMAIN`. Vide : une seule adresse. Voir guide de mise en ligne, 2 bis |
 | `SENTRY_DSN` | Sentry (facultatif : sans valeur, rien n'est envoyé) |
 | `GEOCODING_ENABLED` | facultatif, `True` par défaut : à l'enregistrement d'une adresse (lieu, hébergement), sa position est demandée à Nominatim (OpenStreetMap, sans compte ni clé) pour l'aperçu de carte des feuilles de route. `False` : pas de carte. Un échec du service n'empêche jamais l'enregistrement |
 | `SIGNUP_REQUIRES_INVITATION` | facultatif, **`True` par défaut** : seules les adresses de la liste d'invités peuvent s'inscrire. À ne mettre à `False` que pour ouvrir l'inscription au public |

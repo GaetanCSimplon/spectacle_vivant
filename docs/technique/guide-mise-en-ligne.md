@@ -57,6 +57,8 @@ Ouvre `https://bordpro.osc-fr1.scalingo.io/contact/`, envoie un message. **Test 
 
 ## 2. Le domaine `bordpro.fr`
 
+> Étape historique, faite avec `app.bordpro.fr`. Pour `www`, voir 2 bis : ne pas reprendre les valeurs ci-dessous.
+
 **Quand :** après Brevo. Avec ton associé (il a la main sur le DNS).
 
 1. Scalingo → `bordpro` → **Domains** → **Add a domain** : ajoute `bordpro.fr`, puis `www.bordpro.fr`.
@@ -68,6 +70,41 @@ Ouvre `https://bordpro.osc-fr1.scalingo.io/contact/`, envoie un message. **Test 
    - `DJANGO_CSRF_TRUSTED_ORIGINS` = `https://bordpro.fr,https://www.bordpro.fr,https://bordpro.osc-fr1.scalingo.io` (**sans `/` final**)
    - `DJANGO_SITE_DOMAIN` = `bordpro.fr` (sans `https://`, sans `/`)
 6. Déploiement manuel. **Test :** la page de connexion s'ouvre sur `https://bordpro.fr`, et le formulaire de contact s'envoie sans erreur 403 (si 403 : `DJANGO_CSRF_TRUSTED_ORIGINS` est faux).
+
+---
+
+## 2 bis. La vitrine sur `www.bordpro.fr` (à la sortie, avec les abonnements)
+
+L'application reste sur `app.bordpro.fr` (liens secrets et e-mails déjà envoyés). Le même Django sert les deux ; tant que `DJANGO_VITRINE_HOST` est vide, rien ne change. **Prérequis :** la livraison qui contient ce réglage est en production.
+
+1. Scalingo → `bordpro` → **Paramètres → Routage public → Domaines personnalisés** : ajoute `www.bordpro.fr`.
+2. Chez OVH (ton associé), zone DNS : **CNAME** `www` vers `bordpro.osc-fr1.scalingo.io.` (avec le point final). Supprime d'abord les enregistrements `A`, `AAAA` ou `TXT` déjà posés sur `www` par OVH.
+3. Attends le certificat. **Test :** `https://www.bordpro.fr/` s'ouvre avec le cadenas (la vitrine, comme sur `app`).
+4. Scalingo → variables :
+   - `DJANGO_ALLOWED_HOSTS` : ajoute `www.bordpro.fr,bordpro.fr` (garde les adresses présentes) ;
+   - `DJANGO_CSRF_TRUSTED_ORIGINS` : ajoute `https://www.bordpro.fr` ;
+   - `DJANGO_SITE_DOMAIN` : **reste `app.bordpro.fr`** ;
+   - `DJANGO_VITRINE_HOST` = `www.bordpro.fr`.
+5. Déploiement manuel. **Tests, en navigation privée :**
+   - `https://app.bordpro.fr/` montre la connexion, avec le lien « Découvrir Bòrd Pro » ;
+   - `https://www.bordpro.fr/tarifs/` s'affiche ; « Se connecter » mène sur `app` ;
+   - `https://app.bordpro.fr/tarifs/` renvoie vers `www` ;
+   - le formulaire de contact s'envoie depuis `www` ;
+   - connecté, `https://app.bordpro.fr/` montre toujours le tableau de bord ;
+   - un lien de feuille de route existant s'ouvre comme avant.
+6. **UptimeRobot** : remplace `https://app.bordpro.fr/` par `https://app.bordpro.fr/accounts/login/`, et ajoute un contrôle sur `https://www.bordpro.fr/`.
+7. **En dernier**, quand textes et pages légales sont validés : `SITE_INDEXABLE` = `True`, redéploiement.
+
+**Retour arrière :** vide `DJANGO_VITRINE_HOST` et redéploie. Les renvois entre `www` et `app` sont temporaires (302), aucun navigateur ne les garde.
+
+### `bordpro.fr` sans `www`
+OVH n'accepte pas de CNAME à la racine, et Scalingo [déconseille un enregistrement A](https://doc.scalingo.com/platform/networking/public/domains/custom) (ses adresses IP peuvent changer). La redirection du manager OVH ne répond pas en HTTPS (d'après son [forum](https://community.ovhcloud.com/t/redirection-et-certificats/14525), pas une documentation officielle). Deux voies, **aucune essayée** :
+- **hébergement web OVH** (vérifier si le nom de domaine en inclut un gratuit) : y rattacher `bordpro.fr` avec SSL, et un `.htaccess` qui redirige vers `https://www.bordpro.fr/`. Rien ne change pour le reste de la zone DNS ;
+- **déplacer la zone DNS** chez un fournisseur avec ALIAS/CNAME à la racine, puis ajouter `bordpro.fr` dans Scalingo : l'application redirige elle-même vers `www`. Il faut alors recopier toute la zone (e-mails, Brevo).
+
+Attention avec la seconde voie : l'application envoie l'en-tête HSTS « sous-domaines compris ». Un navigateur passé par `bordpro.fr` exigera 30 jours le HTTPS sur **tous** les sous-domaines (webmail compris).
+
+`www.bordpro.fr` fonctionne sans cette étape.
 
 ---
 

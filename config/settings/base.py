@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.HostMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -80,6 +81,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.active_menu",
+                "apps.core.context_processors.site_addresses",
                 "apps.core.context_processors.structure_link",
                 "apps.tenants.context_processors.pending_deletion",
                 "apps.tenants.context_processors.plan",
@@ -110,6 +112,10 @@ AUTHENTICATION_BACKENDS = [
 SITE_ID = 1
 
 # Public presentation site (the pages a visitor sees before logging in).
+# Once both are set (and differ), the site is served on VITRINE_HOST and the application on
+# SITE_DOMAIN, from the same process (apps/core/middleware.py, HostMiddleware). Empty: one address.
+VITRINE_HOST = env("DJANGO_VITRINE_HOST", default="")
+SITE_DOMAIN = env("DJANGO_SITE_DOMAIN", default="")
 CONTACT_EMAIL = env("CONTACT_EMAIL", default="contact@bordpro.fr")
 # Messages the contact form may send per hour (a flood stopper, see services.contact_quota_left).
 CONTACT_HOURLY_LIMIT = env.int("CONTACT_HOURLY_LIMIT", default=20)
