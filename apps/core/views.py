@@ -18,6 +18,7 @@ from apps.finance import dashboard
 from apps.finance import services as finance_services
 from apps.finance.dashboard import build_dashboard
 from apps.gigs import services as gig_services
+from apps.tenants.billing import PRICES
 from apps.tenants.plans import has_feature, limit_reached
 
 from . import help as help_pages
@@ -217,6 +218,11 @@ class FeaturesView(SitePageView):
     template_name = "site/features.html"
 
 
+class PricingView(SitePageView):
+    template_name = "site/tarifs.html"
+    extra_context = {"prices": PRICES}
+
+
 class FaqView(SitePageView):
     template_name = "site/faq.html"
 
@@ -290,6 +296,7 @@ def robots_txt(request):
             "User-agent: *",
             "Allow: /$",
             "Allow: /fonctionnalites/",
+            "Allow: /tarifs/",
             "Allow: /contact/",
             "Allow: /faq/",
             "Allow: /aide/",

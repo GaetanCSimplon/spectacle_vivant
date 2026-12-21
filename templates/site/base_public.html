@@ -1,6 +1,5 @@
 {% load static i18n %}
-{% comment %}Public presentation site, new design (the contact pages still use base_site.html until
-they are redone). Every claim must describe what the app really does; the rest says "À venir".{% endcomment %}
+{% comment %}Public presentation site (no login, no tenant, no data). Every claim must describe what the app really does; the rest says "À venir".{% endcomment %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,6 +19,7 @@ they are redone). Every claim must describe what the app really does; the rest s
 <link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">
 <link rel="stylesheet" href="{% static 'site/site.css' %}">
 <noscript><style>
+.switch{display:none}
 .stage{display:none}.story-grid{grid-template-columns:1fr}.step,.step:first-child{min-height:0;padding:0 0 48px}
 .step .inline-visual{display:grid;justify-items:center;margin-top:10px}.step .inline-visual:empty{display:none}
 .step .inline-visual.phone img{max-width:240px}
@@ -44,6 +44,7 @@ they are redone). Every claim must describe what the app really does; the rest s
     <nav class="menu" id="menu" aria-label="{% translate 'Navigation principale' %}">
       <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>{% translate "Accueil" %}</a>
       <a href="{% url 'site-features' %}"{% if request.resolver_match.url_name == 'site-features' %} aria-current="page"{% endif %}>{% translate "Fonctionnalités" %}</a>
+      <a href="{% url 'site-pricing' %}"{% if request.resolver_match.url_name == 'site-pricing' %} aria-current="page"{% endif %}>{% translate "Tarifs" %}</a>
       <a href="{% url 'site-faq' %}"{% if request.resolver_match.url_name == 'site-faq' %} aria-current="page"{% endif %}>FAQ</a>
       {% if user.is_authenticated %}<a href="{% url 'home' %}">{% translate "Mon espace" %}</a>{% else %}<a href="{% url 'account_login' %}">{% translate "Se connecter" %}</a>{% endif %}
       {% include "site/_cta.html" with css="btn sm" %}
@@ -82,6 +83,7 @@ they are redone). Every claim must describe what the app really does; the rest s
       <div>
         <h4>{% translate "Contact" %}</h4>
         <ul>
+          <li><a href="{% url 'site-pricing' %}">{% translate "Tarifs" %}</a></li>
           <li><a href="{% url 'site-contact' %}">{% translate "Contact" %}</a></li>
           <li><a href="{% url 'site-faq' %}">{% translate "Questions fréquentes" %}</a></li>
           <li><a href="{% url 'help-index' %}">{% translate "Aide" %}</a></li>

@@ -1,0 +1,139 @@
+{% extends "site/base_public.html" %}
+{% load static %}
+
+{% block title %}Tarifs | Bòrd Pro{% endblock %}
+{% block description %}Les offres Bòrd Pro : Découverte gratuite pendant 1 an, Pilotage à {{ prices.pilotage.0 }} € TTC par mois, Collectif à {{ prices.collectif.0 }} € TTC par mois avec 5 accès.{% endblock %}
+
+{% block content %}
+<section class="page-hero dark has-b">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="{% url 'home' %}">Accueil</a> / Tarifs</nav>
+    <h1>Tarifs&nbsp;: gratuit pour commencer, dès {{ prices.pilotage.0 }}&nbsp;€ par mois ensuite.</h1>
+    <p class="lead">Trois offres et une progression simple. Chaque abonnement comprend un espace de travail pour gérer tous vos spectacles et tournées. Tous les prix sont TTC.</p>
+    <div class="switch" role="group" aria-label="Période de facturation">
+      <button type="button" data-mode="month" aria-pressed="true">Mensuel</button>
+      <button type="button" data-mode="year" aria-pressed="false">Annuel, −10&nbsp;%</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="offres" aria-label="Les trois offres">
+  <div class="wrap grid-3">
+    <article class="plan">
+      <h2>Découverte</h2>
+      <div class="price">0&nbsp;€</div>
+      <p class="eq">Gratuit pendant 1 an</p>
+      <p>Pour suivre vos premières dates simplement.</p>
+      <ul>
+        <li>1 accès</li>
+        <li>Jusqu’à 10 dates actives</li>
+        <li>Jusqu’à 30 contacts professionnels</li>
+        <li>1 fiche spectacle</li>
+        <li>Agenda et statuts des dates</li>
+        <li>Contrat de cession, devis et factures</li>
+        <li>Suivi des paiements et des dépenses</li>
+      </ul>
+      <p class="no">Non inclus&nbsp;: Radar, Paratge, feuilles de route, gestion sociale, exports, Bòrd Artiste, signature électronique.</p>
+      {% include "site/_cta.html" with css="btn ghost" %}
+    </article>
+    <article class="plan main">
+      <h2>Pilotage</h2>
+      <div class="price" data-monthly="{{ prices.pilotage.0 }}&nbsp;€<small> / mois</small>" data-yearly="{{ prices.pilotage.1 }}&nbsp;€<small> / an</small>">{{ prices.pilotage.0 }}&nbsp;€<small> / mois</small></div>
+      <p class="eq" data-eq-month="ou {{ prices.pilotage.1 }}&nbsp;€ par an" data-eq-year="soit 18&nbsp;€ par mois">ou {{ prices.pilotage.1 }}&nbsp;€ par an</p>
+      <p>Toute votre gestion, avec Radar, pour piloter votre activité en autonomie.</p>
+      <ul>
+        <li>1 accès</li>
+        <li>Dates, contacts et fiches spectacle illimités</li>
+        <li>Clauses libres ajoutées au contrat</li>
+        <li>Budget prévu et réel, écarts, exports comptables</li>
+        <li>Gestion sociale simplifiée, export pour la paie</li>
+        <li>Feuilles de route et documents de tournée</li>
+        <li>Radar&nbsp;: vigilance, rappels, actions prioritaires</li>
+        <li>Export de l’agenda (.ics)</li>
+      </ul>
+      <p class="no">Non inclus&nbsp;: Paratge, signature électronique, Bòrd Artiste, accès supplémentaires.</p>
+      {% include "site/_cta.html" with css="btn" plan="Pilotage" %}
+    </article>
+    <article class="plan">
+      <h2>Collectif</h2>
+      <div class="price" data-monthly="{{ prices.collectif.0 }}&nbsp;€<small> / mois</small>" data-yearly="{{ prices.collectif.1 }}&nbsp;€<small> / an</small>">{{ prices.collectif.0 }}&nbsp;€<small> / mois</small></div>
+      <p class="eq" data-eq-month="ou {{ prices.collectif.1 }}&nbsp;€ par an" data-eq-year="soit 27&nbsp;€ par mois">ou {{ prices.collectif.1 }}&nbsp;€ par an</p>
+      <p>Le travail à plusieurs, Paratge et un espace pour vos artistes en tournée.</p>
+      <div class="plan-hl"><span class="pb-mini" aria-hidden="true"><img src="{% static 'site/img/GIMIC_NUIT.svg' %}" alt="" width="816" height="974"></span><div><b>Avec Paratge, l’agent</b><span>Prix plancher, leviers «&nbsp;Et si…&nbsp;», prix à proposer.</span></div></div>
+      <ul>
+        <li>Tout Pilotage, Radar compris, et en plus&nbsp;:</li>
+        <li>5 accès inclus, gestionnaires et artistes confondus</li>
+        <li>Signature électronique des contrats</li>
+        <li>Bòrd Artiste sur téléphone&nbsp;: dates, feuilles de route, documents partagés</li>
+        <li>Frais déclarés par l’équipe</li>
+        <li>Vue de tournée multi-dates <span class="chip soon">À venir</span></li>
+        <li>Bilan de fin de tournée <span class="chip soon">À venir</span></li>
+      </ul>
+      <p class="no">Accès artiste supplémentaire&nbsp;: 5&nbsp;€ TTC par mois.</p>
+      {% include "site/_cta.html" with css="btn ghost" plan="Collectif" %}
+    </article>
+  </div>
+  <div class="wrap"><p class="fine" style="margin-top:28px">La remise annuelle de 10&nbsp;% s’applique à l’abonnement et aux accès supplémentaires. Une question&nbsp;? <a href="{% url 'site-contact' %}">Écrivez-nous</a> ou lisez les <a href="{% url 'site-faq' %}">questions fréquentes</a>.</p></div>
+</section>
+
+<section class="section rule" id="acces">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Une seule option&nbsp;: 5&nbsp;€ par accès artiste.</h2>
+      <p class="lead">L’offre Collectif inclut 5 accès. Au-delà, chaque accès artiste supplémentaire coûte 5&nbsp;€ TTC par mois. Il permet de consulter les informations partagées, sans les droits d’un gestionnaire.</p>
+    </div>
+    <div class="examples">
+      <div><span class="price">{{ prices.collectif.0 }}&nbsp;€</span><span class="muted">2 gestionnaires et 3 artistes&nbsp;: les 5 accès sont inclus.</span></div>
+      <div><span class="price">35&nbsp;€</span><span class="muted">2 gestionnaires et 4 artistes&nbsp;: 1 accès artiste en plus.</span></div>
+      <div><span class="price">40&nbsp;€</span><span class="muted">1 gestionnaire et 6 artistes&nbsp;: 2 accès artistes en plus.</span></div>
+    </div>
+    <p class="fine" style="margin-top:18px">Tarifs TTC par mois, en abonnement mensuel.</p>
+  </div>
+</section>
+
+<section class="section rule" id="comparatif">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Comparatif des offres.</h2>
+      <p class="lead">Toutes les fonctions, offre par offre. Le détail de chaque fonction est sur la page <a href="{% url 'site-features' %}">Fonctionnalités</a>.</p>
+    </div>
+    <div class="table-wrap" role="region" aria-label="Comparatif des offres" tabindex="0">
+      <table>
+        <caption class="fine" style="caption-side:bottom;text-align:left;padding:12px 16px">Prix TTC. Un espace de travail par abonnement.</caption>
+        <thead><tr><th scope="col">Fonction</th><th scope="col">Découverte</th><th scope="col">Pilotage</th><th scope="col">Collectif</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="4" scope="colgroup">Espace de travail</th></tr>
+          <tr><th scope="row">Accès inclus, vous compris</th><td>1</td><td>1</td><td>5</td></tr>
+          <tr><th scope="row">Dates actives</th><td>10</td><td>Illimitées</td><td>Illimitées</td></tr>
+          <tr><th scope="row">Contacts professionnels</th><td>30</td><td>Illimités</td><td>Illimités</td></tr>
+          <tr><th scope="row">Fiches spectacle</th><td>1</td><td>Illimitées</td><td>Illimitées</td></tr>
+          <tr><th scope="row">Agenda et statuts des dates</th><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Export de l’agenda (.ics)</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Contrats</th></tr>
+          <tr><th scope="row">Contrat de cession, devis et factures</th><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Clauses libres du contrat</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Signature électronique</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Budget</th></tr>
+          <tr><th scope="row">Paiements et dépenses</th><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Prévu / réel et écarts</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Exports comptables</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Social</th></tr>
+          <tr><th scope="row">Gestion sociale simplifiée</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Export pour préparer la paie</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Régie et tournée</th></tr>
+          <tr><th scope="row">Feuilles de route</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Documents de tournée</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Frais déclarés par l’équipe</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Vue de tournée multi-dates et itinéraire <span class="chip soon">À venir</span></th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Bilan de fin de tournée <span class="chip soon">À venir</span></th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Radar, Paratge et artistes</th></tr>
+          <tr><th scope="row">Radar, rappels inclus</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Paratge, l’agent</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Bòrd Artiste, l’espace des artistes</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="y"><svg role="img" aria-label="Oui"><use href="#i-check"/></svg></span></td></tr>
+          <tr><th scope="row">Accès artiste supplémentaire</th><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td><span class="n"><svg role="img" aria-label="Non"><use href="#i-minus"/></svg></span></td><td>5&nbsp;€ / mois</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

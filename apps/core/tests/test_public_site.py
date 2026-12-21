@@ -7,13 +7,12 @@ from django.urls import reverse
 
 from apps.tenants.billing import PRICES
 from apps.tenants.factories import MembershipFactory
-from apps.tenants.plans import PLANS, Plan
+from apps.tenants.plans import FEATURE_LABELS, PLANS, Plan
 
 pytestmark = pytest.mark.django_db
 
 SLOGAN = "Prenez le contrôle de votre tournée."
-PAGES = ["home", "site-features", "site-faq", "site-contact"]
-OLD_PAGES = ["site-contact"]  # not redone yet
+PAGES = ["home", "site-features", "site-pricing", "site-faq", "site-contact"]
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -52,13 +51,6 @@ def test_the_main_action_is_to_sign_up_when_sign_up_is_open(client, settings):
     assert "Commencer gratuitement" in content
     assert "Demander une invitation" not in content
     assert "Choisir Pilotage" in content and "Choisir Collectif" in content
-
-
-@pytest.mark.parametrize("name", OLD_PAGES)
-def test_one_main_action_per_page_at_most(client, name):
-    content = client.get(reverse(name)).content.decode()
-
-    assert content.count("v-btn--main") <= 1
 
 
 def test_the_header_offers_the_sign_in_to_a_visitor(client):
@@ -140,6 +132,7 @@ def test_robots_txt_opens_only_the_presentation_pages_when_indexable(client, set
 
     assert "Allow: /$" in body and "Allow: /fonctionnalites/" in body
     assert "Allow: /aide/" in body and "Allow: /faq/" in body
+    assert "Allow: /tarifs/" in body
     assert "Disallow: /" in body
     assert "Sitemap: http://testserver/sitemap.xml" in body
 
@@ -147,7 +140,7 @@ def test_robots_txt_opens_only_the_presentation_pages_when_indexable(client, set
 def test_the_sitemap_lists_only_the_presentation_and_help_pages(client):
     body = client.get(reverse("sitemap")).content.decode()
 
-    assert body.count("<loc>") == 4 + 11  # presentation pages + help sheets
+    assert body.count("<loc>") == 5 + 11  # presentation pages + help sheets
     assert "/aide/" in body
     assert "/fonctionnalites/" in body and "/contact/" in body
     assert "/dates/" not in body and "/accounts/" not in body
@@ -157,17 +150,6 @@ def test_the_sitemap_lists_only_the_presentation_and_help_pages(client):
 
 import html  # noqa: E402
 import re  # noqa: E402
-
-# Things the old contact page must not claim: the offers and prices are not on it.
-NEVER_CLAIMED = ["Commencer gratuitement", "Tarifs", "Découverte", "Pilotage", "/inscription"]
-
-
-@pytest.mark.parametrize("name", OLD_PAGES)
-def test_the_contact_page_claims_no_offer(client, name):
-    content = client.get(reverse(name)).content.decode()
-
-    for claim in NEVER_CLAIMED:
-        assert claim not in content, (name, claim)
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -201,11 +183,11 @@ def test_the_home_promises_nothing_the_app_does_not_do(client):
         assert claim.lower() not in content.lower(), claim
 
 
-def test_the_home_asks_nothing_from_third_parties_and_has_no_price_page(client):
+def test_the_home_asks_nothing_from_third_parties_and_links_to_the_prices(client):
     content = client.get(reverse("home")).content.decode()
 
     assert "fonts.googleapis" not in content and "fonts.gstatic" not in content
-    assert "tarifs" not in content.lower()
+    assert reverse("site-pricing") in content
     css = (Path(__file__).resolve().parents[3] / "static" / "site" / "site.css").read_text()
     assert "https://" not in css
 
@@ -251,7 +233,6 @@ def test_the_features_page_promises_nothing_the_app_does_not_do(client):
         "projets",
         "qui relancer",
         "fonts.googleapis",
-        "tarifs",
     ):
         assert claim not in content, claim
     assert "il ne calcule pas les bulletins" in content
@@ -272,10 +253,10 @@ def test_the_contact_page_is_the_invitation_request(client):
 
     assert len(re.findall(r"<h1[ >]", content)) == 1
     assert "Demandez votre invitation" in content and "sur invitation" in content
-    assert content.count("v-btn--main") == 1 and "Envoyer ma demande" in content
+    assert content.count('type="submit"') == 1 and "Envoyer ma demande" in content
     assert 'aria-labelledby="form-title"' in content and 'id="form-title"' in content
     assert "n'est pas enregistré" in html.unescape(content)
-    assert "v-hero" in content  # same header block as the other pages
+    assert "page-hero" in content  # same header block as the other pages
 
 
 def test_contact_page_has_no_landmark_inside_main(client):
@@ -307,3 +288,81 @@ def test_the_faq_prices_and_limits_are_those_of_the_app(client):
         f"{free['contacts']} contacts et {free['shows']} spectacle"
     ) in content
     assert f"Collectif : {PLANS[Plan.COLLECTIF]['limits']['accesses']} accès" in content
+
+
+# --- the pricing page ---------------------------------------------------------------------------
+
+# Row of the comparison table -> feature of apps/tenants/plans.py that opens it.
+ROWS = {
+    "Export de l’agenda (.ics)": "agenda",
+    "Clauses libres du contrat": "contract_clauses",
+    "Signature électronique": "e_signature",
+    "Prévu / réel et écarts": "budget_detail",
+    "Exports comptables": "accounting_exports",
+    "Gestion sociale simplifiée": "social",
+    "Export pour préparer la paie": "social",
+    "Feuilles de route": "roadmaps",
+    "Documents de tournée": "tour_documents",
+    "Radar, rappels inclus": "radar",
+    "Paratge, l’agent": "paratge",
+    "Bòrd Artiste, l’espace des artistes": "artist_space",
+}
+
+
+def table_rows(client):
+    content = html.unescape(client.get(reverse("site-pricing")).content.decode())
+    rows = {}
+    for label, cells in re.findall(r'<tr><th scope="row">(.*?)</th>(.*?)</tr>', content):
+        values = re.findall(r"<td>(.*?)</td>", cells)
+        rows[re.sub(r" <span.*", "", label)] = [
+            True if 'aria-label="Oui"' in v else False if 'aria-label="Non"' in v else v
+            for v in values
+        ]
+    return rows
+
+
+def test_the_comparison_table_gives_the_features_and_limits_of_the_app(client):
+    rows = table_rows(client)
+    plans = [PLANS[p] for p in (Plan.DECOUVERTE, Plan.PILOTAGE, Plan.COLLECTIF)]
+
+    assert set(ROWS.values()) == set(FEATURE_LABELS)  # a new feature must get its row
+    for label, feature in ROWS.items():
+        assert rows[label] == [feature in p["features"] for p in plans], label
+    for label, key in (
+        ("Accès inclus, vous compris", "accesses"),
+        ("Dates actives", "gigs"),
+        ("Contacts professionnels", "contacts"),
+        ("Fiches spectacle", "shows"),
+    ):
+        for cell, plan in zip(rows[label], plans, strict=True):
+            limit = plan["limits"][key]
+            assert cell.startswith("Illimité") if limit is None else cell == str(limit), label
+
+
+def test_the_pricing_page_shows_the_prices_that_are_charged(client):
+    content = html.unescape(client.get(reverse("site-pricing")).content.decode()).replace(
+        "\xa0", " "
+    )
+
+    for monthly, yearly in PRICES.values():
+        assert f'data-monthly="{monthly} €<small> / mois</small>"' in content
+        assert f'data-yearly="{yearly} €<small> / an</small>"' in content
+        assert f'data-eq-year="soit {yearly // 12} € par mois"' in content
+
+
+@pytest.mark.parametrize("by_invitation", [True, False])
+def test_the_pricing_page_buttons_follow_the_sign_up_setting(client, settings, by_invitation):
+    settings.SIGNUP_REQUIRES_INVITATION = by_invitation
+
+    content = client.get(reverse("site-pricing")).content.decode()
+
+    assert ("Choisir Collectif" in content) is not by_invitation
+    assert (reverse("account_signup") in content) is not by_invitation
+
+
+def test_the_pricing_page_marks_as_coming_only_what_is_not_built(client):
+    content = client.get(reverse("site-pricing")).content.decode()
+
+    assert content.count("À venir") == 4  # multi-date view and final report: card and table
+    for claim in ("google agenda", "application mobile", "contre-proposition", "brouillon"):
+        assert claim not in content.lower(), claim
