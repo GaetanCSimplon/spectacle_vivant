@@ -12,7 +12,7 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - CLAUDE.md (§6.3 pages sans connexion, §10 hors périmètre)
 
 ## Découpage en PR
-- [ ] PR 1 — Base commune et accueil
+- [x] PR 1 — Base commune et accueil
   - Objectif : nouvel en-tête (avec « Se connecter ») et nouveau pied de page (Contact, aide, pages légales, phrase juridique) ; accueil identique à la maquette, avec le slogan de la charte et les textes corrigés. Bouton principal selon `SIGNUP_REQUIRES_INVITATION` : « Demander une invitation » vers le contact, ou « Commencer gratuitement » vers l'inscription. L'ancien habillage reste sur les pages pas encore refaites. Pas de lien vers Tarifs avant la PR 3.
   - Fichiers : `static/site/` (CSS, JS, images ; polices de `static/fonts/`, logos de `static/brand/`), nouveau gabarit de base et `home.html` dans `templates/site/`, `apps/core/tests/test_public_site.py`, `docs/produit/cahier-des-charges.md` (F-84), `docs/produit/feuille-de-route.md`.
   - Tests : slogan de la charte ; un seul `h1` ; « Bòrd Pro » jamais en capitales ; bouton correct dans les deux réglages d'invitation ; aucun appel à Google Fonts ; liens légaux présents ; utilisateur connecté toujours envoyé sur son tableau de bord. Les tests qui interdisent « Tarifs », « Pilotage » ou « Découverte » sont réécrits, pas simplement supprimés.
@@ -49,12 +49,26 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — Polices déjà hébergées chez nous, pas de Google Fonts (vie privée) ; adresses sans `.html`.
 - 2026-12-21 — Site fermé aux moteurs de recherche (`SITE_INDEXABLE`) jusqu'à la sortie ; à ouvrir en dernier.
 
+- 2026-12-21 — Inscription ouverte : « Commencer gratuitement » seulement pour Découverte (et les boutons généraux) ; « Choisir Pilotage » et « Choisir Collectif » pour les offres payantes. Sur invitation, rien ne change.
+- 2026-12-21 — `seed_demo` : la structure de démonstration est en Collectif et sa prochaine date signée est presque complète (pour les captures du site).
+
+- 2026-12-21 — PR 1 : Paratge ne prépare ni devis ni contre-proposition (renvoyé à « Paratge R1 ») : la page dit qu'il chiffre les leviers et le prix à proposer. Remplace « contre-proposition = devis brouillon au prix choisi ».
+- 2026-12-21 — PR 1 : les alertes Radar citées sont trois règles qui existent (RAD-11, RAD-29, RAD-20).
+- 2026-12-21 — PR 1 : les étapes non actives du parcours ne sont plus estompées (texte illisible).
+- 2026-12-21 — PR 1 : l'ancien habillage (`base_site.html`) reste sur Fonctionnalités et Contact ; le nouveau est `base_public.html`.
+
 ## Points en suspens
+- Les liens du pied de page vers les sections de Fonctionnalités n'arrivent au bon endroit qu'après la PR 2.
+- Audit axe-core et parcours au clavier du nouvel accueil pas encore faits.
+- Les textes du nouvel accueil ne sont pas marqués pour la traduction (site en français seul).
+- Données pour les moteurs de recherche (JSON-LD, adresse canonique) : PR 4.
 - Accord de l'associé sur les textes corrigés, surtout les fonctions « À venir » vendues dans Collectif, avant la livraison.
-- Captures des maquettes affichant `bord.pro` (qui n'est pas notre domaine) : à réexporter par l'associé, non bloquant.
+- Captures : l’accueil utilise de vraies captures (données de `seed_demo`), qui remplacent celles des maquettes. Accord de l’associé à recueillir avec les textes.
 - Méthode pour brancher `bordpro.fr` (sans `www`) chez OVH, qui n'accepte pas de CNAME à la racine, avec le HTTPS : à vérifier pendant la PR 4.
 - Essai réel de Stripe en mode test pas encore fait (`abonnements.md`) : il conditionne aussi la sortie du site.
 - Ouverture de l'inscription à tous : pas décidée.
 
 ## Journal
 - 2026-12-21 — Plan validé.
+- 2026-12-21 — PR 1 : captures des maquettes (application mobile de gestion qui n'existe pas) remplacées par des captures réelles ; le budget est montré sur écran d'ordinateur, plus sur téléphone. `web-feuille-de-route.webp` est prête pour la PR 2.
+- 2026-12-21 — PR 1 terminée : base commune, accueil, captures réelles, `seed_demo` enrichi.
