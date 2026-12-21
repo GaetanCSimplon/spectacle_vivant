@@ -1,151 +1,241 @@
-{% extends "site/base_site.html" %}
-{% load i18n static %}
+{% extends "site/base_public.html" %}
+{% load static %}
 
 {% block content %}
-  {# 1. The slogan, with the one main action of the page. #}
-  <section class="v-hero v-hero--home">
-    <div class="v-wrap">
+<section class="hero dark has-b">
+  <div class="wrap">
+    <div class="hero-grid">
       <div>
-        <h1>{% translate "Prenez le contrôle de votre tournée." %}</h1>
-        <div class="v-rule" aria-hidden="true"></div>
-        <p class="v-lead">{% translate "Contacts, dates, contrats, budgets et équipe : tout au même endroit. Pour les artistes autoproduits, les petites compagnies et les associations du spectacle vivant." %}</p>
-        <div class="v-btns">
-          <a href="{% url 'site-contact' %}" class="v-btn v-btn--main">{% translate "Demander une invitation" %}</a>
-          <a href="{% url 'site-features' %}" class="v-btn v-btn--line">{% translate "Voir les fonctionnalités" %}</a>
+        <h1>Prenez le contrôle de votre tournée.</h1>
+        <p class="lead">Bòrd Pro est le logiciel de gestion de tournée des artistes autoproduits, des compagnies et des petites structures du spectacle. Contrats de cession, budget, informations de paie et feuilles de route&nbsp;: chaque date se prépare au même endroit, sans tableur.</p>
+        <div class="actions">
+          {% include "site/_cta.html" with css="btn" %}
+          <a class="textlink" href="#une-date">Voir comment ça marche</a>
         </div>
+        <p class="fine">Pour les artistes autoproduits. Offre Découverte gratuite pendant 1 an.</p>
       </div>
-      <div class="v-shape" aria-hidden="true">
-        <i class="s1"></i><i class="s2"></i>
-        <i class="s3"><img src="{% static 'brand/gimic-creme.svg' %}" alt=""></i>
+      <div class="hero-visual">
+        <div class="shot"><img src="{% static 'site/img/web-tableau-de-bord.webp' %}" alt="Accueil de Bòrd Pro : solde de l’année, montants à facturer et à encaisser, alertes et prochaines dates" width="2400" height="1400" fetchpriority="high"></div>
+        <div class="phone"><img src="{% static 'site/img/mobile-artiste.webp' %}" alt="Bòrd Artiste sur téléphone : la prochaine date d’une artiste" width="780" height="1688"></div>
       </div>
     </div>
-  </section>
-
-  <div class="v-band" aria-hidden="true">
-    <p><span>{% translate "Dates" %}</span><span>✦</span><span>{% translate "Budget" %}</span><span>✦</span><span>{% translate "Contrats" %}</span><span>✦</span><span>{% translate "Paie" %}</span><span>✦</span><span>{% translate "Feuilles de route" %}</span><span>✦</span><span>{% translate "Tournée" %}</span></p>
+    <div class="proof">
+      <span><i class="mini" aria-hidden="true"><i></i><i></i><i></i><i></i></i><b>4 volets</b> par date&nbsp;: contrats, budget, social, régie</span>
+      <span><img class="mini-radar" src="{% static 'site/img/ICON_RADAR.svg' %}" alt="" width="20" height="20"><b>Radar</b> voit ce qui coince, <b>Paratge</b> chiffre ce qui débloque</span>
+      <span><b>Bòrd Artiste</b>, l’espace de vos artistes sur leur téléphone</span>
+    </div>
   </div>
+</section>
 
-  {# 2. The roles. #}
-  <section class="v-section" aria-labelledby="roles-title">
-    <div class="v-wrap">
-      <div class="v-head">
-        <h2 id="roles-title">{% translate "Vous tenez tous les rôles." %}</h2>
-        <p class="v-lead">{% translate "Quand on est artiste autoproduit ou petite structure, on est tour à tour diffuseur, producteur, administrateur et chef de tournée. La charge est partout, les informations aussi." %}</p>
-      </div>
-      <ul class="v-grid v-g4 v-list">
-        <li class="v-card"><span class="v-num">{% translate "Diffusion" %}</span><h3>{% translate "Prospecter, relancer, confirmer" %}</h3><p>{% translate "Suivre chaque contact et chaque date." %}</p></li>
-        <li class="v-card"><span class="v-num">{% translate "Production" %}</span><h3>{% translate "Préparer chaque date" %}</h3><p>{% translate "Statuts, calendrier, checklist, feuille de route." %}</p></li>
-        <li class="v-card"><span class="v-num">{% translate "Administration" %}</span><h3>{% translate "Devis, contrats, factures" %}</h3><p>{% translate "Générer, suivre et réunir les documents." %}</p></li>
-        <li class="v-card"><span class="v-num">{% translate "Tournée" %}</span><h3>{% translate "Plannings et feuilles de route" %}</h3><p>{% translate "Informer toute l'équipe." %}</p></li>
-      </ul>
+<section class="section rule" id="une-date">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Une date. Quatre volets.</h2>
+      <p class="lead">Chaque date de tournée se prépare sur quatre volets, chacun avec sa couleur dans toute l’application. Suivez la préparation d’un concert à la Salle des Arènes, à Nîmes&nbsp;: chaque volet terminé remplit sa pastille.</p>
     </div>
-  </section>
 
-  {# 3. One place. #}
-  <section class="v-section v-night" aria-labelledby="one-place-title">
-    <div class="v-wrap v-split">
-      <div class="v-head" style="margin:0">
-        <h2 id="one-place-title">{% translate "Moins de dispersion. Plus de temps pour l'artistique." %}</h2>
-        <p class="v-lead">{% translate "Bòrd Pro regroupe spectacles, contacts, dates, budgets et documents dans un seul espace de travail. Vous savez où en est chaque date, ce qu'elle rapporte, ce qu'elle coûte et ce qu'il reste à faire." %}</p>
-        <div class="v-btns"><a href="{% url 'site-contact' %}" class="v-btn v-btn--line">{% translate "Demander une invitation" %}</a></div>
-      </div>
-      <ol class="v-steps">
-        <li><div><h3>{% translate "Un espace pour gérer" %}</h3><p>{% translate "Spectacles, contacts, dates et documents au même endroit." %}</p></div></li>
-        <li><div><h3>{% translate "Un lien pour chaque membre de l'équipe" %}</h3><p>{% translate "Chacun consulte depuis son téléphone ses dates, ses feuilles de route et ses documents, sans créer de compte." %}</p></div></li>
-        <li>
-          <div>
-            <h3>{% translate "Radar pour décider" %}</h3>
-            <p>{% translate "Il repèrera ce qui mérite votre attention, avant qu'il ne soit trop tard." %}</p>
-            <p style="margin-top:8px"><span class="v-status v-status--warn">◷ {% translate "En cours de développement" %}</span></p>
-          </div>
+    <div class="story-grid">
+      <ol class="steps">
+        <li class="step" data-step="c">
+          <span class="tag"><span class="dot c">C</span>Contrats</span>
+          <h3>Le contrat de cession est signé.</h3>
+          <p>Vous créez le contrat depuis la fiche de la date, vous suivez chaque étape et le document signé reste attaché à la date.</p>
+          <ul><li>Étapes datées&nbsp;: devis envoyé, contrat envoyé, contrat signé</li><li>Devis, factures et avoirs, avec les contrats classés par spectacle</li><li>Signature électronique avec l’offre Collectif</li></ul>
+          <a class="textlink" href="{% url 'site-features' %}#contrats">Tout sur les contrats</a>
+          <div class="inline-visual"><img src="{% static 'site/img/web-fiche-date.webp' %}" alt="Fiche d’une date : contrat signé et avancement par volet" width="2400" height="1219" loading="lazy"></div>
+        </li>
+        <li class="step" data-step="b">
+          <span class="tag"><span class="dot b">B</span>Budget</span>
+          <h3>Vous savez ce que la date rapporte.</h3>
+          <p>Le cachet, les frais de route, ce qu’il reste. Vous construisez un budget prévisionnel, puis vous le comparez aux montants réels.</p>
+          <ul><li>Budget prévisionnel et réel, écart calculé</li><li>Frais de route&nbsp;: carburant, péages, repas, hôtel</li><li>Exports comptables</li></ul>
+          <a class="textlink" href="{% url 'site-features' %}#budget">Tout sur le budget</a>
+          <div class="inline-visual"><img src="{% static 'site/img/web-budget.webp' %}" alt="Paiements et dépenses d’une date : prévu, facturé, encaissé et dépensé" width="2400" height="1399" loading="lazy"></div>
+        </li>
+        <li class="step" data-step="s">
+          <span class="tag"><span class="dot s">S</span>Social</span>
+          <h3>L’équipe est prête à être payée.</h3>
+          <p>Artistes et techniciens, cachets et heures&nbsp;: les informations des intervenants sont réunies, puis exportées pour la personne ou le service qui fait la paie.</p>
+          <ul><li>Fiches intervenants et interventions par date</li><li>Export des données utiles à la paie</li><li>Bòrd Pro ne calcule pas les bulletins</li></ul>
+          <a class="textlink" href="{% url 'site-features' %}#social">Tout sur la préparation de la paie</a>
+          <div class="inline-visual" aria-hidden="true"></div>
+        </li>
+        <li class="step" data-step="r">
+          <span class="tag"><span class="dot r">R</span>Régie</span>
+          <h3>Tout le monde sait où aller.</h3>
+          <p>Horaires, accès, repas, hébergement&nbsp;: la feuille de route est versionnée et les artistes la consultent sur leur téléphone.</p>
+          <ul><li>Feuille de route horaire, du départ au démontage</li><li>Itinéraire de la tournée sur une carte schématique <span class="chip soon">À venir</span></li><li>Partage avec les artistes dans l’offre Collectif</li></ul>
+          <a class="textlink" href="{% url 'site-features' %}#regie">Tout sur la régie</a>
+          <div class="inline-visual phone"><img src="{% static 'site/img/mobile-feuille-de-route.webp' %}" alt="Feuille de route sur téléphone : programme de la journée" width="780" height="1688" loading="lazy"></div>
         </li>
       </ol>
-    </div>
-  </section>
 
-  {# 4. The numbers that are true today. #}
-  <section class="v-section" aria-label="{% translate 'Bòrd Pro en chiffres' %}">
-    <div class="v-wrap">
-      <div class="v-stats">
-        <div class="v-stat"><span class="v-bigno">1</span><p>{% translate "espace pour tous vos spectacles, contacts, dates et documents." %}</p></div>
-        <div class="v-stat"><span class="v-bigno">4</span><p>{% translate "modèles de contrat de cession au choix." %}</p></div>
-        <div class="v-stat"><span class="v-bigno">3</span><p>{% translate "montants gardés à part : prévu, facturé, encaissé." %}</p></div>
-        <div class="v-stat"><span class="v-bigno">2</span><p>{% translate "formulaires pour que l'organisateur remplisse lui-même ses informations." %}</p></div>
-      </div>
-    </div>
-  </section>
-
-  {# 5. What changes. #}
-  <section class="v-section v-cream" aria-labelledby="changes-title">
-    <div class="v-wrap">
-      <div class="v-head">
-        <h2 id="changes-title">{% translate "Ce que ça change pour votre activité." %}</h2>
-        <p class="v-lead">{% translate "Des effets concrets, au quotidien, sur la façon de piloter vos dates." %}</p>
-      </div>
-      <div class="v-grid v-g2">
-        <article class="v-card"><h3>{% translate "Une activité lisible" %}</h3><p>{% translate "Chaque date a un statut clair : option, confirmée, signée. Plus besoin de fouiller dans vos mails et vos tableurs pour savoir où vous en êtes." %}</p><p><span class="v-status v-status--ok">✓ {% translate "Confirmée" %}</span> <span class="v-status v-status--warn">◷ {% translate "Option" %}</span></p></article>
-        <article class="v-card"><h3>{% translate "Des chiffres au clair" %}</h3><p>{% translate "Prévu, facturé et encaissé : trois montants distincts, jamais mélangés. Vous voyez ce qu'il reste après les frais." %}</p></article>
-        <article class="v-card"><h3>{% translate "Moins d'oublis, moins de surprises" %}</h3><p>{% translate "L'accueil vous signale ce qui demande votre attention : réponses d'organisateurs à vérifier, dépenses sans justificatif." %}</p></article>
-        <article class="v-card"><h3>{% translate "Une équipe informée, sans courir" %}</h3><p>{% translate "Feuille de route, horaires, accès, contacts, documents : l'équipe consulte tout dans sa poche. Vous gardez la main sur ce qui est partagé." %}</p></article>
-      </div>
-
-      <div class="v-grid v-g2" style="margin-top:32px;align-items:center">
-        <div class="v-head" style="margin:0">
-          <h3 style="font-size:26px;line-height:32px">{% translate "Un exemple de ce que Radar fera." %}</h3>
-          <p class="v-lead">{% translate "Vous avez 180 € de disponibles et 495 € de frais à payer : Radar vous préviendra qu'il manque 315 € avant que le problème n'arrive." %}</p>
-          <p><span class="v-status v-status--warn">◷ {% translate "En cours de développement" %}</span></p>
+      <div class="stage" aria-hidden="true">
+        <div class="datecard">
+          <div class="day"><div><b>24</b><small>DÉC.</small></div></div>
+          <div class="where"><strong>Salle des Arènes</strong><span>Nîmes, concert à 21:00</span></div>
+          <div class="pips"><b data-v="c">C</b><b data-v="b">B</b><b data-v="s">S</b><b data-v="r">R</b></div>
+          <span class="state" id="state"></span>
         </div>
-        <div class="v-mock" role="img" aria-label="{% translate 'Aperçu de conception, données fictives : 1 350 € à rapporter, 755 € de frais, 595 € restants, alerte sur des frais à venir' %}">
-          <div class="v-mock-row">
-            <div class="v-kpi v-kpi--night"><span>{% translate "Ce que les concerts doivent rapporter" %}</span><span class="v-data">1 350 €</span></div>
-            <div class="v-kpi v-kpi--accent"><span>{% translate "Frais déjà ajoutés" %}</span><span class="v-data">755 €</span></div>
-            <div class="v-kpi"><span>{% translate "Ce qu'il reste après ces frais" %}</span><span class="v-data">595 €</span></div>
+        <div class="screens">
+          <figure class="screen web" data-screen="c"><img src="{% static 'site/img/web-fiche-date.webp' %}" alt="" width="2400" height="1219"></figure>
+          <figure class="screen web" data-screen="b"><img src="{% static 'site/img/web-budget.webp' %}" alt="" width="2400" height="1399"></figure>
+          <figure class="screen" data-screen="s">
+            <div class="team" id="team">
+              <header><strong>Équipe du 24 décembre</strong><span>4 personnes</span></header>
+              <ul>
+                <li><span class="av">LD</span><div>Léa D.<span>Chant, artiste</span></div><span class="amt">1 cachet</span></li>
+                <li><span class="av">MR</span><div>Marc R.<span>Guitare, artiste</span></div><span class="amt">1 cachet</span></li>
+                <li><span class="av">SB</span><div>Sofia B.<span>Batterie, artiste</span></div><span class="amt">1 cachet</span></li>
+                <li><span class="av">HL</span><div>Hugo L.<span>Régie son, technicien</span></div><span class="amt">8 h</span></li>
+              </ul>
+              <footer><span>Exemple fictif</span><span class="btn sm ghost">Exporter pour la paie</span></footer>
+            </div>
+          </figure>
+          <figure class="screen phone" data-screen="r"><img src="{% static 'site/img/mobile-feuille-de-route.webp' %}" alt="" width="780" height="1688"></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="radar">
+  <div class="wrap radar-grid">
+    <div>
+      <h2>Radar vous dit ce qui ne peut pas attendre.</h2>
+      <p class="lead">Radar parcourt vos dates et fait remonter les points de vigilance&nbsp;: un horaire manquant, un contrat qui n’est plus à jour, des dépenses qui dépassent le cachet. Chaque alerte donne l’information, son explication et l’action à faire.</p>
+      <p class="fine" style="margin-top:16px">Inclus dans Pilotage et Collectif. Radar n’envoie aucune relance automatique à vos contacts.</p>
+      <div class="actions" style="margin-top:24px"><a class="btn light" href="{% url 'site-features' %}#radar">Découvrir Radar</a></div>
+    </div>
+    <div>
+      <div class="radar-head"><img src="{% static 'site/img/ICON_RADAR.svg' %}" alt="" width="48" height="48"><b aria-label="3 points à suivre">3</b></div>
+      <div class="feed">
+        <div class="alert">
+          <span class="ico" style="background:var(--ko-bg);color:var(--ko)"><svg aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <strong>Nîmes&nbsp;: le contrat n’est plus à jour.</strong>
+          <span>Le prix de la date a changé depuis la version envoyée.</span>
+          <div class="meta"><span class="chip c">Contrats</span><span class="chip ko">Important</span></div>
+        </div>
+        <div class="alert">
+          <span class="ico" style="background:var(--warn-bg);color:var(--warn-fg)"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <strong>Toulouse&nbsp;: les dépenses dépassent le prix de cession.</strong>
+          <span>495&nbsp;€ de dépenses saisies pour 400&nbsp;€ de cession.</span>
+          <div class="meta"><span class="chip b">Budget</span><span class="chip warn">À corriger</span></div>
+        </div>
+        <div class="alert">
+          <span class="ico" style="background:var(--warn-bg);color:var(--warn-fg)"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <strong>Montpellier&nbsp;: l’heure des balances n’est pas saisie.</strong>
+          <span>L’équipe et le lieu en ont besoin pour s’organiser.</span>
+          <div class="meta"><span class="chip r">Régie</span><span class="chip warn">À corriger</span></div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:12px">Exemples fictifs.</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="section paratge" id="paratge">
+  <div class="wrap paratge-grid">
+    <div class="paratge-txt">
+      <div class="pb" aria-hidden="true"><img src="{% static 'site/img/GIMIC_NUIT.svg' %}" alt="" width="816" height="974"></div>
+      <p class="pron">Paratge · « pa-RA-djé »</p>
+      <h2>Radar voit ce qui coince, Paratge chiffre ce qui débloque.</h2>
+      <p class="lead">Paratge est l’agent de Bòrd Pro. À partir du modèle économique de votre spectacle, il calcule ce que doit valoir une date&nbsp;: prix plancher, prix conseillé, solde prévisionnel. Il chiffre les leviers qui débloquent une offre trop basse et le prix à proposer&nbsp;: le devis reste entre vos mains.</p>
+      <ul class="pillars">
+        <li><b>Mon modèle</b><span>Cachets, frais, coût de création et aides de chaque spectacle.</span></li>
+        <li><b>Et si…</b><span>Les leviers chiffrés pour rendre une date juste.</span></li>
+        <li><b>Vous décidez</b><span>Rien n’est envoyé ni modifié à votre place.</span></li>
+      </ul>
+      <p class="fine">Du latin <i>pariatio</i>, « action de rendre égal ». Chez les troubadours, le paratge portait une idée d’équilibre et de ce qui est juste&nbsp;: une date juste, pour l’artiste comme pour l’organisateur. Inclus dans l’offre Collectif.</p>
+      <div class="actions" style="margin-top:22px"><a class="textlink" href="{% url 'site-features' %}#paratge">Tout sur Paratge</a></div>
+    </div>
+    <div>
+        <div class="sim" data-sim aria-label="Exemple de simulation Paratge, montants fictifs">
+          <header class="sim-head">
+            <div><strong>Proposition reçue · Nîmes, 6 décembre</strong><span>Les Heures Bleues, 4 artistes</span></div>
+            <span class="feu" data-feu>Perte</span>
+          </header>
+          <dl class="sim-figures">
+            <div><dt>Prix proposé</dt><dd class="mono" data-p>1 800 €</dd></div>
+            <div><dt>Prix plancher <em>estimation</em></dt><dd class="mono" data-plancher>2 053 €</dd></div>
+            <div><dt>Solde prévisionnel <em>estimation</em></dt><dd class="mono" data-solde>−240 €</dd></div>
+          </dl>
+          <fieldset class="sim-levers">
+            <legend>Et si…</legend>
+            <label><input type="checkbox" data-cost="180"> l’organisateur prend en charge l’hébergement <span class="mono">180 €</span></label>
+            <label><input type="checkbox" data-cost="120"> l’organisateur prend en charge les repas <span class="mono">120 €</span></label>
+            <label><input type="checkbox" data-price="2100"> je propose 2 100&nbsp;€ au lieu de 1 800&nbsp;€</label>
+          </fieldset>
+          <div class="sim-action">
+            <button type="button" class="btn sm" data-prepare>Voir le prix à proposer</button>
+            <p class="sim-note" data-note aria-live="polite">Paratge calcule, vous décidez&nbsp;: rien n’est envoyé ni modifié.</p>
           </div>
-          <div class="v-alert"><strong>◷ {% translate "Des frais arrivent avant le prochain paiement." %}</strong>{% translate "180 € disponibles pour 495 € à payer. Il manque 315 €." %}</div>
-          <p class="v-small">{% translate "Aperçu de conception · données fictives" %}</p>
         </div>
-      </div>
+      <p class="cap">Exemple fictif. Les taux de charges, de provision et de marge sont des repères ajustables&nbsp;: tous les montants qui en dépendent sont des estimations.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  {# 6. Who it is for. #}
-  <section class="v-section" aria-labelledby="who-title">
-    <div class="v-wrap">
-      <div class="v-head"><h2 id="who-title">{% translate "Pour celles et ceux qui font tout eux-mêmes." %}</h2></div>
-      <div class="v-grid v-g3">
-        <div class="v-card"><h3>{% translate "Artiste solo ou groupe" %}</h3><p>{% translate "Organiser les dates, suivre le budget, préparer la tournée." %}</p></div>
-        <div class="v-card"><h3>{% translate "Petite compagnie" %}</h3><p>{% translate "Centraliser spectacles, documents et informations de production." %}</p></div>
-        <div class="v-card"><h3>{% translate "Bookeur·se indépendant·e" %}</h3><p>{% translate "Suivre contacts, propositions et confirmations." %}</p></div>
-        <div class="v-card"><h3>{% translate "Petite structure de production" %}</h3><p>{% translate "Piloter plusieurs spectacles et préparer l'administratif." %}</p></div>
-        <div class="v-card"><h3>{% translate "Équipe en tournée" %}</h3><p>{% translate "Partager plannings, feuilles de route, documents et contacts." %}</p></div>
-        <div class="v-ocean"><h3>{% translate "Et vous ?" %}</h3><p>{% translate "Demandez une invitation et essayez avec vos prochaines dates." %}</p></div>
-      </div>
-    </div>
-  </section>
-
-  {# 7. What is coming. #}
-  <section class="v-section v-cream" aria-labelledby="soon-title">
-    <div class="v-wrap">
-      <div class="v-head">
-        <h2 id="soon-title">{% translate "Ce qui arrive." %}</h2>
-        <p class="v-lead">{% translate "Ces fonctions sont en cours de développement : elles ne sont pas encore disponibles." %}</p>
-      </div>
-      <ul class="v-grid v-g3 v-list">
-        {% include "site/_soon_items.html" %}
+<section class="section cream has-b b-light">
+  <div class="wrap grid-2">
+    <div>
+      <h2>Pour celles et ceux qui font tout eux-mêmes.</h2>
+      <p class="lead" style="margin-top:16px">Quand on s’autoproduit, on est tour à tour chargé de diffusion, producteur, administrateur et régisseur. Bòrd Pro réunit ces quatre métiers dans un seul espace de travail.</p>
+      <ul class="roles">
+        <li>Artiste solo ou groupe</li>
+        <li>Petite compagnie</li>
+        <li>Bookeur·se indépendant·e</li>
+        <li>Petite structure de production</li>
+        <li>Équipe en tournée</li>
       </ul>
     </div>
-  </section>
+    <div class="scope">
+      <h3>Ce que Bòrd Pro fait</h3>
+      <ul>
+        <li><svg style="color:var(--ok)" aria-hidden="true"><use href="#i-check"/></svg>Regroupe spectacles et dates dans un seul espace de travail.</li>
+        <li><svg style="color:var(--ok)" aria-hidden="true"><use href="#i-check"/></svg>Prépare et exporte les informations utiles à la paie des intermittents.</li>
+        <li><svg style="color:var(--ok)" aria-hidden="true"><use href="#i-check"/></svg>Sépare l’accès des artistes de l’accès de gestion.</li>
+      </ul>
+      <h3>Ce qu’il ne fait pas</h3>
+      <ul>
+        <li><svg style="color:var(--ko)" aria-hidden="true"><use href="#i-x"/></svg>Calculer les bulletins de paie ou faire les déclarations sociales.</li>
+        <li><svg style="color:var(--ko)" aria-hidden="true"><use href="#i-x"/></svg>Envoyer des relances automatiques ou se connecter à une boîte mail.</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
-  {# 8. The last call. #}
-  <section class="v-cta" aria-labelledby="cta-title">
-    <img class="v-gimic" src="{% static 'brand/gimic-nuit.svg' %}" alt="">
-    <div class="v-wrap">
-      <h2 id="cta-title">{% translate "Essayez avec vos prochaines dates." %}</h2>
-      <p>{% translate "Bòrd Pro est ouvert sur invitation pendant la phase de test. Demandez la vôtre : nous revenons vers vous." %}</p>
-      <div class="v-btns">
-        <a href="{% url 'site-contact' %}" class="v-btn v-btn--dark">{% translate "Demander une invitation" %}</a>
-        <a href="{% url 'site-features' %}" class="v-btn v-btn--line">{% translate "Voir les fonctionnalités" %}</a>
+<section class="section rule" id="offres">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Gratuit pour commencer.</h2>
+      <p class="lead">Trois offres, un seul espace de travail par abonnement pour tous vos spectacles et tournées. Prix TTC.</p>
+    </div>
+    <div class="grid-3">
+      <div class="plan">
+        <h3>Découverte</h3>
+        <div class="price">0&nbsp;€</div>
+        <p>Pour organiser vos premières dates, gratuit pendant 1 an.</p>
+        <ul><li>10 dates à venir, 30 contacts, 1 spectacle</li><li>Contrats et documents de base</li><li>Budget prévisionnel simplifié</li></ul>
+        {% include "site/_cta.html" with css="btn ghost" %}
+      </div>
+      <div class="plan main">
+        <h3>Pilotage</h3>
+        <div class="price">20&nbsp;€<small> / mois</small></div>
+        <p>Toute votre gestion, avec Radar.</p>
+        <ul><li>Dates, contacts et spectacles illimités</li><li>Budget prévu / réel, exports</li><li>Feuilles de route, export pour la paie</li><li>Radar</li></ul>
+        {% include "site/_cta.html" with css="btn" plan="Pilotage" %}
+      </div>
+      <div class="plan">
+        <h3>Collectif</h3>
+        <div class="price">30&nbsp;€<small> / mois</small></div>
+        <p>À plusieurs, avec Paratge et un accès pour vos artistes.</p>
+        <div class="plan-hl"><span class="pb-mini" aria-hidden="true"><img src="{% static 'site/img/GIMIC_NUIT.svg' %}" alt="" width="816" height="974"></span><div><b>Avec Paratge, l’agent</b><span>Prix plancher, leviers « Et si… », prix à proposer.</span></div></div>
+        <ul><li>Tout Pilotage, Radar compris</li><li>5 accès inclus</li><li>Signature électronique</li><li>Bòrd Artiste, l’espace de vos artistes</li><li>Bilan de fin de tournée <span class="chip soon">À venir</span></li></ul>
+        {% include "site/_cta.html" with css="btn ghost" plan="Collectif" %}
       </div>
     </div>
-  </section>
+  </div>
+</section>
 {% endblock %}

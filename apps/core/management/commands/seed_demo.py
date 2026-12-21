@@ -24,7 +24,7 @@ from apps.documents import services as document_services
 from apps.documents.models import Invoice
 from apps.finance import services as finance_services
 from apps.finance.models import Expense, ExpenseClaim
-from apps.gigs.models import Gig, GigMember
+from apps.gigs.models import Gig, GigChecklist, GigMember
 from apps.roadmaps import services as roadmap_services
 from apps.roadmaps.models import Lodging, Meal, PlaceContact, RoadmapSlot
 from apps.tenants import services as tenant_services
@@ -99,6 +99,7 @@ class Command(BaseCommand):
         self.money(tenant, gigs)
         self.expenses(tenant, gigs, people)
         link = self.roadmaps(tenant, gigs, people)
+        self.showcase(tenant, gigs[6])
         return [
             f"  Owner:   {OWNER_EMAIL} / {PASSWORD}",
             f"  Manager: {MEMBER_EMAIL} / {PASSWORD}  (role « gestionnaire »)",
@@ -126,6 +127,7 @@ class Command(BaseCommand):
             representative_name="Camille Martin",
             representative_role="Présidente",
             jurisdiction_city="Montpellier",
+            plan=Tenant.Plan.COLLECTIF,  # the demo shows every feature
         )
         for email, role in (
             (OWNER_EMAIL, Membership.Role.OWNER),
@@ -155,6 +157,14 @@ class Command(BaseCommand):
                 soundcheck_minutes=soundcheck,
                 analytic_code=code,
                 sacem_number="123456" if i == 0 else "",
+                # "Mon modèle" (Paratge)
+                artist_fee="150.00",
+                technical_cost="40.00",
+                travel_cost="90.00",
+                admin_cost="30.00",
+                other_cost="20.00",
+                creation_cost="3000.00",
+                planned_dates=20,
                 tech_sheet_text="Scène 6 m x 4 m, 2 retours, 8 prises 16 A, accès camionnette.",
             )
             for i, (
@@ -555,6 +565,28 @@ class Command(BaseCommand):
                 amount=amount,
                 date=min(gigs[gig_index].date, day(0)),
             )
+
+    def showcase(self, tenant, gig):
+        """The next signed date is nearly ready: the one to show (site screenshots)."""
+        for member in gig.members.all():
+            member.cachet_count = 1
+            member.cachet_amount = D("120.00")
+            member.save(update_fields=["cachet_count", "cachet_amount"])
+        deposit = invoicing.issue_invoice(invoicing.create_invoice(gig, Invoice.Kind.DEPOSIT))
+        finance_services.record_payment(
+            deposit, finance_services.remaining_to_pay(deposit), day(-20), "transfer"
+        )
+        done = [
+            "quote_sent",
+            "quote_accepted",
+            "contract_sent",
+            "tech_sheet_sent",
+            "rider_sent",
+            "crew_contracts_signed",
+            "dpae_sent",
+            "dpae_receipt_received",
+        ]
+        GigChecklist.objects.create(tenant=tenant, gig=gig, items=dict.fromkeys(done, True))
 
     def roadmaps(self, tenant, gigs, people):
         preparations = [

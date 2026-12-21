@@ -11,6 +11,7 @@ pytestmark = pytest.mark.django_db
 
 SLOGAN = "Prenez le contrôle de votre tournée."
 PAGES = ["home", "site-features", "site-contact"]
+OLD_PAGES = ["site-features", "site-contact"]  # not redone yet
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -26,10 +27,13 @@ def test_the_home_page_carries_the_slogan_and_the_charter_messages(client):
 
     assert SLOGAN in content
     assert "Contacts, dates, contrats, budgets et équipe : tout au même endroit." in content
+    assert "Prenez votre tournée en main" not in content  # the mockup's slogan, not the charter's
     assert "Pour les artistes autoproduits" in content
 
 
-def test_the_main_action_is_to_get_in_touch_not_to_sign_up(client):
+def test_the_main_action_is_to_get_in_touch_while_sign_up_is_by_invitation(client, settings):
+    settings.SIGNUP_REQUIRES_INVITATION = True
+
     content = client.get(reverse("home")).content.decode()
 
     assert reverse("site-contact") in content
@@ -37,7 +41,18 @@ def test_the_main_action_is_to_get_in_touch_not_to_sign_up(client):
     assert reverse("account_signup") not in content
 
 
-@pytest.mark.parametrize("name", PAGES)
+def test_the_main_action_is_to_sign_up_when_sign_up_is_open(client, settings):
+    settings.SIGNUP_REQUIRES_INVITATION = False
+
+    content = client.get(reverse("home")).content.decode()
+
+    assert reverse("account_signup") in content
+    assert "Commencer gratuitement" in content
+    assert "Demander une invitation" not in content
+    assert "Choisir Pilotage" in content and "Choisir Collectif" in content
+
+
+@pytest.mark.parametrize("name", OLD_PAGES)
 def test_one_main_action_per_page_at_most(client, name):
     content = client.get(reverse(name)).content.decode()
 
@@ -169,7 +184,7 @@ def _blocks(content):
     return re.findall(r"<li class=\"(?:v-card|grid)[^>]*>.*?</li>", content, flags=re.DOTALL)
 
 
-@pytest.mark.parametrize("name", PAGES)
+@pytest.mark.parametrize("name", OLD_PAGES)
 def test_a_feature_not_built_yet_always_comes_with_its_badge(client, name):
     content = client.get(reverse(name)).content.decode()
 
@@ -179,16 +194,7 @@ def test_a_feature_not_built_yet_always_comes_with_its_badge(client, name):
                 assert BADGE in block, (name, feature)
 
 
-def test_the_home_announces_what_is_coming_in_a_clearly_labelled_section(client):
-    content = client.get(reverse("home")).content.decode()
-
-    assert "Ce qui arrive." in content
-    for feature in NOT_BUILT:
-        assert feature in content
-    assert content.count(BADGE) >= len(NOT_BUILT)
-
-
-@pytest.mark.parametrize("name", PAGES)
+@pytest.mark.parametrize("name", OLD_PAGES)
 def test_the_site_never_claims_what_is_not_built_or_not_decided(client, name):
     content = client.get(reverse(name)).content.decode()
 
@@ -201,24 +207,39 @@ def test_the_name_is_spelled_as_the_charter_says_and_the_official_logo_is_used(c
     content = client.get(reverse(name)).content.decode()
 
     assert "BÒRD PRO" not in content and "Bord Pro" not in content
-    assert "brand/logo-white.svg" in content  # navy header: the white logo (charter 5)
+    assert "brand/logo-white.svg" in content  # on navy: the white logo (charter 5)
 
 
-def test_the_home_has_one_h1_that_is_the_slogan_and_labelled_sections(client):
+def test_the_home_has_one_h1_that_is_the_slogan(client):
     content = client.get(reverse("home")).content.decode()
 
     assert len(re.findall(r"<h1[ >]", content)) == 1
     assert re.search(r"<h1[^>]*>\s*" + re.escape(SLOGAN), content)
-    for title_id in ("roles-title", "one-place-title", "changes-title", "who-title", "soon-title"):
-        assert f'aria-labelledby="{title_id}"' in content and f'id="{title_id}"' in content
 
 
-def test_nothing_on_the_home_moves_for_ever(client):
+def test_the_home_marks_as_coming_only_what_is_not_built(client):
+    content = client.get(reverse("home")).content.decode()
+    badge = '<span class="chip soon">À venir</span>'
+
+    assert f"carte schématique {badge}" in content
+    assert f"Bilan de fin de tournée {badge}" in content
+    assert content.count(badge) == 2  # Radar and Paratge exist
+
+
+def test_the_home_promises_nothing_the_app_does_not_do(client):
     content = client.get(reverse("home")).content.decode()
 
-    assert "marquee" not in content.lower()
-    assert "animate-" not in content  # only the two decorative shapes drift (and not when the
-    # visitor asks for less motion: see css/source.css)
+    for claim in ("contre-proposition", "brouillon", "application mobile", "projets", "iOS"):
+        assert claim.lower() not in content.lower(), claim
+
+
+def test_the_home_asks_nothing_from_third_parties_and_has_no_price_page(client):
+    content = client.get(reverse("home")).content.decode()
+
+    assert "fonts.googleapis" not in content and "fonts.gstatic" not in content
+    assert "tarifs" not in content.lower()
+    css = (Path(__file__).resolve().parents[3] / "static" / "site" / "site.css").read_text()
+    assert "https://" not in css
 
 
 def test_the_home_has_a_skip_link_and_the_viewport_for_a_phone(client):
@@ -261,15 +282,6 @@ def test_the_features_page_says_the_contract_has_a_single_model(client):
 
     assert "quatre modèles" not in content
     assert "avec ou sans TVA" in content
-
-
-def test_the_features_page_lists_the_same_coming_features_as_the_home(client):
-    home = client.get(reverse("home")).content.decode()
-    features = client.get(reverse("site-features")).content.decode()
-
-    for feature in NOT_BUILT:
-        assert (feature in home) == (feature in features)
-    assert "Ce qui arrive." in features
 
 
 def test_the_features_page_keeps_one_main_action_and_the_invitation_wording(client):

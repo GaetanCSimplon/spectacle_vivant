@@ -1,0 +1,1 @@
+{% load i18n %}{% if signup_requires_invitation %}<a class="{{ css }}" href="{% url 'site-contact' %}">{% translate "Demander une invitation" %}</a>{% else %}<a class="{{ css }}" href="{% url 'account_signup' %}">{% if plan %}{% translate "Choisir" %} {{ plan }}{% else %}{% translate "Commencer gratuitement" %}{% endif %}</a>{% endif %}
