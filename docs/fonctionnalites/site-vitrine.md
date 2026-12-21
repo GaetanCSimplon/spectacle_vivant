@@ -18,7 +18,7 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
   - Tests : slogan de la charte ; un seul `h1` ; « Bòrd Pro » jamais en capitales ; bouton correct dans les deux réglages d'invitation ; aucun appel à Google Fonts ; liens légaux présents ; utilisateur connecté toujours envoyé sur son tableau de bord. Les tests qui interdisent « Tarifs », « Pilotage » ou « Découverte » sont réécrits, pas simplement supprimés.
   - Documents à relire : maquette `index.html`, charte graphique, verification-visuelle.md.
   - Risques : contrastes ; menu mobile à 375 px ; contenu lisible sans JavaScript et avec les animations réduites ; deux habillages en même temps jusqu'à la PR 3.
-- [ ] PR 2 — Page Fonctionnalités
+- [x] PR 2 — Page Fonctionnalités
   - Objectif : page identique à la maquette, avec les devis et factures ajoutés et « À venir » seulement sur ce qui manque.
   - Fichiers : `templates/site/features.html`, `apps/core/tests/test_public_site.py`.
   - Tests : vue multi-dates, itinéraire et bilan de fin de tournée toujours marqués « À venir » ; Radar et Paratge jamais ; ni application native ni synchronisation d'agenda annoncées ; toutes les ancres du sous-menu existent.
@@ -57,9 +57,12 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 1 : les étapes non actives du parcours ne sont plus estompées (texte illisible).
 - 2026-12-21 — PR 1 : l'ancien habillage (`base_site.html`) reste sur Fonctionnalités et Contact ; le nouveau est `base_public.html`.
 
+- 2026-12-21 — PR 2 : formules affichées selon `apps/tenants/plans.py`, pas selon la maquette : contrat de cession dès Découverte (clauses libres dès Pilotage), fiches intervenants dès Découverte, frais déclarés par l'équipe en Collectif.
+- 2026-12-21 — PR 2 : la liste « Ce qui arrive » de l'ancienne page (facturation électronique, application installable) disparaît avec la maquette. « Voir les offres » mène à l'accueil jusqu'à la PR 3.
+- 2026-12-21 — PR 2 : le script du sous-menu ne fait défiler rien (ni la page, ni le menu) : cela coupait le défilement de la page. Sur téléphone, le sous-menu se fait défiler au doigt. La maquette a sans doute le même défaut.
+
 ## Points en suspens
-- Les liens du pied de page vers les sections de Fonctionnalités n'arrivent au bon endroit qu'après la PR 2.
-- Audit axe-core et parcours au clavier du nouvel accueil pas encore faits.
+- Audit axe-core et parcours au clavier de l'accueil et de Fonctionnalités pas encore faits.
 - Les textes du nouvel accueil ne sont pas marqués pour la traduction (site en français seul).
 - Données pour les moteurs de recherche (JSON-LD, adresse canonique) : PR 4.
 - Accord de l'associé sur les textes corrigés, surtout les fonctions « À venir » vendues dans Collectif, avant la livraison.
@@ -67,8 +70,11 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - Méthode pour brancher `bordpro.fr` (sans `www`) chez OVH, qui n'accepte pas de CNAME à la racine, avec le HTTPS : à vérifier pendant la PR 4.
 - Essai réel de Stripe en mode test pas encore fait (`abonnements.md`) : il conditionne aussi la sortie du site.
 - Ouverture de l'inscription à tous : pas décidée.
+- L'accueil parle de « budget prévisionnel », la page Fonctionnalités de « prix prévu » : à harmoniser si besoin.
 
 ## Journal
 - 2026-12-21 — Plan validé.
 - 2026-12-21 — PR 1 : captures des maquettes (application mobile de gestion qui n'existe pas) remplacées par des captures réelles ; le budget est montré sur écran d'ordinateur, plus sur téléphone. `web-feuille-de-route.webp` est prête pour la PR 2.
 - 2026-12-21 — PR 1 terminée : base commune, accueil, captures réelles, `seed_demo` enrichi.
+- 2026-12-21 — PR 2 : page Fonctionnalités, capture « Mes dépenses » ; rendu vu dans Chromium à 1440 et 375 px, sans erreur ni débordement.
+- 2026-12-21 — PR 2 : blocage du défilement signalé au test (sous-menu), corrigé.

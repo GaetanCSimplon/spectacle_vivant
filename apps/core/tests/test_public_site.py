@@ -11,7 +11,7 @@ pytestmark = pytest.mark.django_db
 
 SLOGAN = "Prenez le contrôle de votre tournée."
 PAGES = ["home", "site-features", "site-contact"]
-OLD_PAGES = ["site-features", "site-contact"]  # not redone yet
+OLD_PAGES = ["site-contact"]  # not redone yet
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -156,46 +156,12 @@ def test_the_sitemap_lists_only_the_presentation_and_help_pages(client):
 import html  # noqa: E402
 import re  # noqa: E402
 
-# Announced but not built: each of these may only appear next to the "en cours de développement"
-# badge, on every page that mentions it.
-NOT_BUILT = [
-    "Radar",
-    "Accès pour les artistes",
-    "Signature électronique",
-    "Facturation électronique",
-    "Application installable",
-]
-BADGE = "En cours de développement"
-# Things the site must not claim (not built, or not decided): the offers and prices are for later.
-NEVER_CLAIMED = [
-    "Commencer gratuitement",
-    "Tarifs",
-    "Découverte",
-    "Pilotage",
-    "Tournée Connectée",
-    "Google Agenda",
-    "Application mobile de gestion",
-    "/inscription",
-]
-
-
-def _blocks(content):
-    """Every card or step of a page: the unit that must carry its own badge."""
-    return re.findall(r"<li class=\"(?:v-card|grid)[^>]*>.*?</li>", content, flags=re.DOTALL)
+# Things the old contact page must not claim: the offers and prices are not on it.
+NEVER_CLAIMED = ["Commencer gratuitement", "Tarifs", "Découverte", "Pilotage", "/inscription"]
 
 
 @pytest.mark.parametrize("name", OLD_PAGES)
-def test_a_feature_not_built_yet_always_comes_with_its_badge(client, name):
-    content = client.get(reverse(name)).content.decode()
-
-    for feature in NOT_BUILT:
-        for block in _blocks(content):
-            if f">{feature}<" in block:
-                assert BADGE in block, (name, feature)
-
-
-@pytest.mark.parametrize("name", OLD_PAGES)
-def test_the_site_never_claims_what_is_not_built_or_not_decided(client, name):
+def test_the_contact_page_claims_no_offer(client, name):
     content = client.get(reverse(name)).content.decode()
 
     for claim in NEVER_CLAIMED:
@@ -252,43 +218,50 @@ def test_the_home_has_a_skip_link_and_the_viewport_for_a_phone(client):
 # --- the features page --------------------------------------------------------------------------
 
 
-def test_the_features_page_has_one_h1_and_labelled_sections(client):
+def test_the_features_page_has_one_h1_and_every_linked_section(client):
     content = client.get(reverse("site-features")).content.decode()
 
     assert len(re.findall(r"<h1[ >]", content)) == 1
-    assert "Tout votre quotidien de tournée" in content
-    for title_id in (
-        "spaces-title",
-        "budget-title",
-        "roadmap-title",
-        "road-title",
-        "payroll-title",
-        "soon-title",
-        "scope-title",
-        "cta-title",
+    anchors = re.findall(r'href="(?:/fonctionnalites/)?#([\w-]+)"', content)
+    assert {"diffusion", "perimetre", "radar", "mobile"} <= set(anchors)
+    for anchor in anchors:
+        assert f'id="{anchor}"' in content, anchor
+
+
+def test_the_features_page_marks_as_coming_only_what_is_not_built(client):
+    content = client.get(reverse("site-features")).content.decode()
+    badge = ' <span class="chip soon">À venir</span></dt>'
+
+    assert f"Vue de tournée multi-dates et itinéraire{badge}" in content
+    assert f"Bilan de fin de tournée{badge}" in content
+    assert content.count("À venir") == 2
+
+
+def test_the_features_page_promises_nothing_the_app_does_not_do(client):
+    content = client.get(reverse("site-features")).content.decode().lower()
+
+    for claim in (
+        "google agenda",
+        "synchronisation",
+        "application mobile",
+        "brouillon",
+        "contre-proposition",
+        "projets",
+        "qui relancer",
+        "fonts.googleapis",
+        "tarifs",
     ):
-        assert f'aria-labelledby="{title_id}"' in content and f'id="{title_id}"' in content
-
-
-def test_the_features_page_says_what_the_payroll_help_does_not_do(client):
-    content = client.get(reverse("site-features")).content.decode()
-
+        assert claim not in content, claim
     assert "il ne calcule pas les bulletins" in content
-    assert "Ne remplace pas un conseil juridique, social ou comptable" in content
+    assert "avec ou sans tva" in content
 
 
-def test_the_features_page_says_the_contract_has_a_single_model(client):
+def test_the_features_page_asks_for_an_invitation(client, settings):
+    settings.SIGNUP_REQUIRES_INVITATION = True
+
     content = client.get(reverse("site-features")).content.decode()
 
-    assert "quatre modèles" not in content
-    assert "avec ou sans TVA" in content
-
-
-def test_the_features_page_keeps_one_main_action_and_the_invitation_wording(client):
-    content = client.get(reverse("site-features")).content.decode()
-
-    assert content.count("v-btn--main") == 1
-    assert content.count("Demander une invitation") >= 2
+    assert "Demander une invitation" in content
     assert reverse("account_signup") not in content
 
 
@@ -301,12 +274,6 @@ def test_the_contact_page_is_the_invitation_request(client):
     assert 'aria-labelledby="form-title"' in content and 'id="form-title"' in content
     assert "n'est pas enregistré" in html.unescape(content)
     assert "v-hero" in content  # same header block as the other pages
-
-
-def test_features_dark_section_keeps_dark_text_on_its_cream_card():
-    """Audit axe-core 2026-11-10: white text on the cream « ne fait pas » card (contrast 1.1)."""
-    css = (Path(__file__).resolve().parents[3] / "static" / "css" / "vitrine.css").read_text()
-    assert ".v-night .v-soft { color: var(--v-night); }" in css
 
 
 def test_contact_page_has_no_landmark_inside_main(client):

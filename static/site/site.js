@@ -56,6 +56,24 @@
   }
 })();
 
+/* Fonctionnalités : sous-navigation active. Never scroll from here (not even the menu): it stops
+   the page's own scroll halfway. */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.subnav a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var so = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('is-active'); });
+      var a = map[e.target.id];
+      a.classList.add('is-active');
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) so.observe(el); });
+})();
+
 /* Paratge : simulation « Et si… » (exemple fictif) et bascule du b en p */
 (function () {
   var fmt = function (n) {
