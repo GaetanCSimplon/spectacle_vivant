@@ -11,7 +11,7 @@ class SitePagesSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        return ["home", "site-features", "site-contact"]
+        return ["home", "site-features", "site-faq", "site-contact"]
 
     def location(self, item):
         return reverse(item)

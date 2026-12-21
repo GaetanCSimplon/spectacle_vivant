@@ -44,6 +44,7 @@ they are redone). Every claim must describe what the app really does; the rest s
     <nav class="menu" id="menu" aria-label="{% translate 'Navigation principale' %}">
       <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>{% translate "Accueil" %}</a>
       <a href="{% url 'site-features' %}"{% if request.resolver_match.url_name == 'site-features' %} aria-current="page"{% endif %}>{% translate "Fonctionnalités" %}</a>
+      <a href="{% url 'site-faq' %}"{% if request.resolver_match.url_name == 'site-faq' %} aria-current="page"{% endif %}>FAQ</a>
       {% if user.is_authenticated %}<a href="{% url 'home' %}">{% translate "Mon espace" %}</a>{% else %}<a href="{% url 'account_login' %}">{% translate "Se connecter" %}</a>{% endif %}
       {% include "site/_cta.html" with css="btn sm" %}
     </nav>
@@ -82,6 +83,7 @@ they are redone). Every claim must describe what the app really does; the rest s
         <h4>{% translate "Contact" %}</h4>
         <ul>
           <li><a href="{% url 'site-contact' %}">{% translate "Contact" %}</a></li>
+          <li><a href="{% url 'site-faq' %}">{% translate "Questions fréquentes" %}</a></li>
           <li><a href="{% url 'help-index' %}">{% translate "Aide" %}</a></li>
           <li><a href="{% url 'legal-notice' %}">{% translate "Mentions légales" %}</a></li>
           <li><a href="{% url 'legal-terms' %}">{% translate "Conditions d'utilisation" %}</a></li>

@@ -29,6 +29,7 @@ from apps.core.sitemaps import HelpSitemap, SitePagesSitemap
 from apps.core.views import (
     ContactThanksView,
     ContactView,
+    FaqView,
     FeaturesView,
     HelpView,
     PrefixRedirectView,
@@ -89,6 +90,7 @@ def team_space_urls(space, base):
 urlpatterns = [
     path("", home, name="home"),
     path("fonctionnalites/", FeaturesView.as_view(), name="site-features"),
+    path("faq/", FaqView.as_view(), name="site-faq"),
     path("contact/", ContactView.as_view(), name="site-contact"),
     path("contact/merci/", ContactThanksView.as_view(), name="site-contact-thanks"),
     path("aide/", HelpView.as_view(), name="help-index"),

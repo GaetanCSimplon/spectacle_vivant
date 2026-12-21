@@ -59,6 +59,7 @@ PUBLIC = {
     "favicon",  # browsers ask for /favicon.ico before any login
     "apple-touch-icon",
     "site-features",  # the presentation site: static text, no data
+    "site-faq",
     "site-contact",
     "site-contact-thanks",
     "robots",

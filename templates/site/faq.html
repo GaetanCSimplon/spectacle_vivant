@@ -1,0 +1,119 @@
+{% extends "site/base_public.html" %}
+
+{% block title %}Questions fréquentes | Bòrd Pro{% endblock %}
+{% block description %}Offres, tarifs, contrats, factures, paie et données : les réponses aux questions sur Bòrd Pro.{% endblock %}
+
+{% block content %}
+<section class="page-hero dark has-b">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="{% url 'home' %}">Accueil</a> / Questions fréquentes</nav>
+    <h1>Questions fréquentes.</h1>
+    <p class="lead">Une autre question&nbsp;? Écrivez-nous à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+  </div>
+</section>
+
+<nav class="subnav" aria-label="Sections de la page">
+  <div class="wrap">
+    <ul>
+      <li><a href="#demarrer">Pour commencer</a></li>
+      <li><a href="#offres">Choisir mon offre</a></li>
+      <li><a href="#tarifs">Tarifs</a></li>
+      <li><a href="#factures">Devis et factures</a></li>
+      <li><a href="#equipe">Équipe et paie</a></li>
+      <li><a href="#contrats">Contrats</a></li>
+      <li><a href="#donnees">Mes données</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="section faq-part" id="demarrer">
+  <div class="wrap">
+    <h2>Pour commencer</h2>
+    <div class="faq">
+<details><summary>C’est quoi, Bòrd Pro&nbsp;?</summary><p>Un outil pour gérer vos dates et vos tournées&nbsp;: qui vous a contacté, à quel prix, quels documents envoyer (devis, contrat, facture), ce qui reste à faire et combien il vous reste. Tout est au même endroit, au lieu d’être éparpillé entre mails, tableurs et carnets.</p></details>
+<details><summary>Est-ce pour moi&nbsp;?</summary><p>Oui si vous êtes artiste, groupe, compagnie ou petite structure (souvent une association) et que vous vous occupez vous-mêmes d’une partie de la diffusion, de la production et de l’administration de vos tournées. Pas besoin d’être à l’aise avec l’informatique&nbsp;: les boutons portent des mots simples.</p></details>
+<details><summary>Faut-il un ordinateur, ou le téléphone suffit&nbsp;?</summary><p>La gestion se fait surtout sur ordinateur. Le téléphone sert pour la tournée&nbsp;: vos artistes et techniciens y retrouvent leurs informations avec Bòrd Artiste (offre Collectif). Il n’y a rien à télécharger&nbsp;: tout s’ouvre dans le navigateur.</p></details>
+<details><summary>Est-ce que ça remplace mon comptable, ma paie ou mon logiciel de comptabilité&nbsp;?</summary><p>Non. Bòrd Pro suit l’argent de vos dates (prévu, facturé, encaissé, dépensé). Il ne tient pas votre comptabilité et ne fait pas la paie. Il prépare des informations à transmettre à la personne qui s’en occupe.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-part" id="offres">
+  <div class="wrap">
+    <h2>Choisir mon offre</h2>
+    <div class="faq">
+<details><summary>Je ne sais pas laquelle prendre. Comment choisir&nbsp;?</summary><ul><li><strong>Découverte</strong> (gratuite 1 an)&nbsp;: essayer et ranger vos premières dates.</li><li><strong>Pilotage</strong> (20&nbsp;€ par mois)&nbsp;: vous gérez seul·e et voulez les feuilles de route, le budget prévu et réel et Radar.</li><li><strong>Collectif</strong> (30&nbsp;€ par mois)&nbsp;: vous travaillez à plusieurs, vos artistes consultent leurs informations sur téléphone, ou vous voulez savoir à quel prix vendre vos dates.</li></ul><p>En cas de doute, commencez par Découverte&nbsp;: sans carte bancaire.</p></details>
+<details><summary>Qu’est-ce que je ne peux pas faire avec Découverte&nbsp;?</summary><p>Vous avez 1 accès, jusqu’à 10 dates actives, 30 contacts et 1 spectacle. Radar, les feuilles de route, les documents de tournée, la gestion sociale, les exports comptables, la comparaison prévu et réel, les clauses libres du contrat, Paratge et Bòrd Artiste ne sont pas inclus. Vous gardez le contrat de cession, les devis, les factures, les paiements et les dépenses.</p></details>
+<details><summary>C’est quoi, une «&nbsp;date active&nbsp;»&nbsp;?</summary><p>Une date d’aujourd’hui ou à venir qui n’est pas annulée. Les dates passées ou annulées ne comptent pas dans la limite de Découverte.</p></details>
+<details><summary>Qu’est-ce que Radar&nbsp;?</summary><p>Votre copilote. Il regarde vos dates et vous dit ce qui coince&nbsp;: un contrat incomplet, une information qui manque, des dépenses qui dépassent le prix. Il prévient mais ne modifie rien à votre place. Il est inclus dans Pilotage et Collectif.</p></details>
+<details><summary>Qu’est-ce que Paratge&nbsp;?</summary><p>L’outil qui aide à fixer un prix juste. À partir de vos coûts (cachets, charges, frais, aides), il indique pour une date un prix plancher et un prix conseillé. Les montants qui dépendent d’un taux de charges sont des estimations. Vous décidez&nbsp;: rien n’est envoyé ni modifié sans votre accord. Il est inclus dans Collectif.</p></details>
+<details><summary>Quelle différence entre Radar et Paratge&nbsp;?</summary><p>Radar voit ce qui coince. Paratge prépare ce qui débloque.</p></details>
+<details><summary>Qu’est-ce que Bòrd Artiste&nbsp;?</summary><p>L’espace de vos artistes et techniciens, sur leur téléphone. Ils y trouvent leur prochaine date, la feuille de route (horaires, hébergement, repas, contacts, adresse à ouvrir dans un GPS), leurs cachets ou leurs heures, et déclarent leurs frais avec une photo du justificatif. Il est inclus dans Collectif.</p></details>
+<details><summary>Mon artiste peut-il modifier mes dates ou voir mes finances&nbsp;?</summary><p>Non. Un accès artiste est distinct d’un accès de gestion&nbsp;: il montre les dates où la personne fait partie de l’équipe et ce que vous partagez avec elle, et lui permet de déclarer ses frais. Rien de plus.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-part" id="tarifs">
+  <div class="wrap">
+    <h2>Tarifs et abonnement</h2>
+    <div class="faq">
+<details><summary>Combien ça coûte&nbsp;?</summary><ul><li><strong>Découverte</strong>&nbsp;: gratuit pendant 1 an.</li><li><strong>Pilotage</strong>&nbsp;: 20&nbsp;€ par mois, ou 216&nbsp;€ par an (18&nbsp;€ par mois).</li><li><strong>Collectif</strong>&nbsp;: 30&nbsp;€ par mois, ou 324&nbsp;€ par an (27&nbsp;€ par mois).</li></ul><p>Tous les prix sont TTC. Payer à l’année revient 10&nbsp;% moins cher.</p></details>
+<details><summary>Faut-il une carte bancaire pour Découverte&nbsp;?</summary><p>Non. Aucune carte n’est demandée pour la première année.</p></details>
+<details><summary>Que se passe-t-il au bout de l’année gratuite&nbsp;?</summary><p>Vous recevez un rappel avant la fin. Pour continuer, vous choisissez Pilotage ou Collectif. Sans abonnement, l’accès est suspendu et vos données sont conservées.</p></details>
+<details><summary>Je suis seul·e, mais je veux Paratge. Que faire&nbsp;?</summary><p>Paratge fait partie de Collectif. Vous pouvez prendre cette offre même en travaillant seul·e.</p></details>
+<details><summary>Combien de personnes peuvent utiliser mon abonnement&nbsp;?</summary><p>Découverte et Pilotage&nbsp;: 1 accès. Collectif&nbsp;: 5 accès, à répartir comme vous voulez entre gestionnaires et artistes.</p></details>
+<details><summary>Et si nous sommes plus de 5&nbsp;?</summary><p>Avec Collectif, vous pouvez ajouter des accès artiste&nbsp;: 5&nbsp;€ TTC par mois, ou 54&nbsp;€ par an, par accès, avec la même périodicité que l’abonnement. Par exemple, 1 gestionnaire et 6 artistes coûtent 40&nbsp;€ par mois. Cette option n’existe pas avec Pilotage.</p></details>
+<details><summary>Puis-je gérer plusieurs projets avec le même abonnement&nbsp;?</summary><p>Un abonnement donne un seul espace de travail, dans lequel vous gérez plusieurs spectacles et plusieurs dates.</p></details>
+<details><summary>Puis-je arrêter ou changer d’offre&nbsp;?</summary><p>Oui. Le propriétaire de l’espace gère l’abonnement depuis «&nbsp;Compte et offre&nbsp;»&nbsp;: changement d’offre ou de périodicité, accès artistes, carte bancaire et résiliation.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-part" id="factures">
+  <div class="wrap">
+    <h2>Devis, factures et TVA</h2>
+    <div class="faq">
+<details><summary>Dois-je faire un devis avant le contrat&nbsp;?</summary><p>Vous choisissez. Depuis la fiche d’une date, vous pouvez créer le devis, puis facturer l’acompte et le solde.</p></details>
+<details><summary>Mon association n’est pas soumise à la TVA. Est-ce un problème&nbsp;?</summary><p>Non. Vous indiquez votre situation une fois dans «&nbsp;Ma structure&nbsp;»&nbsp;: vos documents sont alors établis sans TVA, avec la mention légale correspondante.</p></details>
+<details><summary>Puis-je corriger une facture déjà émise&nbsp;?</summary><p>Non&nbsp;: une facture émise est figée. Pour la corriger, vous émettez un avoir, puis une nouvelle facture.</p></details>
+<details><summary>Qu’est-ce que l’acompte, le solde et l’avoir&nbsp;?</summary><p>L’acompte est une première part payée à l’avance. Le solde est le reste. L’avoir est une facture «&nbsp;en négatif&nbsp;» qui annule ou corrige une facture précédente.</p></details>
+<details><summary>Et les retards de paiement&nbsp;?</summary><p>Vos factures mentionnent les pénalités de retard (trois fois le taux d’intérêt légal) et, pour un client professionnel, l’indemnité forfaitaire de 40&nbsp;€. L’accueil vous signale les factures en retard.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-part" id="equipe">
+  <div class="wrap">
+    <h2>Équipe, cachets et paie</h2>
+    <div class="faq">
+<details><summary>Bòrd Pro fait-il les fiches de paie&nbsp;?</summary><p>Non. Il ne calcule pas les bulletins et ne fait pas les déclarations sociales. Vous saisissez les cachets et les heures date par date, puis vous les exportez pour la personne ou le service chargé de la paie (Pilotage et Collectif).</p></details>
+<details><summary>Bòrd Pro fait-il les contrats de travail des artistes&nbsp;?</summary><p>Non. Il gère le contrat de cession avec l’organisateur, pas les contrats d’embauche de vos artistes et techniciens.</p></details>
+<details><summary>Que fait la gestion sociale&nbsp;?</summary><p>Elle rassemble, date par date, qui intervient, les cachets ou les heures, les montants saisis en brut et les frais déclarés.</p></details>
+<details><summary>Mes artistes sont intermittents. Qu’est-ce que Bòrd Pro leur apporte&nbsp;?</summary><p>Dans Bòrd Artiste (Collectif), chaque personne qui a un compte voit ses cachets, ses heures et les montants bruts de ses dates confirmées. Ce n’est pas un calcul de ses droits.</p></details>
+<details><summary>Comment mes artistes se font-ils rembourser leurs frais&nbsp;?</summary><p>Ils déclarent le montant depuis leur téléphone, avec une photo du justificatif. Vous validez ou refusez, puis vous notez le remboursement. Cela demande l’offre Collectif.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-part" id="contrats">
+  <div class="wrap">
+    <h2>Contrats et signature</h2>
+    <div class="faq">
+<details><summary>Bòrd Pro écrit-il mon contrat&nbsp;?</summary><p>Il prépare le contrat de cession à partir des informations de la date, et vous suivez son avancement. Faites relire vos contrats par un professionnel avant de les utiliser.</p></details>
+<details><summary>Puis-je faire signer en ligne&nbsp;?</summary><p>Oui, avec Collectif&nbsp;: le propriétaire de l’espace envoie un lien à l’organisateur, qui signe avec un code reçu par e-mail. Avec les autres offres, vous faites signer le document puis vous le marquez comme signé.</p></details>
+<details><summary>Ça marche aussi pour une mairie ou un particulier&nbsp;?</summary><p>Oui&nbsp;: vous renseignez qui est l’organisateur (association, collectivité, entreprise ou particulier) sur sa fiche.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-part" id="donnees">
+  <div class="wrap">
+    <h2>Mes données</h2>
+    <div class="faq">
+<details><summary>Mes données sont-elles confidentielles&nbsp;?</summary><p>Chaque structure ne voit que ses propres données. Elles sont hébergées dans l’Union européenne. Le détail est dans la <a href="{% url 'legal-privacy' %}">politique de confidentialité</a>.</p></details>
+<details><summary>Que se passe-t-il si j’arrête&nbsp;?</summary><p>Vous pouvez télécharger vos données depuis «&nbsp;Compte et offre&nbsp;». Si vous demandez la suppression du compte, elles sont effacées après 30 jours, pendant lesquels vous pouvez annuler. Les factures émises sont soumises à une obligation légale de conservation de 10 ans.</p></details>
+    </div>
+  </div>
+</section>
+{% endblock %}
