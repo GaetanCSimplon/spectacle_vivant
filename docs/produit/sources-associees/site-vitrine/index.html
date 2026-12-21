@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BÒRD PRO · Logiciel de gestion de tournée pour artistes autoproduits</title>
+<meta name="description" content="Contrats de cession, budget, paie des intermittents, feuilles de route : BÒRD PRO aide les artistes autoproduits et les petites structures du spectacle à préparer chaque date de tournée. Offre gratuite.">
+<link rel="canonical" href="https://www.bordpro.fr/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="BÒRD PRO">
+<meta property="og:title" content="BÒRD PRO · Logiciel de gestion de tournée pour artistes autoproduits">
+<meta property="og:description" content="Contrats de cession, budget, paie des intermittents, feuilles de route : BÒRD PRO aide les artistes autoproduits et les petites structures du spectacle à préparer chaque date de tournée. Offre gratuite.">
+<meta property="og:url" content="https://www.bordpro.fr/">
+<meta property="og:image" content="https://www.bordpro.fr/img/web-tableau-de-bord.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10243F">
+<link rel="icon" type="image/svg+xml" href="img/GIMIC_NUIT.svg">
+<link rel="apple-touch-icon" href="img/LOGO_icon_corail.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/bord.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://www.bordpro.fr/#org",
+   "name": "BÒRD PRO",
+   "url": "https://www.bordpro.fr/",
+   "logo": "https://www.bordpro.fr/img/LOGO_icon_corail.png",
+   "email": "contact@bordpro.fr"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Accueil",
+     "item": "https://www.bordpro.fr/"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://www.bordpro.fr/#app",
+   "name": "BÒRD PRO",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Web, iOS, Android",
+   "inLanguage": "fr",
+   "url": "https://www.bordpro.fr/",
+   "description": "Logiciel de gestion de tournée pour artistes autoproduits et petites structures du spectacle : contrats, budget, préparation de la paie, feuilles de route.",
+   "publisher": {
+    "@id": "https://www.bordpro.fr/#org"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Découverte",
+     "price": "0",
+     "priceCurrency": "EUR"
+    },
+    {
+     "@type": "Offer",
+     "name": "Pilotage",
+     "price": "20",
+     "priceCurrency": "EUR",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "20",
+      "priceCurrency": "EUR",
+      "unitCode": "MON",
+      "valueAddedTaxIncluded": true
+     }
+    },
+    {
+     "@type": "Offer",
+     "name": "Collectif",
+     "price": "30",
+     "priceCurrency": "EUR",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "30",
+      "priceCurrency": "EUR",
+      "unitCode": "MON",
+      "valueAddedTaxIncluded": true
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+<div class="filet anim" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="head">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="BÒRD PRO, accueil"><img src="img/LOGO_horizontal.png" alt="BÒRD PRO" width="2063" height="567"></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <nav class="menu" id="menu" aria-label="Navigation principale">
+      <a href="index.html" aria-current="page">Accueil</a>
+      <a href="fonctionnalites.html">Fonctionnalités</a>
+      <a href="tarifs.html">Tarifs</a>
+      <a class="btn sm" href="tarifs.html#offres">Commencer gratuitement</a>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+
+<section class="hero dark has-b">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1>Prenez votre tournée en main.</h1>
+        <p class="lead">BÒRD PRO est le logiciel de gestion de tournée des artistes autoproduits, des compagnies et des petites structures du spectacle. Contrats de cession, budget, informations de paie et feuilles de route&nbsp;: chaque date se prépare au même endroit, sans tableur.</p>
+        <div class="actions">
+          <a class="btn" href="tarifs.html#offres">Commencer gratuitement</a>
+          <a class="textlink" href="#une-date">Voir comment ça marche</a>
+        </div>
+        <p class="fine">Offre Découverte gratuite pendant 1 an.</p>
+      </div>
+      <div class="hero-visual">
+        <div class="shot"><img src="img/web-tableau-de-bord.webp" alt="Tableau de bord BÒRD PRO : un bloc par volet (Contrats, Budget, Social, Régie), les dates de la tournée avec leur avancement et la liste des tâches à préparer" width="2400" height="1400" fetchpriority="high"></div>
+        <div class="phone"><img src="img/mobile-ma-tournee.webp" alt="Application mobile BÒRD PRO : écran Ma tournée" width="780" height="1688"></div>
+      </div>
+    </div>
+    <div class="proof">
+      <span><i class="mini" aria-hidden="true"><i></i><i></i><i></i><i></i></i><b>4 volets</b> par date&nbsp;: contrats, budget, social, régie</span>
+      <span><img class="mini-radar" src="img/ICON_RADAR.svg" alt="" width="20" height="20"><b>Radar</b> voit ce qui coince, <b>Paratge</b> prépare ce qui débloque</span>
+      <span><b>Application artistes</b> pour partager la feuille de route</span>
+    </div>
+  </div>
+</section>
+
+<section class="section rule" id="une-date">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Une date. Quatre volets.</h2>
+      <p class="lead">Chaque date de tournée se prépare sur quatre volets, chacun avec sa couleur dans toute l’application. Suivez la préparation d’un concert au Silo Sonore, à Montpellier&nbsp;: chaque volet terminé remplit sa pastille.</p>
+    </div>
+
+    <div class="story-grid">
+      <ol class="steps">
+        <li class="step" data-step="c">
+          <span class="tag"><span class="dot c">C</span>Contrats</span>
+          <h3>Le contrat de cession est signé.</h3>
+          <p>Vous créez le contrat depuis la fiche de la date, vous suivez chaque étape et le document signé reste attaché à la date.</p>
+          <ul><li>Étapes datées&nbsp;: devis envoyé, contrat reçu, contrat signé</li><li>Archivage des contrats par spectacle et par tournée</li><li>Signature électronique avec l’offre Collectif</li></ul>
+          <a class="textlink" href="fonctionnalites.html#contrats">Tout sur les contrats</a>
+          <div class="inline-visual"><img src="img/web-fiche-date.webp" alt="Fiche date : contrat de cession et étapes du contrat" width="2400" height="1220" loading="lazy"></div>
+        </li>
+        <li class="step" data-step="b">
+          <span class="tag"><span class="dot b">B</span>Budget</span>
+          <h3>Vous savez ce que la date rapporte.</h3>
+          <p>Le cachet, les frais de route, ce qu’il reste. Vous construisez un budget prévisionnel, puis vous le comparez aux montants réels.</p>
+          <ul><li>Budget prévisionnel et réel, écart calculé</li><li>Frais de route&nbsp;: carburant, péages, repas, hôtel</li><li>Exports comptables</li></ul>
+          <a class="textlink" href="fonctionnalites.html#budget">Tout sur le budget</a>
+          <div class="inline-visual phone"><img src="img/mobile-frais-de-route.webp" alt="Écran Frais de route : total des frais et derniers frais" width="780" height="1688" loading="lazy"></div>
+        </li>
+        <li class="step" data-step="s">
+          <span class="tag"><span class="dot s">S</span>Social</span>
+          <h3>L’équipe est prête à être payée.</h3>
+          <p>Artistes et techniciens, cachets et heures&nbsp;: les informations des intervenants sont réunies, puis exportées pour la personne ou le service qui fait la paie.</p>
+          <ul><li>Fiches intervenants et interventions par date</li><li>Export des données utiles à la paie</li><li>BÒRD PRO ne calcule pas les bulletins</li></ul>
+          <a class="textlink" href="fonctionnalites.html#social">Tout sur la préparation de la paie</a>
+          <div class="inline-visual" aria-hidden="true"></div>
+        </li>
+        <li class="step" data-step="r">
+          <span class="tag"><span class="dot r">R</span>Régie</span>
+          <h3>Tout le monde sait où aller.</h3>
+          <p>Horaires, accès, repas, hébergement&nbsp;: la feuille de route est versionnée et les artistes la consultent sur leur téléphone.</p>
+          <ul><li>Feuille de route horaire, du départ au démontage</li><li>Itinéraire de la tournée sur une carte schématique</li><li>Partage avec les artistes dans l’offre Collectif</li></ul>
+          <a class="textlink" href="fonctionnalites.html#regie">Tout sur la régie</a>
+          <div class="inline-visual phone"><img src="img/mobile-feuille-de-route.webp" alt="Écran Ma feuille de route : horaires de la journée" width="780" height="1688" loading="lazy"></div>
+        </li>
+      </ol>
+
+      <div class="stage" aria-hidden="true">
+        <div class="datecard">
+          <div class="day"><div><b>24</b><small>OCT.</small></div></div>
+          <div class="where"><strong>Le Silo Sonore</strong><span>Montpellier, concert à 20:30</span></div>
+          <div class="pips"><b data-v="c">C</b><b data-v="b">B</b><b data-v="s">S</b><b data-v="r">R</b></div>
+          <span class="state" id="state"></span>
+        </div>
+        <div class="screens">
+          <figure class="screen web" data-screen="c"><img src="img/web-fiche-date.webp" alt="" width="2400" height="1220"></figure>
+          <figure class="screen phone" data-screen="b"><img src="img/mobile-frais-de-route.webp" alt="" width="780" height="1688"></figure>
+          <figure class="screen" data-screen="s">
+            <div class="team" id="team">
+              <header><strong>Équipe du 24 octobre</strong><span>4 personnes</span></header>
+              <ul>
+                <li><span class="av">LB</span><div>Léa B.<span>Chant, artiste</span></div><span class="amt">1 cachet</span></li>
+                <li><span class="av">TR</span><div>Tom R.<span>Guitare, artiste</span></div><span class="amt">1 cachet</span></li>
+                <li><span class="av">NM</span><div>Nina M.<span>Batterie, artiste</span></div><span class="amt">1 cachet</span></li>
+                <li><span class="av">KD</span><div>Karim D.<span>Régie son, technicien</span></div><span class="amt">8 h</span></li>
+              </ul>
+              <footer><span>Exemple fictif</span><span class="btn sm ghost">Exporter pour la paie</span></footer>
+            </div>
+          </figure>
+          <figure class="screen phone" data-screen="r"><img src="img/mobile-feuille-de-route.webp" alt="" width="780" height="1688"></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="radar">
+  <div class="wrap radar-grid">
+    <div>
+      <h2>Radar vous dit ce qui ne peut pas attendre.</h2>
+      <p class="lead">Radar parcourt toutes vos dates et fait remonter les points de vigilance&nbsp;: un paiement à couvrir, une date pas encore confirmée, un hôtel à réserver. Chaque alerte donne l’information, son explication et l’action à faire.</p>
+      <p class="fine" style="margin-top:16px"><span class="chip soon">À venir</span> Inclus dans Pilotage et Collectif. Radar n’envoie aucune relance automatique à vos contacts.</p>
+      <div class="actions" style="margin-top:24px"><a class="btn light" href="fonctionnalites.html#radar">Découvrir Radar</a></div>
+    </div>
+    <div>
+      <div class="radar-head"><img src="img/ICON_RADAR.svg" alt="" width="48" height="48"><b aria-label="3 points à suivre">3</b></div>
+      <div class="feed">
+        <div class="alert">
+          <span class="ico" style="background:var(--warn-bg);color:var(--warn-fg)"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <strong>Des frais arrivent avant le prochain paiement.</strong>
+          <span>180&nbsp;€ disponibles, 495&nbsp;€ à payer&nbsp;: il manque 315&nbsp;€.</span>
+          <div class="meta"><span class="chip b">Budget</span><span class="chip warn">À suivre</span></div>
+        </div>
+        <div class="alert">
+          <span class="ico" style="background:var(--ko-bg);color:var(--ko)"><svg aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <strong>Nîmes n’est pas encore confirmé.</strong>
+          <span>Les 400&nbsp;€ de cette date sont déjà comptés dans le budget.</span>
+          <div class="meta"><span class="chip c">Contrats</span><span class="chip ko">Problème</span></div>
+        </div>
+        <div class="alert">
+          <span class="ico" style="background:var(--warn-bg);color:var(--warn-fg)"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <strong>L’hôtel de Toulouse n’est pas réservé.</strong>
+          <span>Le 29 octobre, 4 personnes à loger.</span>
+          <div class="meta"><span class="chip r">Régie</span><span class="chip warn">À suivre</span></div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:12px">Exemples fictifs.</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="section paratge" id="paratge">
+  <div class="wrap paratge-grid">
+    <div class="paratge-txt">
+      <div class="pb" aria-hidden="true"><img src="img/GIMIC_NUIT.svg" alt="" width="816" height="974"></div>
+      <p class="pron">Paratge · « pa-RA-djé » · <span class="chip soon">À venir</span></p>
+      <h2>Radar voit ce qui coince, Paratge prépare ce qui débloque.</h2>
+      <p class="lead">Paratge est l’agent de BÒRD PRO. À partir du modèle économique de votre spectacle, il calcule ce que doit valoir une date&nbsp;: prix plancher, prix conseillé, solde prévisionnel. Il propose les leviers qui débloquent une offre trop basse, puis prépare la contre-proposition, le devis brouillon ou la demande d’informations à l’organisateur.</p>
+      <ul class="pillars">
+        <li><b>Mon modèle</b><span>Cachets, frais, coût de création et aides de chaque spectacle.</span></li>
+        <li><b>Et si…</b><span>Les leviers chiffrés pour rendre une date juste.</span></li>
+        <li><b>Vous validez</b><span>Rien n’est envoyé ni modifié sans votre accord.</span></li>
+      </ul>
+      <p class="fine">Du latin <i>pariatio</i>, « action de rendre égal ». Chez les troubadours, le paratge portait une idée d’équilibre et de ce qui est juste&nbsp;: une date juste, pour l’artiste comme pour l’organisateur. Inclus dans l’offre Collectif.</p>
+      <div class="actions" style="margin-top:22px"><a class="textlink" href="fonctionnalites.html#paratge">Tout sur Paratge</a></div>
+    </div>
+    <div>
+        <div class="sim" data-sim aria-label="Exemple de simulation Paratge, montants fictifs">
+          <header class="sim-head">
+            <div><strong>Proposition reçue · Nîmes, 6 décembre</strong><span>Les Heures Bleues, 4 artistes</span></div>
+            <span class="feu" data-feu>Perte</span>
+          </header>
+          <dl class="sim-figures">
+            <div><dt>Prix proposé</dt><dd class="mono" data-p>1 800 €</dd></div>
+            <div><dt>Prix plancher <em>estimation</em></dt><dd class="mono" data-plancher>2 053 €</dd></div>
+            <div><dt>Solde prévisionnel <em>estimation</em></dt><dd class="mono" data-solde>−240 €</dd></div>
+          </dl>
+          <fieldset class="sim-levers">
+            <legend>Et si…</legend>
+            <label><input type="checkbox" data-cost="180"> l’organisateur prend en charge l’hébergement <span class="mono">180 €</span></label>
+            <label><input type="checkbox" data-cost="120"> l’organisateur prend en charge les repas <span class="mono">120 €</span></label>
+            <label><input type="checkbox" data-price="2100"> je propose 2 100&nbsp;€ au lieu de 1 800&nbsp;€</label>
+          </fieldset>
+          <div class="sim-action">
+            <button type="button" class="btn sm" data-prepare>Préparer la contre-proposition</button>
+            <p class="sim-note" data-note aria-live="polite">Paratge prépare, vous validez&nbsp;: rien ne part sans vous.</p>
+          </div>
+        </div>
+      <p class="cap">Exemple fictif. Les taux de charges, de provision et de marge sont des repères ajustables&nbsp;: tous les montants qui en dépendent sont des estimations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section cream has-b b-light">
+  <div class="wrap grid-2">
+    <div>
+      <h2>Pour celles et ceux qui font tout eux-mêmes.</h2>
+      <p class="lead" style="margin-top:16px">Quand on s’autoproduit, on est tour à tour chargé de diffusion, producteur, administrateur et régisseur. BÒRD PRO réunit ces quatre métiers dans un seul espace de travail.</p>
+      <ul class="roles">
+        <li>Artiste solo ou groupe</li>
+        <li>Petite compagnie</li>
+        <li>Bookeur·se indépendant·e</li>
+        <li>Petite structure de production</li>
+        <li>Équipe en tournée</li>
+      </ul>
+    </div>
+    <div class="scope">
+      <h3>Ce que BÒRD PRO fait</h3>
+      <ul>
+        <li><svg style="color:var(--ok)" aria-hidden="true"><use href="#i-check"/></svg>Regroupe spectacles, projets et tournées dans un seul espace de travail.</li>
+        <li><svg style="color:var(--ok)" aria-hidden="true"><use href="#i-check"/></svg>Prépare et exporte les informations utiles à la paie des intermittents.</li>
+        <li><svg style="color:var(--ok)" aria-hidden="true"><use href="#i-check"/></svg>Sépare l’accès des artistes de l’accès de gestion.</li>
+      </ul>
+      <h3>Ce qu’il ne fait pas</h3>
+      <ul>
+        <li><svg style="color:var(--ko)" aria-hidden="true"><use href="#i-x"/></svg>Calculer les bulletins de paie ou faire les déclarations sociales.</li>
+        <li><svg style="color:var(--ko)" aria-hidden="true"><use href="#i-x"/></svg>Envoyer des relances automatiques ou se connecter à une boîte mail.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section rule" id="offres">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Gratuit pour commencer.</h2>
+      <p class="lead">Trois offres, un seul espace de travail par abonnement pour tous vos spectacles et tournées. Prix TTC.</p>
+    </div>
+    <div class="grid-3">
+      <div class="plan">
+        <h3>Découverte</h3>
+        <div class="price">0&nbsp;€</div>
+        <p>Pour organiser vos premières dates, gratuit pendant 1 an.</p>
+        <ul><li>10 dates actives, 30 contacts</li><li>Contrats et documents de base</li><li>Budget prévisionnel simplifié</li></ul>
+        <a class="btn ghost" href="tarifs.html#offres">Commencer</a>
+      </div>
+      <div class="plan main">
+        <h3>Pilotage</h3>
+        <div class="price">20&nbsp;€<small> / mois</small></div>
+        <p>Toute votre gestion, avec Radar.</p>
+        <ul><li>Dates et contacts illimités</li><li>Budget prévu / réel, exports</li><li>Feuilles de route, export pour la paie</li><li>Radar et application mobile</li></ul>
+        <a class="btn" href="tarifs.html#offres">Choisir Pilotage</a>
+      </div>
+      <div class="plan">
+        <h3>Collectif</h3>
+        <div class="price">30&nbsp;€<small> / mois</small></div>
+        <p>À plusieurs, avec Paratge et un accès pour vos artistes.</p>
+        <div class="plan-hl"><span class="pb-mini" aria-hidden="true"><img src="img/GIMIC_NUIT.svg" alt="" width="816" height="974"></span><div><b>Avec Paratge, l’agent</b><span>Prix plancher, leviers « Et si… », contre-propositions préparées. <span class="chip soon">À venir</span></span></div></div>
+        <ul><li>Tout Pilotage, Radar compris</li><li>5 accès inclus</li><li>Signature électronique</li><li>Espace artistes sur mobile</li><li>Bilan de fin de tournée</li></ul>
+        <a class="btn ghost" href="tarifs.html#offres">Choisir Collectif</a>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:28px"><a href="tarifs.html#comparatif">Comparer les offres en détail</a></p>
+  </div>
+</section>
+</main>
+<footer class="end">
+  <div class="wrap end-grid">
+    <div>
+      <h2>Prenez votre tournée en main.</h2>
+      <p>L’offre Découverte est gratuite pendant 1 an. Vous passez à Pilotage ou à Collectif quand votre activité le demande.</p>
+      <div class="actions">
+        <a class="btn" href="tarifs.html#offres">Commencer gratuitement</a>
+        <a class="btn light" href="mailto:contact@bordpro.fr">Nous écrire</a>
+      </div>
+    </div>
+    <img class="gimic" src="img/GIMIC_CORAIL.svg" alt="" aria-hidden="true" width="816" height="974">
+  </div>
+  <div class="foot">
+    <div class="wrap">
+      <div>
+        <img src="img/LOGO_blanc.png" alt="BÒRD PRO" width="2063" height="566" loading="lazy">
+        <p>Le logiciel de gestion de tournée des artistes autoproduits et des petites structures du spectacle.</p>
+      </div>
+      <div>
+        <h4>Le logiciel</h4>
+        <ul><li><a href="fonctionnalites.html">Fonctionnalités</a></li><li><a href="fonctionnalites.html#radar">Radar</a></li><li><a href="fonctionnalites.html#paratge">Paratge</a></li><li><a href="fonctionnalites.html#mobile">Application artistes</a></li></ul>
+      </div>
+      <div>
+        <h4>Les volets</h4>
+        <ul><li><a href="fonctionnalites.html#contrats">Contrats</a></li><li><a href="fonctionnalites.html#budget">Budget</a></li><li><a href="fonctionnalites.html#social">Social et paie</a></li><li><a href="fonctionnalites.html#regie">Régie</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li><a href="tarifs.html">Tarifs</a></li><li><a href="tarifs.html#faq">Questions fréquentes</a></li><li><a href="mailto:contact@bordpro.fr">contact@bordpro.fr</a></li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="copy"><div class="wrap">© 2026 BÒRD PRO · www.bordpro.fr</div></div>
+  <div class="filet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</footer>
+<script src="js/bord.js" defer></script>
+</body>
+</html>
