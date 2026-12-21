@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -23,6 +23,7 @@ from apps.tenants.plans import has_feature, limit_reached
 
 from . import help as help_pages
 from .forms import ContactForm
+from .hosts import split_hosts
 from .services import contact_quota_left, send_contact_message
 
 logger = logging.getLogger(__name__)
@@ -194,9 +195,15 @@ class HomeView(LoginRequiredMixin, TemplateView):
 
 
 def home(request):
-    """`/`: the dashboard for a logged-in user, the presentation page for a visitor."""
+    """`/`: the dashboard for a logged-in user, the presentation page for a visitor.
+
+    On the application's own address a visitor is sent to the login page instead.
+    """
     if request.user.is_authenticated:
         return HomeView.as_view()(request)
+    hosts = split_hosts()
+    if hosts and request.get_host() == hosts[1]:
+        return redirect("account_login")
     return LandingView.as_view()(request)
 
 
@@ -290,7 +297,9 @@ class HelpView(TemplateView):
 
 def robots_txt(request):
     """Keep crawlers out of the app, and out of everything while the site is not indexable."""
-    if settings.SITE_INDEXABLE:
+    hosts = split_hosts()
+    on_app = bool(hosts) and request.get_host() == hosts[1]  # the site is indexed on www only
+    if settings.SITE_INDEXABLE and not on_app:
         sitemap = request.build_absolute_uri("/sitemap.xml")
         lines = [
             "User-agent: *",

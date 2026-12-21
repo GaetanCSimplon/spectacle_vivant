@@ -33,7 +33,7 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
   - Tests : prix égaux à ceux de `apps/tenants/billing.py` ; limites et fonctions égales à celles de `apps/tenants/plans.py` ; formulaire de contact inchangé (piège à robots, limite d'envois, panne d'e-mail) ; page ouverte sans connexion, présente dans le sitemap et `robots.txt`.
   - Documents à relire : maquette `tarifs.html`, abonnements.md, formules.md.
   - Risques : prix affiché différent du prix facturé ; tableau comparatif lisible sur téléphone et au lecteur d'écran.
-- [ ] PR 4 — L'adresse www.bordpro.fr
+- [x] PR 4 — L'adresse www.bordpro.fr
   - Objectif : `www.bordpro.fr` sert la vitrine, `bordpro.fr` y redirige, `app.bordpro.fr` montre la page de connexion à un visiteur (avec un lien vers le site). Sur `www`, les adresses de l'application renvoient vers `app` ; sur `app`, les pages de la vitrine renvoient vers `www`. Aide et pages légales accessibles des deux côtés. Inactif tant que le réglage n'est pas rempli. Procédure de mise en ligne pas à pas.
   - Fichiers : `config/settings/base.py`, `.env.example`, `apps/core/middleware.py`, `apps/core/views.py`, `apps/core/sitemaps.py`, `templates/site/`, page de connexion, `templates/legal/mentions.html`, guide-mise-en-ligne.md, services-production.md, livraison.md, CLAUDE.md (à signaler).
   - Tests : sans le réglage, rien ne change ; chaque adresse sert les bonnes pages ; aucune boucle de redirection ; liens secrets et webhook Stripe intacts sur `app` ; formulaire de contact accepté sur `www` ; sitemap et adresses canoniques en `www`.
@@ -70,17 +70,20 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 3 : la page Tarifs lit ses prix dans `billing.PRICES` ; le comparatif est écrit à la main et un test le compare à `plans.py` (une nouvelle fonction exige sa ligne). Restent écrits à la main : l'accès artiste à 5 €, les exemples à 35 € et 40 €, « soit 18 € / 27 € par mois » (testé).
 - 2026-12-21 — PR 3 : « Frais déclarés par l'équipe » et « Clauses libres » ont leur ligne dans le comparatif ; « Application mobile de gestion » et « Google Agenda » retirés.
 - 2026-12-21 — PR 3 : sur téléphone, le comparatif se resserre pour tenir sans défilement horizontal (la maquette cachait les trois colonnes).
+- 2026-12-21 — PR 4 : un réglage `DJANGO_VITRINE_HOST` ; renvois 302 entre `www` et `app` (301 pour le domaine nu) ; l'adresse `…scalingo.io` sert toujours tout.
+- 2026-12-21 — PR 4 : le domaine nu n'est jamais redirigé s'il est l'adresse de l'application (`DJANGO_SITE_DOMAIN` = `bordpro.fr` bouclait).
 
 ## Points en suspens
+- La mise en ligne de `www` (DNS, certificat, variables Scalingo) n'est pas faite ni essayée : guide de mise en ligne, 2 bis.
 - FAQ : faire valider les réponses corrigées par l'associé.
 - Audit axe-core et parcours au clavier de l'accueil, de Fonctionnalités, de la FAQ, de Tarifs et de Contact pas encore faits.
 - La page Contact titre « Demandez votre invitation » même quand l'inscription est ouverte : à revoir avec l'ouverture.
 - Accueil et FAQ écrivent les prix à la main (la FAQ est testée contre `billing.py`, pas l'accueil).
 - Les textes du nouvel accueil ne sont pas marqués pour la traduction (site en français seul).
-- Données pour les moteurs de recherche (JSON-LD, adresse canonique) : PR 4.
+- Données pour les moteurs de recherche (JSON-LD) : pas faites ; avant d'ouvrir l'indexation si voulu.
 - Accord de l'associé sur les textes corrigés, surtout les fonctions « À venir » vendues dans Collectif, avant la livraison.
 - Captures : l’accueil utilise de vraies captures (données de `seed_demo`), qui remplacent celles des maquettes. Accord de l’associé à recueillir avec les textes.
-- Méthode pour brancher `bordpro.fr` (sans `www`) chez OVH, qui n'accepte pas de CNAME à la racine, avec le HTTPS : à vérifier pendant la PR 4.
+- `bordpro.fr` sans `www` : deux voies décrites dans le guide de mise en ligne (2 bis), à choisir avec l'associé ; aucune essayée.
 - Essai réel de Stripe en mode test pas encore fait (`abonnements.md`) : il conditionne aussi la sortie du site.
 - Ouverture de l'inscription à tous : pas décidée.
 - L'accueil parle de « budget prévisionnel », la page Fonctionnalités de « prix prévu » : à harmoniser si besoin.
@@ -93,3 +96,5 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 2 : blocage du défilement signalé au test (sous-menu), corrigé.
 - 2026-12-21 — PR FAQ terminée : page `/faq/` à partir du texte de l'associé, réponses vérifiées dans le code ; rendu vu dans Chromium à 1440 et 375 px.
 - 2026-12-21 — PR 3 terminée : page `/tarifs/`, Contact au nouveau style, ancien habillage supprimé ; rendu vu dans Chromium à 1440, 1000 et 375 px (comparatif aussi à 320 px).
+- 2026-12-21 — PR 4 : tri par adresse, adresses canoniques, procédure de mise en ligne.
+- 2026-12-21 — PR 4 terminée : connexion et mentions légales sans débordement à 375 px ; dernière PR du chantier.

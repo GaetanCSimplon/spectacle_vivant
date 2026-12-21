@@ -31,6 +31,8 @@ git push origin production --tags
 ```
 Puis Scalingo → `bordpro` → **Deploy → Manual deployment** sur la branche `production`. Ouvrir le déploiement le plus récent et lire son journal : les migrations s'appliquent à la fin (`bin/post_deploy.sh`), il doit se terminer par un message de réussite. Ensuite, ouvrir le site et vérifier la connexion et une page de données.
 
+Quand la vitrine est sur `www` (`DJANGO_VITRINE_HOST`), vérifier aussi `https://www.bordpro.fr/` et la page de connexion sur `app`. La première fois : guide de mise en ligne, 2 bis.
+
 ## Correction urgente en production
 1. `git checkout production && git checkout -b hotfix/<sujet>`.
 2. Corriger, tester (`pytest`, `ruff`), ouvrir une PR **vers `production`**, CI verte, fusionner.

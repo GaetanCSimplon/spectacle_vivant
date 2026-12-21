@@ -8,11 +8,13 @@
 {% if not indexable %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <title>{% block title %}Bòrd Pro · Logiciel de gestion de tournée pour artistes autoproduits{% endblock %}</title>
 <meta name="description" content="{% block description %}Contacts, dates, contrats, budgets et équipe : tout au même endroit. Pour les artistes autoproduits et les petites structures du spectacle.{% endblock %}">
+{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:url" content="{{ canonical_url }}">{% endif %}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Bòrd Pro">
 <meta property="og:description" content="{% translate 'Prenez le contrôle de votre tournée.' %}">
-<meta property="og:image" content="{% static 'site/img/web-tableau-de-bord.webp' %}">
+<meta property="og:image" content="{{ site_origin }}{% static 'site/img/web-tableau-de-bord.webp' %}">
 <meta name="theme-color" content="#10243F">
 <link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="{% static 'brand/favicon-32.png' %}">
