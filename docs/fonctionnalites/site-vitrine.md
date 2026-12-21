@@ -27,7 +27,7 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - [x] PR FAQ — Questions fréquentes (ajoutée le 2026-12-21)
   - Objectif : page `/faq/` à partir du texte de l'associé (`docs/produit/sources-associees/site-vitrine/FAQ-Bord-Pro.md`), réponses vérifiées dans le code, sans les points non tranchés.
   - Fichiers : `templates/site/faq.html`, `apps/core/views.py`, `config/urls.py`, `apps/core/sitemaps.py`, `static/site/site.css`, tests.
-- [ ] PR 3 — Tarifs et Contact
+- [x] PR 3 — Tarifs et Contact
   - Objectif : page `/tarifs/` (bascule mensuel / annuel, comparatif, questions fréquentes) ; Contact et page de remerciement au nouveau style ; lien Tarifs dans le menu ; suppression de l'ancien habillage.
   - Fichiers : `templates/site/` (`tarifs.html`, `contact.html`, `contact_thanks.html`, ancien gabarit de base), `config/urls.py`, `apps/core/views.py` (dont `robots_txt`), `apps/core/sitemaps.py`, `static/css/vitrine.css` (supprimé), tests.
   - Tests : prix égaux à ceux de `apps/tenants/billing.py` ; limites et fonctions égales à celles de `apps/tenants/plans.py` ; formulaire de contact inchangé (piège à robots, limite d'envois, panne d'e-mail) ; page ouverte sans connexion, présente dans le sitemap et `robots.txt`.
@@ -67,10 +67,15 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — Une seule FAQ, sur `/faq/` : en PR 3, la page Tarifs y renvoie au lieu de reprendre celle de la maquette (qui dit Paratge « à venir »).
 - 2026-12-21 — FAQ, texte de l'associé corrigé d'après le code : la signature en ligne existe (Collectif) ; les factures en retard sont signalées par l'accueil, pas par Radar ; pas de jauge des 507 heures ; frais validés ou refusés puis remboursés. Questions retirées (non tranchées ou non vérifiées) : facture électronique, licence d'entrepreneur, deux structures juridiques.
 - 2026-12-21 — « FAQ » dans le menu du haut, en plus du lien « Questions fréquentes » en pied de page (demandé au test).
+- 2026-12-21 — PR 3 : la page Tarifs lit ses prix dans `billing.PRICES` ; le comparatif est écrit à la main et un test le compare à `plans.py` (une nouvelle fonction exige sa ligne). Restent écrits à la main : l'accès artiste à 5 €, les exemples à 35 € et 40 €, « soit 18 € / 27 € par mois » (testé).
+- 2026-12-21 — PR 3 : « Frais déclarés par l'équipe » et « Clauses libres » ont leur ligne dans le comparatif ; « Application mobile de gestion » et « Google Agenda » retirés.
+- 2026-12-21 — PR 3 : sur téléphone, le comparatif se resserre pour tenir sans défilement horizontal (la maquette cachait les trois colonnes).
 
 ## Points en suspens
 - FAQ : faire valider les réponses corrigées par l'associé.
-- Audit axe-core et parcours au clavier de l'accueil, de Fonctionnalités et de la FAQ pas encore faits.
+- Audit axe-core et parcours au clavier de l'accueil, de Fonctionnalités, de la FAQ, de Tarifs et de Contact pas encore faits.
+- La page Contact titre « Demandez votre invitation » même quand l'inscription est ouverte : à revoir avec l'ouverture.
+- Accueil et FAQ écrivent les prix à la main (la FAQ est testée contre `billing.py`, pas l'accueil).
 - Les textes du nouvel accueil ne sont pas marqués pour la traduction (site en français seul).
 - Données pour les moteurs de recherche (JSON-LD, adresse canonique) : PR 4.
 - Accord de l'associé sur les textes corrigés, surtout les fonctions « À venir » vendues dans Collectif, avant la livraison.
@@ -87,3 +92,4 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 2 : page Fonctionnalités, capture « Mes dépenses » ; rendu vu dans Chromium à 1440 et 375 px, sans erreur ni débordement.
 - 2026-12-21 — PR 2 : blocage du défilement signalé au test (sous-menu), corrigé.
 - 2026-12-21 — PR FAQ terminée : page `/faq/` à partir du texte de l'associé, réponses vérifiées dans le code ; rendu vu dans Chromium à 1440 et 375 px.
+- 2026-12-21 — PR 3 terminée : page `/tarifs/`, Contact au nouveau style, ancien habillage supprimé ; rendu vu dans Chromium à 1440, 1000 et 375 px (comparatif aussi à 320 px).

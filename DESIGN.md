@@ -99,7 +99,7 @@ components:
 
 # Design System: Bòrd Pro
 
-Source des valeurs : `css/source.css` et `templates/components/`. En cas d'écart, le code a raison et ce fichier est à corriger. Le sens des couleurs, le ton et les logos sont dans `docs/marque/charte-graphique.md`. Hors de ce système : le site vitrine (`templates/site/`, `static/css/vitrine.css`) et les PDF.
+Source des valeurs : `css/source.css` et `templates/components/`. En cas d'écart, le code a raison et ce fichier est à corriger. Le sens des couleurs, le ton et les logos sont dans `docs/marque/charte-graphique.md`. Hors de ce système : le site vitrine (`templates/site/`, `static/site/site.css`) et les PDF.
 
 ## Overview
 

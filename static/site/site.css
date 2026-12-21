@@ -188,7 +188,7 @@ h4{font-size:1rem;font-weight:700;line-height:1.35}
 /* Offres */
 .plan{display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:3px solid var(--night)}
 .plan.main{border-top-color:var(--coral)}
-.plan h3{font-family:var(--body);font-size:1.05rem;letter-spacing:0;font-weight:700}
+.plan h2,.plan h3{font-family:var(--body);font-size:1.05rem;letter-spacing:0;font-weight:700}
 .price{font:500 clamp(2rem,3.2vw,2.6rem)/1 var(--mono);letter-spacing:-.04em}
 .price small{font-size:.85rem;letter-spacing:0;color:var(--muted)}
 .plan .eq{font-size:.85rem;color:var(--muted);min-height:1.3em}
@@ -283,6 +283,16 @@ td svg{width:17px;height:17px;vertical-align:middle}
 .faq-part + .faq-part{border-top:1px solid var(--line)}
 .faq-part h2{margin-bottom:24px}
 
+/* Contact */
+.form{display:grid;gap:16px;max-width:520px}
+.form label{display:block;font-weight:700;margin-bottom:6px}
+.form input,.form textarea{width:100%;font:inherit;padding:11px 13px;border:1.5px solid #768292;border-radius:8px;background:#fff;color:var(--night)}
+.form .btn{justify-self:start}
+.form .errorlist,.form-error{color:var(--ko);font-weight:600;margin-top:6px}
+.form .trap{position:absolute;left:-9999px}
+.scope p + h3{margin-top:22px}
+.scope p a,.fine a,.lead a{text-decoration:underline}
+
 /* Responsive */
 @media (max-width:980px){
   .menu-toggle{display:grid}
@@ -304,6 +314,11 @@ td svg{width:17px;height:17px;vertical-align:middle}
   .foot .wrap{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){
+  table{min-width:0;table-layout:fixed;font-size:.74rem}
+  th,td{padding:10px 4px;overflow-wrap:anywhere}
+  thead th:not(:first-child){font-size:.66rem;padding-inline:2px;hyphens:auto}
+  th:first-child{width:37%;padding-left:10px}
+  thead th:not(:first-child),tbody td:not(:first-child){width:21%}
   .end-grid{grid-template-columns:1fr}
   .end .gimic{width:90px}
   .phones{grid-template-columns:repeat(3,minmax(200px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}

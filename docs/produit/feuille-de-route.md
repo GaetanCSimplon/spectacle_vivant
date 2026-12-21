@@ -534,6 +534,7 @@ Détail : `docs/archives/2026-11-05-reunion-associe.md` ; exigences F-86 à F-93
   - [x] PR 1 — base commune et accueil (sans migration), 2026-12-21.
   - [x] PR 2 — page Fonctionnalités (sans migration), 2026-12-21.
   - [x] FAQ sur `/faq/` (sans migration), 2026-12-21.
+  - [x] PR 3 — Tarifs et Contact (sans migration), 2026-12-21.
 - Après le MVP : espace artiste / technicien ; reste de la spécification `specification-feuille-de-route-type.md` ; page Tarifs (trois formules).
 
 ## Retours de la recette n°1 de l'associé (2026-11-05, 44 retours)

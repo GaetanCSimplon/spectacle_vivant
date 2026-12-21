@@ -33,6 +33,7 @@ from apps.core.views import (
     FeaturesView,
     HelpView,
     PrefixRedirectView,
+    PricingView,
     apple_touch_icon,
     favicon,
     home,
@@ -90,6 +91,7 @@ def team_space_urls(space, base):
 urlpatterns = [
     path("", home, name="home"),
     path("fonctionnalites/", FeaturesView.as_view(), name="site-features"),
+    path("tarifs/", PricingView.as_view(), name="site-pricing"),
     path("faq/", FaqView.as_view(), name="site-faq"),
     path("contact/", ContactView.as_view(), name="site-contact"),
     path("contact/merci/", ContactThanksView.as_view(), name="site-contact-thanks"),

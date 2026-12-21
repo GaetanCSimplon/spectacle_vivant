@@ -56,6 +56,23 @@
   }
 })();
 
+/* Tarifs : mensuel / annuel */
+(function () {
+  var buttons = document.querySelectorAll('.switch button');
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var year = button.dataset.mode === 'year';
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+      document.querySelectorAll('[data-monthly]').forEach(function (el) {
+        el.innerHTML = el.dataset[year ? 'yearly' : 'monthly'];
+      });
+      document.querySelectorAll('[data-eq-year]').forEach(function (el) {
+        el.textContent = el.dataset[year ? 'eqYear' : 'eqMonth'];
+      });
+    });
+  });
+})();
+
 /* Fonctionnalités : sous-navigation active. Never scroll from here (not even the menu): it stops
    the page's own scroll halfway. */
 (function () {

@@ -1,36 +1,32 @@
-{% extends "site/base_site.html" %}
-{% load i18n static %}
+{% extends "site/base_public.html" %}
+{% load i18n %}
 
-{% block title %}Demander une invitation — Bòrd Pro{% endblock %}
+{% block title %}Demander une invitation | Bòrd Pro{% endblock %}
 {% block description %}Demandez une invitation à Bòrd Pro, ou posez-nous une question : écrivez-nous, nous vous répondons.{% endblock %}
 
 {% block content %}
-  <section class="v-hero v-hero--short">
-    <img class="v-gimic" src="{% static 'brand/gimic-creme.svg' %}" alt="">
-    <div class="v-wrap">
-      <div>
-      <h1>{% translate "Demandez votre invitation." %}</h1>
-      <div class="v-rule" aria-hidden="true"></div>
-      <p class="v-lead">{% translate "Bòrd Pro s'ouvre sur invitation. Dites-nous qui vous êtes et ce que vous organisez : nous vous répondons par e-mail." %}</p>
-      </div>
-    </div>
-  </section>
+<section class="page-hero dark has-b">
+  <div class="wrap">
+    <h1>{% translate "Demandez votre invitation." %}</h1>
+    <p class="lead">{% translate "Bòrd Pro s'ouvre sur invitation. Dites-nous qui vous êtes et ce que vous organisez : nous vous répondons par e-mail." %}</p>
+  </div>
+</section>
 
-  <section class="v-section" aria-labelledby="form-title">
-    <div class="v-wrap v-split" style="grid-template-columns:2fr 1fr">
+<section class="section" aria-labelledby="form-title">
+  <div class="wrap grid-2">
     <div>
       <h2 id="form-title">{% translate "Écrivez-nous" %}</h2>
-      <p class="v-lead" style="margin:8px 0 20px">{% translate "Une demande d'invitation, une question, une remarque : un seul formulaire." %}</p>
+      <p class="lead" style="margin:8px 0 20px">{% translate "Une demande d'invitation, une question, une remarque : un seul formulaire." %}</p>
 
-      <form method="post" class="v-card v-form">
+      <form method="post" class="form">
         {% csrf_token %}
         {% if form.non_field_errors %}
-          <div role="alert" class="message message-error">{{ form.non_field_errors }}</div>
+          <div role="alert" class="form-error">{{ form.non_field_errors }}</div>
         {% endif %}
         {% for field in form.visible_fields %}
           {% if field.name == "website" %}
             {# Trap for robots, hidden from people and from screen readers. #}
-            <div class="absolute -left-[9999px]" aria-hidden="true">
+            <div class="trap" aria-hidden="true">
               <label for="{{ field.id_for_label }}">{% translate "Ne pas remplir ce champ" %}</label>
               {{ field }}
             </div>
@@ -42,22 +38,17 @@
             </p>
           {% endif %}
         {% endfor %}
-        <button type="submit" class="v-btn v-btn--main" style="width:fit-content">{% translate "Envoyer ma demande" %}</button>
+        <button type="submit" class="btn">{% translate "Envoyer ma demande" %}</button>
       </form>
     </div>
 
-    <div class="v-grid" role="group" aria-label="{% translate 'Autres moyens et confidentialité' %}">
-      <div class="v-card">
-        <h3>{% translate "Par e-mail" %}</h3>
-        <p>{% translate "Vous préférez écrire depuis votre messagerie ?" %}
-          <a href="mailto:{{ contact_email }}" style="font-weight:700;text-decoration:underline">{{ contact_email }}</a></p>
-      </div>
-      <div class="v-card">
-        <h3>{% translate "Vos données" %}</h3>
-        <p class="v-small">{% blocktranslate %}Votre message est envoyé par e-mail à l'équipe et n'est pas enregistré sur ce site. Il ne sert qu'à vous répondre.{% endblocktranslate %}
-          <a href="{% url 'legal-privacy' %}" style="text-decoration:underline">{% translate "Confidentialité" %}</a></p>
-      </div>
+    <div class="scope">
+      <h3>{% translate "Par e-mail" %}</h3>
+      <p>{% translate "Vous préférez écrire depuis votre messagerie ?" %} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+      <h3>{% translate "Vos données" %}</h3>
+      <p>{% blocktranslate %}Votre message est envoyé par e-mail à l'équipe et n'est pas enregistré sur ce site. Il ne sert qu'à vous répondre.{% endblocktranslate %}
+        <a href="{% url 'legal-privacy' %}">{% translate "Confidentialité" %}</a></p>
     </div>
-    </div>
-  </section>
+  </div>
+</section>
 {% endblock %}
