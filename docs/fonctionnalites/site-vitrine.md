@@ -24,6 +24,9 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
   - Tests : vue multi-dates, itinéraire et bilan de fin de tournée toujours marqués « À venir » ; Radar et Paratge jamais ; ni application native ni synchronisation d'agenda annoncées ; toutes les ancres du sous-menu existent.
   - Documents à relire : maquette `fonctionnalites.html`, formules.md, paratge.md, signature-electronique.md.
   - Risques : promettre une fonction absente ou l'attribuer à la mauvaise formule (vérifier chaque ligne dans le code).
+- [x] PR FAQ — Questions fréquentes (ajoutée le 2026-12-21)
+  - Objectif : page `/faq/` à partir du texte de l'associé (`docs/produit/sources-associees/site-vitrine/FAQ-Bord-Pro.md`), réponses vérifiées dans le code, sans les points non tranchés.
+  - Fichiers : `templates/site/faq.html`, `apps/core/views.py`, `config/urls.py`, `apps/core/sitemaps.py`, `static/site/site.css`, tests.
 - [ ] PR 3 — Tarifs et Contact
   - Objectif : page `/tarifs/` (bascule mensuel / annuel, comparatif, questions fréquentes) ; Contact et page de remerciement au nouveau style ; lien Tarifs dans le menu ; suppression de l'ancien habillage.
   - Fichiers : `templates/site/` (`tarifs.html`, `contact.html`, `contact_thanks.html`, ancien gabarit de base), `config/urls.py`, `apps/core/views.py` (dont `robots_txt`), `apps/core/sitemaps.py`, `static/css/vitrine.css` (supprimé), tests.
@@ -61,8 +64,13 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 2 : la liste « Ce qui arrive » de l'ancienne page (facturation électronique, application installable) disparaît avec la maquette. « Voir les offres » mène à l'accueil jusqu'à la PR 3.
 - 2026-12-21 — PR 2 : le script du sous-menu ne fait défiler rien (ni la page, ni le menu) : cela coupait le défilement de la page. Sur téléphone, le sous-menu se fait défiler au doigt. La maquette a sans doute le même défaut.
 
+- 2026-12-21 — Une seule FAQ, sur `/faq/` : en PR 3, la page Tarifs y renvoie au lieu de reprendre celle de la maquette (qui dit Paratge « à venir »).
+- 2026-12-21 — FAQ, texte de l'associé corrigé d'après le code : la signature en ligne existe (Collectif) ; les factures en retard sont signalées par l'accueil, pas par Radar ; pas de jauge des 507 heures ; frais validés ou refusés puis remboursés. Questions retirées (non tranchées ou non vérifiées) : facture électronique, licence d'entrepreneur, deux structures juridiques.
+- 2026-12-21 — « FAQ » dans le menu du haut, en plus du lien « Questions fréquentes » en pied de page (demandé au test).
+
 ## Points en suspens
-- Audit axe-core et parcours au clavier de l'accueil et de Fonctionnalités pas encore faits.
+- FAQ : faire valider les réponses corrigées par l'associé.
+- Audit axe-core et parcours au clavier de l'accueil, de Fonctionnalités et de la FAQ pas encore faits.
 - Les textes du nouvel accueil ne sont pas marqués pour la traduction (site en français seul).
 - Données pour les moteurs de recherche (JSON-LD, adresse canonique) : PR 4.
 - Accord de l'associé sur les textes corrigés, surtout les fonctions « À venir » vendues dans Collectif, avant la livraison.
@@ -78,3 +86,4 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 1 terminée : base commune, accueil, captures réelles, `seed_demo` enrichi.
 - 2026-12-21 — PR 2 : page Fonctionnalités, capture « Mes dépenses » ; rendu vu dans Chromium à 1440 et 375 px, sans erreur ni débordement.
 - 2026-12-21 — PR 2 : blocage du défilement signalé au test (sous-menu), corrigé.
+- 2026-12-21 — PR FAQ terminée : page `/faq/` à partir du texte de l'associé, réponses vérifiées dans le code ; rendu vu dans Chromium à 1440 et 375 px.

@@ -5,12 +5,14 @@ from pathlib import Path
 import pytest
 from django.urls import reverse
 
+from apps.tenants.billing import PRICES
 from apps.tenants.factories import MembershipFactory
+from apps.tenants.plans import PLANS, Plan
 
 pytestmark = pytest.mark.django_db
 
 SLOGAN = "Prenez le contrôle de votre tournée."
-PAGES = ["home", "site-features", "site-contact"]
+PAGES = ["home", "site-features", "site-faq", "site-contact"]
 OLD_PAGES = ["site-contact"]  # not redone yet
 
 
@@ -137,7 +139,7 @@ def test_robots_txt_opens_only_the_presentation_pages_when_indexable(client, set
     body = client.get(reverse("robots")).content.decode()
 
     assert "Allow: /$" in body and "Allow: /fonctionnalites/" in body
-    assert "Allow: /aide/" in body
+    assert "Allow: /aide/" in body and "Allow: /faq/" in body
     assert "Disallow: /" in body
     assert "Sitemap: http://testserver/sitemap.xml" in body
 
@@ -145,7 +147,7 @@ def test_robots_txt_opens_only_the_presentation_pages_when_indexable(client, set
 def test_the_sitemap_lists_only_the_presentation_and_help_pages(client):
     body = client.get(reverse("sitemap")).content.decode()
 
-    assert body.count("<loc>") == 3 + 11  # presentation pages + help sheets
+    assert body.count("<loc>") == 4 + 11  # presentation pages + help sheets
     assert "/aide/" in body
     assert "/fonctionnalites/" in body and "/contact/" in body
     assert "/dates/" not in body and "/accounts/" not in body
@@ -279,3 +281,29 @@ def test_the_contact_page_is_the_invitation_request(client):
 def test_contact_page_has_no_landmark_inside_main(client):
     html = client.get(reverse("site-contact")).content.decode()
     assert "<aside" not in html
+
+
+# --- the FAQ ------------------------------------------------------------------------------------
+
+
+def test_the_faq_publishes_no_draft_note_and_every_linked_section(client):
+    content = client.get(reverse("site-faq")).content.decode()
+
+    assert len(re.findall(r"<h1[ >]", content)) == 1
+    for draft in ("À valider", "À trancher", "Jeff", "507"):
+        assert draft not in content, draft
+    for anchor in re.findall(r'href="#([\w-]+)"', content):
+        assert f'id="{anchor}"' in content or anchor.startswith("i-"), anchor
+
+
+def test_the_faq_prices_and_limits_are_those_of_the_app(client):
+    content = html.unescape(client.get(reverse("site-faq")).content.decode()).replace("\xa0", " ")
+
+    for monthly, yearly in PRICES.values():
+        assert f"{monthly} € par mois, ou {yearly} € par an" in content
+    free = PLANS[Plan.DECOUVERTE]["limits"]
+    assert (
+        f"{free['accesses']} accès, jusqu’à {free['gigs']} dates actives, "
+        f"{free['contacts']} contacts et {free['shows']} spectacle"
+    ) in content
+    assert f"Collectif : {PLANS[Plan.COLLECTIF]['limits']['accesses']} accès" in content

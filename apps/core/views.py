@@ -217,6 +217,10 @@ class FeaturesView(SitePageView):
     template_name = "site/features.html"
 
 
+class FaqView(SitePageView):
+    template_name = "site/faq.html"
+
+
 class ContactView(SitePageView, FormView):
     """The contact form: the message is e-mailed to the team, nothing is stored."""
 
@@ -287,6 +291,7 @@ def robots_txt(request):
             "Allow: /$",
             "Allow: /fonctionnalites/",
             "Allow: /contact/",
+            "Allow: /faq/",
             "Allow: /aide/",
         ]
         lines += ["Disallow: /", f"Sitemap: {sitemap}"]
