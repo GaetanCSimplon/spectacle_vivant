@@ -9,6 +9,7 @@ from apps.addressbook.models import Contact, Promoter, Venue
 from apps.catalog.models import Show
 from apps.documents.models import Contract, Invoice
 from apps.finance.models import Expense, ExpenseClaim, Payment
+from apps.finance.services import gig_paratge
 from apps.gigs.models import Gig
 from apps.roadmaps.models import PlaceContact, Roadmap
 from apps.tenants.factories import TenantFactory
@@ -64,7 +65,7 @@ def test_it_creates_a_full_demo_in_its_own_structure():
     assert Contact.objects.filter(tenant=demo, promoters__isnull=False).distinct().count() >= 7
     assert Venue.objects.filter(tenant=demo, promoters__isnull=False).distinct().count() == 3
     assert Contract.objects.filter(tenant=demo, status="signed").count() == 7
-    assert Invoice.objects.filter(tenant=demo).count() == 12
+    assert Invoice.objects.filter(tenant=demo).count() == 13
     assert (
         Payment.objects.filter(tenant=demo).exists()
         and Expense.objects.filter(tenant=demo).exists()
@@ -75,6 +76,11 @@ def test_it_creates_a_full_demo_in_its_own_structure():
     assert ExpenseClaim.objects.filter(tenant=demo, status="pending").count() == 2
     assert Roadmap.objects.filter(tenant=demo, is_published=True).count() == 1
     assert PlaceContact.objects.filter(tenant=demo).count() == 6
+    # one date is complete enough to be shown: deposit paid, team fees filled in
+    shown = Gig.objects.filter(tenant=demo, contract__status="signed").latest("date")
+    assert Payment.objects.filter(invoice__gig=shown).exists()
+    assert not shown.members.filter(cachet_amount=None).exists()
+    assert gig_paratge(shown).result is not None
     assert Membership.objects.filter(tenant=demo).count() == 2
     # nothing of the user's own data was touched
     assert (
