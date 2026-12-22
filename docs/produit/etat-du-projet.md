@@ -1,6 +1,6 @@
 # État du projet — Bòrd Pro
 
-**Mis à jour le 2026-12-18 (encyclopédie du Bòrd faite, pas encore livrée ; formules, retours de la recette du 10/12 et signature en ligne faits, pas encore livrés).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page.
+**Mis à jour le 2026-12-21 (nouveau site vitrine fait ; formules, abonnements, signature en ligne, aide et retours de la recette du 10/12 faits : rien de tout cela n'est encore livré).** Page à lire en premier : ce qui est en cours, ce qui bloque, ce qui reste à faire. Le détail sprint par sprint est dans `feuille-de-route.md` ; ici, une page. Résumé pour l'associé : `point-reunion-2026-12-21.md`.
 
 **Règle de tenue** : je mets cette page à jour à chaque PR fusionnée qui change une ligne ci-dessous (la date en tête fait foi).
 
@@ -10,7 +10,9 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 ## 1. En cours
 | Sujet | État | Qui agit |
 |---|---|---|
-| **Abonnements Stripe** (`docs/fonctionnalites/abonnements.md`) | Plan validé (2026-12-11), cinq PR à faire. **La prochaine livraison les inclura** (décision du 2026-12-16) | Moi, puis utilisateur |
+| **Abonnements Stripe** (`docs/fonctionnalites/abonnements.md`) | Cinq PR fusionnées, pas encore livrées, interrupteur éteint. Reste : essai en mode test puis configuration (`docs/technique/mise-en-place-stripe.md`) | Associé, puis développeur |
+| **Site vitrine et `www.bordpro.fr`** (`docs/fonctionnalites/site-vitrine.md`) | Quatre PR et la FAQ fusionnées, pas encore livrées ; `www` pas branché (guide de mise en ligne, 2 bis). Reste : accord sur les textes, accessibilité | Associé, développeur |
+| **Signature électronique** (`docs/fonctionnalites/signature-electronique.md`) | Cinq PR fusionnées, pas encore livrées. Reste : essai réel, textes à valider par le juriste | Développeur, juriste |
 | **Encyclopédie du Bòrd** (aide intégrée, `docs/fonctionnalites/encyclopedie-du-bord.md`) | Trois PR faites : pages publiques `/aide/` (fiches Markdown dans `apps/core/aide/`), bulles « ? » sur six écrans, fiches alignées sur `main` (formules, signature). Pas encore livrée (avec les abonnements). Reste : relire les fiches dans l'application (ordinateur et téléphone), essayer les bulles dans un navigateur, texte de la signature en ligne à valider par le juriste | Utilisateur |
 | **Formules** (`docs/fonctionnalites/formules.md`) | Quatre PR faites et fusionnées, pas encore livrées | — |
 | **Retours de la recette du 10/12** (`docs/fonctionnalites/retours-recette-10-12.md`) | Sept PR fusionnées, pas encore livrées. Reste : les liens « Ouvrir dans… » sur un vrai téléphone, les points en suspens du fichier de suivi | Utilisateur et associé |
@@ -40,10 +42,10 @@ Les neuf critères de la recette du MVP (`cahier-des-charges.md` §11) sont couv
 
 
 ## 2. Déploiement (Scalingo, app `bordpro`)
-Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-12-09`** (recette n°2, contrat personnalisable, Paratge V0, profils utilisateurs, Bòrd Artiste ; 14 migrations), après `v2026-11-30`, `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **En attente de livraison** : les formules (#490 à #495) et les retours de la recette du 10/12 (#499 à #506), migrations `catalog/0011`, `gigs/0019`, `tenants/0026` à `0028`. Décision du 2026-12-16 : pas de livraison avant les abonnements, la prochaine les inclura (`docs/fonctionnalites/abonnements.md`).
+Branches : `main` (travail) et `production` (livré). **Dernière livraison : `v2026-12-09`** (recette n°2, contrat personnalisable, Paratge V0, profils utilisateurs, Bòrd Artiste ; 14 migrations), après `v2026-11-30`, `v2026-11-19`, `v2026-11-17b`, `v2026-11-17`, `v2026-11-16`, `v2026-11-13b` (Radar : règles et pages), `v2026-11-13` (retours de la recette n°1, 12 migrations), `v2026-11-10`, `v2026-11-09`, `v2026-11-06b`, `v2026-11-02`, `v2026-11-01` et `v2026-10-29`. Historique : `docs/technique/livraison.md`. Scalingo se déploie à la main depuis la branche **`production`** (jamais `main`). **En attente de livraison** : #489 à #540, 7 migrations (détail : `docs/technique/livraison.md`, « Prochaine livraison »). Décision du 2026-12-16 : pas de livraison avant les abonnements, la prochaine les inclura.
 Guide pas à pas pour toutes les étapes ci-dessous : `docs/technique/guide-mise-en-ligne.md`. Ce que la mise en place a appris : `docs/technique/services-production.md`.
 
-Adresse de l'application : **`https://app.bordpro.fr`** (début novembre 2026). `bordpro.fr` reste libre pour le futur site vitrine. L'ancienne adresse `bordpro.osc-fr1.scalingo.io` répond encore.
+Adresse de l'application : **`https://app.bordpro.fr`** (début novembre 2026). La vitrine ira sur `www.bordpro.fr` à la prochaine livraison. L'ancienne adresse `bordpro.osc-fr1.scalingo.io` répond encore.
 
 | Étape | État | Bloqué par |
 |---|---|---|
@@ -75,8 +77,8 @@ Rappels de l'Accueil regroupés à partir de trois du même genre (2026-10-29).
 - Relecture professionnelle (comptable, juriste) du contrat de cession (dont les clauses libres) et des factures : **le point le plus sensible**.
 - Structure juridique, CGU, registre RGPD.
 - Recette réelle sur la production, puis 3 testeurs sans aide.
-- Textes définitifs du site vitrine (associé), puis `SITE_INDEXABLE=True`. Maquette reçue le 2026-11-05 (`docs/marque/sources-associe/maquette-site-vitrine.html`) : design retenu, textes limités à ce qui existe ; page Tarifs plus tard (trois formules).
-- Questions à l'associé : « n° de compte » de la fiche Équipe ; Q9 (modèle économique, bloque l'abonnement mais pas la bêta).
+- Textes du nouveau site à valider par l'associé, puis `SITE_INDEXABLE=True`.
+- Questions à l'associé : « n° de compte » de la fiche Équipe ; les questions de `point-reunion-2026-12-21.md`.
 - Logo officiel (`LOGO_2.pdf`, vectoriel) et favicon simplifié 16 px : en attente du graphiste.
 
 ## 5. Après le MVP (décidé : rien n'est codé)
@@ -90,4 +92,4 @@ Choisi à partir des retours de la bêta (principe de la feuille de route, Phase
   5. Plus tard : synthèse de tournée en PDF ou CSV, lien de partage, contacts à proximité.
   Points à trancher : modèle « tournée » tout de suite ou non, nouvelle app `radar` (à valider, `CLAUDE.md` §4), sens de « ignorée » et « traitée ».
 - **Annuaire en vue carte** (demande de l'associé, 2026-10-29) : liste à gauche (contacts, lieux, organisateurs), plan à droite avec la position de chacun, les filtres de la liste changeant le plan. Décision : **après le MVP**, avec le RADAR. À prévoir : point géographique et géocodage des organisateurs (migration), un contact étant placé à l'endroit de son organisateur ou de son lieu ; bibliothèque de carte légère et tuiles OpenStreetMap (confidentialité et conditions d'usage à vérifier) ; modification de `CLAUDE.md` §10 sur accord.
-- Abonnement et Stripe, facturation électronique (note de cadrage : `note-facture-electronique.md`), rappels automatiques, application installable (PWA), hiérarchie Projet/Spectacle (Q10).
+- Facturation électronique (note de cadrage : `note-facture-electronique.md`), rappels automatiques, application installable (PWA), hiérarchie Projet/Spectacle (Q10).

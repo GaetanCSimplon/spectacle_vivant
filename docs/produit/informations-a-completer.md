@@ -1,6 +1,6 @@
 # Informations à compléter avant l'ouverture publique
 
-> Dernière mise à jour : 2026-11-30. À cocher au fur et à mesure ; quand une ligne est faite, retirer le crochet `[À compléter]` dans le gabarit indiqué.
+> Dernière mise à jour : 2026-12-21. À cocher au fur et à mesure ; quand une ligne est faite, retirer le crochet `[À compléter]` dans le gabarit indiqué.
 > La plupart de ces informations dépendent de la **structure juridique** (décision ouverte, voir `feuille-de-route.md`, « Décisions à prendre »).
 
 ## 1. Pages légales (`templates/legal/`)
@@ -19,9 +19,9 @@ Déjà rempli (2026-11-10) : contact `contact@bordpro.fr`, hébergeur Scalingo, 
 
 | ☐ | Information | Qui la fournit |
 |---|---|---|
-| ☐ | Textes définitifs des pages (accueil, fonctionnalités, contact) | Associé |
-| ☐ | Validation du slogan | Associé |
-| ☐ | Page Tarifs (trois formules prévues) | Associé, après le modèle économique |
+| ☐ | Accord sur les textes et captures du nouveau site (accueil, Fonctionnalités, Tarifs, FAQ, Contact) | Associé |
+| ☐ | Slogan : celui de la charte est utilisé ; changement éventuel à demander | Associé |
+| ☑ | Page Tarifs (faite le 2026-12-21, pas encore en ligne) | — |
 | ☐ | Décision sur le suivi de fréquentation | Vous + associé (respect de la vie privée : aucun cookie de mesure aujourd'hui, à garder dans la confidentialité) |
 | ☐ | Passage de `SITE_INDEXABLE` à `True` (variable d'environnement Scalingo) | Vous, **en dernier**, quand tout ce qui précède est fait |
 

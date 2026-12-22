@@ -68,7 +68,7 @@ Refaire dans le mode **live** :
   - Relever le secret de signature `whsec_…` et le transmettre au développeur.
 
 ## Étape 7 — Scalingo 💻
-- [ ] Livrer le code (`production` avance sur `main`, `--ff-only`) en suivant `docs/technique/livraison.md`. La livraison embarque les migrations en attente (`catalog/0011`, `gigs/0019`, `tenants/0026` à `0029`).
+- [ ] Livrer le code (`production` avance sur `main`, `--ff-only`) en suivant `docs/technique/livraison.md`. La livraison embarque les migrations en attente (`catalog/0011`, `gigs/0019`, `tenants/0026` à `0029`, `documents/0020`).
 - [ ] Variables d'environnement Scalingo :
   ```
   STRIPE_SECRET_KEY=<clé restreinte live>
