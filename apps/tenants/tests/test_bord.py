@@ -69,11 +69,16 @@ def _membership(client, role="owner"):
     return membership
 
 
+def _later(days):
+    """In `days` days, but never past 31 December: the page shows the current year by default."""
+    return min(TODAY + datetime.timedelta(days=days), datetime.date(TODAY.year, 12, 31))
+
+
 def _gig(tenant, days=10, price="1000.00", status=Gig.Status.SIGNED, **fields):
     return make_gig(
         tenant=tenant,
         price=price,
-        gig_fields={"status": status, "date": TODAY + datetime.timedelta(days=days), **fields},
+        gig_fields={"status": status, "date": _later(days), **fields},
     )
 
 
@@ -140,7 +145,7 @@ def test_the_page_offers_the_two_readings_and_keeps_the_period_between_them(clie
 
 def test_the_cash_reading_shows_the_money_of_the_period(client):
     membership = _membership(client)
-    gig = _gig(membership.tenant, price="1000.00", date=TODAY + datetime.timedelta(days=30))
+    gig = _gig(membership.tenant, price="1000.00", date=_later(30))
     invoice = issued_invoice(gig)
     finance_services.record_payment(invoice, "250.00", TODAY, "transfer")
 
