@@ -52,7 +52,7 @@ Brancher les formules (Découverte, Pilotage, Collectif) sur Stripe : l'année g
 - 2026-12-11 — Interrupteur `SUBSCRIPTIONS_ENABLED` : éteint, rien ne change (nouvelles structures en Collectif offert) ; allumé au lancement commercial.
 - 2026-12-16 — Date active : non annulée et pas encore passée. Réactiver une date à venir est refusé quand la limite est atteinte.
 - 2026-12-16 — PR 1 : pas de migration de données, `plan_offered` vaut vrai par défaut (la PR 3 le passe à faux à la création d'un abonnement).
-- 2026-12-16 — Pas de livraison en production avant ce chantier : la prochaine livraison comprendra les abonnements, avec les formules et les retours de la recette du 10/12 restés sur `main`.
+- 2026-12-16 — Pas de livraison en production avant ce chantier : la prochaine livraison comprendra les abonnements, avec les formules et les retours de la recette du 10/12 restés sur `main`. *Levée le 2026-12-22 : livré (`v2026-12-22`) avec `SUBSCRIPTIONS_ENABLED` éteint.*
 - 2026-12-16 — Un paiement terminé depuis l'app (`checkout.session.completed`) décoche « Formule offerte » : la personne a choisi de payer. Les autres messages n'y touchent pas.
 - 2026-12-16 — Webhook : la structure est retrouvée par `client_reference_id` (paiement) puis par le client Stripe ; l'app relit toujours l'abonnement chez Stripe, structure verrouillée.
 - 2026-12-16 — Suppression demandée : l'abonnement s'arrête à la fin de la période payée, reprend si la demande est annulée (sauf s'il avait été résilié par l'abonné), et est résilié à la purge ; si Stripe ne répond pas, la purge est retentée le lendemain.

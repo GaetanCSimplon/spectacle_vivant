@@ -74,7 +74,7 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR 4 : le domaine nu n'est jamais redirigé s'il est l'adresse de l'application (`DJANGO_SITE_DOMAIN` = `bordpro.fr` bouclait).
 
 ## Points en suspens
-- La mise en ligne de `www` (DNS, certificat, variables Scalingo) n'est pas faite ni essayée : guide de mise en ligne, 2 bis.
+- `www` est en ligne (2026-12-22). Restent : contrôle UptimeRobot à déplacer sur `/accounts/login/`, accessibilité du site, `SITE_INDEXABLE=True` en dernier.
 - FAQ : faire valider les réponses corrigées par l'associé.
 - Audit axe-core et parcours au clavier de l'accueil, de Fonctionnalités, de la FAQ, de Tarifs et de Contact pas encore faits.
 - La page Contact titre « Demandez votre invitation » même quand l'inscription est ouverte : à revoir avec l'ouverture.
@@ -83,8 +83,8 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - Données pour les moteurs de recherche (JSON-LD) : pas faites ; avant d'ouvrir l'indexation si voulu.
 - Accord de l'associé sur les textes corrigés, surtout les fonctions « À venir » vendues dans Collectif, avant la livraison.
 - Captures : l’accueil utilise de vraies captures (données de `seed_demo`), qui remplacent celles des maquettes. Accord de l’associé à recueillir avec les textes.
-- `bordpro.fr` sans `www` : deux voies décrites dans le guide de mise en ligne (2 bis), à choisir avec l'associé ; aucune essayée.
-- Essai réel de Stripe en mode test pas encore fait (`abonnements.md`) : il conditionne aussi la sortie du site.
+- `bordpro.fr` sans `www` : ne répond pas (la redirection OVH a dû être supprimée pour poser le CNAME de `www`). Deux voies dans le guide de mise en ligne (2 bis), à choisir avec l'associé ; aucune essayée.
+- Essai réel de Stripe en mode test pas encore fait (`abonnements.md`). Il ne conditionne plus la sortie du site (décision du 2026-12-22) mais l'ouverture des abonnements : la page Tarifs affiche les prix, les boutons mènent à « Demander une invitation ».
 - Ouverture de l'inscription à tous : pas décidée.
 - L'accueil parle de « budget prévisionnel », la page Fonctionnalités de « prix prévu » : à harmoniser si besoin.
 
@@ -97,4 +97,5 @@ Remplacer l'habillage du site de présentation (F-84) par celui des maquettes de
 - 2026-12-21 — PR FAQ terminée : page `/faq/` à partir du texte de l'associé, réponses vérifiées dans le code ; rendu vu dans Chromium à 1440 et 375 px.
 - 2026-12-21 — PR 3 terminée : page `/tarifs/`, Contact au nouveau style, ancien habillage supprimé ; rendu vu dans Chromium à 1440, 1000 et 375 px (comparatif aussi à 320 px).
 - 2026-12-21 — PR 4 : tri par adresse, adresses canoniques, procédure de mise en ligne.
+- 2026-12-22 — Livré (`v2026-12-22`), puis `www.bordpro.fr` mis en ligne : domaine Scalingo, CNAME OVH (après suppression de la redirection OVH et de ses lignes `3|welcome`), variables, redémarrage. Décision de la réunion du 21/12 : le site sort sans attendre les abonnements, qui restent éteints (remplace « le site sort avec les abonnements »).
 - 2026-12-21 — PR 4 terminée : connexion et mentions légales sans débordement à 375 px ; dernière PR du chantier.

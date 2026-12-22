@@ -78,14 +78,14 @@ Ouvre `https://bordpro.osc-fr1.scalingo.io/contact/`, envoie un message. **Test 
 L'application reste sur `app.bordpro.fr` (liens secrets et e-mails déjà envoyés). Le même Django sert les deux ; tant que `DJANGO_VITRINE_HOST` est vide, rien ne change. **Prérequis :** la livraison qui contient ce réglage est en production.
 
 1. Scalingo → `bordpro` → **Paramètres → Routage public → Domaines personnalisés** : ajoute `www.bordpro.fr`.
-2. Chez OVH (ton associé), zone DNS : **CNAME** `www` vers `bordpro.osc-fr1.scalingo.io.` (avec le point final). Supprime d'abord les enregistrements `A`, `AAAA` ou `TXT` déjà posés sur `www` par OVH.
+2. Chez OVH (ton associé), zone DNS : **CNAME** `www` vers `bordpro.osc-fr1.scalingo.io.` (avec le point final). Supprime d'abord les enregistrements `A`, `AAAA` ou `TXT` déjà posés sur `www` par OVH. S'ils refusent d'être supprimés (ligne A et TXT `3|welcome`), ils viennent d'une **redirection** : supprime-la dans l'onglet « Redirection » du domaine, puis recharge la zone (compte quelques minutes) avant d'ajouter le CNAME (fait ainsi le 2026-12-22).
 3. Attends le certificat. **Test :** `https://www.bordpro.fr/` s'ouvre avec le cadenas (la vitrine, comme sur `app`).
 4. Scalingo → variables :
    - `DJANGO_ALLOWED_HOSTS` : ajoute `www.bordpro.fr,bordpro.fr` (garde les adresses présentes) ;
    - `DJANGO_CSRF_TRUSTED_ORIGINS` : ajoute `https://www.bordpro.fr` ;
    - `DJANGO_SITE_DOMAIN` : **reste `app.bordpro.fr`** ;
    - `DJANGO_VITRINE_HOST` = `www.bordpro.fr`.
-5. Déploiement manuel. **Tests, en navigation privée :**
+5. Redéploie, ou au minimum **redémarre** l'application (`scalingo --app bordpro restart`) : changer une variable ne suffit pas, sans redémarrage `www` répond 400. **Tests, en navigation privée :**
    - `https://app.bordpro.fr/` montre la connexion, avec le lien « Découvrir Bòrd Pro » ;
    - `https://www.bordpro.fr/tarifs/` s'affiche ; « Se connecter » mène sur `app` ;
    - `https://app.bordpro.fr/tarifs/` renvoie vers `www` ;
