@@ -62,9 +62,9 @@ Une migration qui a ajouté des colonnes ne se défait pas automatiquement : rev
 | 2026-11-30 | `v2026-11-30` | **Refonte de l'interface** (système de design, `DESIGN.md`), refonte ergonomique et de navigation, RAD-11, tests en parallèle, **mentions légales complétées** (#449) ; depuis `v2026-11-19`, voir `git log --merges v2026-11-19..v2026-11-30`. **2 migrations** : `documents/0018` (une colonne ajoutée) et `roadmaps/0010`, **exception validée le 2026-11-30 à la règle « ajouts seulement »** : les horaires de la feuille de route (jour du concert) remplacent ceux de la date ; retour arrière par restauration de la sauvegarde. Aucune nouvelle variable d'environnement ni dépendance de production. Sauvegarde manuelle de la base avant la livraison (`6b0dbaf0998269a7056a663b`). Déploiement `43d417c5` lancé par `scalingo integration-link-manual-deploy production`, migrations appliquées sans erreur. |
 | 2026-12-09 | `v2026-12-09` | **Recette n°2, contrat personnalisable (F-95), aperçu du contrat, Paratge V0, profils utilisateurs (gestionnaire, accès par invitation) et Bòrd Artiste** (36 fusions depuis `v2026-11-30`, #449 à #487) ; mise à jour de `filelock` 4.3.2 et `semver` 3.1.3 pour l'audit (#487). **14 migrations** : `accounts/0003` et `0004`, `addressbook/0021`, `catalog/0009` et `0010`, `documents/0019`, `finance/0005` et `0006`, `gigs/0017` et `0018`, `tenants/0022` à `0025`. **Exception validée le 2026-12-08 à la règle « ajouts seulement » : `addressbook/0021` supprime `representative_confirmed_as` et `representative_confirmed_on` de `Promoter`** (le représentant légal signe par défaut) ; retour arrière par restauration de la sauvegarde. `finance/0005` autorise les remboursements (montants négatifs) et ne peut plus être annulée une fois un remboursement saisi. Aucune nouvelle variable d'environnement ni dépendance de production. Sauvegarde manuelle de la base avant la livraison (`6b1961bb99c3cdf6064514e9`). Déploiement `416e936b` lancé par `scalingo integration-link-manual-deploy production`, migrations appliquées sans erreur. |
 
-## Prochaine livraison (en préparation, état au 2026-12-17)
+## Prochaine livraison (en préparation, état au 2026-12-21)
 
-`production` est restée sur `v2026-12-09`. `main` a 65 commits d'avance (188 fichiers, 31 PR fusionnées, #489 à #521). Pas de livraison avant que tout soit prêt (décision du 2026-12-16).
+`production` est restée sur `v2026-12-09`. `main` a plus de 100 commits d'avance (environ 290 fichiers, 47 fusions, #489 à #540). Pas de livraison avant que tout soit prêt (décision du 2026-12-16).
 
 ### Contenu
 - **Formules** (#490 à #494) : Découverte, Pilotage, Collectif ; limites en lecture seule, rien n'est supprimé ; structures existantes en Collectif « offert ».
@@ -72,6 +72,8 @@ Une migration qui a ajouté des colonnes ne se défait pas automatiquement : rev
 - **Abonnements Stripe** (#508 à #515) : « Compte et offre », webhook `/stripe/webhook/`, Découverte gratuite 1 an, accès artistes en plus, blocage à la résiliation, suppression de compte qui résilie. Derrière `SUBSCRIPTIONS_ENABLED` (éteint : rien ne change, Stripe jamais appelé).
 - **Signature électronique intégrée, F-46** (#516 à #521) : envoi depuis l'onglet Contrat, code par e-mail, dossier de preuve, certificat PDF, contrat marqué « signé » ; Collectif et propriétaire seulement. Sentry masque les liens `/signer/…`, `/contrat-partage/…`, `/mes-informations/…`.
 - **Encyclopédie du Bòrd** (#523, #525 et la PR des fiches) : aide publique `/aide/` (sans connexion, dans le sitemap), bulles « ? » sur six écrans, fiches alignées sur les formules et la signature. Aucune migration ; nouvelle dépendance `markdown-it-py`.
+- **Refonte de l'interface, deuxième passe** (#528 à #535) : Radar, Contrat en signature, date, Paratge, « Compte et offre », « Accès », aide.
+- **Site vitrine** (#536 à #540) : accueil, Fonctionnalités, FAQ, Tarifs, Contact ; `HostMiddleware` pour `www.bordpro.fr`, inactif tant que `DJANGO_VITRINE_HOST` est vide. Aucune migration.
 - Django 5.2.20 (#509), e-mails de démonstration en ASCII (#500).
 
 ### Migrations (7, toutes additives : ni suppression ni transformation de données)
@@ -80,6 +82,7 @@ Une migration qui a ajouté des colonnes ne se défait pas automatiquement : rev
 ### Dépendances et variables d'environnement
 - Nouvelles dépendances : `stripe==17.1.0`, `markdown-it-py`.
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (facultatives tant que l'interrupteur est éteint) ; `SUBSCRIPTIONS_ENABLED` : laisser à `False`.
+- `DJANGO_VITRINE_HOST` : laisser vide à la livraison ; à remplir ensuite (guide de mise en ligne, 2 bis).
 
 ### Décisions structurantes
 - Structures existantes et testeurs en Collectif « offert » jusqu'au lancement commercial.
@@ -98,9 +101,9 @@ Une migration qui a ajouté des colonnes ne se défait pas automatiquement : rev
 - Passage en Collectif par le portail pendant l'essai : Collectif gratuit jusqu'à l'échéance (voulu ? à voir avec l'associé).
 - Artiste d'une structure sortie de Collectif : 403 brut, sans page explicative.
 - Sentry peut encore recevoir le contenu d'un formulaire en cas d'erreur (CLAUDE.md §6.3) : correctif séparé.
-- Le site vitrine annonce encore la signature « En cours de développement » : à changer à la livraison.
+- Facture d'acompte à 0,00 € sans pourcentage saisi ; impossible de reporter une date (signalés dans l'aide).
 - L'offre promet dans Bòrd Artiste des fonctions écartées (jauge 507 h, récapitulatif France Travail, bandeaux dès l'ouverture) ; elle écrit « BÒRD PRO » en capitales.
 - `test_tenant_coverage` échoue seul et passe dans la suite complète.
 - Divers du Bord et des devis : `docs/fonctionnalites/retours-recette-10-12.md`.
 
-Sources : `docs/fonctionnalites/{formules,abonnements,retours-recette-10-12,signature-electronique}.md`.
+Sources : `docs/fonctionnalites/{formules,abonnements,retours-recette-10-12,signature-electronique,refonte-ui-v2,site-vitrine}.md`.
